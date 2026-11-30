@@ -54,7 +54,7 @@ namespace Memory
 	inline void		Patch(AT address, std::initializer_list<uint8_t> list )
 	{
 		uint8_t* addr = reinterpret_cast<uint8_t*>(address);
-		std::copy( list.begin(), list.end(), stdext::make_checked_array_iterator(addr, list.size()) );
+		std::copy( list.begin(), list.end(), addr );
 	}
 #endif
 
@@ -117,7 +117,7 @@ namespace Memory
 	inline bool MemEquals(uintptr_t address, std::initializer_list<uint8_t> val)
 	{
 		const uint8_t* mem = reinterpret_cast<const uint8_t*>(address);
-		return std::equal( val.begin(), val.end(), stdext::make_checked_array_iterator(mem, val.size()) );
+		return std::equal( val.begin(), val.end(), mem );
 	}
 #endif
 
