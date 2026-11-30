@@ -22,17 +22,6 @@ int GenericTrueReturn() { return 1; }
 int GenericFalseReturn() { return 0; }
 void GenericDummy() { }
 
-void PluginProcess()
-{
-	while (true)
-	{
-		eMouse::UpdateMouse();
-		Notifications->Update();
-		GetMenu().Process();
-		Sleep(1);
-	}
-}
-
 void Init()
 {
 #ifdef _DEBUG
@@ -67,8 +56,6 @@ void Init()
 
 	// change dinput coop level
 	Patch<char>(0xAB5786 + 1, 10);
-
-	CreateThread(NULL, 0, reinterpret_cast<LPTHREAD_START_ROUTINE>(PluginProcess), 0, NULL, 0);
 
 	HANDLE h = 0;
 

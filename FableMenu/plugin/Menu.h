@@ -113,9 +113,9 @@ public:
 	void	 DrawParticleList();
 	void	 DrawFableShopList();
 
-	void	 DrawKeyBind(char* name, int* var);
-	void	 KeyBind(int* var, char* bindName, char* name);
-	void	 GameKeyBind(int* var, char* bindName, char* name, EGameAction action);
+	void	 DrawKeyBind(const char* name, int* var);
+	void	 KeyBind(int* var, const char* bindName, const char* name);
+	void	 GameKeyBind(int* var, const char* bindName, const char* name, EGameAction action);
 
 	static bool m_bCustomCameraPos;
 	static bool ms_bFreeCam;

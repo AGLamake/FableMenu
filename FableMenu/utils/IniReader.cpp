@@ -5,6 +5,7 @@
 using namespace std;
 #pragma warning(disable:4996)
 EXTERN_C IMAGE_DOS_HEADER __ImageBase;
+static std::map<std::string, std::map<std::string, std::map<std::string, std::string> > > s_cache;
 
 CIniReader::CIniReader(char* szFileName)
 {
@@ -57,13 +58,22 @@ bool CIniReader::ReadBoolean(char* szSection, char* szKey, bool bolDefaultValue)
 		strcmp(szResult, "true") == 0) ? true : false;
  return bolResult;
 }
-char* CIniReader::ReadString(char* szSection, char* szKey, const char* szDefaultValue)
+std::string CIniReader::ReadString(const char* szSection, const char* szKey, const char* szDefaultValue)
 {
- char* szResult = new char[255];
- memset(szResult, 0x00, 255);
- GetPrivateProfileString(szSection,  szKey, 
-		szDefaultValue, szResult, 255, m_szFileName); 
- return szResult;
+	std::map<std::string, std::map<std::string, std::string> >& fileCache = s_cache[m_szFileName];
+	std::map<std::string, std::string>& sectionCache = fileCache[szSection];
+	std::map<std::string, std::string>::iterator it = sectionCache.find(szKey);
+	if (it != sectionCache.end())
+	{
+		return it->second;
+	}
+
+	char szResult[255];
+	memset(szResult, 0x00, 255);
+	GetPrivateProfileStringA(szSection, szKey, szDefaultValue, szResult, 255, m_szFileName);
+	std::string result(szResult);
+	sectionCache[szKey] = result;
+	return result;
 }
 void CIniReader::WriteInteger(char* szSection, char* szKey, int iValue)
 {
@@ -85,5 +95,10 @@ void CIniReader::WriteBoolean(char* szSection, char* szKey, bool bolValue)
 }
 void CIniReader::WriteString(char* szSection, char* szKey, char* szValue)
 {
+	s_cache[m_szFileName][szSection][szKey] = szValue;
 	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
+}
+void CIniReader::ClearCache()
+{
+	s_cache.clear();
 }

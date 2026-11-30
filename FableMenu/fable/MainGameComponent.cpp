@@ -7,10 +7,12 @@ CMainGameComponent* CMainGameComponent::Get()
 
 CWorld* CMainGameComponent::GetWorld()
 {
+	if (!this) return nullptr;
     return *(CWorld**)(this + 36);
 }
 
 CPlayerManager* CMainGameComponent::GetPlayerManager()
 {
+	if (!this) return nullptr;
     return *(CPlayerManager**)(this + 28);
 }
