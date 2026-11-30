@@ -45,10 +45,14 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(SolutionDir)build\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)build\obj\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
     <TargetExt>.asi</TargetExt>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(SolutionDir)build\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)build\obj\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
     <TargetExt>.asi</TargetExt>
   </PropertyGroup>
@@ -291,9 +295,9 @@
     <ResourceCompile Include="FableMenu.rc" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\..\SteamLibrary\steamapps\common\Fable The Lost Chapters\crt.csv" />
-    <None Include="..\..\..\SteamLibrary\steamapps\common\Fable The Lost Chapters\fablemenu_lang.ini" />
-    <None Include="..\..\..\SteamLibrary\steamapps\common\Fable The Lost Chapters\obj.csv" />
+    <None Include="..\data\crt.csv" />
+    <None Include="..\lang\ru.ini" />
+    <None Include="..\data\obj.csv" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

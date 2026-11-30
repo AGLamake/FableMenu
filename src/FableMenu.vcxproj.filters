@@ -618,13 +618,13 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\..\SteamLibrary\steamapps\common\Fable The Lost Chapters\crt.csv">
+    <None Include="..\data\crt.csv">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="..\..\..\SteamLibrary\steamapps\common\Fable The Lost Chapters\obj.csv">
+    <None Include="..\data\obj.csv">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="..\..\..\SteamLibrary\steamapps\common\Fable The Lost Chapters\fablemenu_lang.ini">
+    <None Include="..\lang\ru.ini">
       <Filter>Resource Files</Filter>
     </None>
   </ItemGroup>
