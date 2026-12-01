@@ -3,8 +3,7 @@
 
 CTCCarrying* CTCCarrying::Alloc(CThing* creature)
 {
-	CallMethodAndReturn<CTCCarrying*, 0x4E7DFC, CThing*>(creature);
-	return 0;
+	return CallMethodAndReturn<CTCCarrying*, 0x4E7DFC, CThing*>(creature);
 }
 
 bool CTCCarrying::IsCarryingWeapon(CThing* creature)

@@ -3548,7 +3548,7 @@ void FableMenu::DrawQuestTab() {
         Notifications->PushNotification(
             GetLang()
                 .ReadString("Tweaks", "quest_all_deactivated",
-                            "Âñå êâåñòû îòêëþ÷åíû! (%d)")
+                            "All quests deactivated! (%d)")
                 .c_str(),
             activeQuests);
         activeQuests = 0;
@@ -4260,7 +4260,6 @@ std::string GetClipboardText() {
     }
   }
 
-  // Çàêðûâàåì áóôåð îáìåíà
   CloseClipboard();
 
   return result;
