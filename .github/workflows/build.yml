@@ -27,9 +27,7 @@ jobs:
           python -m pip install -r tools/requirements-dev.txt
           python -m pytest tools/tests -q
 
-      # TODO: drop continue-on-error once data/ and lang/ are fixed (see P0-04)
       - name: Check data and translation
-        continue-on-error: true
         shell: pwsh
         run: |
           python tools/check_data.py data
