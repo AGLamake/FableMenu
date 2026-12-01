@@ -329,14 +329,13 @@ void FableMenu::Draw() {
         if (ImGui::BeginMenu(
                 GetLang().ReadString("Menu", "menu_about", "About").c_str())) {
           ImGui::MenuItem(
-              GetLang()
-                  .ReadString("Menu", "menu_about_version" FABLEMENU_VERSION,
-                              "Version: " FABLEMENU_VERSION)
+              (GetLang().ReadString("Menu", "menu_about_version", "Version") +
+               ": " FABLEMENU_VERSION)
                   .c_str());
-          ImGui::MenuItem((GetLang()
-                               .ReadString("Menu", "menu_about_date" __DATE__,
-                                           "Date: " __DATE__)
-                               .c_str()));
+          ImGui::MenuItem(
+              (GetLang().ReadString("Menu", "menu_about_date", "Date") +
+               ": " __DATE__)
+                  .c_str());
           ImGui::EndMenu();
         }
         ImGui::EndMenu();
@@ -3407,17 +3406,29 @@ void FableMenu::DrawQuestTab() {
         CCharString str(scriptName);
         if (q->IsQuestActive(&str)) {
           Notifications->SetNotificationTime(2500);
-          Notifications->PushNotification("Quest \"%s\" is already active!",
-                                          scriptName);
+          Notifications->PushNotification(
+              GetLang()
+                  .ReadString("Quest", "quest_already_active",
+                              "Quest \"%s\" is already active!")
+                  .c_str(),
+              scriptName);
         } else {
           if (q->ActivateQuest(&str, false, true)) {
             Notifications->SetNotificationTime(2500);
-            Notifications->PushNotification("Quest \"%s\" activated!",
-                                            scriptName);
+            Notifications->PushNotification(
+                GetLang()
+                    .ReadString("Quest", "quest_activated",
+                                "Quest \"%s\" activated!")
+                    .c_str(),
+                scriptName);
           } else {
             Notifications->SetNotificationTime(2500);
-            Notifications->PushNotification("Failed to activate quest \"%s\"!",
-                                            scriptName);
+            Notifications->PushNotification(
+                GetLang()
+                    .ReadString("Quest", "quest_failed",
+                                "Failed to activate quest \"%s\"!")
+                    .c_str(),
+                scriptName);
           }
         }
       }
@@ -3429,13 +3440,21 @@ void FableMenu::DrawQuestTab() {
         CCharString str(scriptName);
         if (!q->IsQuestActive(&str)) {
           Notifications->SetNotificationTime(2500);
-          Notifications->PushNotification("Quest \"%s\" is not active!",
-                                          scriptName);
+          Notifications->PushNotification(
+              GetLang()
+                  .ReadString("Quest", "quest_not_active",
+                              "Quest \"%s\" is not active!")
+                  .c_str(),
+              scriptName);
         } else {
           q->DeactivateQuest(&str, 0);
           Notifications->SetNotificationTime(2500);
-          Notifications->PushNotification("Quest \"%s\" deactivated!",
-                                          scriptName);
+          Notifications->PushNotification(
+              GetLang()
+                  .ReadString("Quest", "quest_deactivated",
+                              "Quest \"%s\" deactivated!")
+                  .c_str(),
+              scriptName);
         }
       }
     }
@@ -3804,7 +3823,11 @@ void FableMenu::DrawSettings() {
                       {-FLT_MIN, 0})) {
       SettingsMgr->ResetKeys();
       Notifications->SetNotificationTime(2500);
-      Notifications->PushNotification("Keys reset! Remember to save.");
+      Notifications->PushNotification(
+          GetLang()
+              .ReadString("Keys", "keys_reset_notification",
+                          "Keys reset! Remember to save.")
+              .c_str());
     }
 
     ImGui::Separator();
