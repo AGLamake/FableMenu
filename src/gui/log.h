@@ -1,6 +1,6 @@
 #pragma once
 #include <Windows.h>
-#define LOGNAME L"fablemenu_log.txt"
+#define LOGNAME L"FableMenu\\FableMenu.log"
 
 
 class eLog {

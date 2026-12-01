@@ -1,12 +1,21 @@
 #include "Settings.h"
 #include "../utils/IniReader.h"
+#include "../utils/ModPaths.h"
+#include <algorithm>
 
 eSettingsManager* SettingsMgr = new eSettingsManager;
 
+static bool LanguageExists(const std::string& code)
+{
+	return code == "en" || CIniReader((char*)GetLangIniName(code).c_str()).Exists();
+}
+
 eSettingsManager::eSettingsManager()
 {
-	CIniReader ini("");
-	CIniReader user("fablemenu_user.ini");
+	PrepareModFolder();
+
+	CIniReader ini((char*)MOD_INI);
+	CIniReader user((char*)MOD_USER_INI);
 
 
 	iMenuOpenKey = ini.ReadInteger("Settings", "iMenuOpenKey", VK_OEM_3);
@@ -18,28 +27,28 @@ eSettingsManager::eSettingsManager()
 
 	iFreeCameraKeyForward = user.ReadInteger("Settings", "iFreeCameraKeyForward", 0xFF);
 	if (iFreeCameraKeyForward == 0xFF)
-		iFreeCameraKeyForward = ini.ReadInteger("Settings", "iFreeCameraKeyForward", 0);
+		iFreeCameraKeyForward = ini.ReadInteger("Settings", "iFreeCameraKeyForward", 104);
 
 	iFreeCameraKeyBack = user.ReadInteger("Settings", "iFreeCameraKeyBack", 0xFF);
 	if (iFreeCameraKeyBack == 0xFF)
-		iFreeCameraKeyBack = ini.ReadInteger("Settings", "iFreeCameraKeyBack", 0);
+		iFreeCameraKeyBack = ini.ReadInteger("Settings", "iFreeCameraKeyBack", 98);
 
 
 	iFreeCameraKeyLeft = user.ReadInteger("Settings", "iFreeCameraKeyLeft ", 0xFF);
 	if (iFreeCameraKeyLeft == 0xFF)
-		iFreeCameraKeyLeft = ini.ReadInteger("Settings", "iFreeCameraKeyLeft", 0);
+		iFreeCameraKeyLeft = ini.ReadInteger("Settings", "iFreeCameraKeyLeft", 100);
 
 	iFreeCameraKeyRight = user.ReadInteger("Settings", "iFreeCameraKeyRight", 0xFF);
 	if (iFreeCameraKeyRight == 0xFF)
-		iFreeCameraKeyRight = ini.ReadInteger("Settings", "iFreeCameraKeyRight", 0);
+		iFreeCameraKeyRight = ini.ReadInteger("Settings", "iFreeCameraKeyRight", 102);
 
 	iFreeCameraKeyUp = user.ReadInteger("Settings", "iFreeCameraKeyUp", 0xFF);
 	if (iFreeCameraKeyUp == 0xFF)
-		iFreeCameraKeyUp = ini.ReadInteger("Settings", "iFreeCameraKeyUp", 0);
+		iFreeCameraKeyUp = ini.ReadInteger("Settings", "iFreeCameraKeyUp", 103);
 
 	iFreeCameraKeyDown = user.ReadInteger("Settings", "iFreeCameraKeyDown", 0xFF);
 	if (iFreeCameraKeyDown == 0xFF)
-		iFreeCameraKeyDown = ini.ReadInteger("Settings", "iFreeCameraKeyDown", 0);
+		iFreeCameraKeyDown = ini.ReadInteger("Settings", "iFreeCameraKeyDown", 97);
 
 	iHeroJumpKey = user.ReadInteger("Settings", "iHeroJumpKey", 0xFF);
 	if (iHeroJumpKey == 0xFF)
@@ -55,20 +64,18 @@ eSettingsManager::eSettingsManager()
 	mouse.invert_y = user.ReadBoolean("Mouse", "InvertY", true);
 	mouse.invert_x = user.ReadBoolean("Mouse", "InvertX", false);
 
-	// Russian by default when the translation is next to the plugin
-	std::string language = user.ReadString("Settings", "Language", "");
-	if (language == "en")
-		iLanguage = MENU_LANG_EN;
-	else if (language == "ru")
-		iLanguage = MENU_LANG_RU;
-	else
-		iLanguage = CIniReader("fablemenu_lang.ini").Exists() ? MENU_LANG_RU : MENU_LANG_EN;
+	// Russian by default when its folder is there, English if the chosen one is gone
+	language = user.ReadString("Settings", "Language", "");
+	if (language.empty())
+		language = LanguageExists("ru") ? "ru" : "en";
+	else if (!LanguageExists(language))
+		language = "en";
 }
 
 void eSettingsManager::SaveSettings()
 {
-	CIniReader ini("");
-	CIniReader user("fablemenu_user.ini");
+	CIniReader ini((char*)MOD_INI);
+	CIniReader user((char*)MOD_USER_INI);
 
 	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
 	user.WriteInteger("Settings", "iFreeCameraKeyForward", iFreeCameraKeyForward);
@@ -91,8 +98,32 @@ void eSettingsManager::SaveSettings()
 
 void eSettingsManager::SaveLanguage()
 {
-	CIniReader user("fablemenu_user.ini");
-	user.WriteString("Settings", "Language", (char*)(iLanguage == MENU_LANG_EN ? "en" : "ru"));
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteString("Settings", "Language", (char*)language.c_str());
+}
+
+std::vector<eLanguageInfo> FindLanguages()
+{
+	std::vector<eLanguageInfo> languages;
+	WIN32_FIND_DATAA data;
+	HANDLE find = FindFirstFileA((GetModDir() + "lang\\*").c_str(), &data);
+	if (find != INVALID_HANDLE_VALUE)
+	{
+		do
+		{
+			std::string code = data.cFileName;
+			if (!(data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || code == "." || code == ".." || code == "en")
+				continue;
+			CIniReader lang((char*)GetLangIniName(code).c_str());
+			if (lang.Exists())
+				languages.push_back({ code, lang.ReadString("Info", "name", code.c_str()) });
+		} while (FindNextFileA(find, &data));
+		FindClose(find);
+	}
+	std::sort(languages.begin(), languages.end(),
+		[](const eLanguageInfo& a, const eLanguageInfo& b) { return a.code < b.code; });
+	languages.insert(languages.begin(), { "en", "English" });
+	return languages;
 }
 
 void eSettingsManager::ResetKeys()

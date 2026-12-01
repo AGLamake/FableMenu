@@ -14,7 +14,7 @@ public:
  void WriteFloat(char* szSection, char* szKey, float fltValue);
  void WriteBoolean(char* szSection, char* szKey, bool bolValue);
  void WriteString(char* szSection, char* szKey, char* szValue);
- void ClearCache();
+ static void ClearCache();
  bool Exists();
 private:
   char m_szFileName[255];

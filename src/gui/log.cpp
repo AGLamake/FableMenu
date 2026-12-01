@@ -3,20 +3,23 @@
 #include <Windows.h>
 #include <time.h>
 
+EXTERN_C IMAGE_DOS_HEADER __ImageBase;
+
 wchar_t eLog::path[MAX_PATH];
 
 void eLog::Initialize()
 {
-	GetModuleFileNameW(NULL, path, MAX_PATH);
+	// next to the other mod files, not in the game folder
+	GetModuleFileNameW((HMODULE)&__ImageBase, path, MAX_PATH);
 
 	wchar_t* end = wcsrchr(path, L'\\');
 	if (end)
 		end[1] = 0x00;
-	wcscat(path, LOGNAME);
+	wcscat_s(path, LOGNAME);
 
-	FILE* cls = _wfopen(path, L"w");
-	fclose(cls);
-	FILE* log = _wfopen(path, L"a+");
+	FILE* log = _wfopen(path, L"w");
+	if (!log)
+		return;
 	time_t ttime = time(0);
 	fprintf(log, "Logging Started - %s", ctime(&ttime));
 	fclose(log);

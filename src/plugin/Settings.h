@@ -1,9 +1,11 @@
 #pragma once
 #include <Windows.h>
+#include <string>
+#include <vector>
 
-enum eLanguage {
-	MENU_LANG_EN,
-	MENU_LANG_RU
+struct eLanguageInfo {
+	std::string code;
+	std::string name;
 };
 
 struct eMouseSettings {
@@ -39,7 +41,8 @@ public:
 
 	eMouseSettings mouse;
 	float fMenuScale;
-	int iLanguage;
+	// folder name in FableMenu\lang, "en" is the built-in English
+	std::string language;
 
 	void SaveSettings();
 	void SaveLanguage();
@@ -48,3 +51,6 @@ public:
 };
 
 extern eSettingsManager* SettingsMgr;
+
+// English first, then every FableMenu\lang\<code> that has a lang.ini
+std::vector<eLanguageInfo> FindLanguages();
