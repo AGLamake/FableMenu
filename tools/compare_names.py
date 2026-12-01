@@ -115,7 +115,7 @@ def proposal_for(entry: dict, current: str) -> str:
         return character_name(entry["ru"], current)
     # keep a clarification that tells variants apart: "Кривая сабля (крестьянский топор 1)"
     m = re.match(r"^.*\S\s+(\([^()]*\))$", current)
-    suffix = m.group(1) if m else ""
+    suffix = m.group(1) if m and not entry["ru"].endswith(m.group(1)) else ""
     return f"{entry['ru']} {suffix}".strip()
 
 

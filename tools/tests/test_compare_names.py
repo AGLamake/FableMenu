@@ -32,6 +32,7 @@ LINKS = {
             "OBJECT_GHOST_SWORD": {"name": name("Ghost Sword", "Меч-Призрак")},
             "OBJECT_SCIMITAR": {"name": name("Scimitar", "Кривая сабля")},
             "OBJECT_AXE_VILLAGER_01": {"name": name("Scimitar", "Кривая сабля")},
+            "OBJECT_ROBE_UPPER": {"name": name("Will Upper Robe", "Мантия мага (верх)")},
             "OBJECT_NO_RU": {"name": name("Thing")},
             "OBJECT_ONLY_GAME": {"name": name("Apple", "Яблоко")},
         },
@@ -58,6 +59,7 @@ CSV_OBJ = [
     "5,OBJECT_BOOK_X,Колизей,,0",
     "6,OBJECT_NO_RU,Штука,,0",
     "7,OBJECT_UNKNOWN,Неизвестное,,0",
+    "8,OBJECT_ROBE_UPPER,Светлая мантия (верх),,0",
 ]
 CSV_CRT = [
     "10,CREATURE_BARMAN,Трактирщик (Бауэрстоун),,0,0",
@@ -118,6 +120,7 @@ def test_compare_kinds(tmp_path):
     assert rows["OBJECT_SCIMITAR"]["kind"] == SAME
     assert rows["OBJECT_AXE_VILLAGER_01"]["proposal"] == "Кривая сабля (крестьянский топор 1)"
     assert rows["OBJECT_AXE_VILLAGER_01"]["kind"] == SAME
+    assert rows["OBJECT_ROBE_UPPER"]["proposal"] == "Мантия мага (верх)"
     assert rows["OBJECT_MANA_AUG"]["kind"] == QUOTES
     assert rows["OBJECT_BOOK_X"]["kind"] == OTHER
     assert rows["OBJECT_NO_RU"]["kind"] == NOT_IN_GAME
