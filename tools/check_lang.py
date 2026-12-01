@@ -59,6 +59,15 @@ def compare_langs(base: dict, other: dict) -> list[str]:
     return sorted(errors)
 
 
+def check_bom_section(path: Path) -> list[str]:
+    # GetPrivateProfileString keeps the BOM as part of line 1, so a section
+    # header there is never found by the game
+    first_line = path.read_bytes().split(b"\n", 1)[0]
+    if first_line.startswith(b"\xef\xbb\xbf["):
+        return [f"{path}:1: section header right after BOM is not found by the game, put a comment line first"]
+    return []
+
+
 def main(argv: list[str]) -> int:
     lang_dir = Path(argv[1]) if len(argv) > 1 else Path("lang")
     files = sorted(lang_dir.glob("*.ini"))
@@ -69,6 +78,7 @@ def main(argv: list[str]) -> int:
     parsed = {}
     errors = []
     for path in files:
+        errors += check_bom_section(path)
         try:
             parsed[path] = parse_ini(path)
         except (ValueError, UnicodeDecodeError) as e:

@@ -1,6 +1,6 @@
 import pytest
 
-from check_lang import compare_langs, parse_ini
+from check_lang import check_bom_section, compare_langs, parse_ini
 
 
 def test_ini_bom_first_section(tmp_path):
@@ -50,3 +50,15 @@ def test_compare_placeholders_ok():
     base = {"Items": {"speed": "Speed %.2f (%d%%)"}}
     other = {"Items": {"speed": "Скорость %.2f (%d%%)"}}
     assert compare_langs(base, other) == []
+
+
+def test_bom_section_on_first_line(tmp_path):
+    path = tmp_path / "ru.ini"
+    path.write_bytes("\ufeff[Preload]\nnot_ready=x\n".encode("utf-8"))
+    assert len(check_bom_section(path)) == 1
+
+
+def test_bom_comment_first_ok(tmp_path):
+    path = tmp_path / "ru.ini"
+    path.write_bytes("\ufeff; comment\n[Preload]\nnot_ready=x\n".encode("utf-8"))
+    assert check_bom_section(path) == []
