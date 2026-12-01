@@ -140,6 +140,8 @@ std::map<std::string, Translation> creature_animations_dir;
 std::map<std::string, Translation> factions_dir;
 std::map<std::string, Translation> building_dir;
 std::map<std::string, Translation> holysites_dir;
+std::map<std::string, Translation> quests_dir;
+std::map<std::string, Translation> weapons_dir;
 
 std::map<std::string, Translation> creature_modes_dir;
 std::map<std::string, Translation> player_modes_dir;
@@ -268,7 +270,9 @@ void LoadAllDictionaries() {
       {"building.csv", building_dir},
       {"holysites.csv", holysites_dir},
       {"obj.csv", object_dir},
-      {"crt.csv", crt_dir}};
+      {"crt.csv", crt_dir},
+      {"quests.csv", quests_dir},
+      {"weapons.csv", weapons_dir}};
 
   for (auto &dict : dictionaries) {
     LoadDictionary(dict);
@@ -2814,8 +2818,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle, CThing *creature,
                 : GetLang().ReadString("CrtData", "cd_is_no", "No").c_str());
 
         std::string currentDisplay = szCreatureWeapons[selectedWeaponID];
-        auto result =
-            findValue(object_dir, szCreatureWeapons[selectedWeaponID]);
+        auto result = getById(weapons_dir, selectedWeaponID);
         if (!isPairEmpty(result)) {
           currentDisplay = result.second.translate;
         }
@@ -2823,7 +2826,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle, CThing *creature,
         if (ImGui::BeginCombo("##WeaponType", currentDisplay.c_str())) {
           for (int i = 0; i < IM_ARRAYSIZE(szCreatureWeapons); i++) {
             std::string displayText = szCreatureWeapons[i];
-            auto result2 = findValue(object_dir, szCreatureWeapons[i]);
+            auto result2 = getById(weapons_dir, i);
             if (!isPairEmpty(result2)) {
               displayText = result2.second.translate;
             }
@@ -3377,11 +3380,25 @@ void FableMenu::DrawQuestTab() {
     ImGui::PushItemWidth(-FLT_MIN);
 
     if (!writeName) {
-      if (ImGui::BeginCombo("#qststatus", scriptName)) {
+      std::string currentQuest = scriptName;
+      auto current = findValue(quests_dir, currentQuest);
+      if (!isPairEmpty(current)) {
+        currentQuest = current.second.translate;
+      }
+
+      if (ImGui::BeginCombo("#qststatus", currentQuest.c_str())) {
         for (int n = 0; n < IM_ARRAYSIZE(szBuiltInQuests); n++) {
-          bool is_selected = (scriptName == szBuiltInQuests[n]);
-          if (ImGui::Selectable(szBuiltInQuests[n], is_selected))
+          std::string displayText = szBuiltInQuests[n];
+          auto result = getById(quests_dir, n);
+          if (!isPairEmpty(result)) {
+            displayText = result.second.translate;
+          }
+
+          bool is_selected = (strcmp(scriptName, szBuiltInQuests[n]) == 0);
+          ImGui::PushID(n);
+          if (ImGui::Selectable(displayText.c_str(), is_selected))
             sprintf(scriptName, szBuiltInQuests[n]);
+          ImGui::PopID();
           if (is_selected)
             ImGui::SetItemDefaultFocus();
         }
@@ -3530,7 +3547,10 @@ void FableMenu::DrawQuestTab() {
 
           ImGui::LabelText("", localizedName);
         } else {
-          ImGui::LabelText("", szBuiltInQuests[i]);
+          auto result = getById(quests_dir, i);
+          ImGui::LabelText("", "%s", isPairEmpty(result)
+                                   ? szBuiltInQuests[i]
+                                   : result.second.translate.c_str());
         }
         ImGui::SameLine();
         ImGui::PushID(i);

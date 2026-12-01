@@ -1,4 +1,4 @@
-from check_data import check_csv
+from check_data import check_code_lists, check_csv
 
 ROWS = (
     "125,NULLDEF_OBJECT,СБОЙ,СБОЙ (вылетает игра),1\n"
@@ -44,3 +44,36 @@ def test_csv_not_utf8(tmp_path):
     errors = check_csv(path)
     assert len(errors) == 1
     assert "UTF-8" in errors[0]
+
+
+def write_code_list(tmp_path, rows):
+    data = tmp_path / "data"
+    src = tmp_path / "src"
+    data.mkdir()
+    src.mkdir()
+    (src / "Database.cpp").write_text(
+        'const char* szCreatureWeapons[] = {\n    "OBJECT_STICK",\n    "OBJECT_SWORD",\n};\n',
+        encoding="utf-8")
+    (data / "weapons.csv").write_text(rows, encoding="utf-8")
+    return data, src
+
+
+def test_code_list_ok(tmp_path):
+    data, src = write_code_list(tmp_path, "0,OBJECT_STICK,Палка\n1,OBJECT_SWORD,Меч\n")
+    assert check_code_lists(data, src) == []
+
+
+def test_code_list_wrong_name_and_range(tmp_path):
+    data, src = write_code_list(tmp_path, "1,OBJECT_STICK,Палка\n5,OBJECT_AXE,Топор\n")
+    errors = check_code_lists(data, src)
+    assert len(errors) == 2
+    assert "weapons.csv:1:" in errors[0] and "OBJECT_SWORD" in errors[0]
+    assert "weapons.csv:2:" in errors[1] and "outside" in errors[1]
+
+
+def test_code_list_missing_array(tmp_path):
+    data, src = write_code_list(tmp_path, "0,OBJECT_STICK,Палка\n")
+    (data / "quests.csv").write_text("0,Q_Test,Задание\n", encoding="utf-8")
+    errors = check_code_lists(data, src)
+    assert len(errors) == 1
+    assert "szBuiltInQuests" in errors[0]
