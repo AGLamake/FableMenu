@@ -32,7 +32,7 @@ jobs:
         run: |
           python tools/check_data.py data
           $data = $LASTEXITCODE
-          python tools/check_lang.py lang
+          python tools/check_lang.py lang --src src
           if ($data -ne 0 -or $LASTEXITCODE -ne 0) { exit 1 }
 
       - uses: actions/upload-artifact@v4

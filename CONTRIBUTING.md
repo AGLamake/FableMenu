@@ -27,13 +27,15 @@ Release archives are built by CI on a `v*` tag (`tools/package.py`).
 python -m pip install -r tools/requirements-dev.txt
 python -m pytest tools/tests -q
 python tools/check_data.py data
-python tools/check_lang.py lang
+python tools/check_lang.py lang --src src
 ```
 
 - `check_data.py` — CSV lists: UTF-8, the same number of columns in every row, unique integer ids,
   non-empty internal names.
 - `check_lang.py` — interface strings: no duplicate keys; with several languages, missing or extra keys and
-  mismatched `%d`/`%s` placeholders.
+  mismatched `%d`/`%s` placeholders. With `--src src` every file is also checked against the code: each key
+  read by `GetLang().ReadString` must be in the file, keys the code never reads are reported, and placeholders
+  must match the English default.
 
 The same checks run in GitHub Actions on every push and pull request to `dev` and `master`.
 
