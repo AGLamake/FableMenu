@@ -1,6 +1,7 @@
 #include "Settings.h"
 #include "../utils/IniReader.h"
 #include "../utils/ModPaths.h"
+#include "../gui/log.h"
 #include <algorithm>
 
 eSettingsManager* SettingsMgr = new eSettingsManager;
@@ -24,6 +25,7 @@ eSettingsManager::eSettingsManager()
 	bUseBuiltInWindowedMode = ini.ReadBoolean("Settings", "bUseBuiltInWindowedMode", false);
 	iDefaultX = ini.ReadInteger("Settings", "iDefaultXRes", 1024);
 	iDefaultY = ini.ReadInteger("Settings", "iDefaultYRes", 768);
+	bDetailedLog = ini.ReadBoolean("Settings", "bDetailedLog", false);
 
 	iFreeCameraKeyForward = user.ReadInteger("Settings", "iFreeCameraKeyForward", 0xFF);
 	if (iFreeCameraKeyForward == 0xFF)
@@ -69,7 +71,11 @@ eSettingsManager::eSettingsManager()
 	if (language.empty())
 		language = LanguageExists("ru") ? "ru" : "en";
 	else if (!LanguageExists(language))
+	{
+		LogWarning("Language folder %s has no lang.ini, using English", language.c_str());
 		language = "en";
+	}
+	LogDebug("Menu key 0x%X, menu scale %.2f", iMenuOpenKey, fMenuScale);
 }
 
 void eSettingsManager::SaveSettings()
@@ -89,6 +95,7 @@ void eSettingsManager::SaveSettings()
 	user.WriteBoolean("Mouse", "InvertY", mouse.invert_y);
 	user.WriteBoolean("Mouse", "InvertX", mouse.invert_x);
 	SaveLanguage();
+	LogInfo("Settings saved");
 
 	ini.WriteBoolean("Settings", "bSlowMotionEveywhere", bSlowMotionEffectsEverything);
 	ini.WriteBoolean("Settings", "bUseBuiltInWindowedMode", bUseBuiltInWindowedMode);

@@ -16,7 +16,7 @@ DX9Hook::~DX9Hook()
 
 bool DX9Hook::Initialize()
 {
-	eLog::Message(__FUNCTION__, "INFO: Init");
+	LogInfo("Init");
 	HWND hWnd = GetDesktopWindow();
 
 	IDirect3D9* d3d9 = nullptr;
@@ -32,14 +32,14 @@ bool DX9Hook::Initialize()
 
 	if (!hDX9 && !isDX9Loaded)
 	{
-		eLog::Message(__FUNCTION__, "ERROR: Failed to obtain d3d9.dll! Error code: %d", GetLastError());
+		LogError("Failed to obtain d3d9.dll! Error code: %d", GetLastError());
 		return false;
 	}
 
 	auto pDirect3DCreate9 = GetProcAddress(hDX9, "Direct3DCreate9");
 	if (pDirect3DCreate9 == NULL)
 	{
-		eLog::Message(__FUNCTION__, "ERROR: Failed to obtain Direct3DCreate9! Error code: %d", GetLastError());
+		LogError("Failed to obtain Direct3DCreate9! Error code: %d", GetLastError());
 		return false;
 	}
 
@@ -48,7 +48,7 @@ bool DX9Hook::Initialize()
 
 	if (!d3d9)
 	{
-		eLog::Message(__FUNCTION__, "ERROR: Failed to create D3D9.");
+		LogError("Failed to create D3D9.");
 		return false;
 	}
 
@@ -60,7 +60,7 @@ bool DX9Hook::Initialize()
 
 	if (FAILED(hResult))
 	{
-		eLog::Message(__FUNCTION__, "ERROR: Failed to get default display mode. Error code: 0x%X", hResult);
+		LogError("Failed to get default display mode. Error code: 0x%X", hResult);
 		return false;
 	}
 
@@ -85,7 +85,7 @@ bool DX9Hook::Initialize()
 
 	if (FAILED(hResult))
 	{
-		eLog::Message(__FUNCTION__, "ERROR: Failed to create D3D9 device. Error code: 0x%X", hResult);
+		LogError("Failed to create D3D9 device. Error code: 0x%X", hResult);
 		return false;
 	}
 
@@ -93,16 +93,16 @@ bool DX9Hook::Initialize()
 
 	if (vTable == nullptr)
 	{
-		eLog::Message(__FUNCTION__, "ERROR: Could not obtain D3D9 vTable!");
+		LogError("Could not obtain D3D9 vTable!");
 		return false;
 	}
 
 	endScenePtr = vTable[42];
 	resetPtr = vTable[16];
 
-	eLog::Message(__FUNCTION__, "INFO: D3D9 vTable: 0x%p", vTable);
-	eLog::Message(__FUNCTION__, "INFO: D3D9 EndScene: 0x%p", endScenePtr);
-	eLog::Message(__FUNCTION__, "INFO: D3D9 Reset: 0x%p", resetPtr);
+	LogDebug("D3D9 vTable: 0x%p", vTable);
+	LogDebug("D3D9 EndScene: 0x%p", endScenePtr);
+	LogDebug("D3D9 Reset: 0x%p", resetPtr);
 
 	assert(resetPtr);
 	assert(endScenePtr);
@@ -115,24 +115,24 @@ bool DX9Hook::Initialize()
 	device = nullptr;
 	d3d9 = nullptr;
 
-	eLog::Message(__FUNCTION__, "INFO: Finished");
+	LogInfo("Finished");
 	return true;
 }
 
 bool DX9Hook::Enable()
 {
-	eLog::Message(__FUNCTION__, "INFO: Init");
+	LogInfo("Init");
 
 	MH_STATUS s = MH_CreateHook((void*)endScenePtr, EndScene, (void**)&endSceneOriginalPtr);
 
 	if (s == MH_OK)
 	{
-		eLog::Message(__FUNCTION__, "INFO: EndScene hooked!");
+		LogInfo("EndScene hooked!");
 		MH_EnableHook((void*)endScenePtr);
 	}
 	else
 	{
-		eLog::Message(__FUNCTION__, "ERROR: Failed to hook EndScene! Error code: (MH)%d", s);
+		LogError("Failed to hook EndScene! Error code: (MH)%d", s);
 		return false;
 	}
 
@@ -140,16 +140,16 @@ bool DX9Hook::Enable()
 
 	if (s == MH_OK)
 	{
-		eLog::Message(__FUNCTION__, "INFO: Reset hooked!");
+		LogInfo("Reset hooked!");
 		MH_EnableHook((void*)resetPtr);
 	}
 	else
 	{
-		eLog::Message(__FUNCTION__, "ERROR: Failed to hook Reset! Error code: (MH)%d", s);
+		LogError("Failed to hook Reset! Error code: (MH)%d", s);
 		return false;
 	}
 
-	eLog::Message(__FUNCTION__, "INFO: Finished");
+	LogInfo("Finished");
 	return true;
 }
 
@@ -215,17 +215,17 @@ DWORD __stdcall DX9Hook_Thread()
 {
 	if (!DX9Hook::Get()->Initialize())
 	{
-		eLog::Message(__FUNCTION__, "ERROR: Failed to initialize DX9Hook\n");
+		LogError("Failed to initialize DX9Hook\n");
 		return FALSE;
 	}
 
 	if (!DX9Hook::Get()->Enable())
 	{
-		eLog::Message(__FUNCTION__, "ERROR: Failed to enable DX9Hook\n");
+		LogError("Failed to enable DX9Hook\n");
 		return FALSE;
 	}
 
-	eLog::Message(__FUNCTION__, "INFO: DX9Hook initialized OK");
+	LogInfo("DX9Hook initialized OK");
 
 	return TRUE;
 }

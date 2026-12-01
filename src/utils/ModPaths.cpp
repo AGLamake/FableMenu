@@ -1,4 +1,5 @@
 #include "ModPaths.h"
+#include "../gui/log.h"
 #include <Windows.h>
 
 EXTERN_C IMAGE_DOS_HEADER __ImageBase;
@@ -25,6 +26,13 @@ void PrepareModFolder() {
 	CreateDirectoryA(GetModDir().c_str(), NULL);
 
 	// older versions kept these next to the plugin
-	CopyFileA((plugin + "FableMenu.ini").c_str(), (plugin + MOD_INI).c_str(), TRUE);
-	CopyFileA((plugin + "fablemenu_user.ini").c_str(), (plugin + MOD_USER_INI).c_str(), TRUE);
+	const char* moved[][2] = {
+		{ "FableMenu.ini", MOD_INI },
+		{ "fablemenu_user.ini", MOD_USER_INI },
+	};
+	for (auto& file : moved)
+	{
+		if (CopyFileA((plugin + file[0]).c_str(), (plugin + file[1]).c_str(), TRUE))
+			LogInfo("Copied %s from an older version to %s", file[0], file[1]);
+	}
 }

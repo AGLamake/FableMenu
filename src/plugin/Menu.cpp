@@ -51,6 +51,10 @@ public:
       return;
     m_file.reset(new CIniReader((char *)GetLangIniName(code).c_str()));
     m_name = m_file->ReadString("Info", "name", code.c_str());
+    if (!m_file->Exists())
+      LogWarning("%s not found, strings stay in English",
+                 GetLangIniName(code).c_str());
+    LogInfo("Interface language %s (%s)", code.c_str(), m_name.c_str());
   }
 
   std::string ReadString(const char *section, const char *key,
@@ -274,8 +278,11 @@ LoadNames(const std::string &filename) {
   CCsvReader reader(
       (GetModDir() + "lang\\" + GetLang().Code() + "\\" + filename).c_str(),
       true);
-  if (!reader.OpenCsv())
+  if (!reader.OpenCsv()) {
+    LogDebug("No %s for %s, internal names are shown", filename.c_str(),
+             GetLang().Code().c_str());
     return names;
+  }
 
   std::vector<std::string> columns;
   while (!(columns = reader.ReadLine()).empty()) {
@@ -290,6 +297,8 @@ LoadNames(const std::string &filename) {
 bool LoadDictionary(DictionaryInfo &dictInfo) {
   CCsvReader reader((GetModDir() + "data\\" + dictInfo.filename).c_str(), true);
   if (!reader.OpenCsv()) {
+    LogError("Failed to open %sdata\\%s", GetModDir().c_str(),
+             dictInfo.filename.c_str());
     Notifications->SetNotificationTime(5000);
     Notifications->PushNotification("Failed to open %s",
                                     dictInfo.filename.c_str());
@@ -297,6 +306,7 @@ bool LoadDictionary(DictionaryInfo &dictInfo) {
   }
 
   auto names = LoadNames(dictInfo.filename);
+  int translated = 0;
   std::vector<std::string> columns;
   while (!(columns = reader.ReadLine()).empty()) {
     if (columns.size() < 2)
@@ -310,6 +320,7 @@ bool LoadDictionary(DictionaryInfo &dictInfo) {
     if (name != names.end()) {
       trans.translate = name->second.first;
       trans.note = name->second.second;
+      translated++;
     }
     trans.crash = columns.size() > 2 ? columns[2] : "";
     trans.limited = columns.size() > 3 ? columns[3] : "0";
@@ -318,6 +329,8 @@ bool LoadDictionary(DictionaryInfo &dictInfo) {
     RegisterReverseLookup(columns[0], trans, dictInfo.filename);
   }
 
+  LogDebug("%s: %d entries, %d translated", dictInfo.filename.c_str(),
+           (int)dictInfo.dictionary.size(), translated);
   return true;
 }
 
@@ -1473,6 +1486,9 @@ void FableMenu::DrawCreaturesTab()
                   .ReadString("Creatures", "creature_spawn", "Spawn Creature")
                   .c_str(),
               {-FLT_MIN, 0})) {
+        LogDebug("Spawning creature %d x%d", creatureId, creatureCount);
+        if (getById(crt_dir, creatureId).second.crash == "1")
+          LogWarning("Creature %d is marked as crashing the game", creatureId);
         for (int i = 1; i <= creatureCount; i++) {
           CThing *creature = CreateCreature(creatureId, &creaturePosition, 0);
           if (creature && advanced) {
@@ -1855,8 +1871,10 @@ void FableMenu::DrawObjectsTab() {
     else if (ImGui::Button(
                  GetLang()
                      .ReadString("Objects", "obj_create", "Create Object")
-                     .c_str()))
+                     .c_str())) {
+      LogDebug("Creating object %d", objectId);
       CreateThing(objectId, &position, 0, 0, 0, "newObj");
+    }
   }
   if (ImGui::CollapsingHeader(
           GetLang()

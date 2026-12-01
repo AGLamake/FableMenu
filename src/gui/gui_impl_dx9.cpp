@@ -29,7 +29,7 @@ bool GUIImplementationDX9::ImGui_Init(LPDIRECT3DDEVICE9 pDevice)
 {
 	if (!ImGui::CreateContext())
 	{
-		eLog::Message(__FUNCTION__, "Failed to create ImGui context!");
+		LogError("Failed to create ImGui context!");
 		return false;
 	}
 
@@ -39,13 +39,13 @@ bool GUIImplementationDX9::ImGui_Init(LPDIRECT3DDEVICE9 pDevice)
 
 	if (!ImGui_ImplWin32_Init(ms_hWindow))
 	{
-		eLog::Message(__FUNCTION__, "Failed to init Win32 Backend!");
+		LogError("Failed to init Win32 Backend!");
 		return false;
 	}
 	
 	if (!ImGui_ImplDX9_Init(pDevice))
 	{
-		eLog::Message(__FUNCTION__, "Failed to init DX9 Backend!");
+		LogError("Failed to init DX9 Backend!");
 		return false;
 	}
 	
@@ -53,12 +53,12 @@ bool GUIImplementationDX9::ImGui_Init(LPDIRECT3DDEVICE9 pDevice)
 	
 	if (!ms_pWndProc)
 	{
-		eLog::Message(__FUNCTION__, "Failed to set Window Procedure! Error code: %d", GetLastError());
+		LogError("Failed to set Window Procedure! Error code: %d", GetLastError());
 		return false;
 	}
 	
 	ImGui_SetStyle();
-	eLog::Message(__FUNCTION__, "INFO: Init OK");
+	LogInfo("Init OK");
 	return true;
 }
 

@@ -13,6 +13,7 @@
 
 #include "plugin/Menu.h"
 #include "plugin/Settings.h"
+#include "utils/ModPaths.h"
 
 #include <iostream>
 
@@ -69,7 +70,9 @@ extern "C"
 {
 	__declspec(dllexport) void InitializeASI()
 	{
-		eLog::Initialize();
+		eLog::Initialize(SettingsMgr->bDetailedLog);
+		LogInfo("FableMenu %s, files in %s", FABLEMENU_VERSION, GetModDir().c_str());
+		LogInfo("Language: %s", SettingsMgr->language.c_str());
 		Init();
 	}
 }

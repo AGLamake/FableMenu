@@ -25,6 +25,8 @@ public:
 	int  iDefaultY;
 	bool bSlowMotionEffectsEverything = false;
 	bool bUseBuiltInWindowedMode = false;
+	// writes debug messages to FableMenu.log too
+	bool bDetailedLog = false;
 	
 
 	// free camera keys
