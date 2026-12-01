@@ -33,8 +33,8 @@
 32,BRAIN_DIVORCED_WIFE,Разведённая жена
 33,BRAIN_BODY_GUARD,Телохранитель
 34,BRAIN_STAND_AROUND_LIKE_A_MORON,Стоит на месте как идиот
-35,BRAIN_BOWERSTONE_VILLAGER_TEST_BUYER,Покупатель (тестовый, Боурстоун)
-36,BRAIN_BOWERSTONE_VILLAGER_TEST_WORKER,Рабочий (тестовый, Боурстоун)
+35,BRAIN_BOWERSTONE_VILLAGER_TEST_BUYER,"Покупатель (тестовый, Боурстоун)"
+36,BRAIN_BOWERSTONE_VILLAGER_TEST_WORKER,"Рабочий (тестовый, Боурстоун)"
 37,BRAIN_FOLLOW_PLAYER,Следует за игроком
 38,BRAIN_PLAYER_UNDEAD_SERVANT,Слуга-нежить игрока
 39,BRAIN_BANDIT_STEALTH_GUARD,Скрытный стражник-бандит

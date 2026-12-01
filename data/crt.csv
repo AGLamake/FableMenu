@@ -308,7 +308,7 @@
 1587,CREATURE_BODY_GUARD,Телохранитель (сильный злой),NPC,0,0
 1588,CREATURE_BODY_GUARD_WEAK,Телохранитель (слабый злой),NPC,0,0
 1589,CREATURE_BODY_GUARD_GOOD,Телохранитель (сильный добрый),NPC,0,0
-1590,CREATURE_BODY_GUARD_GOOD_WEAK,Телохранитель (слабый, добрый),NPC,0,0
+1590,CREATURE_BODY_GUARD_GOOD_WEAK,"Телохранитель (слабый, добрый)",NPC,0,0
 1591,GHOSTLY_SWORD,Меч-Призрак,NPC,0,0
 1592,CREATURE_GRAVEYARD_CARETAKER,Могильщик,NPC,0,0
 1593,CREATURE_FISHERMAN,Рыбак,NPC,0,0

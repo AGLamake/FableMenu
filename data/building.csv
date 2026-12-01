@@ -4,7 +4,7 @@
 252,BUILDING_VILLAGE_TAVERN_TEMPLATE,Шаблон деревенской таверны
 253,BUILDING_VILLAGE_SHOP_TEMPLATE,Шаблон деревенской лавки
 254,BUILDING_VILLAGE_MARKETSTALL_TEMPLATE,Шаблон деревенской рыночной палатки
-535,BUILDING_ARENA_EXTERIOR_SHOP_TITLE_VENDOR,Вывеска торговца (Арена, внешний периметр)
+535,BUILDING_ARENA_EXTERIOR_SHOP_TITLE_VENDOR,"Вывеска торговца (Арена, внешний периметр)"
 536,BUILDING_HERO_ARENA,Арена героев
 537,BUILDING_ARENA_HERO_PODIUM_01,Подиум героя 01
 538,BUILDING_ARENA_COMBAT_ENTRANCE_01,Вход на арену 01
@@ -70,16 +70,16 @@
 622,BUILDING_BS_SLUM_06_UNINHABITED,Нежилой дом в трущобах (Бауэрстоун) 06
 623,BUILDING_BS_SLUM_BLACKSMITH_01,Кузница в трущобах (Бауэрстоун) 01
 624,BUILDING_BS_SLUM_HOUSE_BUYABLE,Покупной дом в трущобах (Бауэрстоун)
-625,BUILDING_MARKETSTALL_BLUE_OPEN_01,Рыночная палатка (синяя, открытая) 01
-626,BUILDING_MARKETSTALL_BLUE_CLOSED_01,Рыночная палатка (синяя, закрытая) 01
-627,BUILDING_MARKETSTALL_GREEN_OPEN_01,Рыночная палатка (зеленая, открытая) 01
-628,BUILDING_MARKETSTALL_GREEN_CLOSED_01,Рыночная палатка (зеленая, закрытая) 01
-629,BUILDING_MARKETSTALL_PURPLE_OPEN_01,Рыночная палатка (фиолетовая, открытая) 01
-630,BUILDING_MARKETSTALL_PURPLE_CLOSED_01,Рыночная палатка (фиолетовая, закрытая) 01
-631,BUILDING_MARKETSTALL_RED_OPEN_01,Рыночная палатка (красная, открытая) 01
-632,BUILDING_MARKETSTALL_RED_CLOSED_01,Рыночная палатка (красная, закрытая) 01
-633,BUILDING_MARKETSTALL_PURPLE_STOCKED,Рыночная палатка (фиолетовая, с товаром)
-634,BUILDING_MARKETSTALL_BLUE_STOCKED,Рыночная палатка (синяя, с товаром)
+625,BUILDING_MARKETSTALL_BLUE_OPEN_01,"Рыночная палатка (синяя, открытая) 01"
+626,BUILDING_MARKETSTALL_BLUE_CLOSED_01,"Рыночная палатка (синяя, закрытая) 01"
+627,BUILDING_MARKETSTALL_GREEN_OPEN_01,"Рыночная палатка (зеленая, открытая) 01"
+628,BUILDING_MARKETSTALL_GREEN_CLOSED_01,"Рыночная палатка (зеленая, закрытая) 01"
+629,BUILDING_MARKETSTALL_PURPLE_OPEN_01,"Рыночная палатка (фиолетовая, открытая) 01"
+630,BUILDING_MARKETSTALL_PURPLE_CLOSED_01,"Рыночная палатка (фиолетовая, закрытая) 01"
+631,BUILDING_MARKETSTALL_RED_OPEN_01,"Рыночная палатка (красная, открытая) 01"
+632,BUILDING_MARKETSTALL_RED_CLOSED_01,"Рыночная палатка (красная, закрытая) 01"
+633,BUILDING_MARKETSTALL_PURPLE_STOCKED,"Рыночная палатка (фиолетовая, с товаром)"
+634,BUILDING_MARKETSTALL_BLUE_STOCKED,"Рыночная палатка (синяя, с товаром)"
 635,BUILDING_ORCHARD_FARM_FARMHOUSE,Фермерский дом (Фруктовый сад)
 636,BUILDING_ORCHARD_FARM_WAREHOUSE_01,Склад (Фруктовый сад) 01
 637,BUILDING_GRANNIES_COTTAGE,Домик бабули
@@ -116,21 +116,21 @@
 669,BUILDING_HAUNTED_HOUSE_OUTBUILDING,Хозпостройка у дома с привидениями
 670,BUILDING_GRAVEYARD_HAUNTED_HOUSE,Дом с привидениями на кладбище
 671,BUILDING_GRAVEYARD_HAUNTED_HOUSE_CELLAR,Подвал дома с привидениями на кладбище
-672,BUILDING_GUILD_EXTERIOR_SHOP_TITLE_VENDOR,Вывеска торговца (Гильдия, снаружи)
+672,BUILDING_GUILD_EXTERIOR_SHOP_TITLE_VENDOR,"Вывеска торговца (Гильдия, снаружи)"
 673,BUILDING_GUILD_MAZE_QUARTERS_01,Кварталы лабиринта (Гильдия) 01
 674,BUILDING_GUILD_SERVANTS_QUARTERS_01,Кварталы прислуги (Гильдия) 01
 675,BUILDING_GUILD_APPRENTICE_QUARTERS_01,Кварталы учеников (Гильдия) 01
-676,BUILDING_APPRENTICE_QUARTERS_PART_02,Кварталы учеников, часть 02
-677,BUILDING_APPRENTICE_QUARTERS_PART_03,Кварталы учеников, часть 03
-678,BUILDING_APPRENTICE_QUARTERS_PART_04,Кварталы учеников, часть 04
+676,BUILDING_APPRENTICE_QUARTERS_PART_02,"Кварталы учеников, часть 02"
+677,BUILDING_APPRENTICE_QUARTERS_PART_03,"Кварталы учеников, часть 03"
+678,BUILDING_APPRENTICE_QUARTERS_PART_04,"Кварталы учеников, часть 04"
 679,BUILDING_GUILD_ENTRANCE_HALL_01,Зал приёмов Гильдии 01
-680,BUILDING_HC_ENTRANCEHALL_INT_PART_02,Зал приёмов (Гильдия), интерьер, часть 02
-681,BUILDING_HC_ENTRANCEHALL_INT_PART_03,Зал приёмов (Гильдия), интерьер, часть 03
-682,BUILDING_HC_ENTRANCEHALL_INT_PART_04,Зал приёмов (Гильдия), интерьер, часть 04
-683,BUILDING_HC_ENTRANCEHALL_INT_PART_05,Зал приёмов (Гильдия), интерьер, часть 05
-684,BUILDING_HC_ENTRANCEHALL_INT_PART_06,Зал приёмов (Гильдия), интерьер, часть 06
+680,BUILDING_HC_ENTRANCEHALL_INT_PART_02,"Зал приёмов (Гильдия), интерьер, часть 02"
+681,BUILDING_HC_ENTRANCEHALL_INT_PART_03,"Зал приёмов (Гильдия), интерьер, часть 03"
+682,BUILDING_HC_ENTRANCEHALL_INT_PART_04,"Зал приёмов (Гильдия), интерьер, часть 04"
+683,BUILDING_HC_ENTRANCEHALL_INT_PART_05,"Зал приёмов (Гильдия), интерьер, часть 05"
+684,BUILDING_HC_ENTRANCEHALL_INT_PART_06,"Зал приёмов (Гильдия), интерьер, часть 06"
 685,BUILDING_GUILD_DINING_HALL_01,Обеденный зал Гильдии 01
-686,BUILDING_DINING_HALL_PART_02,Обеденный зал, часть 02
+686,BUILDING_DINING_HALL_PART_02,"Обеденный зал, часть 02"
 687,BUILDING_GUILD_LIBRARY_01,Библиотека Гильдии 01
 688,BUILDING_GUILD_SHOP_01,Лавка Гильдии 01
 689,BUILDING_GUILD_EXTERIOR_01,Гильдия (экстерьер) 01
@@ -152,9 +152,9 @@
 705,BUILDING_FRESCO_DOME_05,Купол с фреской 05
 706,BUILDING_FRESCO_DOME_06,Купол с фреской 06
 707,BUILDING_GUILD_LO_POLY_01,Гильдия (низкополигональная) 01
-708,BUILDING_EXTERIOR_MAIN_PART_02,Основная часть (экстерьер), часть 02
-709,BUILDING_EXTERIOR_MAIN_PART_03,Основная часть (экстерьер), часть 03
-710,BUILDING_EXTERIOR_MAIN_PART_04,Основная часть (экстерьер), часть 04
+708,BUILDING_EXTERIOR_MAIN_PART_02,"Основная часть (экстерьер), часть 02"
+709,BUILDING_EXTERIOR_MAIN_PART_03,"Основная часть (экстерьер), часть 03"
+710,BUILDING_EXTERIOR_MAIN_PART_04,"Основная часть (экстерьер), часть 04"
 711,BUILDING_HKC_BOATHOUSE,Лодочный сарай (Крючий берег)
 712,BUILDING_HKC_CHURCH,Церковь (Крючий берег)
 713,BUILDING_HKC_HOUSE_01,Дом (Крючий берег) 01
@@ -218,7 +218,7 @@
 775,BUILDING_KRAKEN_CHAMBER_BLOCKED_02,Зал Кракена (заблокирован) 02
 776,BUILDING_KRAKEN_CHAMBER_EXIT,Выход из Зала Кракена
 777,BUILDING_PASSAGE_PRISON_HALL_01,Коридор (тюрьма) 01
-778,BUILDING_PASSAGE_PRISON_BEND_S_01,Изгиб коридора (тюрьма, S) 01
+778,BUILDING_PASSAGE_PRISON_BEND_S_01,"Изгиб коридора (тюрьма, S) 01"
 779,BUILDING_PASSAGE_PRISON_JUNCTION_01,Перекресток коридора (тюрьма) 01
 780,BUILDING_PASSAGE_PRISON_BEND_LEFT_01,Поворот коридора налево (тюрьма) 01
 781,BUILDING_PASSAGE_PRISON_BEND_U_LEFT_01,П-образный поворот налево (тюрьма) 01
@@ -255,7 +255,7 @@
 831,BUILDING_SNOWSPIRE_WAREHOUSE_02,Склад (Северные пустоши) 02
 832,BUILDING_SNOWSPIRE_TAVERN,Таверна (Северные пустоши)
 833,BUILDING_SNOWSPIRE_GATEHOUSE,Крепостные ворота (Северные пустоши)
-834,BUILDING_SNOWSPIRE_MARKET_STALL_OPEN_01,Рыночная палатка (открытая, Северные пустоши) 01
+834,BUILDING_SNOWSPIRE_MARKET_STALL_OPEN_01,"Рыночная палатка (открытая, Северные пустоши) 01"
 835,BUILDING_SNOWSPIRE_MARKET_STALL_TATTOOIST_01,Палатка татуировщика (Северные пустоши) 01
 836,BUILDING_WW_TRADER_STALL_WAGON_01,Фургон-лавка торговца (Западные пустоши) 01
 837,BUILDING_BARROWFIELDS_MARKETSTALL_01,Рыночная палатка (Курганные поля) 01
