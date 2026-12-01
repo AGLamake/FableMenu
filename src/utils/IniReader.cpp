@@ -68,9 +68,10 @@ std::string CIniReader::ReadString(const char* szSection, const char* szKey, con
 		return it->second;
 	}
 
-	char szResult[255];
-	memset(szResult, 0x00, 255);
-	GetPrivateProfileStringA(szSection, szKey, szDefaultValue, szResult, 255, m_szFileName);
+	// translated strings are UTF-8, 255 bytes is only ~120 Cyrillic letters
+	char szResult[2048];
+	memset(szResult, 0x00, sizeof(szResult));
+	GetPrivateProfileStringA(szSection, szKey, szDefaultValue, szResult, sizeof(szResult), m_szFileName);
 	std::string result(szResult);
 	sectionCache[szKey] = result;
 	return result;
