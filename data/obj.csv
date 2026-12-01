@@ -175,35 +175,35 @@
 1570,OBJECT_MINION_WARDOG,Статуя миньона,Ландшафт (не поднять),0
 2856,OBJECT_MARKER,Буква М (маркер),Ландшафт (не поднять),0
 2857,OBJECT_ABILITY_DUMMY_TEMPLATE,Шаблон для скиллов,СБОЙ (вылетает игра),1
-2858,OBJECT_ABILITY_FORCE_PUSH_DUMMY,Магический Удар,Воля (магия) [не заспаунить через FableMenu],0
-2859,OBJECT_ABILITY_TIME_SPELL_DUMMY,Застывшее время,Воля (магия) [не заспаунить через FableMenu],0
-2860,OBJECT_ABILITY_ENFLAME_SPELL_DUMMY,Воспламенение,Воля (магия) [не заспаунить через FableMenu],0
-2861,OBJECT_ABILITY_PHYSICAL_SHIELD_SPELL_DUMMY,Материальный Щит,Воля (магия) [не заспаунить через FableMenu],0
-2862,OBJECT_ABILITY_TURNCOAT_SPELL_DUMMY,Ренегат,Воля (магия) [не заспаунить через FableMenu],0
-2863,OBJECT_ABILITY_DRAIN_LIFE_SPELL_DUMMY,Высасывание жизней,Воля (магия) [не заспаунить через FableMenu],0
-2864,OBJECT_ABILITY_RAISE_DEAD_SPELL_DUMMY,Некромантия (Зов),Воля (магия) [не заспаунить через FableMenu],0
-2865,OBJECT_ABILITY_BERSERK_DUMMY,Берсерк,Воля (магия) [не заспаунить через FableMenu],0
-2866,OBJECT_ABILITY_DOUBLE_STRIKE_DUMMY,Секретный удар,Воля (магия) [не заспаунить через FableMenu],0
-2867,OBJECT_ABILITY_SUMMON_SPELL_DUMMY,Пылающие ладони (Зов),Воля (магия) [не заспаунить через FableMenu],0
-2868,OBJECT_ABILITY_LIGHTNING_SPELL_DUMMY,Молния,Воля (магия) [не заспаунить через FableMenu],0
-2869,OBJECT_ABILITY_BATTLE_CHARGE_DUMMY,Боевой натиск,Воля (магия) [не заспаунить через FableMenu],0
-2870,OBJECT_ABILITY_ASSASSIN_RUSH_DUMMY,Прыжок Убийцы,Воля (магия) [не заспаунить через FableMenu],0
-2871,OBJECT_ABILITY_HEAL_LIFE_SPELL_DUMMY,Излечение,Воля (магия) [не заспаунить через FableMenu],0
-2872,OBJECT_ABILITY_GHOST_SWORD_SPELL_DUMMY,Меч призрак,Воля (магия) [не заспаунить через FableMenu],0
-2873,OBJECT_ABILITY_FIREBALL_SPELL_DUMMY,Огненный Шар,Воля (магия) [не заспаунить через FableMenu],0
-2874,OBJECT_ABILITY_MULTI_ARROW_DUMMY,Град Стрел,Воля (магия) [не заспаунить через FableMenu],0
-2875,OBJECT_ABILITY_DIVINE_WRATH_SPELL_DUMMY,Огненный Шар (Ярость Небес),Воля (магия) [не заспаунить через FableMenu],0
-2876,OBJECT_ABILITY_UNHOLY_POWER_SPELL_DUMMY,Огненный Шар (Гнев Присподней),Воля (магия) [не заспаунить через FableMenu],0
-2877,OBJECT_SHARPENING_AUGMENTATION,Бритва,Модификаторы [не поднять при спауне через FableMenu],0
-2878,OBJECT_PIERCING_AUGMENTATION,Шило,Модификаторы [не поднять при спауне через FableMenu],0
-2879,OBJECT_SILVER_AUGMENTATION,Аргентум,Модификаторы [не поднять при спауне через FableMenu],0
-2880,OBJECT_FLAME_AUGMENTATION,Пламя,Модификаторы [не поднять при спауне через FableMenu],0
-2881,OBJECT_HOBBE_KILLER_AUGMENTATION,Пламя (на самом деле доп. урон на хоббов),Модификаторы [не поднять при спауне через FableMenu],0
-2882,OBJECT_LIGHTNING_AUGMENTATION,Молния,Модификаторы [не поднять при спауне через FableMenu],0
-2883,OBJECT_EXPERIENCE_AUGMENTATION,Опыт,Модификаторы [не поднять при спауне через FableMenu],0
-2884,OBJECT_HEALTH_AUGMENTATION,Жизнь,Модификаторы [не поднять при спауне через FableMenu],0
-2885,OBJECT_MANA_AUGMENTATION,Мана,Модификаторы [не поднять при спауне через FableMenu],0
-2886,OBJECT_BANDIT_SLAYER_AUGMENTATION,Мана (на самом деле доп. урон на разбойников),Модификаторы [не поднять при спауне через FableMenu],0
+2858,OBJECT_ABILITY_FORCE_PUSH_DUMMY,«Магический Удар»,Воля (магия) [не заспаунить через FableMenu],0
+2859,OBJECT_ABILITY_TIME_SPELL_DUMMY,«Застывшее Время»,Воля (магия) [не заспаунить через FableMenu],0
+2860,OBJECT_ABILITY_ENFLAME_SPELL_DUMMY,«Воспламенение»,Воля (магия) [не заспаунить через FableMenu],0
+2861,OBJECT_ABILITY_PHYSICAL_SHIELD_SPELL_DUMMY,«Материальный Щит»,Воля (магия) [не заспаунить через FableMenu],0
+2862,OBJECT_ABILITY_TURNCOAT_SPELL_DUMMY,«Ренегат»,Воля (магия) [не заспаунить через FableMenu],0
+2863,OBJECT_ABILITY_DRAIN_LIFE_SPELL_DUMMY,«Высасывание Жизни»,Воля (магия) [не заспаунить через FableMenu],0
+2864,OBJECT_ABILITY_RAISE_DEAD_SPELL_DUMMY,«Некромантия» (Зов),Воля (магия) [не заспаунить через FableMenu],0
+2865,OBJECT_ABILITY_BERSERK_DUMMY,«Берсерк»,Воля (магия) [не заспаунить через FableMenu],0
+2866,OBJECT_ABILITY_DOUBLE_STRIKE_DUMMY,«Секретный удар»,Воля (магия) [не заспаунить через FableMenu],0
+2867,OBJECT_ABILITY_SUMMON_SPELL_DUMMY,«Пылающие Ладони» (Зов),Воля (магия) [не заспаунить через FableMenu],0
+2868,OBJECT_ABILITY_LIGHTNING_SPELL_DUMMY,«Молния»,Воля (магия) [не заспаунить через FableMenu],0
+2869,OBJECT_ABILITY_BATTLE_CHARGE_DUMMY,«Боевой Натиск»,Воля (магия) [не заспаунить через FableMenu],0
+2870,OBJECT_ABILITY_ASSASSIN_RUSH_DUMMY,«Прыжок Убийцы»,Воля (магия) [не заспаунить через FableMenu],0
+2871,OBJECT_ABILITY_HEAL_LIFE_SPELL_DUMMY,«Излечение»,Воля (магия) [не заспаунить через FableMenu],0
+2872,OBJECT_ABILITY_GHOST_SWORD_SPELL_DUMMY,«Меч-Призрак»,Воля (магия) [не заспаунить через FableMenu],0
+2873,OBJECT_ABILITY_FIREBALL_SPELL_DUMMY,«Огненный Шар»,Воля (магия) [не заспаунить через FableMenu],0
+2874,OBJECT_ABILITY_MULTI_ARROW_DUMMY,«Град Стрел»,Воля (магия) [не заспаунить через FableMenu],0
+2875,OBJECT_ABILITY_DIVINE_WRATH_SPELL_DUMMY,«Огненный Шар» (Ярость Небес),Воля (магия) [не заспаунить через FableMenu],0
+2876,OBJECT_ABILITY_UNHOLY_POWER_SPELL_DUMMY,«Огненный Шар» (Гнев Присподней),Воля (магия) [не заспаунить через FableMenu],0
+2877,OBJECT_SHARPENING_AUGMENTATION,«Бритва»,Модификаторы [не поднять при спауне через FableMenu],0
+2878,OBJECT_PIERCING_AUGMENTATION,«Шило»,Модификаторы [не поднять при спауне через FableMenu],0
+2879,OBJECT_SILVER_AUGMENTATION,«Аргентум»,Модификаторы [не поднять при спауне через FableMenu],0
+2880,OBJECT_FLAME_AUGMENTATION,«Пламя»,Модификаторы [не поднять при спауне через FableMenu],0
+2881,OBJECT_HOBBE_KILLER_AUGMENTATION,«Пламя» (на самом деле доп. урон на хоббов),Модификаторы [не поднять при спауне через FableMenu],0
+2882,OBJECT_LIGHTNING_AUGMENTATION,«Молния»,Модификаторы [не поднять при спауне через FableMenu],0
+2883,OBJECT_EXPERIENCE_AUGMENTATION,«Опыт»,Модификаторы [не поднять при спауне через FableMenu],0
+2884,OBJECT_HEALTH_AUGMENTATION,«Жизнь»,Модификаторы [не поднять при спауне через FableMenu],0
+2885,OBJECT_MANA_AUGMENTATION,«Мана»,Модификаторы [не поднять при спауне через FableMenu],0
+2886,OBJECT_BANDIT_SLAYER_AUGMENTATION,«Мана» (на самом деле доп. урон на разбойников),Модификаторы [не поднять при спауне через FableMenu],0
 2909,OBJECT_BANDIT_RING_GATE_DOOR_01,Ворота на Орлиной тропе,Ландшафт (не поднять),0
 2910,OBJECT_BANDIT_RING_GATE_WALL_01,"Вход в локацию ""Запретный лагерь Два-Ножа""",Ландшафт (не поднять),0
 2911,OBJECT_BANDIT_GATE_01,"Ворота в локации ""Лагерь Два-Ножа""",Ландшафт (не поднять),0
@@ -645,31 +645,31 @@
 3350,OBJECT_CLOTHING_SHIRT,Ничего не появляется,"Ничего не появляется, сбоя нет",0
 3351,OBJECT_CLOTHING_GLOVES,Ничего не появляется,"Ничего не появляется, сбоя нет",0
 3352,OBJECT_CLOTHING_HAT,Ничего не появляется,"Ничего не появляется, сбоя нет",0
-3379,OBJECT_HERO_HAIR,Разбойничья бандана,Ландшафт (не поднять),0
-3380,OBJECT_HERO_HAIR_SHORT_01,Разбойничья бандана,Ландшафт (не поднять),0
-3381,OBJECT_HERO_HAIR_PONYTAIL_01,Разбойничья бандана,Ландшафт (не поднять),0
-3382,OBJECT_HERO_HAIR_YOUNG_01,Разбойничья бандана,Ландшафт (не поднять),0
-3383,OBJECT_HERO_HAIR_MOHAWK_01,Разбойничья бандана,Ландшафт (не поднять),0
-3384,OBJECT_HERO_HAIR_PLATS_01,Разбойничья бандана,Ландшафт (не поднять),0
-3385,OBJECT_HERO_HAIR_BASIN_01,Разбойничья бандана,Ландшафт (не поднять),0
-3386,OBJECT_HERO_HAIR_BUZZ_01,Разбойничья бандана,Ландшафт (не поднять),0
-3387,OBJECT_HERO_NO_HAIR_01,Разбойничья бандана,Ландшафт (не поднять),0
-3388,OBJECT_HERO_BEARD_01,Разбойничья бандана,Ландшафт (не поднять),0
-3389,OBJECT_HERO_BEARD_02,Разбойничья бандана,Ландшафт (не поднять),0
-3390,OBJECT_HERO_BEARD_03,Разбойничья бандана,Ландшафт (не поднять),0
-3391,OBJECT_HERO_BEARD_MUTTON_01,Разбойничья бандана,Ландшафт (не поднять),0
-3392,OBJECT_HERO_BEARD_LONG_01,Разбойничья бандана,Ландшафт (не поднять),0
-3393,OBJECT_HERO_BEARD_CHIN_01,Разбойничья бандана,Ландшафт (не поднять),0
-3394,OBJECT_HERO_BEARD_STRIP_01,Разбойничья бандана,Ландшафт (не поднять),0
-3395,OBJECT_HERO_BEARD_TRAMP_01,Разбойничья бандана,Ландшафт (не поднять),0
-3396,OBJECT_HERO_BEARD_WATSON_01,Разбойничья бандана,Ландшафт (не поднять),0
+3379,OBJECT_HERO_HAIR,«Нормальная стрижка»,Ландшафт (не поднять),0
+3380,OBJECT_HERO_HAIR_SHORT_01,«Короткая стрижка»,Ландшафт (не поднять),0
+3381,OBJECT_HERO_HAIR_PONYTAIL_01,«Хвост»,Ландшафт (не поднять),0
+3382,OBJECT_HERO_HAIR_YOUNG_01,«Молодежный стиль»,Ландшафт (не поднять),0
+3383,OBJECT_HERO_HAIR_MOHAWK_01,«Боевой ирокез»,Ландшафт (не поднять),0
+3384,OBJECT_HERO_HAIR_PLATS_01,«Косички»,Ландшафт (не поднять),0
+3385,OBJECT_HERO_HAIR_BASIN_01,«Под горшок»,Ландшафт (не поднять),0
+3386,OBJECT_HERO_HAIR_BUZZ_01,«Каприз»,Ландшафт (не поднять),0
+3387,OBJECT_HERO_NO_HAIR_01,«Лысый череп»,Ландшафт (не поднять),0
+3388,OBJECT_HERO_BEARD_01,«Нормальная борода»,Ландшафт (не поднять),0
+3389,OBJECT_HERO_BEARD_02,«Стандартная борода»,Ландшафт (не поднять),0
+3390,OBJECT_HERO_BEARD_03,«Обычная борода»,Ландшафт (не поднять),0
+3391,OBJECT_HERO_BEARD_MUTTON_01,«Бакенбарды»,Ландшафт (не поднять),0
+3392,OBJECT_HERO_BEARD_LONG_01,«Длинная борода»,Ландшафт (не поднять),0
+3393,OBJECT_HERO_BEARD_CHIN_01,«Небольшая бородка»,Ландшафт (не поднять),0
+3394,OBJECT_HERO_BEARD_STRIP_01,«Борода полоской»,Ландшафт (не поднять),0
+3395,OBJECT_HERO_BEARD_TRAMP_01,«Бродяжья борода»,Ландшафт (не поднять),0
+3396,OBJECT_HERO_BEARD_WATSON_01,«Большая борода»,Ландшафт (не поднять),0
 3397,OBJECT_HERO_NO_BEARD_OR_TASH,Разбойничья бандана,Ландшафт (не поднять),0
-3398,OBJECT_HERO_TASHTRADER_01,Разбойничья бандана,Ландшафт (не поднять),0
-3399,OBJECT_HERO_TASHKHG_01,Разбойничья бандана,Ландшафт (не поднять),0
-3400,OBJECT_HERO_TASHSHERIFF_01,Разбойничья бандана,Ландшафт (не поднять),0
-3401,OBJECT_HERO_TASHCHINESE_01,Разбойничья бандана,Ландшафт (не поднять),0
-3402,OBJECT_HERO_TASHSMALL_01,Разбойничья бандана,Ландшафт (не поднять),0
-3403,OBJECT_HERO_TASHSMITH_01,Разбойничья бандана,Ландшафт (не поднять),0
+3398,OBJECT_HERO_TASHTRADER_01,«Купеческие усы»,Ландшафт (не поднять),0
+3399,OBJECT_HERO_TASHKHG_01,«Могучие усы»,Ландшафт (не поднять),0
+3400,OBJECT_HERO_TASHSHERIFF_01,«Шерифские усы»,Ландшафт (не поднять),0
+3401,OBJECT_HERO_TASHCHINESE_01,«Заморские усы»,Ландшафт (не поднять),0
+3402,OBJECT_HERO_TASHSMALL_01,«Небольшие усы»,Ландшафт (не поднять),0
+3403,OBJECT_HERO_TASHSMITH_01,«Усы Гегемона»,Ландшафт (не поднять),0
 3404,OBJECT_HERO_BOOTS,Крестьянские башмаки,Одежда,0
 3405,OBJECT_HERO_BOOTS_GOOD,Светлые крестьянские башмаки,Одежда,0
 3406,OBJECT_HERO_BOOTS_EVIL,Темные крестьянские башмаки,Одежда,0
@@ -703,8 +703,8 @@
 3434,OBJECT_HERO_TROUSERS_ARMOUR_EVIL,Темные латные поножи,Одежда,0
 3435,OBJECT_HERO_TROUSERS_ARMOUR_GOOD,Светлые латные поножи,Одежда,0
 3436,OBJECT_HERO_TROUSERS_WILLROBE,Мантия мага (низ),Одежда,0
-3437,OBJECT_HERO_TROUSERS_WILLROBE_GOOD,Светлая мантия мага (низ),Одежда,0
-3438,OBJECT_HERO_TROUSERS_WILLROBE_EVIL,Темная мантия мага (низ),Одежда,0
+3437,OBJECT_HERO_TROUSERS_WILLROBE_GOOD,Мантия светлого мага (низ),Одежда,0
+3438,OBJECT_HERO_TROUSERS_WILLROBE_EVIL,Мантия темного мага (низ),Одежда,0
 3439,OBJECT_HERO_TROUSERS_LEATHERARMOUR,Кожаные штаны,Одежда,0
 3440,OBJECT_HERO_TROUSERS_LEATHERARMOUR_GOOD,Светлые кожаные штаны,Одежда,0
 3441,OBJECT_HERO_TROUSERS_LEATHERARMOUR_EVIL,Темные кожаные штаны,Одежда,0
@@ -721,15 +721,15 @@
 3452,OBJECT_HERO_SHIRT_GOOD,Светлая крестьянская рубаха,Одежда,0
 3453,OBJECT_HERO_SHIRT_EVIL,Темная крестьянская рубаха,Одежда,0
 3454,OBJECT_HERO_SHIRT_STEALTH,Рубаха ассасина,Одежда,0
-3455,OBJECT_HERO_SHIRT_STEALTH_RED,Рубаха Огненного ассасина,Одежда,0
-3456,OBJECT_HERO_SHIRT_PLATINUM,Боевая кириса Архона,Одежда,0
+3455,OBJECT_HERO_SHIRT_STEALTH_RED,Куртка Огненного ассасина,Одежда,0
+3456,OBJECT_HERO_SHIRT_PLATINUM,Боевая кираса Архона,Одежда,0
 3457,OBJECT_HERO_SHIRT_ARMOUR,Латный доспех,Одежда,0
 3458,OBJECT_HERO_SHIRT_BANDITCAMP,Разбойничья куртка,Одежда,0
-3459,OBJECT_HERO_SHIRT_ARMOUR_EVIL,Темный латных доспех,Одежда,0
+3459,OBJECT_HERO_SHIRT_ARMOUR_EVIL,Темный латный доспех,Одежда,0
 3460,OBJECT_HERO_SHIRT_ARMOUR_GOOD,Светлый латный доспех,Одежда,0
 3461,OBJECT_HERO_SHIRT_WILLROBE,Мантия мага (верх),Одежда,0
-3462,OBJECT_HERO_SHIRT_WILLROBE_GOOD,Светлая мантия мага (верх),Одежда,0
-3463,OBJECT_HERO_SHIRT_WILLROBE_EVIL,Темная мантия мага (верх),Одежда,0
+3462,OBJECT_HERO_SHIRT_WILLROBE_GOOD,Мантия светлого мага (верх),Одежда,0
+3463,OBJECT_HERO_SHIRT_WILLROBE_EVIL,Мантия темного мага (верх),Одежда,0
 3464,OBJECT_HERO_SHIRT_LEATHERARMOUR,Кожаный доспех,Одежда,0
 3465,OBJECT_HERO_SHIRT_LEATHERARMOUR_GOOD,Светлый кожаный доспех,Одежда,0
 3466,OBJECT_HERO_SHIRT_LEATHERARMOUR_EVIL,Темный кожаный доспех,Одежда,0
@@ -747,7 +747,7 @@
 3478,OBJECT_HERO_GLOVES_GOOD,Светлые крестьянские рукавицы,Одежда,0
 3479,OBJECT_HERO_GLOVES_EVIL,Темные крестьянские рукавицы,Одежда,0
 3480,OBJECT_HERO_GLOVES_STEALTH,Перчатки ассасина,Одежда,0
-3481,OBJECT_HERO_GLOVES_STEALTH_RED,Перчатки Огненного ассасина,Одежда,0
+3481,OBJECT_HERO_GLOVES_STEALTH_RED,Рукавицы Огненного ассасина,Одежда,0
 3482,OBJECT_HERO_GLOVES_PLATINUM,Боевые рукавицы Архона,Одежда,0
 3483,OBJECT_HERO_GLOVES_ARMOUR,Латные перчатки,Одежда,0
 3484,OBJECT_HERO_GLOVES_BANDITCAMP,Разбойничьи рукавицы,Одежда,0
@@ -887,53 +887,53 @@
 3618,OBJECT_EXPRESSION_AGREEABLE_DUMMY,"СБОЙ (Шаблон для ""приятных"" жестов ID:3642-3655)",СБОЙ (вылетает игра),1
 3619,OBJECT_EXPRESSION_UGLY_DUMMY,СБОЙ (Шаблон для жестов ID:3637-3638),СБОЙ (вылетает игра),1
 3620,OBJECT_EXPRESSION_RIDICULOUS_DUMMY,СБОЙ (Шаблон для жеста ID:3640),СБОЙ (вылетает игра),1
-3621,OBJECT_EXPRESSION_FOLLOW_DUMMY,За мной,Жесты [не заспаунить через FableMenu],0
-3622,OBJECT_EXPRESSION_WAIT_DUMMY,Жди здесь,Жесты [не заспаунить через FableMenu],0
-3623,OBJECT_EXPRESSION_BANDIT_WAVE_1_DUMMY,Разбойник,Жесты [не заспаунить через FableMenu],0
-3624,OBJECT_EXPRESSION_BANDIT_WAVE_2_DUMMY,Разбойник,Жесты [не заспаунить через FableMenu],0
-3625,OBJECT_EXPRESSION_INSULT_01_DUMMY,Оскорбление,Жесты [не заспаунить через FableMenu],0
-3626,OBJECT_EXPRESSION_INSULT_02_DUMMY,Оскорбление,Жесты [не заспаунить через FableMenu],0
-3627,OBJECT_EXPRESSION_INSULT_03_DUMMY,Оскорбление,Жесты [не заспаунить через FableMenu],0
-3628,OBJECT_EXPRESSION_INSULT_04_DUMMY,Оскорбление,Жесты [не заспаунить через FableMenu],0
-3629,OBJECT_EXPRESSION_HEROIC_STANCE_DUMMY,Герой-Любовник,Жесты [не заспаунить через FableMenu],0
-3630,OBJECT_EXPRESSION_FLIRT_DUMMY,Флирт,Жесты [не заспаунить через FableMenu],0
-3631,OBJECT_EXPRESSION_APOLOGY_DUMMY,Извинение,Жесты [не заспаунить через FableMenu],0
-3632,OBJECT_EXPRESSION_SNEER_DUMMY,Бу-га-га,Жесты [не заспаунить через FableMenu],0
-3633,OBJECT_EXPRESSION_EVIL_LAUGH_DUMMY,Ужасный Хохот,Жесты [не заспаунить через FableMenu],0
-3634,OBJECT_EXPRESSION_BATTLE_CRY_DUMMY,Кровожвдный Рев,Жесты [не заспаунить через FableMenu],0
-3635,OBJECT_EXPRESSION_PELVIC_THRUST_DUMMY,Страшное Оскорбление,Жесты [не заспаунить через FableMenu],0
-3636,OBJECT_EXPRESSION_MIDDLE_FINGER_DUMMY,Палец,Жесты [не заспаунить через FableMenu],0
-3637,OBJECT_EXPRESSION_BELCH_DUMMY,Отрыжка,Жесты [не заспаунить через FableMenu],0
-3638,OBJECT_EXPRESSION_FART_DUMMY,Ой-Это-Не-Я,Жесты [не заспаунить через FableMenu],0
-3639,OBJECT_EXPRESSION_VICTORY_PUMP_DUMMY,Вот-Вам,Жесты [не заспаунить через FableMenu],0
-3640,OBJECT_EXPRESSION_GIGGLE_DUMMY,Хи-Хи,Жесты [не заспаунить через FableMenu],0
-3641,OBJECT_EXPRESSION_SHIT_DUMMY,Оскорбление,Жесты [не заспаунить через FableMenu],0
-3642,OBJECT_EXPRESSION_THANKS_DUMMY,Благодарность,Жесты [не заспаунить через FableMenu],0
-3643,OBJECT_EXPRESSION_COCK_A_DOODLE_DO_DUMMY,Ку-ка-ре-ку!,Жесты [не заспаунить через FableMenu],0
-3644,OBJECT_EXPRESSION_CROTCH_GRAB_DUMMY,Ап!,Жесты [не заспаунить через FableMenu],0
-3645,OBJECT_EXPRESSION_KISS_MY_ASS_DUMMY,Поцелуй-меня-в-зад,Жесты [не заспаунить через FableMenu],0
-3646,OBJECT_EXPRESSION_FLAMENCO_DUMMY,Фламенко,Жесты [не заспаунить через FableMenu],0
-3647,OBJECT_EXPRESSION_COSSACK_DUMMY,Казачок,Жесты [не заспаунить через FableMenu],0
-3648,OBJECT_EXPRESSION_AIR_GUITAR_DUMMY,Рок-звезда,Жесты [не заспаунить через FableMenu],0
-3649,OBJECT_EXPRESSION_BALLET_DUMMY,Балет,Жесты [не заспаунить через FableMenu],0
-3650,OBJECT_EXPRESSION_SATURDAY_NIGHT_FEVER_DUMMY,Диско,Жесты [не заспаунить через FableMenu],0
-3651,OBJECT_EXPRESSION_TAP_DUMMY,Чечетка,Жесты [не заспаунить через FableMenu],0
-3652,OBJECT_EXPRESSION_Y_DUMMY,Йерон,Жесты [не заспаунить через FableMenu],0
-3653,OBJECT_EXPRESSION_M_DUMMY,Морик,Жесты [не заспаунить через FableMenu],0
-3654,OBJECT_EXPRESSION_C_DUMMY,Кальран,Жесты [не заспаунить через FableMenu],0
-3655,OBJECT_EXPRESSION_A_DUMMY,Ависто,Жесты [не заспаунить через FableMenu],0
-3656,OBJECT_EXPRESSION_PICKPOCKET_DUMMY,Карманник,Жесты [не заспаунить через FableMenu],0
-3657,OBJECT_EXPRESSION_PICKLOCK_DUMMY,Взлом,Жесты [не заспаунить через FableMenu],0
-3658,OBJECT_EXPRESSION_STEAL_DUMMY,Кража,Жесты [не заспаунить через FableMenu],0
+3621,OBJECT_EXPRESSION_FOLLOW_DUMMY,«За мной»,Жесты [не заспаунить через FableMenu],0
+3622,OBJECT_EXPRESSION_WAIT_DUMMY,«Жди здесь»,Жесты [не заспаунить через FableMenu],0
+3623,OBJECT_EXPRESSION_BANDIT_WAVE_1_DUMMY,«Разбойник»,Жесты [не заспаунить через FableMenu],0
+3624,OBJECT_EXPRESSION_BANDIT_WAVE_2_DUMMY,«Разбойник»,Жесты [не заспаунить через FableMenu],0
+3625,OBJECT_EXPRESSION_INSULT_01_DUMMY,«Оскорбление»,Жесты [не заспаунить через FableMenu],0
+3626,OBJECT_EXPRESSION_INSULT_02_DUMMY,«Оскорбление»,Жесты [не заспаунить через FableMenu],0
+3627,OBJECT_EXPRESSION_INSULT_03_DUMMY,«Оскорбление»,Жесты [не заспаунить через FableMenu],0
+3628,OBJECT_EXPRESSION_INSULT_04_DUMMY,«Оскорбление»,Жесты [не заспаунить через FableMenu],0
+3629,OBJECT_EXPRESSION_HEROIC_STANCE_DUMMY,«Герой-Любовник»,Жесты [не заспаунить через FableMenu],0
+3630,OBJECT_EXPRESSION_FLIRT_DUMMY,«Флирт»,Жесты [не заспаунить через FableMenu],0
+3631,OBJECT_EXPRESSION_APOLOGY_DUMMY,«Извинение»,Жесты [не заспаунить через FableMenu],0
+3632,OBJECT_EXPRESSION_SNEER_DUMMY,«Бу-га-га»,Жесты [не заспаунить через FableMenu],0
+3633,OBJECT_EXPRESSION_EVIL_LAUGH_DUMMY,«Ужасный Хохот»,Жесты [не заспаунить через FableMenu],0
+3634,OBJECT_EXPRESSION_BATTLE_CRY_DUMMY,«Кровожадный Рев»,Жесты [не заспаунить через FableMenu],0
+3635,OBJECT_EXPRESSION_PELVIC_THRUST_DUMMY,«Страшное Оскорбление»,Жесты [не заспаунить через FableMenu],0
+3636,OBJECT_EXPRESSION_MIDDLE_FINGER_DUMMY,«Палец»,Жесты [не заспаунить через FableMenu],0
+3637,OBJECT_EXPRESSION_BELCH_DUMMY,«Отрыжка»,Жесты [не заспаунить через FableMenu],0
+3638,OBJECT_EXPRESSION_FART_DUMMY,«Ой-Это-Не-Я»,Жесты [не заспаунить через FableMenu],0
+3639,OBJECT_EXPRESSION_VICTORY_PUMP_DUMMY,«Вот-Вам»,Жесты [не заспаунить через FableMenu],0
+3640,OBJECT_EXPRESSION_GIGGLE_DUMMY,«Хи-Хи»,Жесты [не заспаунить через FableMenu],0
+3641,OBJECT_EXPRESSION_SHIT_DUMMY,«Оскорбление»,Жесты [не заспаунить через FableMenu],0
+3642,OBJECT_EXPRESSION_THANKS_DUMMY,«Благодарность»,Жесты [не заспаунить через FableMenu],0
+3643,OBJECT_EXPRESSION_COCK_A_DOODLE_DO_DUMMY,«Ку-ка-ре-ку!»,Жесты [не заспаунить через FableMenu],0
+3644,OBJECT_EXPRESSION_CROTCH_GRAB_DUMMY,«Ап!»,Жесты [не заспаунить через FableMenu],0
+3645,OBJECT_EXPRESSION_KISS_MY_ASS_DUMMY,«Поцелуй-меня-в-зад»,Жесты [не заспаунить через FableMenu],0
+3646,OBJECT_EXPRESSION_FLAMENCO_DUMMY,«Фламенко»,Жесты [не заспаунить через FableMenu],0
+3647,OBJECT_EXPRESSION_COSSACK_DUMMY,«Казачок»,Жесты [не заспаунить через FableMenu],0
+3648,OBJECT_EXPRESSION_AIR_GUITAR_DUMMY,«Рок-звезда»,Жесты [не заспаунить через FableMenu],0
+3649,OBJECT_EXPRESSION_BALLET_DUMMY,«Балет»,Жесты [не заспаунить через FableMenu],0
+3650,OBJECT_EXPRESSION_SATURDAY_NIGHT_FEVER_DUMMY,«Диско»,Жесты [не заспаунить через FableMenu],0
+3651,OBJECT_EXPRESSION_TAP_DUMMY,«Чечетка»,Жесты [не заспаунить через FableMenu],0
+3652,OBJECT_EXPRESSION_Y_DUMMY,«Йерон»,Жесты [не заспаунить через FableMenu],0
+3653,OBJECT_EXPRESSION_M_DUMMY,«Морик»,Жесты [не заспаунить через FableMenu],0
+3654,OBJECT_EXPRESSION_C_DUMMY,«Кальран»,Жесты [не заспаунить через FableMenu],0
+3655,OBJECT_EXPRESSION_A_DUMMY,«Ависто»,Жесты [не заспаунить через FableMenu],0
+3656,OBJECT_EXPRESSION_PICKPOCKET_DUMMY,«Карманник»,Жесты [не заспаунить через FableMenu],0
+3657,OBJECT_EXPRESSION_PICKLOCK_DUMMY,«Взлом»,Жесты [не заспаунить через FableMenu],0
+3658,OBJECT_EXPRESSION_STEAL_DUMMY,«Кража»,Жесты [не заспаунить через FableMenu],0
 3659,OBJECT_FISHING_SPOT_DUMMY,Ничего не появляется,"Ничего не появляется, сбоя нет",0
 3660,OBJECT_QUEST_CARD,Ничего не появляется,"Ничего не появляется, сбоя нет",0
 3661,OBJECT_ACTIVATION_RECEPTOR_DOOR_TEMPLATE,СБОЙ,СБОЙ (вылетает игра),1
 3662,OBJECT_WALL_MOUNT_TEMPLATE,Ничего не появляется,"Ничего не появляется, сбоя нет",0
 3663,OBJECT_PATROL_MARKER,Ничего не появляется,"Ничего не появляется, сбоя нет",0
 3664,OBJECT_DEAD_BANDIT,Труп разбойника,Ландшафт (не поднять),0
-3672,OBJECT_LPDD_FIREHEART_01,Огненное сердце,Прочее,0
-3673,OBJECT_LPDD_FIREHEART_CS,Огненное сердце,Прочее,0
-3674,OBJECT_LPDD_FIREHEART_FX,Огненное сердце,Прочее,0
+3672,OBJECT_LPDD_FIREHEART_01,Огненное Сердце,Прочее,0
+3673,OBJECT_LPDD_FIREHEART_CS,Огненное Сердце,Прочее,0
+3674,OBJECT_LPDD_FIREHEART_FX,Огненное Сердце,Прочее,0
 3675,OBJECT_JACK_MASK_CUTSCENE,Ничего не появляется,"Ничего не появляется, сбоя нет",0
 3676,OBJECT_LPDD_CRYSTAL_01,Ледяной кристалл (полый),Ландшафт (не поднять),0
 3677,OBJECT_LPDD_TILE_MOON_01,Плита с изображением луны,Ландшафт (не поднять),0
@@ -969,105 +969,105 @@
 3707,OBJECT_BUYABLE_HOUSE_DRESSING_SIGNPOST,Табличка об улучшении дома,Ландшафт (не поднять),0
 3708,OBJECT_BUYABLE_HOUSE_OWNED_SIGNPOST,Табличка о владении домом,Ландшафт (не поднять),0
 3709,OBJECT_BUYABLE_HOUSE_RENT_SIGNPOST,Табличка о сдаче дома в аренду,Ландшафт (не поднять),0
-3710,OBJECT_QUEST_CARD_OAKVALE_INTRO,Карточка с заданием,Ландшафт (не поднять),0
-3711,OBJECT_QUEST_CARD_PROTECT_FARM,Карточка с заданием,Ландшафт (не поднять),0
-3712,OBJECT_QUEST_CARD_PROTECT_FARM_EVIL,Карточка с заданием,Ландшафт (не поднять),0
-3713,OBJECT_QUEST_CARD_WASP_MENACE,Карточка с заданием,Ландшафт (не поднять),0
-3714,OBJECT_QUEST_CARD_WHITE_BALVERINE_KNOTHOLE_GLADE,Карточка с заданием,Ландшафт (не поднять),0
-3715,OBJECT_QUEST_CARD_ARENA,Карточка с заданием,Ландшафт (не поднять),0
-3716,OBJECT_QUEST_CARD_ASK_ORACLE,Карточка с заданием,Ландшафт (не поднять),0
-3717,OBJECT_QUEST_CARD_DARKWOOD_TRADER_ESCORT,Карточка с заданием,Ландшафт (не поднять),0
-3718,OBJECT_QUEST_CARD_FIRE_HEART,Карточка с заданием,Ландшафт (не поднять),0
-3719,OBJECT_QUEST_CARD_HOBBE_CONTEST,Карточка с заданием,Ландшафт (не поднять),0
-3720,OBJECT_QUEST_CARD_COMBAT_MELEE,Карточка с заданием,Ландшафт (не поднять),0
-3721,OBJECT_QUEST_CARD_COMBAT_SKILL,Карточка с заданием,Ландшафт (не поднять),0
-3722,OBJECT_QUEST_CARD_COMBAT_WILL,Карточка с заданием,Ландшафт (не поднять),0
-3723,OBJECT_QUEST_CARD_TRADER_PATH,Карточка с заданием,Ландшафт (не поднять),0
-3724,OBJECT_QUEST_CARD_COMBAT_MELEE_EVIL,Карточка с заданием,Ландшафт (не поднять),0
-3725,OBJECT_QUEST_CARD_BOUNTY_HUNT,Карточка с заданием,Ландшафт (не поднять),0
-3726,OBJECT_QUEST_CARD_MAD_BOMBER,Карточка с заданием,Ландшафт (не поднять),0
-3727,OBJECT_QUEST_CARD_BREAK_SIEGE,Карточка с заданием,Ландшафт (не поднять),0
-3728,OBJECT_QUEST_CARD_TALENTLESS_BARD,Карточка с заданием,Ландшафт (не поднять),0
-3729,OBJECT_QUEST_CARD_BANDIT_CAMP,Карточка с заданием,Ландшафт (не поднять),0
-3730,OBJECT_QUEST_CARD_BANDIT_CAMP_TWO,Карточка с заданием,Ландшафт (не поднять),0
-3731,OBJECT_QUEST_CARD_MINION_CLIFFTOP_CHASE,Карточка с заданием,Ландшафт (не поднять),0
-3732,OBJECT_QUEST_CARD_GUARDIAN_SISTER_INFO_FIRST,Карточка с заданием,Ландшафт (не поднять),0
-3733,OBJECT_QUEST_CARD_GUARDIAN_SISTER_INFO_SECOND,Карточка с заданием,Ландшафт (не поднять),0
-3734,OBJECT_QUEST_CARD_SCYTHE_INFO,Карточка с заданием,Ландшафт (не поднять),0
-3735,OBJECT_QUEST_CARD_GUARDIAN_TROPHY_DEALER_INFO,Карточка с заданием,Ландшафт (не поднять),0
-3736,OBJECT_QUEST_CARD_FIND_TROPHY_DEALER,Карточка с заданием,Ландшафт (не поднять),0
-3737,OBJECT_QUEST_CARD_FINALGRAVEYARD,Карточка с заданием,Ландшафт (не поднять),0
-3738,OBJECT_QUEST_CARD_AMBUSH_TRADERS,Карточка с заданием,Ландшафт (не поднять),0
-3739,OBJECT_QUEST_CARD_ARENA_REVISITED,Карточка с заданием,Ландшафт (не поднять),0
-3740,OBJECT_QUEST_CARD_BANDIT_CAMP_PATH_JOURNEY,Карточка с заданием,Ландшафт (не поднять),0
-3741,OBJECT_QUEST_CARD_HANGING_TREE_EVIL,Карточка с заданием,Ландшафт (не поднять),0
-3742,OBJECT_QUEST_CARD_MINION_CAMP,Карточка с заданием,Ландшафт (не поднять),0
-3743,OBJECT_QUEST_CARD_HANGING_TREE_GOOD,Карточка с заданием,Ландшафт (не поднять),0
-3744,OBJECT_QUEST_CARD_HERO_SOULS,Карточка с заданием,Ландшафт (не поднять),0
-3745,OBJECT_QUEST_CARD_HERO_SOULS_BRIAR,Карточка с заданием,Ландшафт (не поднять),0
-3746,OBJECT_QUEST_CARD_HERO_SOULS_MOTHER,Карточка с заданием,Ландшафт (не поднять),0
-3747,OBJECT_QUEST_CARD_HERO_SOULS_GUILDMASTER,Карточка с заданием,Ландшафт (не поднять),0
-3748,OBJECT_QUEST_CARD_HERO_SOULS_NOSTRO,Карточка с заданием,Ландшафт (не поднять),0
-3749,OBJECT_QUEST_CARD_HERO_SOULS_ARENA,Карточка с заданием,Ландшафт (не поднять),0
-3750,OBJECT_QUEST_CARD_HERO_SOULS_THUNDER,Карточка с заданием,Ландшафт (не поднять),0
-3751,OBJECT_QUEST_CARD_HEROS_OLD_HOUSE,Карточка с заданием,Ландшафт (не поднять),0
-3752,OBJECT_QUEST_CARD_HOBBE_CAVE,Карточка с заданием,Ландшафт (не поднять),0
-3753,OBJECT_QUEST_CARD_LOST_TRADER,Карточка с заданием,Ландшафт (не поднять),0
-3754,OBJECT_QUEST_CARD_GATEWAY_TO_HOOK_COAST,Карточка с заданием,Ландшафт (не поднять),0
-3755,OBJECT_QUEST_CARD_GRAVEYARD_SECRET_PASSAGE,Карточка с заданием,Ландшафт (не поднять),0
-3756,OBJECT_QUEST_CARD_PRISON_SECRET_PASSAGE,Карточка с заданием,Ландшафт (не поднять),0
-3757,OBJECT_QUEST_CARD_RANSOM_VICTIM,Карточка с заданием,Ландшафт (не поднять),0
-3758,OBJECT_QUEST_CARD_ACTIVATE_FOCAL_SITES,Карточка с заданием,Ландшафт (не поднять),0
-3759,OBJECT_QUEST_CARD_TRADER_CONFLICT_EVIL,Карточка с заданием,Ландшафт (не поднять),0
-3760,OBJECT_QUEST_CARD_TRADER_CONFLICT_GOOD,Карточка с заданием,Ландшафт (не поднять),0
-3761,OBJECT_QUEST_CARD_SUMMONING_THE_SHIP,Карточка с заданием,Ландшафт (не поднять),0
-3762,OBJECT_QUEST_CARD_BOOK_COLLECTION,Карточка с заданием,Ландшафт (не поднять),0
-3763,OBJECT_QUEST_CARD_FISHING_COMPETITION,Карточка с заданием,Ландшафт (не поднять),0
+3710,OBJECT_QUEST_CARD_OAKVALE_INTRO,Карточка с заданием «Подарок ко дню рождения»,Ландшафт (не поднять),0
+3711,OBJECT_QUEST_CARD_PROTECT_FARM,Карточка с заданием «Оборона Яблочного Двора»,Ландшафт (не поднять),0
+3712,OBJECT_QUEST_CARD_PROTECT_FARM_EVIL,Карточка с заданием «Налет на Яблочный Двор»,Ландшафт (не поднять),0
+3713,OBJECT_QUEST_CARD_WASP_MENACE,Карточка с заданием «Дезинсекция»,Ландшафт (не поднять),0
+3714,OBJECT_QUEST_CARD_WHITE_BALVERINE_KNOTHOLE_GLADE,Карточка с заданием «Белый оборотень»,Ландшафт (не поднять),0
+3715,OBJECT_QUEST_CARD_ARENA,Карточка с заданием «Арена»,Ландшафт (не поднять),0
+3716,OBJECT_QUEST_CARD_ASK_ORACLE,Карточка с заданием «Белогорский Оракул»,Ландшафт (не поднять),0
+3717,OBJECT_QUEST_CARD_DARKWOOD_TRADER_ESCORT,Карточка с заданием «Эскорт»,Ландшафт (не поднять),0
+3718,OBJECT_QUEST_CARD_FIRE_HEART,Карточка с заданием «Пророки Огненного Сердца»,Ландшафт (не поднять),0
+3719,OBJECT_QUEST_CARD_HOBBE_CONTEST,Карточка с заданием «Истребление хоббов»,Ландшафт (не поднять),0
+3720,OBJECT_QUEST_CARD_COMBAT_MELEE,Карточка с заданием «Воин»,Ландшафт (не поднять),0
+3721,OBJECT_QUEST_CARD_COMBAT_SKILL,Карточка с заданием «Стрелок»,Ландшафт (не поднять),0
+3722,OBJECT_QUEST_CARD_COMBAT_WILL,Карточка с заданием «Маг»,Ландшафт (не поднять),0
+3723,OBJECT_QUEST_CARD_TRADER_PATH,Карточка с заданием «Дорога через Ведьмин Лес»,Ландшафт (не поднять),0
+3724,OBJECT_QUEST_CARD_COMBAT_MELEE_EVIL,Карточка с заданием «Злодей»,Ландшафт (не поднять),0
+3725,OBJECT_QUEST_CARD_BOUNTY_HUNT,Карточка с заданием «Наемник»,Ландшафт (не поднять),0
+3726,OBJECT_QUEST_CARD_MAD_BOMBER,Карточка с заданием «Террорист»,Ландшафт (не поднять),0
+3727,OBJECT_QUEST_CARD_BREAK_SIEGE,Карточка с заданием «В осаде»,Ландшафт (не поднять),0
+3728,OBJECT_QUEST_CARD_TALENTLESS_BARD,Карточка с заданием «Бездарный бард»,Ландшафт (не поднять),0
+3729,OBJECT_QUEST_CARD_BANDIT_CAMP,Карточка с заданием «Провидица»,Ландшафт (не поднять),0
+3730,OBJECT_QUEST_CARD_BANDIT_CAMP_TWO,Карточка с заданием «Провидица»,Ландшафт (не поднять),0
+3731,OBJECT_QUEST_CARD_MINION_CLIFFTOP_CHASE,Карточка с заданием «Спасение Археолога»,Ландшафт (не поднять),0
+3732,OBJECT_QUEST_CARD_GUARDIAN_SISTER_INFO_FIRST,Карточка с заданием «Помощь Мэйза»,Ландшафт (не поднять),0
+3733,OBJECT_QUEST_CARD_GUARDIAN_SISTER_INFO_SECOND,Карточка с заданием «Помощь Мэйза - II»,Ландшафт (не поднять),0
+3734,OBJECT_QUEST_CARD_SCYTHE_INFO,Карточка с заданием «Мудрость Оракула»,Ландшафт (не поднять),0
+3735,OBJECT_QUEST_CARD_GUARDIAN_TROPHY_DEALER_INFO,Карточка с заданием «В гостях у Мэйза»,Ландшафт (не поднять),0
+3736,OBJECT_QUEST_CARD_FIND_TROPHY_DEALER,Карточка с заданием «Поиски Археолога»,Ландшафт (не поднять),0
+3737,OBJECT_QUEST_CARD_FINALGRAVEYARD,Карточка с заданием «Ужасы старого кладбища»,Ландшафт (не поднять),0
+3738,OBJECT_QUEST_CARD_AMBUSH_TRADERS,Карточка с заданием «Спасение рядового Отто»,Ландшафт (не поднять),0
+3739,OBJECT_QUEST_CARD_ARENA_REVISITED,Карточка с заданием «Возвращение на Арену»,Ландшафт (не поднять),0
+3740,OBJECT_QUEST_CARD_BANDIT_CAMP_PATH_JOURNEY,Карточка с заданием «Лагерь Два-Ножа: активация Портала»,Ландшафт (не поднять),0
+3741,OBJECT_QUEST_CARD_HANGING_TREE_EVIL,Карточка с заданием «Побег»,Ландшафт (не поднять),0
+3742,OBJECT_QUEST_CARD_MINION_CAMP,Карточка с заданием «Неприятности в Темнолесье»,Ландшафт (не поднять),0
+3743,OBJECT_QUEST_CARD_HANGING_TREE_GOOD,Карточка с заданием «Плаха»,Ландшафт (не поднять),0
+3744,OBJECT_QUEST_CARD_HERO_SOULS,Карточка с заданием «Души Героев»,Ландшафт (не поднять),0
+3745,OBJECT_QUEST_CARD_HERO_SOULS_BRIAR,Карточка с заданием «Души Героев: Браэр Роуз»,Ландшафт (не поднять),0
+3746,OBJECT_QUEST_CARD_HERO_SOULS_MOTHER,Карточка с заданием «Души Героев: твою Мать...»,Ландшафт (не поднять),0
+3747,OBJECT_QUEST_CARD_HERO_SOULS_GUILDMASTER,Карточка с заданием «Души Героев: смерть Наставника»,Ландшафт (не поднять),0
+3748,OBJECT_QUEST_CARD_HERO_SOULS_NOSTRO,Карточка с заданием «Души Героев: Ностро»,Ландшафт (не поднять),0
+3749,OBJECT_QUEST_CARD_HERO_SOULS_ARENA,Карточка с заданием «Души Героев: Арена»,Ландшафт (не поднять),0
+3750,OBJECT_QUEST_CARD_HERO_SOULS_THUNDER,Карточка с заданием «Души Героев: судьба Громобоя»,Ландшафт (не поднять),0
+3751,OBJECT_QUEST_CARD_HEROS_OLD_HOUSE,Карточка с заданием «Сундук мертвеца»,Ландшафт (не поднять),0
+3752,OBJECT_QUEST_CARD_HOBBE_CAVE,Карточка с заданием «Пещера Хоббов»,Ландшафт (не поднять),0
+3753,OBJECT_QUEST_CARD_LOST_TRADER,Карточка с заданием «Пропавший без вести»,Ландшафт (не поднять),0
+3754,OBJECT_QUEST_CARD_GATEWAY_TO_HOOK_COAST,Карточка с заданием «Портал на Крючий Берег»,Ландшафт (не поднять),0
+3755,OBJECT_QUEST_CARD_GRAVEYARD_SECRET_PASSAGE,Карточка с заданием «Кладбищенская тропа»,Ландшафт (не поднять),0
+3756,OBJECT_QUEST_CARD_PRISON_SECRET_PASSAGE,Карточка с заданием «Спасение Скарлетт Роуб»,Ландшафт (не поднять),0
+3757,OBJECT_QUEST_CARD_RANSOM_VICTIM,Карточка с заданием «Выкуп за мальчика»,Ландшафт (не поднять),0
+3758,OBJECT_QUEST_CARD_ACTIVATE_FOCAL_SITES,Карточка с заданием «Остановить Джека...»,Ландшафт (не поднять),0
+3759,OBJECT_QUEST_CARD_TRADER_CONFLICT_EVIL,Карточка с заданием «Бойня»,Ландшафт (не поднять),0
+3760,OBJECT_QUEST_CARD_TRADER_CONFLICT_GOOD,Карточка с заданием «Спасение торговцев»,Ландшафт (не поднять),0
+3761,OBJECT_QUEST_CARD_SUMMONING_THE_SHIP,Карточка с заданием «Корабль-Призрак»,Ландшафт (не поднять),0
+3762,OBJECT_QUEST_CARD_BOOK_COLLECTION,Карточка с заданием «Ученье - свет»,Ландшафт (не поднять),0
+3763,OBJECT_QUEST_CARD_FISHING_COMPETITION,Карточка с заданием «Состязание рыболовов»,Ландшафт (не поднять),0
 3764,OBJECT_DUMMY_QUEST_CARD_BASE_TEMPLATE,Карточка с заданием,Ландшафт (не поднять),0
-3765,OBJECT_DUMMY_QUEST_CARD_DEFEAT_SNOW_TROLL,Карточка с заданием,Ландшафт (не поднять),0
-3766,OBJECT_DUMMY_QUEST_CARD_SUPPRESS_UPRISING,Карточка с заданием,Ландшафт (не поднять),0
-3767,OBJECT_DUMMY_QUEST_CARD_MINION_CAMP,Карточка с заданием,Ландшафт (не поднять),0
+3765,OBJECT_DUMMY_QUEST_CARD_DEFEAT_SNOW_TROLL,Карточка с заданием «Атака снежного тролля»,Ландшафт (не поднять),0
+3766,OBJECT_DUMMY_QUEST_CARD_SUPPRESS_UPRISING,Карточка с заданием «Подавление мятежа»,Ландшафт (не поднять),0
+3767,OBJECT_DUMMY_QUEST_CARD_MINION_CAMP,Карточка с заданием «Логово миньонов»,Ландшафт (не поднять),0
 3768,OBJECT_FEAT_CARD_DUMMY,Карточка с заданием,Ландшафт (не поднять),0
-3769,OBJECT_QUEST_CARD_TRAINING_MELEE,Карточка с заданием,Ландшафт (не поднять),0
-3770,OBJECT_QUEST_CARD_TRAINING_MELEE_MORE,Карточка с заданием,Ландшафт (не поднять),0
-3771,OBJECT_QUEST_CARD_TRAINING_ADVANCE,Карточка с заданием,Ландшафт (не поднять),0
-3772,OBJECT_QUEST_CARD_TRAINING_SKILL,Карточка с заданием,Ландшафт (не поднять),0
-3773,OBJECT_QUEST_CARD_TRAINING_WILL,Карточка с заданием,Ландшафт (не поднять),0
-3774,OBJECT_QUEST_CARD_TRAINING_WOODS_DEPARTURE_A,Карточка с заданием,Ландшафт (не поднять),0
-3775,OBJECT_QUEST_CARD_TRAINING_WOODS_DEPARTURE_B,Карточка с заданием,Ландшафт (не поднять),0
-3776,OBJECT_QUEST_CARD_TRAINING_WOODS_DEPARTURE_C,Карточка с заданием,Ландшафт (не поднять),0
-3777,OBJECT_QUEST_CARD_TRAINING_KILL_BEETLES,Карточка с заданием,Ландшафт (не поднять),0
-3778,OBJECT_QUEST_CARD_TRAINING_KILL_BANDITS,Карточка с заданием,Ландшафт (не поднять),0
-3779,OBJECT_QUEST_CARD_SWORD_IN_THE_STONE,Карточка с заданием,Ландшафт (не поднять),0
-3780,OBJECT_QUEST_CARD_HERO_DOLLS,Карточка с заданием,Ландшафт (не поднять),0
-3781,OBJECT_QUEST_CARD_BANDIT_TOLL,Карточка с заданием,Ландшафт (не поднять),0
-3782,OBJECT_QUEST_CARD_BOWERSTONE_PUNCH_CLUB,Карточка с заданием,Ландшафт (не поднять),0
-3783,OBJECT_QUEST_CARD_BANDIT_CAMP_PUNCH_CLUB,Карточка с заданием,Ландшафт (не поднять),0
-3784,OBJECT_QUEST_CARD_KNOTHOLE_GLADE_PUNCH_CLUB,Карточка с заданием,Ландшафт (не поднять),0
-3785,OBJECT_QUEST_CARD_OAKVALE_PUNCH_CLUB,Карточка с заданием,Ландшафт (не поднять),0
-3786,OBJECT_QUEST_CARD_ARCHERY_COMPETITION,Карточка с заданием,Ландшафт (не поднять),0
-3787,OBJECT_QUEST_CARD_BEARDY_BALDY,Карточка с заданием,Ландшафт (не поднять),0
-3788,OBJECT_QUEST_CARD_CHAPEL_OF_EVIL,Карточка с заданием,Ландшафт (не поднять),0
-3789,OBJECT_QUEST_CARD_DRAGON_BOSS,Карточка с заданием,Ландшафт (не поднять),0
-3790,OBJECT_QUEST_CARD_EASY_PICKINGS,Карточка с заданием,Ландшафт (не поднять),0
-3791,OBJECT_QUEST_CARD_FISHERMAN,Карточка с заданием,Ландшафт (не поднять),0
-3792,OBJECT_QUEST_CARD_GHOST_GRANNY_NECKLACE,Карточка с заданием,Ландшафт (не поднять),0
-3793,OBJECT_QUEST_CARD_ASSASSIN_ATTACKS,Карточка с заданием,Ландшафт (не поднять),0
-3794,OBJECT_QUEST_CARD_TEMPLE_OF_LIGHT,Карточка с заданием,Ландшафт (не поднять),0
-3795,OBJECT_QUEST_CARD_HIDDEN_BOOTY,Карточка с заданием,Ландшафт (не поднять),0
-3796,OBJECT_QUEST_CARD_JACK_FIGHT,Карточка с заданием,Ландшафт (не поднять),0
-3797,OBJECT_QUEST_CARD_MAYORS_INVITATION,Карточка с заданием,Ландшафт (не поднять),0
-3798,OBJECT_QUEST_CARD_EXPOSE_MAYOR,Карточка с заданием,Ландшафт (не поднять),0
-3799,OBJECT_QUEST_ORCHARD_FARM_ESCORT,Карточка с заданием,Ландшафт (не поднять),0
-3800,OBJECT_QUEST_CARD_MAZE_RESEARCH,Карточка с заданием,Ландшафт (не поднять),0
-3801,OBJECT_QUEST_CARD_PRISON_ESCAPE,Карточка с заданием,Ландшафт (не поднять),0
-3802,OBJECT_QUEST_CARD_WIZARD_BATTLE,Карточка с заданием,Ландшафт (не поднять),0
-3803,OBJECT_QUEST_CARD_TRAVELLING_BULLY,Карточка с заданием,Ландшафт (не поднять),0
-3804,OBJECT_QUEST_CARD_TRAVELLING_BEGGAR,Карточка с заданием,Ландшафт (не поднять),0
-3805,OBJECT_QUEST_CARD_MEET_SISTER,Карточка с заданием,Ландшафт (не поднять),0
-3806,OBJECT_QUEST_CARD_MURDER_TWIST,Карточка с заданием,Ландшафт (не поднять),0
-3807,OBJECT_QUEST_CARD_SICK_CHILD,Карточка с заданием,Ландшафт (не поднять),0
-3808,OBJECT_QUEST_CARD_CHICKEN_KICKING,Карточка с заданием,Ландшафт (не поднять),0
+3769,OBJECT_QUEST_CARD_TRAINING_MELEE,Карточка с заданием «Гильдия: курс молодого Героя»,Ландшафт (не поднять),0
+3770,OBJECT_QUEST_CARD_TRAINING_MELEE_MORE,Карточка с заданием «Дополнительная тренировка по фехтованию»,Ландшафт (не поднять),0
+3771,OBJECT_QUEST_CARD_TRAINING_ADVANCE,Карточка с заданием «Учеба продолжается»,Ландшафт (не поднять),0
+3772,OBJECT_QUEST_CARD_TRAINING_SKILL,Карточка с заданием «Тренинг: стрельба»,Ландшафт (не поднять),0
+3773,OBJECT_QUEST_CARD_TRAINING_WILL,Карточка с заданием «Тренинг: магия»,Ландшафт (не поднять),0
+3774,OBJECT_QUEST_CARD_TRAINING_WOODS_DEPARTURE_A,Карточка с заданием «Лес»,Ландшафт (не поднять),0
+3775,OBJECT_QUEST_CARD_TRAINING_WOODS_DEPARTURE_B,Карточка с заданием «Лес»,Ландшафт (не поднять),0
+3776,OBJECT_QUEST_CARD_TRAINING_WOODS_DEPARTURE_C,Карточка с заданием «Лес»,Ландшафт (не поднять),0
+3777,OBJECT_QUEST_CARD_TRAINING_KILL_BEETLES,Карточка с заданием «Экзамены: фехтование»,Ландшафт (не поднять),0
+3778,OBJECT_QUEST_CARD_TRAINING_KILL_BANDITS,Карточка с заданием «Экзамены: магия»,Ландшафт (не поднять),0
+3779,OBJECT_QUEST_CARD_SWORD_IN_THE_STONE,Карточка с заданием «Меч в камне»,Ландшафт (не поднять),0
+3780,OBJECT_QUEST_CARD_HERO_DOLLS,Карточка с заданием «Коллекция кукольных Героев»,Ландшафт (не поднять),0
+3781,OBJECT_QUEST_CARD_BANDIT_TOLL,Карточка с заданием «Разбойничья застава»,Ландшафт (не поднять),0
+3782,OBJECT_QUEST_CARD_BOWERSTONE_PUNCH_CLUB,Карточка с заданием «Бойцовский клуб: Бауэрстоун»,Ландшафт (не поднять),0
+3783,OBJECT_QUEST_CARD_BANDIT_CAMP_PUNCH_CLUB,Карточка с заданием «Бойцовский клуб: лагерь Два-Ножа»,Ландшафт (не поднять),0
+3784,OBJECT_QUEST_CARD_KNOTHOLE_GLADE_PUNCH_CLUB,Карточка с заданием «Бойцовский клуб: Нотхоул Глэйд»,Ландшафт (не поднять),0
+3785,OBJECT_QUEST_CARD_OAKVALE_PUNCH_CLUB,Карточка с заданием «Бойцовский клуб: Оуквэйл»,Ландшафт (не поднять),0
+3786,OBJECT_QUEST_CARD_ARCHERY_COMPETITION,Карточка с заданием «Состязание стрелков»,Ландшафт (не поднять),0
+3787,OBJECT_QUEST_CARD_BEARDY_BALDY,Карточка с заданием «Лысый бородач»,Ландшафт (не поднять),0
+3788,OBJECT_QUEST_CARD_CHAPEL_OF_EVIL,Карточка с заданием «Капище Скорма»,Ландшафт (не поднять),0
+3789,OBJECT_QUEST_CARD_DRAGON_BOSS,Карточка с заданием «Последняя битва»,Ландшафт (не поднять),0
+3790,OBJECT_QUEST_CARD_EASY_PICKINGS,Карточка с заданием «Легкие денежки»,Ландшафт (не поднять),0
+3791,OBJECT_QUEST_CARD_FISHERMAN,Карточка с заданием «Курс молодого рыбака»,Ландшафт (не поднять),0
+3792,OBJECT_QUEST_CARD_GHOST_GRANNY_NECKLACE,Карточка с заданием «Бабка-призрак и ее ожерелье»,Ландшафт (не поднять),0
+3793,OBJECT_QUEST_CARD_ASSASSIN_ATTACKS,Карточка с заданием «Назойливые ассасины»,Ландшафт (не поднять),0
+3794,OBJECT_QUEST_CARD_TEMPLE_OF_LIGHT,Карточка с заданием «Храм Аво»,Ландшафт (не поднять),0
+3795,OBJECT_QUEST_CARD_HIDDEN_BOOTY,Карточка с заданием «Клад»,Ландшафт (не поднять),0
+3796,OBJECT_QUEST_CARD_JACK_FIGHT,Карточка с заданием «Один против Джека»,Ландшафт (не поднять),0
+3797,OBJECT_QUEST_CARD_MAYORS_INVITATION,Карточка с заданием «Приглашение леди Грэй»,Ландшафт (не поднять),0
+3798,OBJECT_QUEST_CARD_EXPOSE_MAYOR,Карточка с заданием «Дело сестер Грей»,Ландшафт (не поднять),0
+3799,OBJECT_QUEST_ORCHARD_FARM_ESCORT,Карточка с заданием «Дорога в Яблочный Двор»,Ландшафт (не поднять),0
+3800,OBJECT_QUEST_CARD_MAZE_RESEARCH,Карточка с заданием «Легенда о мече»,Ландшафт (не поднять),0
+3801,OBJECT_QUEST_CARD_PRISON_ESCAPE,Карточка с заданием «Побег века»,Ландшафт (не поднять),0
+3802,OBJECT_QUEST_CARD_WIZARD_BATTLE,Карточка с заданием «Возвращение на Крючий Берег»,Ландшафт (не поднять),0
+3803,OBJECT_QUEST_CARD_TRAVELLING_BULLY,Карточка с заданием «Шпана»,Ландшафт (не поднять),0
+3804,OBJECT_QUEST_CARD_TRAVELLING_BEGGAR,Карточка с заданием «Бродяга»,Ландшафт (не поднять),0
+3805,OBJECT_QUEST_CARD_MEET_SISTER,Карточка с заданием «Обретение Терезы»,Ландшафт (не поднять),0
+3806,OBJECT_QUEST_CARD_MURDER_TWIST,Карточка с заданием «Непростой контракт»,Ландшафт (не поднять),0
+3807,OBJECT_QUEST_CARD_SICK_CHILD,Карточка с заданием «Грибочек...»,Ландшафт (не поднять),0
+3808,OBJECT_QUEST_CARD_CHICKEN_KICKING,Карточка с заданием «Куробол!»,Ландшафт (не поднять),0
 3809,OBJECT_ACTIVATION_TRIGGER_TEMPLATE,Ничего не появляется,"Ничего не появляется, сбоя нет",0
 3810,OBJECT_ACTIVATION_RECEPTOR_CHEST_TEMPLATE,СБОЙ,СБОЙ (вылетает игра),1
 3811,OBJECT_ACTIVATION_RECEPTOR_RELAY_TEMPLATE,Ничего не появляется,"Ничего не появляется, сбоя нет",0
@@ -1110,7 +1110,7 @@
 3850,OBJECT_FOCAL_SITE_INACTIVE_01,Место средоточия,Ландшафт (не поднять),0
 3851,OBJECT_FOCAL_SITE_BASE_01,Место средоточия (без шара),Ландшафт (не поднять),0
 3852,OBJECT_GRAVEYARD_DEMON_DOOR_WALL_01,Каменная стена со статуями и входом во врата,Ландшафт (не поднять),0
-3853,OBJECT_GRAVEYARD_GATE_KEY,Ключ Могильщика,Прочее,0
+3853,OBJECT_GRAVEYARD_GATE_KEY,Ключ могильщика,Прочее,0
 3854,OBJECT_MOUND_OF_EARTH,Кучка земли,Ландшафт (не поднять),0
 3855,OBJECT_SARCOPHAGUS_01,Саркофаг (открываемый),Ландшафт (не поднять),0
 3856,OBJECT_SARCOPHAGUS_02,Саркофаг (открываемый),Ландшафт (не поднять),0
@@ -1221,9 +1221,9 @@
 3964,OBJECT_HAUNTED_HOUSE_OUTBUILDING_WALLGATE,Стена с аркой и пристройкой,Ландшафт (не поднять),0
 3965,OBJECT_HAUNTED_HOUSE_GATE_01,Врата в дом Греев,Ландшафт (не поднять),0
 3966,OBJECT_HERO_TITLE_DUMMY_TEMPLATE,Dummy,"Ничего не появляется, сбоя нет",0
-3967,OBJECT_HERO_TITLE_BEGINNER_STRENGTH,Beginner Strength,"Ничего не появляется, сбоя нет",0
-3968,OBJECT_HERO_TITLE_BEGINNER_SKILL,Beginner Skill,"Ничего не появляется, сбоя нет",0
-3969,OBJECT_HERO_TITLE_BEGINNER_WILL,Beginner Will,"Ничего не появляется, сбоя нет",0
+3967,OBJECT_HERO_TITLE_BEGINNER_STRENGTH,Новичок (Сила),"Ничего не появляется, сбоя нет",0
+3968,OBJECT_HERO_TITLE_BEGINNER_SKILL,Новичок (Навыки),"Ничего не появляется, сбоя нет",0
+3969,OBJECT_HERO_TITLE_BEGINNER_WILL,Новичок (Магия),"Ничего не появляется, сбоя нет",0
 3970,OBJECT_HERO_TITLE_REAPER,Страхолюд,Титул (имя) [не заспаунить через FableMenu],0
 3971,OBJECT_HERO_TITLE_SHADOWHUNTER,Танцующий-с-Тенями,Титул (имя) [не заспаунить через FableMenu],0
 3972,OBJECT_HERO_TITLE_MALEFICUS,Малефикус,Титул (имя) [не заспаунить через FableMenu],0
@@ -1249,13 +1249,13 @@
 3992,OBJECT_HERO_TITLE_SCARLET_ROBE,Скарлетт Роуб,Титул (имя) [не заспаунить через FableMenu],0
 3993,OBJECT_HERO_TITLE_SCYTHE,Жнец,Титул (имя) [не заспаунить через FableMenu],0
 3994,OBJECT_HERO_TITLE_THUNDER,Громобой,Титул (имя) [не заспаунить через FableMenu],0
-3995,OBJECT_HERO_TITLE_WHISPER,Громобой,Титул (имя) [не заспаунить через FableMenu],0
+3995,OBJECT_HERO_TITLE_WHISPER,Уиспер,Титул (имя) [не заспаунить через FableMenu],0
 3996,OBJECT_HERO_TITLE_TWINBLADE,Два-Ножа,Титул (имя) [не заспаунить через FableMenu],0
 3997,OBJECT_HERO_TITLE_BRIAR_ROSE,Браэр Роуз,Титул (имя) [не заспаунить через FableMenu],0
 3998,OBJECT_HERO_TITLE_LADY_GREY,Леди Грей,Титул (имя) [не заспаунить через FableMenu],0
 3999,OBJECT_HERO_TITLE_GUILDMASTER,Наставник,Титул (имя) [не заспаунить через FableMenu],0
-4000,OBJECT_HERO_TITLE_SCORPION_SLAYER,Scorpion Slayer,Титул (имя) [не заспаунить через FableMenu],0
-4001,OBJECT_HERO_TITLE_DEATH_BRINGER,Death Bringer,Титул (имя) [не заспаунить через FableMenu],0
+4000,OBJECT_HERO_TITLE_SCORPION_SLAYER,Истребитель скорпионов,Титул (имя) [не заспаунить через FableMenu],0
+4001,OBJECT_HERO_TITLE_DEATH_BRINGER,Смертоносный,Титул (имя) [не заспаунить через FableMenu],0
 4002,OBJECT_GUILD_FLAG_01,Гильдейский флаг (красный),Ландшафт (не поднять),0
 4003,OBJECT_GUILD_FLAG_02,Гильдейский флаг (синий),Ландшафт (не поднять),0
 4004,OBJECT_GUILD_POT_LARGE_01,Гильдейский горшок (большой),Ландшафт (не поднять),0
@@ -1517,17 +1517,17 @@
 4291,OBJECT_DYNAMIC_RESURRECTION_DUMMY,Ничего не появляется,"Ничего не появляется, сбоя нет",0
 4292,OBJECT_HEALTH_POTION,Зелье Здоровья,Зелья,0
 4293,OBJECT_MANA_POTION,Зелье Магии,Зелья,0
-4294,OBJECT_SUPER_HEALTH_POTION,Элексир Долголетия,Зелья,0
-4295,OBJECT_SUPER_MANA_POTION,Элексир Колдовства,Зелья,0
+4294,OBJECT_SUPER_HEALTH_POTION,Эликсир Долголетия,Зелья,0
+4295,OBJECT_SUPER_MANA_POTION,Эликсир Колдовства,Зелья,0
 4296,OBJECT_WILL_POTION,Вековечное зелье Магии,Зелья,0
 4297,OBJECT_STRENGTH_POTION,Вековечное зелье Силы,Зелья,0
 4298,OBJECT_SKILL_POTION,Вековечное зелье Навыков,Зелья,0
 4299,OBJECT_ADRENALINE_POTION,Зелье Скорости,Зелья,0
 4300,OBJECT_THROWING_ORB_AMNESIA,Амнезия,Оружие (бомбы),0
 4301,OBJECT_THROWING_ORB_LIGHTNING,Молния,Оружие (бомбы),0
-4302,OBJECT_THROWING_ORB_ENFLAME,Воспламинение,Оружие (бомбы),0
+4302,OBJECT_THROWING_ORB_ENFLAME,Воспламенение,Оружие (бомбы),0
 4303,OBJECT_THROWING_ORB_BOMB,Коробка взрывчатки,Оружие (бомбы),0
-4304,OBJECT_THROWING_ORB_SLOWTIME,Застывшее Время,Оружие (бомбы),0
+4304,OBJECT_THROWING_ORB_SLOWTIME,«Застывшее Время»,Оружие (бомбы),0
 4305,OBJECT_GUILD_SEAL_1,Амулет,Прочее,0
 4306,OBJECT_HERO_MONEY_BAG,Кошелек,Прочее,0
 4307,OBJECT_HAND_LAMP,Лампа,Прочее,0
@@ -1543,114 +1543,114 @@
 4317,OBJECT_CHOCOLATE_BOX_01,Шоколад,Подарки,0
 4318,OBJECT_WEDDING_RING,Кольцо,Подарки,0
 4319,OBJECT_FAKE_WEDDING_RING,Фальшивое кольцо,Подарки,0
-4320,OBJECT_BOOK_RAISE_SEXINESS,Методика порки,Книги,0
-4321,OBJECT_BOOK_RAISE_AGREEABILITY,Как заводить друзей,Книги,0
-4322,OBJECT_BOOK_RAISE_SCARINESS,Глаза убийцы,Книги,0
-4323,OBJECT_BOOK_REDUCE_SEXINESS,Настольная книга урода,Книги,0
-4324,OBJECT_BOOK_REDUCE_AGREEABILITY,Книга пускающего ветра,Книги,0
-4325,OBJECT_BOOK_REDUCE_SCARINESS,Ты не такой уж злобный урод,Книги,0
-4326,OBJECT_HAIRCUT_CARD_01,Нормальная стрижка,"Модные открытки (прически, бороды, усы, татуировки)",0
-4327,OBJECT_HAIRCUT_CARD_SHAVED,Каприз,"Модные открытки (прически, бороды, усы, татуировки)",0
-4328,OBJECT_HAIRCUT_CARD_SHORT,Короткая стрижка,"Модные открытки (прически, бороды, усы, татуировки)",0
-4329,OBJECT_HAIRCUT_CARD_MOP,Под горшок,"Модные открытки (прически, бороды, усы, татуировки)",0
-4330,OBJECT_HAIRCUT_CARD_PONYTAIL,Хвост,"Модные открытки (прически, бороды, усы, татуировки)",0
-4331,OBJECT_HAIRCUT_CARD_06,Молодежный стиль,"Модные открытки (прически, бороды, усы, татуировки)",0
-4332,OBJECT_HAIRCUT_CARD_07,Боевой ирокез,"Модные открытки (прически, бороды, усы, татуировки)",0
-4333,OBJECT_HAIRCUT_CARD_08,Косички,"Модные открытки (прически, бороды, усы, татуировки)",0
-4334,OBJECT_HAIRCUT_CARD_BALD,Лысый череп,"Модные открытки (прически, бороды, усы, татуировки)",0
-4335,OBJECT_BEARD_CARD_01,Нормальная борода,"Модные открытки (прически, бороды, усы, татуировки)",0
-4336,OBJECT_BEARD_CARD_02,Стандартная борода,"Модные открытки (прически, бороды, усы, татуировки)",0
-4337,OBJECT_BEARD_CARD_03,Обычная борода,"Модные открытки (прически, бороды, усы, татуировки)",0
-4338,OBJECT_BEARD_CARD_04,Бакенбарды,"Модные открытки (прически, бороды, усы, татуировки)",0
-4339,OBJECT_BEARD_CARD_05,Длинная борода,"Модные открытки (прически, бороды, усы, татуировки)",0
-4340,OBJECT_BEARD_CARD_06,Небольшая бородка,"Модные открытки (прически, бороды, усы, татуировки)",0
-4341,OBJECT_BEARD_CARD_07,Борода полоской,"Модные открытки (прически, бороды, усы, татуировки)",0
-4342,OBJECT_BEARD_CARD_08,Бродяжья борода,"Модные открытки (прически, бороды, усы, татуировки)",0
-4343,OBJECT_BEARD_CARD_09,Большая борода,"Модные открытки (прически, бороды, усы, татуировки)",0
-4344,OBJECT_BEARD_CARD_CLEAN_SHAVEN,Чисто выбритое лицо,"Модные открытки (прически, бороды, усы, татуировки)",0
-4345,OBJECT_TASH_CARD_01,Усы Гегемона,"Модные открытки (прически, бороды, усы, татуировки)",0
-4346,OBJECT_TASH_CARD_02,Купеческие усы,"Модные открытки (прически, бороды, усы, татуировки)",0
-4347,OBJECT_TASH_CARD_03,Могучие усы,"Модные открытки (прически, бороды, усы, татуировки)",0
-4348,OBJECT_TASH_CARD_04,Шерифские усы,"Модные открытки (прически, бороды, усы, татуировки)",0
-4349,OBJECT_TASH_CARD_05,Заморские усы,"Модные открытки (прически, бороды, усы, татуировки)",0
-4350,OBJECT_TASH_CARD_06,Небольшие усы,"Модные открытки (прически, бороды, усы, татуировки)",0
+4320,OBJECT_BOOK_RAISE_SEXINESS,«Методика порки»,Книги,0
+4321,OBJECT_BOOK_RAISE_AGREEABILITY,«Как заводить друзей»,Книги,0
+4322,OBJECT_BOOK_RAISE_SCARINESS,«Глаза убийцы»,Книги,0
+4323,OBJECT_BOOK_REDUCE_SEXINESS,«Настольная книга урода»,Книги,0
+4324,OBJECT_BOOK_REDUCE_AGREEABILITY,«Книга пускающего ветра»,Книги,0
+4325,OBJECT_BOOK_REDUCE_SCARINESS,«Ты не такой уж злобный урод»,Книги,0
+4326,OBJECT_HAIRCUT_CARD_01,«Нормальная стрижка»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4327,OBJECT_HAIRCUT_CARD_SHAVED,«Каприз»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4328,OBJECT_HAIRCUT_CARD_SHORT,«Короткая стрижка»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4329,OBJECT_HAIRCUT_CARD_MOP,«Под горшок»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4330,OBJECT_HAIRCUT_CARD_PONYTAIL,«Хвост»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4331,OBJECT_HAIRCUT_CARD_06,«Молодежный стиль»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4332,OBJECT_HAIRCUT_CARD_07,«Боевой ирокез»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4333,OBJECT_HAIRCUT_CARD_08,«Косички»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4334,OBJECT_HAIRCUT_CARD_BALD,«Лысый череп»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4335,OBJECT_BEARD_CARD_01,«Нормальная борода»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4336,OBJECT_BEARD_CARD_02,«Стандартная борода»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4337,OBJECT_BEARD_CARD_03,«Обычная борода»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4338,OBJECT_BEARD_CARD_04,«Бакенбарды»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4339,OBJECT_BEARD_CARD_05,«Длинная борода»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4340,OBJECT_BEARD_CARD_06,«Небольшая бородка»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4341,OBJECT_BEARD_CARD_07,«Борода полоской»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4342,OBJECT_BEARD_CARD_08,«Бродяжья борода»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4343,OBJECT_BEARD_CARD_09,«Большая борода»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4344,OBJECT_BEARD_CARD_CLEAN_SHAVEN,«Чисто выбритое лицо»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4345,OBJECT_TASH_CARD_01,«Усы Гегемона»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4346,OBJECT_TASH_CARD_02,«Купеческие усы»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4347,OBJECT_TASH_CARD_03,«Могучие усы»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4348,OBJECT_TASH_CARD_04,«Шерифские усы»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4349,OBJECT_TASH_CARD_05,«Заморские усы»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4350,OBJECT_TASH_CARD_06,«Небольшие усы»,"Модные открытки (прически, бороды, усы, татуировки)",0
 4351,OBJECT_TATTOO_CARD_REMOVE_ALL_TATTOOS,Сведение татуировок,"Модные открытки (прически, бороды, усы, татуировки)",0
-4352,OBJECT_TATTOO_CARD_CHEST_01,Черная воронка,"Модные открытки (прически, бороды, усы, татуировки)",0
-4353,OBJECT_TATTOO_CARD_CHEST_02,Череп оборотня,"Модные открытки (прически, бороды, усы, татуировки)",0
-4354,OBJECT_TATTOO_CARD_CHEST_03,Крылья карлана,"Модные открытки (прически, бороды, усы, татуировки)",0
-4355,OBJECT_TATTOO_CARD_CHEST_04,Грифон,"Модные открытки (прически, бороды, усы, татуировки)",0
+4352,OBJECT_TATTOO_CARD_CHEST_01,«Черная воронка»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4353,OBJECT_TATTOO_CARD_CHEST_02,«Череп оборотня»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4354,OBJECT_TATTOO_CARD_CHEST_03,«Крылья карлана»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4355,OBJECT_TATTOO_CARD_CHEST_04,«Грифон»,"Модные открытки (прически, бороды, усы, татуировки)",0
 4356,OBJECT_TATTOO_CARD_CHEST_CUSTOM_01,Авторская татуировка для груди,"Модные открытки (прически, бороды, усы, татуировки)",0
 4357,OBJECT_TATTOO_CARD_BACK_CUSTOM_01,Авторская татуировка для спины,"Модные открытки (прически, бороды, усы, татуировки)",0
-4358,OBJECT_TATTOO_CARD_BACK_01,Голова Фириса,"Модные открытки (прически, бороды, усы, татуировки)",0
-4359,OBJECT_TATTOO_CARD_BACK_02,Смертевран,"Модные открытки (прически, бороды, усы, татуировки)",0
-4360,OBJECT_TATTOO_CARD_BACK_03,Плечи Хариона,"Модные открытки (прически, бороды, усы, татуировки)",0
+4358,OBJECT_TATTOO_CARD_BACK_01,«Голова Фириса»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4359,OBJECT_TATTOO_CARD_BACK_02,«Смертевран»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4360,OBJECT_TATTOO_CARD_BACK_03,«Плечи Хариона»,"Модные открытки (прически, бороды, усы, татуировки)",0
 4361,OBJECT_TATTOO_CARD_ARMS_CUSTOM_01,Авторская татуировка для рук,"Модные открытки (прически, бороды, усы, татуировки)",0
-4362,OBJECT_TATTOO_CARD_ARMS_01,Руки Тал'ин,"Модные открытки (прически, бороды, усы, татуировки)",0
-4363,OBJECT_TATTOO_CARD_ARMS_02,Руки Морского Хаоса,"Модные открытки (прически, бороды, усы, татуировки)",0
-4364,OBJECT_TATTOO_CARD_ARMS_03,Руки Хариона,"Модные открытки (прически, бороды, усы, татуировки)",0
+4362,OBJECT_TATTOO_CARD_ARMS_01,«Руки Тал'ин»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4363,OBJECT_TATTOO_CARD_ARMS_02,«Руки Морского Хаоса»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4364,OBJECT_TATTOO_CARD_ARMS_03,«Руки Хариона»,"Модные открытки (прически, бороды, усы, татуировки)",0
 4365,OBJECT_TATTOO_CARD_LEGS_CUSTOM_01,Авторская татуировка для ног,"Модные открытки (прически, бороды, усы, татуировки)",0
-4366,OBJECT_TATTOO_CARD_LEGS_01,Ноги Тал'ин,"Модные открытки (прически, бороды, усы, татуировки)",0
-4367,OBJECT_TATTOO_CARD_LEGS_02,Ноги Морского Хаоса,"Модные открытки (прически, бороды, усы, татуировки)",0
+4366,OBJECT_TATTOO_CARD_LEGS_01,«Ноги Тал'ин»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4367,OBJECT_TATTOO_CARD_LEGS_02,«Ноги Морского Хаоса»,"Модные открытки (прически, бороды, усы, татуировки)",0
 4368,OBJECT_TATTOO_CARD_FACE_CUSTOM_01,Авторская татуировка для лица,"Модные открытки (прически, бороды, усы, татуировки)",0
-4369,OBJECT_TATTOO_CARD_FACE_01,Спираль безумия,"Модные открытки (прически, бороды, усы, татуировки)",0
-4370,OBJECT_TATTOO_CARD_FACE_02,Осенние листья,"Модные открытки (прически, бороды, усы, татуировки)",0
-4371,OBJECT_TATTOO_CARD_FACE_03,Сомрун,"Модные открытки (прически, бороды, усы, татуировки)",0
-4372,OBJECT_TATTOO_CARD_BS_BACK_01,Огненная обезьяна,"Модные открытки (прически, бороды, усы, татуировки)",0
-4373,OBJECT_TATTOO_CARD_BS_BACK_02,Урожай,"Модные открытки (прически, бороды, усы, татуировки)",0
-4374,OBJECT_TATTOO_CARD_BS_BACK_03,Золотой урожай,"Модные открытки (прически, бороды, усы, татуировки)",0
-4375,OBJECT_TATTOO_CARD_HC_ARMS_01,Наруч,"Модные открытки (прически, бороды, усы, татуировки)",0
-4376,OBJECT_TATTOO_CARD_HC_BACK_01,Очи Аво,"Модные открытки (прически, бороды, усы, татуировки)",0
-4377,OBJECT_TATTOO_CARD_HC_BACK_02,Очи Скорма,"Модные открытки (прически, бороды, усы, татуировки)",0
-4378,OBJECT_TATTOO_CARD_HC_BACK_03,Четверка пик,"Модные открытки (прически, бороды, усы, татуировки)",0
-4379,OBJECT_TATTOO_CARD_HC_BACK_04,Ночь Корона,"Модные открытки (прически, бороды, усы, татуировки)",0
-4380,OBJECT_TATTOO_CARD_HC_BACK_05,Заря Корона,"Модные открытки (прически, бороды, усы, татуировки)",0
-4381,OBJECT_TATTOO_CARD_HC_BACK_06,Закат Корона,"Модные открытки (прически, бороды, усы, татуировки)",0
-4382,OBJECT_TATTOO_CARD_HC_FACE_01,Стрела,"Модные открытки (прически, бороды, усы, татуировки)",0
-4383,OBJECT_TATTOO_CARD_HC_FACE_02,Маска Корона,"Модные открытки (прически, бороды, усы, татуировки)",0
-4384,OBJECT_TATTOO_CARD_HC_FACE_03,Утопленник,"Модные открытки (прически, бороды, усы, татуировки)",0
-4385,OBJECT_TATTOO_CARD_HC_FACE_04,Личина Корона,"Модные открытки (прически, бороды, усы, татуировки)",0
-4386,OBJECT_TATTOO_CARD_HC_FACE_05,Двойная стрела,"Модные открытки (прически, бороды, усы, татуировки)",0
-4387,OBJECT_TATTOO_CARD_HC_FACE_06,Острый язык,"Модные открытки (прически, бороды, усы, татуировки)",0
-4388,OBJECT_TATTOO_CARD_HC_TORSO_01,Рождество Корона,"Модные открытки (прически, бороды, усы, татуировки)",0
-4389,OBJECT_TATTOO_CARD_HC_TORSO_02,Вершина Руона,"Модные открытки (прически, бороды, усы, татуировки)",0
-4390,OBJECT_TATTOO_CARD_HC_TORSO_03,Фаллос,"Модные открытки (прически, бороды, усы, татуировки)",0
-4391,OBJECT_TATTOO_CARD_HC_TORSO_04,Криндон,"Модные открытки (прически, бороды, усы, татуировки)",0
-4392,OBJECT_TATTOO_CARD_HC_TORSO_05,Лоно,"Модные открытки (прически, бороды, усы, татуировки)",0
-4393,OBJECT_TATTOO_CARD_HC_TORSO_06,Волна Корона,"Модные открытки (прически, бороды, усы, татуировки)",0
-4394,OBJECT_TATTOO_CARD_HC_TORSO_07,Доблесть,"Модные открытки (прически, бороды, усы, татуировки)",0
-4395,OBJECT_TATTOO_CARD_KHG_CHEST_01,Грифонит,"Модные открытки (прически, бороды, усы, татуировки)",0
-4396,OBJECT_TATTOO_CARD_KHGWAR_CHEST_01,Спираль Ярости-ll,"Модные открытки (прически, бороды, усы, татуировки)",0
-4397,OBJECT_TATTOO_CARD_KHGWAR_CHEST_02,Череп Ярости-ll,"Модные открытки (прически, бороды, усы, татуировки)",0
-4398,OBJECT_TATTOO_CARD_KHGWAR_CHEST_03,Пламя Ярости-ll,"Модные открытки (прически, бороды, усы, татуировки)",0
-4399,OBJECT_TATTOO_CARD_KHG_BACK_01,Доргон,"Модные открытки (прически, бороды, усы, татуировки)",0
-4400,OBJECT_TATTOO_CARD_KHGWAR_BACK_01,Спираль Ярости,"Модные открытки (прически, бороды, усы, татуировки)",0
-4401,OBJECT_TATTOO_CARD_KHGWAR_BACK_02,Череп Ярости,"Модные открытки (прически, бороды, усы, татуировки)",0
-4402,OBJECT_TATTOO_CARD_KHGWAR_BACK_03,Пламя Ярости,"Модные открытки (прически, бороды, усы, татуировки)",0
-4403,OBJECT_TATTOO_CARD_KHG_ARMS_01,Алая вдова,"Модные открытки (прически, бороды, усы, татуировки)",0
-4404,OBJECT_TATTOO_CARD_KHGWAR_ARMS_01,Дитя Ярости,"Модные открытки (прически, бороды, усы, татуировки)",0
-4405,OBJECT_TATTOO_CARD_KHG_LEGS_01,Ядовитая паутина,"Модные открытки (прически, бороды, усы, татуировки)",0
-4406,OBJECT_TATTOO_CARD_KHGWAR_LEGS_01,Война Ярости,"Модные открытки (прически, бороды, усы, татуировки)",0
-4407,OBJECT_TATTOO_CARD_KHG_FACE_01,Оскал,"Модные открытки (прически, бороды, усы, татуировки)",0
-4408,OBJECT_TATTOO_CARD_KHGWAR_FACE_01,Знаки Ярости,"Модные открытки (прически, бороды, усы, татуировки)",0
-4409,OBJECT_TATTOO_CARD_KHGWAR_FACE_02,Скорбь Ярости,"Модные открытки (прически, бороды, усы, татуировки)",0
-4410,OBJECT_TATTOO_CARD_KHGWAR_FACE_03,Завиток Ярости,"Модные открытки (прически, бороды, усы, татуировки)",0
-4411,OBJECT_TATTOO_CARD_CHEST_BBB,Синяя коробка-ll,"Модные открытки (прически, бороды, усы, татуировки)",0
-4412,OBJECT_TATTOO_CARD_BACK_BBB,Синяя коробка,"Модные открытки (прически, бороды, усы, татуировки)",0
-4413,OBJECT_TATTOO_CARD_CHEST_LH,Голова льва,"Модные открытки (прически, бороды, усы, татуировки)",0
-4414,OBJECT_TATTOO_CARD_BACK_LH,Голова льва,"Модные открытки (прически, бороды, усы, татуировки)",0
-4415,OBJECT_TATTOO_CARD_BACK_BALVERINE,Оборотень,"Модные открытки (прически, бороды, усы, татуировки)",0
-4416,OBJECT_TATTOO_CARD_BACK_DRAGON,Дракон,"Модные открытки (прически, бороды, усы, татуировки)",0
-4417,OBJECT_TATTOO_CARD_SS_FACE_01,Белогорский пращник,"Модные открытки (прически, бороды, усы, татуировки)",0
-4418,OBJECT_TATTOO_CARD_SS_FACE_02,Белогорский полководец,"Модные открытки (прически, бороды, усы, татуировки)",0
-4419,OBJECT_TATTOO_CARD_SS_FACE_03,Белогорский мечник,"Модные открытки (прически, бороды, усы, татуировки)",0
-4420,OBJECT_TATTOO_CARD_SS_FACE_04,Белогорский копейщик,"Модные открытки (прически, бороды, усы, татуировки)",0
-4421,OBJECT_TATTOO_CARD_SS_FACE_05,Белогорский секирщик,"Модные открытки (прически, бороды, усы, татуировки)",0
-4422,OBJECT_TATTOO_CARD_SS_FACE_06,Белогорский лучник,"Модные открытки (прически, бороды, усы, татуировки)",0
-4423,OBJECT_TATTOO_CARD_SS_FACE_07,Белогорский арбалетчик,"Модные открытки (прически, бороды, усы, татуировки)",0
-4424,OBJECT_TATTOO_CARD_SS_FACE_08,Белогорский генерал,"Модные открытки (прически, бороды, усы, татуировки)",0
-4425,OBJECT_TATTOO_CARD_SS_FACE_BLACKSMITH,Белогорский кузнец,"Модные открытки (прически, бороды, усы, татуировки)",0
-4426,OBJECT_TATTOO_CARD_SS_FACE_GUARD,Белогорский стражник,"Модные открытки (прически, бороды, усы, татуировки)",0
-4427,OBJECT_TATTOO_CARD_SS_FACE_INNKEEPER,Белогорский трактирщик,"Модные открытки (прически, бороды, усы, татуировки)",0
+4369,OBJECT_TATTOO_CARD_FACE_01,«Спираль безумия»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4370,OBJECT_TATTOO_CARD_FACE_02,«Осенние листья»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4371,OBJECT_TATTOO_CARD_FACE_03,«Сомрун»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4372,OBJECT_TATTOO_CARD_BS_BACK_01,«Огненная обезьяна»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4373,OBJECT_TATTOO_CARD_BS_BACK_02,«Урожай»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4374,OBJECT_TATTOO_CARD_BS_BACK_03,«Золотой урожай»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4375,OBJECT_TATTOO_CARD_HC_ARMS_01,«Наруч»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4376,OBJECT_TATTOO_CARD_HC_BACK_01,«Очи Аво»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4377,OBJECT_TATTOO_CARD_HC_BACK_02,«Очи Скорма»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4378,OBJECT_TATTOO_CARD_HC_BACK_03,«Четверка пик»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4379,OBJECT_TATTOO_CARD_HC_BACK_04,«Ночь Корона»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4380,OBJECT_TATTOO_CARD_HC_BACK_05,«Заря Корона»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4381,OBJECT_TATTOO_CARD_HC_BACK_06,«Закат Корона»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4382,OBJECT_TATTOO_CARD_HC_FACE_01,«Стрела»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4383,OBJECT_TATTOO_CARD_HC_FACE_02,«Маска Корона»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4384,OBJECT_TATTOO_CARD_HC_FACE_03,«Утопленник»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4385,OBJECT_TATTOO_CARD_HC_FACE_04,«Личина Корона»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4386,OBJECT_TATTOO_CARD_HC_FACE_05,«Двойная стрела»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4387,OBJECT_TATTOO_CARD_HC_FACE_06,«Острый язык»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4388,OBJECT_TATTOO_CARD_HC_TORSO_01,«Рождество Корона»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4389,OBJECT_TATTOO_CARD_HC_TORSO_02,«Вершина Руона»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4390,OBJECT_TATTOO_CARD_HC_TORSO_03,«Фаллос»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4391,OBJECT_TATTOO_CARD_HC_TORSO_04,«Криндон»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4392,OBJECT_TATTOO_CARD_HC_TORSO_05,«Лоно»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4393,OBJECT_TATTOO_CARD_HC_TORSO_06,«Волна Корона»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4394,OBJECT_TATTOO_CARD_HC_TORSO_07,«Доблесть»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4395,OBJECT_TATTOO_CARD_KHG_CHEST_01,«Грифонит»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4396,OBJECT_TATTOO_CARD_KHGWAR_CHEST_01,«Спираль Ярости-II»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4397,OBJECT_TATTOO_CARD_KHGWAR_CHEST_02,«Череп Ярости-II»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4398,OBJECT_TATTOO_CARD_KHGWAR_CHEST_03,«Пламя Ярости-II»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4399,OBJECT_TATTOO_CARD_KHG_BACK_01,«Доргон»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4400,OBJECT_TATTOO_CARD_KHGWAR_BACK_01,«Спираль Ярости»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4401,OBJECT_TATTOO_CARD_KHGWAR_BACK_02,«Череп Ярости»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4402,OBJECT_TATTOO_CARD_KHGWAR_BACK_03,«Пламя Ярости»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4403,OBJECT_TATTOO_CARD_KHG_ARMS_01,«Алая вдова»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4404,OBJECT_TATTOO_CARD_KHGWAR_ARMS_01,«Дитя Ярости»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4405,OBJECT_TATTOO_CARD_KHG_LEGS_01,«Ядовитая паутина»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4406,OBJECT_TATTOO_CARD_KHGWAR_LEGS_01,«Война Ярости»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4407,OBJECT_TATTOO_CARD_KHG_FACE_01,«Оскал»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4408,OBJECT_TATTOO_CARD_KHGWAR_FACE_01,«Знаки Ярости»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4409,OBJECT_TATTOO_CARD_KHGWAR_FACE_02,«Скорбь Ярости»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4410,OBJECT_TATTOO_CARD_KHGWAR_FACE_03,«Завиток Ярости»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4411,OBJECT_TATTOO_CARD_CHEST_BBB,«Синяя коробка-II»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4412,OBJECT_TATTOO_CARD_BACK_BBB,«Синяя коробка»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4413,OBJECT_TATTOO_CARD_CHEST_LH,«Голова льва»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4414,OBJECT_TATTOO_CARD_BACK_LH,«Голова льва»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4415,OBJECT_TATTOO_CARD_BACK_BALVERINE,«Оборотень»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4416,OBJECT_TATTOO_CARD_BACK_DRAGON,«Дракон»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4417,OBJECT_TATTOO_CARD_SS_FACE_01,«Белогорский пращник»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4418,OBJECT_TATTOO_CARD_SS_FACE_02,«Белогорский полководец»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4419,OBJECT_TATTOO_CARD_SS_FACE_03,«Белогорский мечник»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4420,OBJECT_TATTOO_CARD_SS_FACE_04,«Белогорский копейщик»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4421,OBJECT_TATTOO_CARD_SS_FACE_05,«Белогорский секирщик»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4422,OBJECT_TATTOO_CARD_SS_FACE_06,«Белогорский лучник»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4423,OBJECT_TATTOO_CARD_SS_FACE_07,«Белогорский арбалетчик»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4424,OBJECT_TATTOO_CARD_SS_FACE_08,«Белогорский генерал»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4425,OBJECT_TATTOO_CARD_SS_FACE_BLACKSMITH,«Белогорский кузнец»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4426,OBJECT_TATTOO_CARD_SS_FACE_GUARD,«Белогорский стражник»,"Модные открытки (прически, бороды, усы, татуировки)",0
+4427,OBJECT_TATTOO_CARD_SS_FACE_INNKEEPER,«Белогорский трактирщик»,"Модные открытки (прически, бороды, усы, татуировки)",0
 4428,OBJECT_CHUNK_BASE,Ничего не появляется,"Ничего не появляется, сбоя нет",0
 4429,OBJECT_IRON_CHUNK,Кусок железа,Прочее,0
 4430,OBJECT_STEEL_CHUNK,Кусок стали,Прочее,0
@@ -1679,7 +1679,7 @@
 4453,OBJECT_TROLL_LUMP,Ком тролльего мяса,Прочее,0
 4454,OBJECT_BANDIT_EARS,Уши разбойника,Прочее,0
 4455,OBJECT_WASP_STING,Осиное жало,Прочее,0
-4456,OBJECT_SKELETON_BONES,Когти скелета,Прочее,0
+4456,OBJECT_SKELETON_BONES,Кости скелета,Прочее,0
 4457,OBJECT_HOBBES_TEETH,Зубы хобба,Прочее,0
 4458,OBJECT_DOLL_BRIAR_ROSE_01,Кукла Браэр Роуз,Куклы Героев,0
 4459,OBJECT_DOLL_HERO_01,Твоя кукла,Куклы Героев,0
@@ -1735,7 +1735,7 @@
 4509,OBJECT_TROPHY_KRAKEN_TOOTH,Клык кракена,Трофей,0
 4510,OBJECT_TROPHY_ARCHAEOLOGIST_MAP_01,Карта Археолога,Трофей,0
 4511,OBJECT_TROPHY_DRAGON_SCALE_01,Чешуйка дракона,Трофей,0
-4512,OBJECT_TROPHY_BALVERINE_FM_HEAD_01,Голова Белого оборотня,Трофей,0
+4512,OBJECT_TROPHY_BALVERINE_FM_HEAD_01,Голова белого оборотня,Трофей,0
 4513,OBJECT_TROPHY_GOLDEN_FISH_01,Золотая рыбка,Трофей,0
 4514,OBJECT_TROPHY_HOBBE_HEAD_01,Голова хобба,Трофей,0
 4515,OBJECT_TROPHY_MAZE_HEAD_01,Фибула Мэйза,Трофей,0
@@ -1748,12 +1748,12 @@
 4522,OBJECT_TROPHY_WHISPER_BROOCH_01,Брошь Уиспер,Трофей,0
 4523,OBJECT_TROPHY_JOB_MASK_01,Маска Джека,Трофей,0
 4524,OBJECT_TROPHY_DRAGON_GATE_01,Круг Архона,Трофей,0
-4525,OBJECT_TROPHY_SHIP_MAP_01,Карта Затерянной Бухты,Трофей,0
+4525,OBJECT_TROPHY_SHIP_MAP_01,Карта Затерянной бухты,Трофей,0
 4526,OBJECT_TROPHY_SUMMONER_01,Перчатка Призывающего,Трофей,0
 4527,OBJECT_TROPHY_FIREHEART_01,Лента Огненного Сердца,Трофей,0
-4528,OBJECT_PUNCH_CLUB_MEMBERSHIP_L1,Диплом кулачного бойца 1 ст.,Прочее,0
-4529,OBJECT_PUNCH_CLUB_MEMBERSHIP_L2,Диплом кулачного бойца 2 ст.,Прочее,0
-4530,OBJECT_PUNCH_CLUB_MEMBERSHIP_L3,Диплом кулачного бойца 3 ст.,Прочее,0
+4528,OBJECT_PUNCH_CLUB_MEMBERSHIP_L1,Диплом кулачного бойца I ст,Прочее,0
+4529,OBJECT_PUNCH_CLUB_MEMBERSHIP_L2,Диплом кулачного бойца II ст,Прочее,0
+4530,OBJECT_PUNCH_CLUB_MEMBERSHIP_L3,Диплом кулачного бойца III ст,Прочее,0
 4531,OBJECT_BANDIT_CAMP_PASS,Разбойничий пропуск,Прочее,0
 4532,OBJECT_TEST_ROTATING_KEY,Пропуск в Оуквэйл,Прочее,0
 4533,OBJECT_SETHTON_LOVE_LETTER,Закладная на платяной магазин в Бауэрстоуне,Прочее,0
@@ -1762,44 +1762,44 @@
 4536,OBJECT_GRANNY_SPECIAL_PIE,Бабушкин пирог,Прочее,0
 4537,OBJECT_BOUNTYBANDIT_RING,Фрагмент карты,Прочее,0
 4538,OBJECT_GREY_SISTER_DYING_LETTER,Исписанный пергамент,Прочее,0
-4539,OBJECT_BOOK_STORY_01,Падение дома Саттеров,Книги,0
-4540,OBJECT_BOOK_STORY_02,Раскаявшийся алхимик,Книги,0
-4541,OBJECT_BOOK_STORY_03,Подгнившее Яблочко,Книги,0
-4542,OBJECT_BOOK_STORY_04,Путь Героя 2,Книги,0
-4543,OBJECT_BOOK_STORY_05,Аво Милосердный,Книги,0
-4544,OBJECT_BOOK_STORY_06,Путь Героя 3,Книги,0
-4545,OBJECT_BOOK_STORY_07,Последний день Оуквэйла,Книги,0
-4546,OBJECT_BOOK_STORY_08,Подвиги Аэркана,Книги,0
-4547,OBJECT_BOOK_STORY_09,Баллада Брагейтской Темницы,Книги,0
-4548,OBJECT_BOOK_STORY_10,Путь Героя 1,Книги,0
-4549,OBJECT_BOOK_STORY_11,История 'х',Книги,0
-4550,OBJECT_BOOK_STORY_12,Гильдия Геморроев,Книги,0
-4551,OBJECT_BOOK_STORY_13,Истребительница оборотней,Книги,0
-4552,OBJECT_BOOK_STORY_14,Злоключения портняжки,Книги,0
-4553,OBJECT_BOOK_STORY_15,Троеженец,Книги,0
-4554,OBJECT_BOOK_STORY_16,Путь Героя 4,Книги,0
-4555,OBJECT_BOOK_GUILD_ARENA,Арена,Книги,0
-4556,OBJECT_BOOK_GUILD_CREATURES,"""Фауна Альбиона"", том 1",Книги,0
-4557,OBJECT_BOOK_GUILD_CREATURES_02,"""Фауна Альбиона"", том 2",Книги,0
-4558,OBJECT_BOOK_GUILD_CREATURES_03,"""Фауна Альбиона"", том 3",Книги,0
-4559,OBJECT_BOOK_GUILD_CREATURES_04,Создания Севера,Книги,0
-4560,OBJECT_BOOK_GUILD_DRAGONS,Драконы,Книги,0
-4561,OBJECT_BOOK_GUILD_HAIKUS,Три хокку барда Микко,Книги,0
-4562,OBJECT_BOOK_GUILD_HISTORY,История Гильдии,Книги,0
-4563,OBJECT_BOOK_GUILD_JACK1,Джек-из-Тени,Книги,0
-4564,OBJECT_BOOK_GUILD_LOVE_STORY,История любви,Книги,0
-4565,OBJECT_BOOK_GUILD_MAXLEY,Сказка про Максли,Книги,0
-4566,OBJECT_BOOK_GUILD_NORTHERN_WASTE,Северные Пустоши,Книги,0
-4567,OBJECT_BOOK_GUILD_OK1,Стародавнее Королевство,Книги,0
-4568,OBJECT_BOOK_GUILD_OTHER_LAND,Другая Земля,Книги,0
-4569,OBJECT_BOOK_GUILD_SEERS,Провидицы и пророки,Книги,0
-4570,OBJECT_BOOK_GUILD_SPELLS,Книга заклятий,Книги,0
-4571,OBJECT_BOOK_GUILD_TWINBLADE,История Два-Ножа,Книги,0
-4572,OBJECT_BOOK_GUILD_WEAPONS,Иерархия оружия,Книги,0
-4573,OBJECT_BOOK_GUILD_WHITE_BALVERINE,Белый оборотень,Книги,0
+4539,OBJECT_BOOK_STORY_01,«Падение дома Саттеров»,Книги,0
+4540,OBJECT_BOOK_STORY_02,«Раскаявшийся алхимик»,Книги,0
+4541,OBJECT_BOOK_STORY_03,«Подгнившее яблочко»,Книги,0
+4542,OBJECT_BOOK_STORY_04,«Путь Героя II»,Книги,0
+4543,OBJECT_BOOK_STORY_05,«Аво Милосердный»,Книги,0
+4544,OBJECT_BOOK_STORY_06,«Путь Героя III»,Книги,0
+4545,OBJECT_BOOK_STORY_07,«Последний день Оуквэйла»,Книги,0
+4546,OBJECT_BOOK_STORY_08,«Подвиги Аэркана»,Книги,0
+4547,OBJECT_BOOK_STORY_09,«Баллада Брагейтской Темницы»,Книги,0
+4548,OBJECT_BOOK_STORY_10,«Путь Героя I»,Книги,0
+4549,OBJECT_BOOK_STORY_11,«История 'x'»,Книги,0
+4550,OBJECT_BOOK_STORY_12,«Гильдия Геморроев»,Книги,0
+4551,OBJECT_BOOK_STORY_13,«Истребительница оборотней»,Книги,0
+4552,OBJECT_BOOK_STORY_14,«Злоключения портняжки»,Книги,0
+4553,OBJECT_BOOK_STORY_15,«Троеженец»,Книги,0
+4554,OBJECT_BOOK_STORY_16,«Путь Героя IV»,Книги,0
+4555,OBJECT_BOOK_GUILD_ARENA,«Арена»,Книги,0
+4556,OBJECT_BOOK_GUILD_CREATURES,"«Фауна Альбиона», том I",Книги,0
+4557,OBJECT_BOOK_GUILD_CREATURES_02,"«Фауна Альбиона», том II",Книги,0
+4558,OBJECT_BOOK_GUILD_CREATURES_03,"«Фауна Альбиона», том III",Книги,0
+4559,OBJECT_BOOK_GUILD_CREATURES_04,«Создания Севера»,Книги,0
+4560,OBJECT_BOOK_GUILD_DRAGONS,«Драконы»,Книги,0
+4561,OBJECT_BOOK_GUILD_HAIKUS,«Три хокку барда Микко»,Книги,0
+4562,OBJECT_BOOK_GUILD_HISTORY,«История Гильдии»,Книги,0
+4563,OBJECT_BOOK_GUILD_JACK1,«Джек-из-Тени»,Книги,0
+4564,OBJECT_BOOK_GUILD_LOVE_STORY,«История любви»,Книги,0
+4565,OBJECT_BOOK_GUILD_MAXLEY,«Сказка про Максли»,Книги,0
+4566,OBJECT_BOOK_GUILD_NORTHERN_WASTE,«Северные Пустоши»,Книги,0
+4567,OBJECT_BOOK_GUILD_OK1,«Стародавнее Королевство»,Книги,0
+4568,OBJECT_BOOK_GUILD_OTHER_LAND,«Другая земля»,Книги,0
+4569,OBJECT_BOOK_GUILD_SEERS,«Провидцы и пророки»,Книги,0
+4570,OBJECT_BOOK_GUILD_SPELLS,«Книга Заклятий»,Книги,0
+4571,OBJECT_BOOK_GUILD_TWINBLADE,«История Два-Ножа»,Книги,0
+4572,OBJECT_BOOK_GUILD_WEAPONS,«Иерархия оружия»,Книги,0
+4573,OBJECT_BOOK_GUILD_WHITE_BALVERINE,«Белый оборотень»,Книги,0
 4574,OBJECT_BOOK_THERESA_LETTER,Письмо Терезы,Книги,0
-4575,OBJECT_BOOK_BLOODLINE,Династия,Книги,0
-4576,OBJECT_MAZE_JOURNAL,Тауматургика Арбана,Книги,0
+4575,OBJECT_BOOK_BLOODLINE,«Династия»,Книги,0
+4576,OBJECT_MAZE_JOURNAL,«Тауматургика Арбана»,Книги,0
 4577,OBJECT_HAUNTED_DIARY_01,Пыльный блокнот,Книги,0
 4578,OBJECT_NAME_01,Name 01,Книги,0
 4579,OBJECT_NAME_02,Name 02,Книги,0
@@ -2326,7 +2326,7 @@
 5100,OBJECT_PASSAGE_PRISON_ROCK_SMALL_03,Маленький камень,Ландшафт (не поднять),0
 5101,OBJECT_KRAKEN_CHAMBER_GATES_01,Ворота камеры,Ландшафт (не поднять),0
 5102,OBJECT_PRISON_CELL_KEY,Ключ от камеры,Прочее,0
-5103,OBJECT_LADY_GREY_STOLEN_NECKLACE,Ожерелье Леди Грей,Прочее,0
+5103,OBJECT_LADY_GREY_STOLEN_NECKLACE,Ожерелье леди Грей,Прочее,0
 5104,OBJECT_GHOST_GRANNY_NECKLACE,Наследство мертвой бабушки,Прочее,0
 5105,OBJECT_BANDIT_CAMP_HOSTAGE_KEY,Ключ от клетки с заложниками,Прочее,0
 5106,OBJECT_RESIDENTIAL_BANDIT_CAMP_PASS,Разбойничий пропуск,Прочее,0
@@ -2411,10 +2411,10 @@
 5186,OBJECT_SS_SHOP_SIGN_CHARITY,Вывеска благотворительной лавки Белогорья,Ландшафт (не поднять),0
 5187,OBJECT_SS_SHOP_SIGN_TAILORS,Вывеска магазина одежды Белогорья,Ландшафт (не поднять),0
 5188,OBJECT_SS_SHOP_SIGN_TAVERN,Вывеска таверны Белогорья,Ландшафт (не поднять),0
-5189,OBJECT_SS_EXPRESSION_TABLET_Y,"Табличка ""Йерон""",Прочее,0
-5190,OBJECT_SS_EXPRESSION_TABLET_M,"Табличка ""Морик""",Прочее,0
-5191,OBJECT_SS_EXPRESSION_TABLET_C,"Табличка ""Калран""",Прочее,0
-5192,OBJECT_SS_EXPRESSION_TABLET_A,"Табличка ""Ависто""",Прочее,0
+5189,OBJECT_SS_EXPRESSION_TABLET_Y,Табличка «Йерон»,Прочее,0
+5190,OBJECT_SS_EXPRESSION_TABLET_M,Табличка «Морик»,Прочее,0
+5191,OBJECT_SS_EXPRESSION_TABLET_C,Табличка «Калран»,Прочее,0
+5192,OBJECT_SS_EXPRESSION_TABLET_A,Табличка «Ависто»,Прочее,0
 5193,OBJECT_SS_EXPRESSION_TABLET_CURSED,Проклятая табличка,Прочее,0
 5194,OBJECT_SS_EXPRESSION_TABLET_CURSED_1,Демон-камень,Прочее,0
 5195,OBJECT_SS_EXPRESSION_TABLET_CURSED_2,Реликвия демонов,Прочее,0
@@ -2733,21 +2733,21 @@
 5511,OBJECT_CRYSTAL_BATTLEAXE,Мастеровая секира,Оружие,0
 5512,OBJECT_CRYSTAL_BROADSWORD,Мастеровой большой меч,Оружие,0
 5513,OBJECT_CRYSTAL_BATTLEMACE,Мастеровая булава,Оружие,0
-5514,OBJECT_LEGENDARY_LONGSWORD,Предвестник,Оружие,0
-5515,OBJECT_LEGENDARY_LONGSWORD_02,Мститель,Оружие,0
-5516,OBJECT_LEGENDARY_KATANA,Катана Хир'Ю,Оружие,0
-5517,OBJECT_LEGENDARY_CUTLASS,Синий Зуб,Оружие,0
-5518,OBJECT_LEGENDARY_AXE,Топор Ронног,Оружие,0
+5514,OBJECT_LEGENDARY_LONGSWORD,«Предвестник»,Оружие,0
+5515,OBJECT_LEGENDARY_LONGSWORD_02,«Мститель»,Оружие,0
+5516,OBJECT_LEGENDARY_KATANA,Катана «Хир'ю»,Оружие,0
+5517,OBJECT_LEGENDARY_CUTLASS,«Синий Зуб»,Оружие,0
+5518,OBJECT_LEGENDARY_AXE,Топор «Роногг»,Оружие,0
 5519,OBJECT_LEGENDARY_MACE,Булава Кукольника,Оружие,0
 5520,OBJECT_LEGENDARY_HAMMER,Клевец Уэллоу,Оружие,0
 5521,OBJECT_LEGENDARY_WARHAMMER,Мурренский молот,Оружие,0
-5522,OBJECT_LEGENDARY_BATTLEAXE,Мерренская Секира,Оружие,0
-5523,OBJECT_LEGENDARY_BROADSWORD,Большой меч Солус,Оружие,0
-5524,OBJECT_LEGENDARY_BROADSWORD_02,Отнимающий жизни,Оружие,0
-5525,OBJECT_LEGENDARY_BATTLEMACE,Сентинус,Оружие,0
+5522,OBJECT_LEGENDARY_BATTLEAXE,Мурренская секира,Оружие,0
+5523,OBJECT_LEGENDARY_BROADSWORD,Большой меч «Солус»,Оружие,0
+5524,OBJECT_LEGENDARY_BROADSWORD_02,«Отнимающий жизни»,Оружие,0
+5525,OBJECT_LEGENDARY_BATTLEMACE,«Сентинус»,Оружие,0
 5526,OBJECT_SWORD_OF_AEONS,Меч Веков,Оружие,0
 5527,OBJECT_SWORD_OF_AEONS_FOR_JACK,Меч Веков как у Джека (СБОЙ),СБОЙ (вылетает игра),1
-5528,OBJECT_SWORD_OF_AEONS_GOOD_01,Слеза Аво,Оружие,0
+5528,OBJECT_SWORD_OF_AEONS_GOOD_01,«Слеза Аво»,Оружие,0
 5529,OBJECT_YEW_LONGBOW,Тисовый лук,Оружие,0
 5530,OBJECT_YEW_CROSSBOW,Тисовый арбалет,Оружие,0
 5531,OBJECT_YEW_PUMPCROSSBOW,Тисовый самострел,Оружие,0
@@ -2757,13 +2757,13 @@
 5535,OBJECT_EBONY_LONGBOW,Эбеновый лук,Оружие,0
 5536,OBJECT_EBONY_CROSSBOW,Эбеновый арбалет,Оружие,0
 5537,OBJECT_EBONY_PUMPCROSSBOW,Эбеновый самострел,Оружие,0
-5538,OBJECT_CRYSTAL_LONGBOW,Мастеровой большой лук,Оружие,0
+5538,OBJECT_CRYSTAL_LONGBOW,Мастеровой длинный лук,Оружие,0
 5539,OBJECT_CRYSTAL_CROSSBOW,Мастеровой арбалет,Оружие,0
 5540,OBJECT_CRYSTAL_PUMPCROSSBOW,Мастеровой самострел,Оружие,0
 5541,OBJECT_LEGENDARY_LONGBOW,Лук Скорма,Оружие,0
 5542,OBJECT_LEGENDARY_CROSSBOW,Арбалет Аркена,Оружие,0
-5543,OBJECT_LEGENDARY_PUMPCROSSBOW,Пожинающий,Оружие,0
-5544,OBJECT_HAUNTED_HOUSE_AUGMENTED_BOW,Закладная на особняк Леди Грей (Лук),Оружие,0
+5543,OBJECT_LEGENDARY_PUMPCROSSBOW,«Пожинающий»,Оружие,0
+5544,OBJECT_HAUNTED_HOUSE_AUGMENTED_BOW,Закладная на особняк леди Грей (Лук),Оружие,0
 5545,OBJECT_HERO_STICK,Палка,Оружие,0
 5546,OBJECT_BANDIT_SWORD_SMALL,Короткий меч,Оружие,0
 5547,OBJECT_HERO_SWORD_FIRST,Длинный меч,Оружие,0
@@ -2839,11 +2839,11 @@
 5617,OBJECT_HERO_BOW,Лук,Оружие,0
 5618,OBJECT_FIRE_CROSSBOW,Арбалет,Оружие,0
 5619,OBJECT_WARRIOR_SWORD_LITE,Большой меч,Оружие,0
-5620,OBJECT_SWORD_OF_STRENGTH,Губитель,Оружие,0
-5621,OBJECT_BANDIT_SWORD_MED,Бандитсчский Меч,Оружие,0
+5620,OBJECT_SWORD_OF_STRENGTH,«Губитель»,Оружие,0
+5621,OBJECT_BANDIT_SWORD_MED,Меч (разбойничий),Оружие,0
 5622,OBJECT_SWORD_LONG,Длинный меч,Оружие,0
 5623,OBJECT_SWORD_MED,Меч,Оружие,0
-5624,OBJECT_HERO_SWORD_MED,Геройский Меч,Оружие,0
+5624,OBJECT_HERO_SWORD_MED,Меч (героя),Оружие,0
 5625,OBJECT_MINION_WEAPON,Длинный меч (оружие миньонов),Оружие,0
 5626,OBJECT_MINION_WEAPON_DREADWINGS,Длинный меч (оружие миньонов),Оружие,0
 5627,OBJECT_MINION_WEAPON_DREADWINGS_RANGED,Длинный меч (оружие миньонов),Оружие,0
