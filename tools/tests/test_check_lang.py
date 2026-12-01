@@ -1,6 +1,6 @@
 import pytest
 
-from check_lang import check_bom_section, compare_langs, parse_ini
+from check_lang import check_bom_section, code_keys, compare_code, compare_langs, parse_ini
 
 
 def test_ini_bom_first_section(tmp_path):
@@ -62,3 +62,50 @@ def test_bom_comment_first_ok(tmp_path):
     path = tmp_path / "ru.ini"
     path.write_bytes("\ufeff; comment\n[Preload]\nnot_ready=x\n".encode("utf-8"))
     assert check_bom_section(path) == []
+
+
+CODE = '''
+  ImGui::Text(GetLang().ReadString("Menu", "menu_help", "Help").c_str());
+  ImGui::Text(GetLang()
+                  .ReadString(
+                      "Quest", "quest_note",
+                      "NOTE: changes might break "
+                      "your save (%d)")
+                  .c_str());
+  ImGui::MenuItem(GetLang()
+                      .ReadString("Menu", "menu_about_version" FABLEMENU_VERSION,
+                                  "Version: " FABLEMENU_VERSION)
+                      .c_str());
+'''
+
+
+def write_src(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "Menu.cpp").write_text(CODE, encoding="utf-8")
+    return src
+
+
+def test_code_keys_multiline_and_glued(tmp_path):
+    keys, errors = code_keys(write_src(tmp_path))
+    assert keys == {
+        ("Menu", "menu_help"): "Help",
+        ("Quest", "quest_note"): "NOTE: changes might break your save (%d)",
+    }
+    assert len(errors) == 1
+    assert "menu_about_version" in errors[0]
+
+
+def test_compare_code_missing_and_unused():
+    code = {("Menu", "menu_help"): "Help", ("Menu", "menu_settings"): "Settings"}
+    lang = {"Menu": {"menu_help": "\u041f\u043e\u043c\u043e\u0449\u044c", "menu_old": "\u0421\u0442\u0430\u0440\u043e\u0435"}}
+    errors = compare_code(code, lang)
+    assert errors == ["[Menu] menu_settings: missing", "[Menu] menu_old: not used in code"]
+
+
+def test_compare_code_placeholders():
+    code = {("Quest", "quest_count"): "Quests: %d"}
+    lang = {"Quest": {"quest_count": "\u0417\u0430\u0434\u0430\u043d\u0438\u0439: %s"}}
+    errors = compare_code(code, lang)
+    assert len(errors) == 1
+    assert "placeholders" in errors[0]

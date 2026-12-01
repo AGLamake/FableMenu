@@ -4,15 +4,24 @@ Every file must parse: UTF-8 (BOM allowed), `;` comments, no repeated key
 within a section. With more than one file, each is compared to the first one
 (sorted by name): missing and extra keys, different printf placeholders.
 
-Usage: check_lang.py [lang_dir]
+With --src, every file is also compared to the keys the code reads through
+GetLang().ReadString(section, key, default): keys missing from the file, keys
+the code never reads, placeholders that differ from the English default.
+
+Usage: check_lang.py [lang_dir] [--src src_dir]
 Exits with 1 if anything is wrong.
 """
 
+import argparse
 import re
 import sys
 from pathlib import Path
 
 PLACEHOLDER = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[diouxXeEfFgGcsp]")
+LITERAL = r'"(?:[^"\\\n]|\\.)*"'
+READ_STRING = re.compile(
+    r"ReadString\(\s*(" + LITERAL + r")\s*,\s*(" + LITERAL + r")\s*(\w+\s*)?,\s*((?:(?:" + LITERAL + r"|\w+)\s*)+)\)"
+)
 
 
 def parse_ini(path: Path) -> dict[str, dict[str, str]]:
@@ -59,6 +68,44 @@ def compare_langs(base: dict, other: dict) -> list[str]:
     return sorted(errors)
 
 
+def unquote(literals: str) -> str:
+    # joins adjacent C string literals, only the escapes used in menu strings
+    parts = re.findall(LITERAL, literals)
+    text = "".join(p[1:-1] for p in parts)
+    return text.replace('\\"', '"').replace("\\n", "\n").replace("\\\\", "\\")
+
+
+def code_keys(src_dir: Path) -> tuple[dict[tuple[str, str], str], list[str]]:
+    """(section, key) -> English default for every ReadString call, plus errors."""
+    keys = {}
+    errors = []
+    for path in sorted(src_dir.rglob("*.cpp")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for m in READ_STRING.finditer(text):
+            line = text.count("\n", 0, m.start()) + 1
+            section, key = unquote(m.group(1)), unquote(m.group(2))
+            if m.group(3):
+                errors.append(f"{path}:{line}: key {key!r} is glued to {m.group(3).strip()}, it is never found")
+                continue
+            keys.setdefault((section, key), unquote(m.group(4)))
+    return keys, errors
+
+
+def compare_code(code: dict[tuple[str, str], str], lang: dict) -> list[str]:
+    errors = []
+    in_file = {(section, key) for section, keys in lang.items() for key in keys}
+    for section, key in sorted(code.keys() - in_file):
+        errors.append(f"[{section}] {key}: missing")
+    for section, key in sorted(in_file - code.keys()):
+        errors.append(f"[{section}] {key}: not used in code")
+    for section, key in sorted(code.keys() & in_file):
+        want = placeholders(code[(section, key)])
+        got = placeholders(lang[section][key])
+        if want != got:
+            errors.append(f"[{section}] {key}: placeholders {got}, expected {want}")
+    return errors
+
+
 def check_bom_section(path: Path) -> list[str]:
     # GetPrivateProfileString keeps the BOM as part of line 1, so a section
     # header there is never found by the game
@@ -69,7 +116,11 @@ def check_bom_section(path: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    lang_dir = Path(argv[1]) if len(argv) > 1 else Path("lang")
+    parser = argparse.ArgumentParser(description="Check UI translation files")
+    parser.add_argument("lang_dir", nargs="?", type=Path, default=Path("lang"))
+    parser.add_argument("--src", type=Path, help="compare with the keys read by the code")
+    args = parser.parse_args(argv[1:])
+    lang_dir = args.lang_dir
     files = sorted(lang_dir.glob("*.ini"))
     if not files:
         print(f"{lang_dir}: no .ini files")
@@ -89,6 +140,12 @@ def main(argv: list[str]) -> int:
         for path, lang in parsed.items():
             if path != files[0]:
                 errors += [f"{path}: {e}" for e in compare_langs(base, lang)]
+
+    if args.src:
+        code, code_errors = code_keys(args.src)
+        errors += code_errors
+        for path, lang in parsed.items():
+            errors += [f"{path}: {e}" for e in compare_code(code, lang)]
 
     for error in errors:
         print(error)
