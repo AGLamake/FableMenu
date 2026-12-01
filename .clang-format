@@ -1,0 +1,5 @@
+# Style of the reformatted Menu.cpp. Apply only to the lines you change.
+BasedOnStyle: LLVM
+IndentWidth: 2
+ColumnLimit: 80
+SortIncludes: Never
