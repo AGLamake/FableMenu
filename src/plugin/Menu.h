@@ -24,7 +24,6 @@ enum eMenuSubMenus {
 	SM_Creature_List,
 	SM_Object_List,
 	SM_Particle_List,
-	SM_FableShop_List,
 	SM_Total
 };
 
@@ -111,7 +110,6 @@ public:
 	void	 DrawCreatureList();
 	void	 DrawObjectList();
 	void	 DrawParticleList();
-	void	 DrawFableShopList();
 
 	void	 DrawKeyBind(const char* name, int* var);
 	void	 KeyBind(int* var, const char* bindName, const char* name);
