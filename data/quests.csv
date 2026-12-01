@@ -1,119 +1,119 @@
-32,QR_EscortTrader,Дорога в Яблочный Двор (QR_EscortTrader)
-33,QR_EscortTrader_Manager,Дорога в Яблочный Двор (QR_EscortTrader_Manager)
-34,QS_GuardianSisterInfo,Помощь Мэйза
-35,QS_GuardianSisterInfo2_SisterInBanditCamp,Помощь Мэйза - II
-36,QS_GuardianTrophyDealerInfo,В гостях у Мэйза
-37,QS_MeetSister,Обретение Терезы
-38,QS_ScytheInfo,Мудрость Оракула
-39,Q_AmbushTraders,Спасение рядового Отто (Q_AmbushTraders)
-40,Q_AmbushTraders_ActivatePhase1,Спасение рядового Отто (Q_AmbushTraders_ActivatePhase1)
-41,Q_AmbushTraders_ActivatePhase2,Спасение рядового Отто (Q_AmbushTraders_ActivatePhase2)
-42,Q_AmbushTraders_ActivatePhase3,Спасение рядового Отто (Q_AmbushTraders_ActivatePhase3)
-43,Q_Arena,Арена (Q_Arena)
-44,Q_ArenaHoldingScript,Арена (Q_ArenaHoldingScript)
-45,Q_AwakeningTheOracle,Белогорский Оракул (Q_AwakeningTheOracle)
-46,Q_AwakeningTheOracleMinigame,Белогорский Оракул (Q_AwakeningTheOracleMinigame)
-47,Q_BanditCamp,Провидица (Q_BanditCamp)
-48,Q_BanditCampBossBattle,Провидица (Q_BanditCampBossBattle)
-49,Q_BanditCampHoldingScript,Провидица (Q_BanditCampHoldingScript)
-50,Q_BanditCamp_Barriers,Провидица (Q_BanditCamp_Barriers)
-51,Q_BountyHunt,Наемник
-53,Q_BreakSiege,В осаде (Q_BreakSiege)
-54,Q_BreakSiege_Blockage,В осаде (Q_BreakSiege_Blockage)
-56,Q_DragonBossFight,Последняя битва
-57,Q_EndGame,Портал на Крючий Берег (Q_EndGame)
-58,Q_EndGameBossBattle,Один против Джека (Q_EndGameBossBattle)
-59,Q_EndGameBossBattleScenery,Один против Джека (Q_EndGameBossBattleScenery)
-60,Q_EndGameFocalSites,Остановить Джека...
-61,Q_EndGame_Barriers,Портал на Крючий Берег (Q_EndGame_Barriers)
-62,Q_FireHeart,Пророки Огненного Сердца
-63,Q_GuildTraining,Гильдия: курс молодого Героя (Q_GuildTraining)
-64,Q_GuildTrainingDeparture,Гильдия: курс молодого Героя (Q_GuildTrainingDeparture)
-65,Q_GuildTrainingMelee,Учеба продолжается
-66,Q_GuildTrainingPreMelee,Дополнительная тренировка по фехтованию
-67,Q_GuildTrainingSkill,Тренинг: стрельба
-68,Q_GuildTrainingWill,Тренинг: магия
-69,Q_GuildTrainingWoodsDeparture,Лес (Q_GuildTrainingWoodsDeparture)
-70,Q_GuildTrainingWoodsDeparture,Лес (Q_GuildTrainingWoodsDeparture)
-71,Q_GuildTrainingWoodsMelee,Экзамены: фехтование
-72,Q_GuildTrainingWoodsWill,Экзамены: магия
-73,Q_HangingTreeEvil,Побег
-74,Q_HangingTreeGood,Плаха
-75,Q_HeroSouls,Души Героев (Q_HeroSouls)
-76,Q_HeroSoulsArena,Души Героев: Арена
-77,Q_HeroSoulsBriar,Души Героев: Браэр Роуз (Q_HeroSoulsBriar)
-78,Q_HeroSoulsBriarMagicBarrier,Души Героев: Браэр Роуз (Q_HeroSoulsBriarMagicBarrier)
-79,Q_HeroSoulsGuildmaster,Души Героев: смерть Наставника
-80,Q_HeroSoulsMother,Души Героев: твою Мать...
-81,Q_HeroSoulsNostro,Души Героев: Ностро
-82,Q_HeroSoulsPermanentArena,Души Героев (Q_HeroSoulsPermanentArena)
-83,Q_HeroSoulsThunder,Души Героев: судьба Громобоя
-84,Q_HerosOldHouse,Сундук мертвеца
-85,Q_HobbeCave,Пещера Хоббов (Q_HobbeCave)
-86,Q_HobbeCaveBarrier,Пещера Хоббов (Q_HobbeCaveBarrier)
-87,Q_HobbeCaveGranny,Пещера Хоббов (Q_HobbeCaveGranny)
-88,Q_HobbeToothContest,Истребление хоббов
-89,Q_MinionCamp,Неприятности в Темнолесье
-90,Q_MinionClifftopChase,Спасение Археолога (Q_MinionClifftopChase)
-91,Q_MinionClifftopChase_Barriers,Спасение Археолога (Q_MinionClifftopChase_Barriers)
-92,Q_NewOakValeIntro,Подарок ко дню рождения (Q_NewOakValeIntro)
-93,Q_NewOakValeIntro_PreAttack,Подарок ко дню рождения (Q_NewOakValeIntro_PreAttack)
-95,Q_OpeningGraveyardSecretPassage,Кладбищенская тропа
-97,Q_OrchardFarmRaidEvil,Налет на Яблочный Двор
-98,Q_OrchardFarmRaidGood,Оборона Яблочного Двора
-101,Q_PrisonEscapeRescueMother,Побег века
-104,Q_RansomVictim,Выкуп за мальчика (Q_RansomVictim)
-105,Q_RansomVictimChiefsHouse,Выкуп за мальчика (Q_RansomVictimChiefsHouse)
-106,Q_RansomVictimNaturesRevenge,Выкуп за мальчика (Q_RansomVictimNaturesRevenge)
-107,Q_RansomVictimRevenge,Выкуп за мальчика (Q_RansomVictimRevenge)
-108,Q_RansomVictimStarted,Выкуп за мальчика (Q_RansomVictimStarted)
-109,Q_RansomVictimStartedNature,Выкуп за мальчика (Q_RansomVictimStartedNature)
-110,Q_SecretPassage,Спасение Скарлетт Роуб
-111,Q_SummoningTheShip,Корабль-Призрак
-114,Q_TraderConflictEvil,Бойня
-115,Q_TraderConflictGood,Спасение торговцев (Q_TraderConflictGood)
-116,Q_TraderConflictGood_Extras,Спасение торговцев (Q_TraderConflictGood_Extras)
-117,Q_TraderEscort,Эскорт (Q_TraderEscort)
-118,Q_TraderEscortForceField,Эскорт (Q_TraderEscortForceField)
-119,Q_TraderPath,Дорога через Ведьмин Лес
-120,Q_UndeadRising,Ужасы старого кладбища
-121,Q_WaspBoss,Дезинсекция
-122,Q_WhiteBalverineKnotholeGlade,Белый оборотень (Q_WhiteBalverineKnotholeGlade)
-123,Q_WhiteBalverineKnotholeGlade,Белый оборотень (Q_WhiteBalverineKnotholeGlade)
-125,Q_WizardBattle,Возвращение на Крючий Берег
-132,V_ArcheryCompetition,Состязание стрелков (V_ArcheryCompetition)
-133,V_ArcheryCompetition_Activate,Состязание стрелков (V_ArcheryCompetition_Activate)
-134,V_AssassinAttacks,Назойливые ассасины (V_AssassinAttacks)
-135,V_AssassinAttacks_Activate,Назойливые ассасины (V_AssassinAttacks_Activate)
-136,V_BanditCampPath,Лагерь Два-Ножа: активация Портала
-137,V_BanditToll,Разбойничья застава
-138,V_BeardyBaldy,Лысый бородач
-141,V_BookCollecting,Ученье - свет
-143,V_ChapelOfEvil,Капище Скорма (V_ChapelOfEvil)
-144,V_ChapelOfEvil_Activate,Капище Скорма (V_ChapelOfEvil_Activate)
-145,V_ChickenKicking,Куробол!
-147,V_ExposeMayor,Дело сестер Грей (V_ExposeMayor)
-148,V_ExposeMayorRhodri,Дело сестер Грей (V_ExposeMayorRhodri)
-149,V_Fisherman,Курс молодого рыбака
-150,V_FishingCompetition,Состязание рыболовов
-151,V_FisticuffsClub,Бойцовский клуб: Оуквэйл (V_FisticuffsClub)
-152,V_FisticuffsClubOnlyAtNight,Бойцовский клуб: Оуквэйл (V_FisticuffsClubOnlyAtNight)
-153,V_GhostGrannyNecklace,Бабка-призрак и ее ожерелье
-157,V_HeroDolls,Коллекция кукольных Героев
-159,V_HiddenBooty,Клад (V_HiddenBooty)
-160,V_HiddenBooty_Activate,Клад (V_HiddenBooty_Activate)
-163,V_LostTrader,Пропавший без вести
-164,V_MayorsInvitation,Приглашение леди Грэй
-165,V_MazeResearch,Легенда о мече
-166,V_MurderTwistFinal,Непростой контракт
-170,V_RandomPopulationSim,Легкие денежки
-173,V_SickChild,Грибочек... (V_SickChild)
-174,V_SickChildBarrowFields,Грибочек... (V_SickChildBarrowFields)
-175,V_SickChild_Activate,Грибочек... (V_SickChild_Activate)
-179,V_SwordInTheStone,Меч в камне
-180,V_TalentlessBard,Бездарный бард
-181,V_TempleOfLight,Храм Аво (V_TempleOfLight)
-182,V_TempleOfLight_Activate,Храм Аво (V_TempleOfLight_Activate)
-185,V_TravellingBeggar,Бродяга
-186,V_TravellingBully,Шпана
-188,V_TrophyDealer,Поиски Археолога
+32,QR_EscortTrader
+33,QR_EscortTrader_Manager
+34,QS_GuardianSisterInfo
+35,QS_GuardianSisterInfo2_SisterInBanditCamp
+36,QS_GuardianTrophyDealerInfo
+37,QS_MeetSister
+38,QS_ScytheInfo
+39,Q_AmbushTraders
+40,Q_AmbushTraders_ActivatePhase1
+41,Q_AmbushTraders_ActivatePhase2
+42,Q_AmbushTraders_ActivatePhase3
+43,Q_Arena
+44,Q_ArenaHoldingScript
+45,Q_AwakeningTheOracle
+46,Q_AwakeningTheOracleMinigame
+47,Q_BanditCamp
+48,Q_BanditCampBossBattle
+49,Q_BanditCampHoldingScript
+50,Q_BanditCamp_Barriers
+51,Q_BountyHunt
+53,Q_BreakSiege
+54,Q_BreakSiege_Blockage
+56,Q_DragonBossFight
+57,Q_EndGame
+58,Q_EndGameBossBattle
+59,Q_EndGameBossBattleScenery
+60,Q_EndGameFocalSites
+61,Q_EndGame_Barriers
+62,Q_FireHeart
+63,Q_GuildTraining
+64,Q_GuildTrainingDeparture
+65,Q_GuildTrainingMelee
+66,Q_GuildTrainingPreMelee
+67,Q_GuildTrainingSkill
+68,Q_GuildTrainingWill
+69,Q_GuildTrainingWoodsDeparture
+70,Q_GuildTrainingWoodsDeparture
+71,Q_GuildTrainingWoodsMelee
+72,Q_GuildTrainingWoodsWill
+73,Q_HangingTreeEvil
+74,Q_HangingTreeGood
+75,Q_HeroSouls
+76,Q_HeroSoulsArena
+77,Q_HeroSoulsBriar
+78,Q_HeroSoulsBriarMagicBarrier
+79,Q_HeroSoulsGuildmaster
+80,Q_HeroSoulsMother
+81,Q_HeroSoulsNostro
+82,Q_HeroSoulsPermanentArena
+83,Q_HeroSoulsThunder
+84,Q_HerosOldHouse
+85,Q_HobbeCave
+86,Q_HobbeCaveBarrier
+87,Q_HobbeCaveGranny
+88,Q_HobbeToothContest
+89,Q_MinionCamp
+90,Q_MinionClifftopChase
+91,Q_MinionClifftopChase_Barriers
+92,Q_NewOakValeIntro
+93,Q_NewOakValeIntro_PreAttack
+95,Q_OpeningGraveyardSecretPassage
+97,Q_OrchardFarmRaidEvil
+98,Q_OrchardFarmRaidGood
+101,Q_PrisonEscapeRescueMother
+104,Q_RansomVictim
+105,Q_RansomVictimChiefsHouse
+106,Q_RansomVictimNaturesRevenge
+107,Q_RansomVictimRevenge
+108,Q_RansomVictimStarted
+109,Q_RansomVictimStartedNature
+110,Q_SecretPassage
+111,Q_SummoningTheShip
+114,Q_TraderConflictEvil
+115,Q_TraderConflictGood
+116,Q_TraderConflictGood_Extras
+117,Q_TraderEscort
+118,Q_TraderEscortForceField
+119,Q_TraderPath
+120,Q_UndeadRising
+121,Q_WaspBoss
+122,Q_WhiteBalverineKnotholeGlade
+123,Q_WhiteBalverineKnotholeGlade
+125,Q_WizardBattle
+132,V_ArcheryCompetition
+133,V_ArcheryCompetition_Activate
+134,V_AssassinAttacks
+135,V_AssassinAttacks_Activate
+136,V_BanditCampPath
+137,V_BanditToll
+138,V_BeardyBaldy
+141,V_BookCollecting
+143,V_ChapelOfEvil
+144,V_ChapelOfEvil_Activate
+145,V_ChickenKicking
+147,V_ExposeMayor
+148,V_ExposeMayorRhodri
+149,V_Fisherman
+150,V_FishingCompetition
+151,V_FisticuffsClub
+152,V_FisticuffsClubOnlyAtNight
+153,V_GhostGrannyNecklace
+157,V_HeroDolls
+159,V_HiddenBooty
+160,V_HiddenBooty_Activate
+163,V_LostTrader
+164,V_MayorsInvitation
+165,V_MazeResearch
+166,V_MurderTwistFinal
+170,V_RandomPopulationSim
+173,V_SickChild
+174,V_SickChildBarrowFields
+175,V_SickChild_Activate
+179,V_SwordInTheStone
+180,V_TalentlessBard
+181,V_TempleOfLight
+182,V_TempleOfLight_Activate
+185,V_TravellingBeggar
+186,V_TravellingBully
+188,V_TrophyDealer

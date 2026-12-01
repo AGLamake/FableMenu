@@ -1,0 +1,30 @@
+NULLDEF_FACTION,Пустая фракция
+FACTION_HERO,Герой
+FACTION_MONSTERS,Монстры
+FACTION_VILLAGERS,Жители деревни
+FACTION_BANDITS,Бандиты
+FACTION_TWINBLADE_CAMP_BANDITS,Бандиты лагеря Два-Ножа
+FACTION_TWINBLADE_CAMP_NEUTRALS,Нейтралы лагеря Два-Ножа
+FACTION_TRADERS,Торговцы
+FACTION_NEUTRALS,Нейтралы
+FACTION_FARM_HANDS,Сельские рабочие
+FACTION_GUILD_APPRENTICES_GOOD,Ученики гильдии (Добрые)
+FACTION_GUILD_APPRENTICES_EVIL,Ученики гильдии (Злые)
+FACTION_GUILD_SERVANTS,Слуги гильдии
+FACTION_GUILD_MEMBERS,Члены гильдии
+FACTION_BANDITS_FRIENDLY,Дружелюбные бандиты
+FACTION_MAP_KEEPER,Хранитель карты
+FACTION_CTF_FLAG,Флаг (CTF - Захват флага)
+FACTION_CTF_BLUE_TEAM,Команда синих (CTF - Захват флага)
+FACTION_CTF_RED_TEAM,Команда красных (CTF - Захват флага)
+FACTION_HTE_BANDIT,Бандит (HTE - Попади во врага)
+FACTION_HTE_PRISONER,Пленник (HTE - Попади во врага)
+FACTION_HTE_GUARD,Стражник (HTE - Попади во врага)
+FACTION_RIVAL_HERO,Герой-соперник
+FACTION_RIVAL_HERO_ALLY,Союзник героя-соперника
+FACTION_GUARDS_ENEMY,Враждебные стражники
+FACTION_PRISON_GUARD,Тюремный стражник
+FACTION_PRISONER,Заключённый
+FACTION_BODYGUARD,Телохранитель
+FACTION_PICNIC_AREA,Парк
+FACTION_SCRIPT_NEUTRAL,Нейтральный (скриптовый)
