@@ -15,6 +15,7 @@ public:
  void WriteBoolean(char* szSection, char* szKey, bool bolValue);
  void WriteString(char* szSection, char* szKey, char* szValue);
  void ClearCache();
+ bool Exists();
 private:
   char m_szFileName[255];
 };

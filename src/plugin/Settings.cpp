@@ -54,6 +54,15 @@ eSettingsManager::eSettingsManager()
 	mouse.sens = user.ReadFloat("Mouse", "Sensitivity", 2.0f);
 	mouse.invert_y = user.ReadBoolean("Mouse", "InvertY", true);
 	mouse.invert_x = user.ReadBoolean("Mouse", "InvertX", false);
+
+	// Russian by default when the translation is next to the plugin
+	std::string language = user.ReadString("Settings", "Language", "");
+	if (language == "en")
+		iLanguage = MENU_LANG_EN;
+	else if (language == "ru")
+		iLanguage = MENU_LANG_RU;
+	else
+		iLanguage = CIniReader("fablemenu_lang.ini").Exists() ? MENU_LANG_RU : MENU_LANG_EN;
 }
 
 void eSettingsManager::SaveSettings()
@@ -72,11 +81,18 @@ void eSettingsManager::SaveSettings()
 	user.WriteFloat("Mouse", "Sensitivity", mouse.sens);
 	user.WriteBoolean("Mouse", "InvertY", mouse.invert_y);
 	user.WriteBoolean("Mouse", "InvertX", mouse.invert_x);
+	SaveLanguage();
 
 	ini.WriteBoolean("Settings", "bSlowMotionEveywhere", bSlowMotionEffectsEverything);
 	ini.WriteBoolean("Settings", "bUseBuiltInWindowedMode", bUseBuiltInWindowedMode);
 
 
+}
+
+void eSettingsManager::SaveLanguage()
+{
+	CIniReader user("fablemenu_user.ini");
+	user.WriteString("Settings", "Language", (char*)(iLanguage == MENU_LANG_EN ? "en" : "ru"));
 }
 
 void eSettingsManager::ResetKeys()

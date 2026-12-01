@@ -99,6 +99,10 @@ void CIniReader::WriteString(char* szSection, char* szKey, char* szValue)
 	s_cache[m_szFileName][szSection][szKey] = szValue;
 	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
+bool CIniReader::Exists()
+{
+	return GetFileAttributesA(m_szFileName) != INVALID_FILE_ATTRIBUTES;
+}
 void CIniReader::ClearCache()
 {
 	s_cache.clear();

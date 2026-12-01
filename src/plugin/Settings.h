@@ -1,6 +1,11 @@
 #pragma once
 #include <Windows.h>
 
+enum eLanguage {
+	MENU_LANG_EN,
+	MENU_LANG_RU
+};
+
 struct eMouseSettings {
 	float sens;
 	bool invert_y;
@@ -34,8 +39,10 @@ public:
 
 	eMouseSettings mouse;
 	float fMenuScale;
+	int iLanguage;
 
 	void SaveSettings();
+	void SaveLanguage();
 	void ResetKeys();
 
 };

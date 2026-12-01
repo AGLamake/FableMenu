@@ -76,6 +76,7 @@ CODE = '''
                       .ReadString("Menu", "menu_about_version" FABLEMENU_VERSION,
                                   "Version: " FABLEMENU_VERSION)
                       .c_str());
+  std::string language = user.ReadString("Settings", "Language", "");
 '''
 
 

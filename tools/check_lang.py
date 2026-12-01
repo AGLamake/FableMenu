@@ -20,7 +20,7 @@ from pathlib import Path
 PLACEHOLDER = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[diouxXeEfFgGcsp]")
 LITERAL = r'"(?:[^"\\\n]|\\.)*"'
 READ_STRING = re.compile(
-    r"ReadString\(\s*(" + LITERAL + r")\s*,\s*(" + LITERAL + r")\s*(\w+\s*)?,\s*((?:(?:" + LITERAL + r"|\w+)\s*)+)\)"
+    r"GetLang\(\)\s*\.ReadString\(\s*(" + LITERAL + r")\s*,\s*(" + LITERAL + r")\s*(\w+\s*)?,\s*((?:(?:" + LITERAL + r"|\w+)\s*)+)\)"
 )
 
 

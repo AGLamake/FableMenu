@@ -36,11 +36,25 @@ FableMenu &GetMenu() {
   return *g_pMenu;
 }
 
-static CIniReader *g_pLang = nullptr;
+// English strings are the defaults in the code, so English reads no file
+class CLang {
+public:
+  std::string ReadString(const char *section, const char *key,
+                         const char *defaultValue) {
+    if (SettingsMgr->iLanguage == MENU_LANG_EN)
+      return defaultValue;
+    return m_file.ReadString(section, key, defaultValue);
+  }
 
-CIniReader &GetLang() {
+private:
+  CIniReader m_file{(char *)"fablemenu_lang.ini"};
+};
+
+static CLang *g_pLang = nullptr;
+
+CLang &GetLang() {
   if (!g_pLang) {
-    g_pLang = new CIniReader("fablemenu_lang.ini");
+    g_pLang = new CLang();
   }
   return *g_pLang;
 }
@@ -246,7 +260,9 @@ bool LoadDictionary(DictionaryInfo &dictInfo) {
     // id, internal name, translation, then optional note, crash and limited
     Translation trans;
     trans.original = columns[1];
-    trans.translate = columns[2];
+    // English shows internal names, the lists are still needed for crash flags
+    trans.translate =
+        SettingsMgr->iLanguage == MENU_LANG_EN ? columns[1] : columns[2];
     trans.note = columns.size() > 3 ? columns[3] : "";
     trans.crash = columns.size() > 4 ? columns[4] : "";
     trans.limited = columns.size() > 5 ? columns[5] : "0";
@@ -274,7 +290,10 @@ void LoadAllDictionaries() {
       {"quests.csv", quests_dir},
       {"weapons.csv", weapons_dir}};
 
+  object_original_to_id.clear();
+  crt_original_to_id.clear();
   for (auto &dict : dictionaries) {
+    dict.dictionary.clear();
     LoadDictionary(dict);
   }
 }
@@ -885,17 +904,17 @@ void FableMenu::DrawHeroTab() {
                         .c_str());
         ImGui::Separator();
 
-        static const char *movementNames[] = {
-            GetLang().ReadString("Movement", "mov_slow", "Slow Walk").c_str(),
-            GetLang().ReadString("Movement", "mov_walk", "Walk").c_str(),
-            GetLang().ReadString("Movement", "mov_jog", "Jog").c_str(),
-            GetLang().ReadString("Movement", "mov_run", "Run").c_str(),
-            GetLang().ReadString("Movement", "mov_roll", "Roll").c_str()};
+        const std::string movementNames[] = {
+            GetLang().ReadString("Movement", "mov_slow", "Slow Walk"),
+            GetLang().ReadString("Movement", "mov_walk", "Walk"),
+            GetLang().ReadString("Movement", "mov_jog", "Jog"),
+            GetLang().ReadString("Movement", "mov_run", "Run"),
+            GetLang().ReadString("Movement", "mov_roll", "Roll")};
 
         for (int i = 0; i < TOTAL_MOVEMENT_TYPES - 1; i++) {
           float &speed = *(float *)((int)t + 0x18C + (i * sizeof(int)));
 
-          ImGui::InputFloat(movementNames[i], &speed);
+          ImGui::InputFloat(movementNames[i].c_str(), &speed);
         }
 
         static int movementType = -1;
@@ -1293,14 +1312,12 @@ void FableMenu::DrawCreaturesTab()
       ImGui::PushItemWidth(-FLT_MIN);
 
       static int selectedFactionIndex = 0;
-      static std::vector<std::string> factionOriginalList;
-      static std::vector<std::string> factionTranslateList;
+      std::vector<std::string> factionOriginalList;
+      std::vector<std::string> factionTranslateList;
 
-      if (factionOriginalList.empty()) {
-        for (const auto &pair : factions_dir) {
-          factionOriginalList.push_back(pair.first);
-          factionTranslateList.push_back(pair.second.translate);
-        }
+      for (const auto &pair : factions_dir) {
+        factionOriginalList.push_back(pair.first);
+        factionTranslateList.push_back(pair.second.translate);
       }
 
       std::string currentDisplay;
@@ -3777,11 +3794,12 @@ void FableMenu::DrawSettings() {
                &m_bSubmenuActive[SM_Settings]);
 
   static int settingID = 0;
-  static const char *settingNames[] = {
-      GetLang().ReadString("Settings", "stn_menu", "Menu").c_str(),
-      GetLang().ReadString("Settings", "stn_ini", "INI").c_str(),
-      GetLang().ReadString("Settings", "stn_keys", "Keys").c_str(),
-      GetLang().ReadString("Settings", "stn_mouse", "Mouse").c_str()};
+  // read every frame so a language switch shows up at once
+  const std::string settingNames[] = {
+      GetLang().ReadString("Settings", "stn_menu", "Menu"),
+      GetLang().ReadString("Settings", "stn_ini", "INI"),
+      GetLang().ReadString("Settings", "stn_keys", "Keys"),
+      GetLang().ReadString("Settings", "stn_mouse", "Mouse")};
 
   enum eSettings { MENU, INI, KEYS, MOUSE };
 
@@ -3789,7 +3807,7 @@ void FableMenu::DrawSettings() {
 
   for (int n = 0; n < IM_ARRAYSIZE(settingNames); n++) {
     bool is_selected = (settingID == n);
-    if (ImGui::Selectable(settingNames[n], is_selected))
+    if (ImGui::Selectable(settingNames[n].c_str(), is_selected))
       settingID = n;
     if (is_selected)
       ImGui::SetItemDefaultFocus();
@@ -3813,6 +3831,33 @@ void FableMenu::DrawSettings() {
     ImGui::PushItemWidth(-FLT_MIN);
     ImGui::InputFloat("##", &SettingsMgr->fMenuScale);
     ImGui::PopItemWidth();
+
+    ImGui::Text(GetLang()
+                    .ReadString("MenuMain", "stn_menu_language", "Language")
+                    .c_str());
+    {
+      const std::string languageNames[] = {
+          GetLang().ReadString("MenuMain", "stn_menu_lang_en", "English"),
+          GetLang().ReadString("MenuMain", "stn_menu_lang_ru", "Russian")};
+
+      ImGui::PushItemWidth(-FLT_MIN);
+      if (ImGui::BeginCombo("##language",
+                            languageNames[SettingsMgr->iLanguage].c_str())) {
+        for (int n = 0; n < IM_ARRAYSIZE(languageNames); n++) {
+          bool is_selected = (SettingsMgr->iLanguage == n);
+          if (ImGui::Selectable(languageNames[n].c_str(), is_selected) &&
+              !is_selected) {
+            SettingsMgr->iLanguage = n;
+            SettingsMgr->SaveLanguage();
+            LoadAllDictionaries();
+          }
+          if (is_selected)
+            ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+      }
+      ImGui::PopItemWidth();
+    }
     break;
   case INI:
     ImGui::TextWrapped(
@@ -3983,7 +4028,9 @@ void FableMenu::DrawCreatureList() {
     const std::string key = pair.first;
     const std::string value = pair.second.original;
     const std::string display_text =
-        pair.second.translate + " [" + pair.second.original + "]";
+        pair.second.translate == pair.second.original
+            ? pair.second.original
+            : pair.second.translate + " [" + pair.second.original + "]";
 
     if (PassFilterNoCase(filter, display_text.c_str())) {
       bool is_selected = (selectID == key);
@@ -4033,7 +4080,9 @@ void FableMenu::DrawObjectList() {
     const std::string key = pair.first;
     const std::string value = pair.second.original;
     const std::string display_text =
-        pair.second.translate + " [" + pair.second.original + "]";
+        pair.second.translate == pair.second.original
+            ? pair.second.original
+            : pair.second.translate + " [" + pair.second.original + "]";
 
     if (PassFilterNoCase(filter, display_text.c_str())) {
       bool is_selected = (selectID == key);
