@@ -89,7 +89,6 @@ struct Translation {
 struct DictionaryInfo {
   std::string filename;
   std::map<std::string, Translation> &dictionary;
-  int columns;
 };
 
 std::map<std::string, Translation> object_dir;
@@ -189,107 +188,54 @@ void RegisterReverseLookup(const std::string &id, const Translation &trans,
 }
 
 bool LoadDictionary(DictionaryInfo &dictInfo) {
-  try {
-    CCsvReader reader(dictInfo.filename.c_str(), true);
-
-    if (!reader.OpenCsv()) {
-      throw std::string("Íå óäàëîñü îòêðûòü ôàéë: ") + dictInfo.filename;
-    }
-
-    std::vector<std::string> columns;
-    while (!(columns = reader.ReadLine()).empty()) {
-      if (columns.size() >= 2) {
-        Translation trans;
-
-        switch (dictInfo.columns) {
-        case 3:
-          trans.original = columns[1];
-          trans.translate = columns[2];
-          trans.note = "";
-          trans.crash = "";
-          trans.limited = "0";
-          break;
-
-        case 4:
-          trans.original = columns[1];
-          trans.translate = columns[2];
-          trans.note = columns[3];
-          trans.crash = "";
-          trans.limited = "0";
-          break;
-
-        case 5:
-          trans.original = columns[1];
-          trans.translate = columns[2];
-          trans.note = columns[3];
-          trans.crash = columns[4];
-          trans.limited = "0";
-          break;
-
-        case 6:
-          trans.original = columns[1];
-          trans.translate = columns[2];
-          trans.note = columns[3];
-          trans.crash = columns[4];
-          trans.limited = columns[5];
-          break;
-
-        default:
-          trans.original = columns[1];
-          trans.translate = columns[2];
-          trans.note = "";
-          trans.crash = "";
-          trans.limited = "0";
-          break;
-        }
-
-        dictInfo.dictionary[columns[0]] = trans;
-        RegisterReverseLookup(columns[0], trans, dictInfo.filename);
-      }
-    }
-
-    return true;
-
-  } catch (const std::string &error) {
+  CCsvReader reader(dictInfo.filename.c_str(), true);
+  if (!reader.OpenCsv()) {
     Notifications->SetNotificationTime(5000);
-    Notifications->PushNotification(error.c_str());
-  } catch (const char *error) {
-    Notifications->SetNotificationTime(5000);
-    Notifications->PushNotification(error);
-  } catch (const std::exception &ex) {
-    Notifications->SetNotificationTime(5000);
-    Notifications->PushNotification(ex.what());
+    Notifications->PushNotification("Failed to open %s",
+                                    dictInfo.filename.c_str());
+    return false;
   }
 
-  return false;
+  std::vector<std::string> columns;
+  while (!(columns = reader.ReadLine()).empty()) {
+    if (columns.size() < 3)
+      continue;
+
+    // id, internal name, translation, then optional note, crash and limited
+    Translation trans;
+    trans.original = columns[1];
+    trans.translate = columns[2];
+    trans.note = columns.size() > 3 ? columns[3] : "";
+    trans.crash = columns.size() > 4 ? columns[4] : "";
+    trans.limited = columns.size() > 5 ? columns[5] : "0";
+
+    dictInfo.dictionary[columns[0]] = trans;
+    RegisterReverseLookup(columns[0], trans, dictInfo.filename);
+  }
+
+  return true;
 }
 
 void LoadAllDictionaries() {
   std::vector<DictionaryInfo> dictionaries = {
-      {"creature_animations.csv", creature_animations_dir, 3},
-      {"factions.csv", factions_dir, 3},
-      {"expressions.csv", expressions_dir, 3},
-      {"player_modes.csv", player_modes_dir, 3},
-      {"creature_modes.csv", creature_modes_dir, 3},
-      {"brain.csv", brain_dir, 3},
-      {"attack.csv", attack_dir, 3},
-      {"building.csv", building_dir, 3},
-      {"holysites.csv", holysites_dir, 3},
-
-      {"obj.csv", object_dir, 4},
-
-      {"crt.csv", crt_dir, 5}};
+      {"creature_animations.csv", creature_animations_dir},
+      {"factions.csv", factions_dir},
+      {"expressions.csv", expressions_dir},
+      {"player_modes.csv", player_modes_dir},
+      {"creature_modes.csv", creature_modes_dir},
+      {"brain.csv", brain_dir},
+      {"attack.csv", attack_dir},
+      {"building.csv", building_dir},
+      {"holysites.csv", holysites_dir},
+      {"obj.csv", object_dir},
+      {"crt.csv", crt_dir}};
 
   for (auto &dict : dictionaries) {
     LoadDictionary(dict);
   }
 }
 
-FableMenu::FableMenu() {
-  // LoadAllDictionaries();
-
-  sprintf(szFactionName, szFactions[0]);
-}
+FableMenu::FableMenu() { sprintf(szFactionName, szFactions[0]); }
 
 void FableMenu::OnActivate() { m_bIsActive ^= 1; }
 
@@ -297,6 +243,13 @@ void FableMenu::Draw() {
 
   if (!m_bIsActive)
     return;
+
+  // Lists are only used while drawing, so load them here on first open
+  static bool dictionariesLoaded = false;
+  if (!dictionariesLoaded) {
+    dictionariesLoaded = true;
+    LoadAllDictionaries();
+  }
 
   ImGui::GetIO().MouseDrawCursor = true;
 
@@ -1398,7 +1351,7 @@ void FableMenu::DrawCreaturesTab()
           GetLang().ReadString("Creatures", "creature_count", "Count").c_str(),
           &creatureCount);
 
-      if (getById(factions_dir, creatureId).second.crash == "1") {
+      if (getById(crt_dir, creatureId).second.crash == "1") {
         ImGui::TextColored(
             ImVec4(1.f, 0.3f, 0.3f, 1.f),
             GetLang()

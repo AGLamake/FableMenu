@@ -6,7 +6,7 @@
 
 class CCsvReader {
 private:
-	char m_szFileName[255];
+	std::string m_fileName;
 	std::ifstream m_csvFile;
 
 public:

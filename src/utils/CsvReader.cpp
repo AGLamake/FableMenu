@@ -1,6 +1,5 @@
 ﻿#include "CsvReader.h"
 #include <cstring>
-#include <sstream>
 
 #ifdef _WIN32
 #include <Windows.h>
@@ -11,40 +10,68 @@
 CCsvReader::CCsvReader(const char* szFileName, bool usePath) {
 	if (!usePath) {
 		// Constructing full path from executable directory
-		char moduleName[MAX_PATH];
-		char csvPath[MAX_PATH];
-		char* tempPointer;
-
+		char moduleName[MAX_PATH] = {};
 		GetModuleFileNameA(NULL, moduleName, MAX_PATH);
-		tempPointer = strrchr(moduleName, '\\');
-		*tempPointer = '\0';
-		strcpy_s(csvPath, MAX_PATH, moduleName);
-		strcat_s(csvPath, MAX_PATH, "\\");
-		strcat_s(csvPath, MAX_PATH, szFileName);
-
-		// Copying the constructed path to m_szFileName
-		strcpy_s(m_szFileName, MAX_PATH, csvPath);
+		char* lastSlash = strrchr(moduleName, '\\');
+		if (lastSlash)
+			lastSlash[1] = '\0';
+		m_fileName = std::string(moduleName) + szFileName;
 	}
 	else {
-		// Using provided path directly
-		strcpy_s(m_szFileName, MAX_PATH, szFileName);
+		m_fileName = szFileName;
 	}
 }
 
 bool CCsvReader::OpenCsv() {
-	m_csvFile.open(m_szFileName);
-	return m_csvFile.is_open();
+	m_csvFile.open(m_fileName);
+	if (!m_csvFile.is_open())
+		return false;
+
+	// skip UTF-8 BOM
+	if (m_csvFile.peek() == 0xEF) {
+		char bom[3];
+		m_csvFile.read(bom, 3);
+		if (!(bom[1] == '\xBB' && bom[2] == '\xBF'))
+			m_csvFile.seekg(0);
+	}
+	return true;
 }
 
+// Returns the columns of the next non-empty line, or an empty vector at the end of file.
+// Fields may be quoted ("a, b"), a doubled quote inside means a literal quote.
 std::vector<std::string> CCsvReader::ReadLine() {
 	std::vector<std::string> columns;
 	std::string line;
-	if (std::getline(m_csvFile, line)) {
-		std::stringstream ss(line);
+	while (columns.empty() && std::getline(m_csvFile, line)) {
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		if (line.empty())
+			continue;
+
 		std::string column;
-		while (std::getline(ss, column, ',')) { // Çäåñü ',' - ðàçäåëèòåëü ñòîëáöîâ â CSV
-			columns.push_back(column);
+		bool quoted = false;
+		for (size_t i = 0; i < line.size(); i++) {
+			char c = line[i];
+			if (quoted) {
+				if (c == '"' && i + 1 < line.size() && line[i + 1] == '"') {
+					column += '"';
+					i++;
+				}
+				else if (c == '"')
+					quoted = false;
+				else
+					column += c;
+			}
+			else if (c == '"')
+				quoted = true;
+			else if (c == ',') {
+				columns.push_back(column);
+				column.clear();
+			}
+			else
+				column += c;
 		}
+		columns.push_back(column);
 	}
 	return columns;
 }
