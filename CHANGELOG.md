@@ -9,6 +9,14 @@
 - GitHub Actions: build and checks on push and pull requests, draft release with an archive on a `v*` tag.
 - README in English and Russian, contributing guide, installation guide.
 - Region object search and fixes in `Thing`, `World` and `IniReader`.
+- Only `dinput8.dll` and `FableMenu.asi` stay in the game folder; settings, log, lists and translations moved to
+  `FableMenu\`. Settings of an older version are copied there on first start.
+- Translations are folders `FableMenu\lang\<code>\` (`lang.ini` + translated lists); the menu offers every
+  folder it finds next to the built-in English. Lists are split into shared data (`FableMenu\data\`, ids and
+  crash flags) and per-language names.
+- Log levels; `bDetailedLog` in `FableMenu.ini` turns on debug messages.
+- Objects marked as crashing the game can't be spawned; case-insensitive search in lists for Cyrillic.
+- Free camera keys default to the numpad when `FableMenu.ini` is missing.
 
 ## 0.6.1 (FRC)
 

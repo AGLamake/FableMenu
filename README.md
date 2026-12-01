@@ -14,7 +14,8 @@ lists into Russian.
 ## Installation
 
 1. Download the latest archive from [Releases](https://github.com/AGLamake/FableMenu/releases).
-2. Extract everything into the Fable TLC folder (next to `Fable.exe`).
+2. Extract everything into the Fable TLC folder (next to `Fable.exe`). Only `dinput8.dll` and `FableMenu.asi`
+   go to the game folder, the rest is in the `FableMenu` folder.
 3. Start the game and press `~` to open the menu.
 
 More details and troubleshooting: [docs/players/install.md](docs/players/install.md).
@@ -28,7 +29,8 @@ More details and troubleshooting: [docs/players/install.md](docs/players/install
 - Object and creature spawning, including several at once; some creatures can follow and defend the player
 - HUD toggle
 - Simple slow motion toggle
-- Russian interface and translated object, creature and other lists (custom translations are supported)
+- Russian interface and translated object, creature and other lists; any language can be added as a folder in
+  `FableMenu\lang` and chosen in the settings
 
 ## Known issues
 
@@ -45,7 +47,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#translations).
 
 - [ermaccer](https://github.com/ermaccer) — author of FableMenu
 - beqwit, unveler — contributors to the original project
-- [FRC](https://github.com/AGLamake/FableMenu) (Russian Fable Community) — translation and this version
+- [FRC](https://fablegame.info/frc_en) (Russian Fable Community) — translation and this version
 
 Thanks to the FRC members who translated the lists and helped with objects and creatures: Jacks (Egor Sychev),
 Ivan Vasiljevich, Stanislav Meshkov, OdarenkoAs (Andrey Odarenko).

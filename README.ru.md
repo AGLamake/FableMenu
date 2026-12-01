@@ -13,7 +13,8 @@ FableMenu — плагин для PC-версии Fable: The Lost Chapters, ко
 ## Установка
 
 1. Скачайте последний архив в [Releases](https://github.com/AGLamake/FableMenu/releases).
-2. Распакуйте всё в папку Fable TLC (рядом с `Fable.exe`).
+2. Распакуйте всё в папку Fable TLC (рядом с `Fable.exe`). В папку игры попадают только `dinput8.dll` и
+   `FableMenu.asi`, остальное — в папке `FableMenu`.
 3. Запустите игру и нажмите `~`, чтобы открыть меню.
 
 Подробнее и решение проблем: [docs/players/install.ru.md](docs/players/install.ru.md).
@@ -27,7 +28,8 @@ FableMenu — плагин для PC-версии Fable: The Lost Chapters, ко
 - Создание объектов и существ, в том числе по несколько сразу; некоторые существа могут следовать за героем и защищать его
 - Скрытие интерфейса
 - Простое замедление времени
-- Русский интерфейс и переведённые списки объектов, существ и др. (можно подключить свой перевод)
+- Русский интерфейс и переведённые списки объектов, существ и др.; любой язык добавляется папкой в
+  `FableMenu\lang` и выбирается в настройках
 
 ## Известные проблемы
 
@@ -43,7 +45,7 @@ FableMenu — плагин для PC-версии Fable: The Lost Chapters, ко
 
 - [ermaccer](https://github.com/ermaccer) — автор FableMenu
 - beqwit, unveler — участники оригинального проекта
-- [FRC](https://github.com/AGLamake/FableMenu) (Russian Fable Community) — перевод и эта версия
+- [FRC](https://fablegame.info/frc) (Russian Fable Community) — перевод и эта версия
 
 Спасибо участникам FRC, которые переводили списки и помогали с объектами и существами: Jacks (Егор Сычёв),
 Иван Васильевич, Станислав Мешков, OdarenkoAs (Андрей Одаренко).
