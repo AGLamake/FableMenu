@@ -1780,6 +1780,14 @@ void FableMenu::DrawObjectsTab() {
           GetLang()
               .ReadString("Objects", "obj_invalid_id", "Invalid object ID!")
               .c_str());
+    else if (getById(object_dir, objectId).second.crash == "1")
+      ImGui::TextColored(
+          ImVec4(1.f, 0.3f, 0.3f, 1.f),
+          GetLang()
+              .ReadString("Objects", "obj_crash_warning",
+                          "This object is known to crash the game, spawning "
+                          "it is disabled.")
+              .c_str());
     else if (ImGui::Button(
                  GetLang()
                      .ReadString("Objects", "obj_create", "Create Object")
