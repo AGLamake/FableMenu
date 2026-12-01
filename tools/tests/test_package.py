@@ -7,11 +7,14 @@ from package import archive_files, make_archive, version_from_header
 
 def test_layout(tmp_path):
     (tmp_path / "data").mkdir()
-    (tmp_path / "lang").mkdir()
+    (tmp_path / "lang" / "ru").mkdir(parents=True)
+    (tmp_path / "lang" / "de").mkdir()
     (tmp_path / "data" / "FableMenu.ini").write_text("[Settings]\n")
-    (tmp_path / "data" / "obj.csv").write_text("1,A,a\n")
-    (tmp_path / "data" / "crt.csv").write_text("1,B,b\n")
-    (tmp_path / "lang" / "ru.ini").write_bytes(b"[Menu]\n")
+    (tmp_path / "data" / "obj.csv").write_text("1,A,0\n")
+    (tmp_path / "data" / "crt.csv").write_text("1,B,0,0\n")
+    (tmp_path / "lang" / "ru" / "lang.ini").write_bytes(b"[Info]\nname=x\n")
+    (tmp_path / "lang" / "ru" / "obj.csv").write_text("A,a\n")
+    (tmp_path / "lang" / "de" / "lang.ini").write_bytes(b"[Info]\nname=y\n")
     asi = tmp_path / "FableMenu.asi"
     loader = tmp_path / "dinput8.dll"
     asi.write_bytes(b"asi")
@@ -24,12 +27,16 @@ def test_layout(tmp_path):
         assert sorted(zf.namelist()) == sorted([
             "dinput8.dll",
             "FableMenu.asi",
-            "FableMenu.ini",
-            "fablemenu_lang.ini",
-            "crt.csv",
-            "obj.csv",
+            "FableMenu/FableMenu.example.ini",
+            "FableMenu/data/crt.csv",
+            "FableMenu/data/obj.csv",
+            "FableMenu/lang/de/lang.ini",
+            "FableMenu/lang/ru/lang.ini",
+            "FableMenu/lang/ru/obj.csv",
         ])
-        assert zf.read("fablemenu_lang.ini") == b"[Menu]\n"
+        # the settings file itself is made by the menu, so an update keeps the player's settings
+        assert "FableMenu/FableMenu.ini" not in zf.namelist()
+        assert zf.read("FableMenu/lang/ru/lang.ini") == b"[Info]\nname=x\n"
 
 
 def test_layout_missing_file(tmp_path):

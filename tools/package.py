@@ -1,8 +1,10 @@
-"""Pack a release archive in the layout players install today.
+"""Pack a release archive.
 
-Everything goes to the game root: dinput8.dll (Ultimate ASI Loader),
-FableMenu.asi, FableMenu.ini, fablemenu_lang.ini (from lang/ru.ini) and the
-CSV lists from data/.
+The game root gets only dinput8.dll (Ultimate ASI Loader) and FableMenu.asi,
+the rest goes to FableMenu\\: data/*.csv to FableMenu\\data, every
+lang/<code>/ folder to FableMenu\\lang\\<code>, and data/FableMenu.ini as
+FableMenu.example.ini. FableMenu.ini itself is not packed: the menu writes it,
+and an update must not overwrite the player's settings.
 
 Usage: package.py --asi build/Release/FableMenu.asi --loader dinput8.dll
                   [--out dist/FableMenu-<version>.zip]
@@ -29,11 +31,14 @@ def archive_files(asi: Path, loader: Path, root: Path = ROOT) -> dict[str, Path]
     files = {
         "dinput8.dll": loader,
         "FableMenu.asi": asi,
-        "FableMenu.ini": root / "data" / "FableMenu.ini",
-        "fablemenu_lang.ini": root / "lang" / "ru.ini",
+        "FableMenu/FableMenu.example.ini": root / "data" / "FableMenu.ini",
     }
     for csv in sorted((root / "data").glob("*.csv")):
-        files[csv.name] = csv
+        files[f"FableMenu/data/{csv.name}"] = csv
+    for folder in sorted(p for p in (root / "lang").iterdir() if p.is_dir()):
+        for path in sorted(folder.iterdir()):
+            if path.suffix in (".ini", ".csv"):
+                files[f"FableMenu/lang/{folder.name}/{path.name}"] = path
     return files
 
 
