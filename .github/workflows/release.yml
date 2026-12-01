@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Build
+        shell: pwsh
+        run: ./tools/build.ps1 -Configuration Release
+
+      - name: Get Ultimate ASI Loader
+        shell: pwsh
+        run: |
+          gh release download --repo ThirteenAG/Ultimate-ASI-Loader --pattern Ultimate-ASI-Loader-NoPDB.zip -D loader
+          Expand-Archive loader/Ultimate-ASI-Loader-NoPDB.zip -DestinationPath loader
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $zip = python tools/package.py --asi build/Release/FableMenu.asi --loader loader/dinput8.dll
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "ZIP=$zip" >> $env:GITHUB_ENV
+
+      - name: Draft release
+        shell: pwsh
+        run: gh release create "${{ github.ref_name }}" $env:ZIP --draft --title "FableMenu ${{ github.ref_name }}" --generate-notes
