@@ -14,7 +14,7 @@ Also reports how many built-in quests (szBuiltInQuests) and creature weapons
 (szCreatureWeapons) from src/plugin/Database.cpp have a name in the game:
 tools/out/quests_review.csv, tools/out/weapons_review.csv.
 
-Usage: compare_names.py [--data data] [--catalog D:/code/Fable2D/docs/catalog/text]
+Usage: compare_names.py [--lang lang/ru] [--catalog D:/code/Fable2D/docs/catalog/text]
                         [--src src] [--out tools/out]
 """
 
@@ -45,14 +45,14 @@ GAME_LISTS = ("obj", "crt")
 QUOTE_CHARS = "«»\"'„“”"
 
 
-def load_csv_names(data_dir: Path) -> dict[str, tuple[str, str]]:
-    """internal name -> (list name, current translation)."""
+def load_csv_names(lang_dir: Path) -> dict[str, tuple[str, str]]:
+    """internal name -> (list name, current translation) from lang/<code>/*.csv."""
     names = {}
-    for path in sorted(data_dir.glob("*.csv")):
+    for path in sorted(lang_dir.glob("*.csv")):
         with path.open(encoding="utf-8-sig", newline="") as f:
             for row in csv.reader(f):
-                if len(row) >= 3 and row[1]:
-                    names.setdefault(row[1], (path.stem, row[2]))
+                if len(row) >= 2 and row[0]:
+                    names.setdefault(row[0], (path.stem, row[1]))
     return names
 
 
@@ -203,14 +203,14 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Compare CSV names with the Russian game text")
-    parser.add_argument("--data", type=Path, default=Path("data"))
+    parser.add_argument("--lang", type=Path, default=Path("lang/ru"))
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     parser.add_argument("--src", type=Path, default=Path("src"))
     parser.add_argument("--out", type=Path, default=Path("tools/out"))
     args = parser.parse_args(argv)
 
     catalog = load_catalog(args.catalog)
-    rows = compare(load_csv_names(args.data), catalog)
+    rows = compare(load_csv_names(args.lang), catalog)
     write_csv(args.out / "names_review.csv", rows)
 
     print(f"names: {len(rows)} -> {args.out / 'names_review.csv'}")

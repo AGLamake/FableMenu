@@ -1,15 +1,23 @@
-"""Check the CSV lists in data/ that the menu loads.
+"""Check the CSV lists the menu loads.
 
-Each row is `id,internal_name,...`: the id must be a unique integer, the name
-must not be empty and every row of a file has the same number of columns.
+data/<list>.csv holds what is shared by all languages:
+`id,internal_name[,crash[,limited]]`. The id is a unique integer, the name is
+not empty, every row of a file has the same number of columns and the flags
+are empty, 0 or 1.
+
+With --lang, every lang/<code>/<list>.csv holds one language's text:
+`internal_name,translation[,note]`. Its list must exist in data/, each name
+must be one of that list's names and appear once, the translation must not be
+empty.
 
 With --src, the rows of lists that index arrays in the code (quests.csv,
 weapons.csv) must name the same entry as the array at that index.
 
-Usage: check_data.py [data_dir] [--src src_dir]
+Usage: check_data.py [data_dir] [--lang lang_dir] [--src src_dir]
 Prints errors as `file:line: message`, exits with 1 if there are any.
 """
 
+import argparse
 import csv
 import re
 import sys
@@ -21,27 +29,39 @@ CODE_ARRAYS = {
     "weapons.csv": "szCreatureWeapons",
 }
 
+FLAGS = {"", "0", "1"}
 
-def check_csv(path: Path) -> list[str]:
-    try:
-        text = path.read_text(encoding="utf-8-sig")
-    except UnicodeDecodeError as e:
-        return [f"{path}:1: not UTF-8 ({e.reason} at byte {e.start})"]
 
+def read_rows(path: Path):
+    """(line, row) for each non-empty row, or raises UnicodeDecodeError."""
+    reader = csv.reader(path.read_text(encoding="utf-8-sig").splitlines())
+    for row in reader:
+        if row:
+            yield reader.line_num, row
+
+
+def not_utf8(path: Path, e: UnicodeDecodeError) -> list[str]:
+    return [f"{path}:1: not UTF-8 ({e.reason} at byte {e.start})"]
+
+
+def check_data_csv(path: Path) -> list[str]:
     errors = []
     columns = None
     seen = {}
-    reader = csv.reader(text.splitlines())
-    for row in reader:
-        line = reader.line_num
-        if not row:
-            continue
-        where = f"{path}:{line}:"
+    try:
+        rows = list(read_rows(path))
+    except UnicodeDecodeError as e:
+        return not_utf8(path, e)
 
+    for line, row in rows:
+        where = f"{path}:{line}:"
         if columns is None:
             columns = len(row)
-        elif len(row) != columns:
+        if len(row) != columns:
             errors.append(f"{where} {len(row)} columns, expected {columns}")
+            continue
+        if not 2 <= len(row) <= 4:
+            errors.append(f"{where} {len(row)} columns, expected id,name[,crash[,limited]]")
             continue
 
         try:
@@ -54,9 +74,55 @@ def check_csv(path: Path) -> list[str]:
             else:
                 seen[row_id] = line
 
-        if len(row) < 2 or not row[1].strip():
+        if not row[1].strip():
             errors.append(f"{where} empty internal name")
+        for flag in row[2:]:
+            if flag not in FLAGS:
+                errors.append(f"{where} flag must be empty, 0 or 1: {flag!r}")
+    return errors
 
+
+def data_names(path: Path) -> set[str]:
+    try:
+        return {row[1] for _, row in read_rows(path) if len(row) > 1}
+    except UnicodeDecodeError:
+        return set()
+
+
+def check_lang_csv(path: Path, known: set[str]) -> list[str]:
+    errors = []
+    seen = {}
+    try:
+        rows = list(read_rows(path))
+    except UnicodeDecodeError as e:
+        return not_utf8(path, e)
+
+    for line, row in rows:
+        where = f"{path}:{line}:"
+        if not 2 <= len(row) <= 3:
+            errors.append(f"{where} {len(row)} columns, expected name,translation[,note]")
+            continue
+        name = row[0]
+        if name not in known:
+            errors.append(f"{where} {name!r} is not in the data list")
+        if name in seen:
+            errors.append(f"{where} duplicate {name!r} (first on line {seen[name]})")
+        else:
+            seen[name] = line
+        if not row[1].strip():
+            errors.append(f"{where} empty translation for {name!r}")
+    return errors
+
+
+def check_lang_dirs(data_dir: Path, lang_dir: Path) -> list[str]:
+    errors = []
+    for folder in sorted(p for p in lang_dir.iterdir() if p.is_dir()):
+        for path in sorted(folder.glob("*.csv")):
+            data = data_dir / path.name
+            if not data.exists():
+                errors.append(f"{path}:1: no {data}")
+                continue
+            errors += check_lang_csv(path, data_names(data))
     return errors
 
 
@@ -67,11 +133,10 @@ def read_c_array(source: str, name: str) -> list[str] | None:
 
 def check_against_code(path: Path, names: list[str]) -> list[str]:
     errors = []
-    reader = csv.reader(path.read_text(encoding="utf-8-sig").splitlines())
-    for row in reader:
+    for line, row in read_rows(path):
         if len(row) < 2:
             continue
-        where = f"{path}:{reader.line_num}:"
+        where = f"{path}:{line}:"
         try:
             index = int(row[0])
         except ValueError:
@@ -100,26 +165,24 @@ def check_code_lists(data_dir: Path, src_dir: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    args = argv[1:]
-    src_dir = None
-    if "--src" in args:
-        i = args.index("--src")
-        if i + 1 >= len(args):
-            print("--src needs a directory")
-            return 1
-        src_dir = Path(args[i + 1])
-        del args[i:i + 2]
-    data_dir = Path(args[0]) if args else Path("data")
-    files = sorted(data_dir.glob("*.csv"))
+    parser = argparse.ArgumentParser(description="Check the menu's CSV lists")
+    parser.add_argument("data_dir", nargs="?", type=Path, default=Path("data"))
+    parser.add_argument("--lang", type=Path, help="check the translated lists in lang/<code>/")
+    parser.add_argument("--src", type=Path, help="check lists that index arrays in the code")
+    args = parser.parse_args(argv[1:])
+
+    files = sorted(args.data_dir.glob("*.csv"))
     if not files:
-        print(f"{data_dir}: no CSV files")
+        print(f"{args.data_dir}: no CSV files")
         return 1
 
     errors = []
     for path in files:
-        errors += check_csv(path)
-    if src_dir is not None:
-        errors += check_code_lists(data_dir, src_dir)
+        errors += check_data_csv(path)
+    if args.lang is not None:
+        errors += check_lang_dirs(args.data_dir, args.lang)
+    if args.src is not None:
+        errors += check_code_lists(args.data_dir, args.src)
     for error in errors:
         print(error)
     return 1 if errors else 0

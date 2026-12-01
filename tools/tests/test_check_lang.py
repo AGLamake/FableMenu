@@ -1,6 +1,6 @@
 import pytest
 
-from check_lang import check_bom_section, code_keys, compare_code, compare_langs, parse_ini
+from check_lang import check_bom_section, code_keys, compare_code, compare_langs, main, parse_ini
 
 
 def test_ini_bom_first_section(tmp_path):
@@ -110,3 +110,45 @@ def test_compare_code_placeholders():
     errors = compare_code(code, lang)
     assert len(errors) == 1
     assert "placeholders" in errors[0]
+
+
+def write_lang(lang_dir, code, text):
+    folder = lang_dir / code
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "lang.ini").write_text(text, encoding="utf-8")
+
+
+def write_code(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "Menu.cpp").write_text(
+        'GetLang().ReadString("Menu", "menu_help", "Help");\n', encoding="utf-8")
+    return src
+
+
+def test_info_name_required(tmp_path, capsys):
+    lang = tmp_path / "lang"
+    write_lang(lang, "ru", "; ru\n[Menu]\nmenu_help=Помощь\n")
+    assert main(["check_lang.py", str(lang)]) == 1
+    assert "[Info] name" in capsys.readouterr().out
+
+
+def test_lang_folders_ok(tmp_path):
+    lang = tmp_path / "lang"
+    write_lang(lang, "ru", "; ru\n[Info]\nname=Русский\n[Menu]\nmenu_help=Помощь\n")
+    assert main(["check_lang.py", str(lang)]) == 0
+
+
+def test_info_section_ignored_by_src(tmp_path):
+    lang = tmp_path / "lang"
+    write_lang(lang, "ru", "; ru\n[Info]\nname=Русский\n[Menu]\nmenu_help=Помощь\n")
+    write_lang(lang, "de", "; de\n[Info]\nname=Deutsch\n[Menu]\nmenu_help=Hilfe\n")
+    assert main(["check_lang.py", str(lang), "--src", str(write_code(tmp_path))]) == 0
+
+
+def test_lang_folders_compared(tmp_path, capsys):
+    lang = tmp_path / "lang"
+    write_lang(lang, "ru", "; ru\n[Info]\nname=Русский\n[Menu]\nmenu_help=Помощь\n")
+    write_lang(lang, "de", "; de\n[Info]\nname=Deutsch\n")
+    assert main(["check_lang.py", str(lang)]) == 1
+    assert "menu_help" in capsys.readouterr().out

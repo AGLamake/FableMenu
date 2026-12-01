@@ -1,8 +1,10 @@
-"""Check the UI translation files in lang/.
+"""Check the UI translation files lang/<code>/lang.ini.
 
 Every file must parse: UTF-8 (BOM allowed), `;` comments, no repeated key
-within a section. With more than one file, each is compared to the first one
-(sorted by name): missing and extra keys, different printf placeholders.
+within a section, and have `[Info] name=` (the language name in the menu).
+With more than one language, each is compared to lang/ru (or the first one):
+missing and extra keys, different printf placeholders. [Info] is left out of
+all comparisons.
 
 With --src, every file is also compared to the keys the code reads through
 GetLang().ReadString(section, key, default): keys missing from the file, keys
@@ -17,6 +19,9 @@ import re
 import sys
 from pathlib import Path
 
+LANG_FILE = "lang.ini"
+BASE_LANG = "ru"
+INFO = "Info"
 PLACEHOLDER = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[diouxXeEfFgGcsp]")
 LITERAL = r'"(?:[^"\\\n]|\\.)*"'
 READ_STRING = re.compile(
@@ -121,9 +126,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--src", type=Path, help="compare with the keys read by the code")
     args = parser.parse_args(argv[1:])
     lang_dir = args.lang_dir
-    files = sorted(lang_dir.glob("*.ini"))
+    files = sorted(lang_dir.glob(f"*/{LANG_FILE}"))
     if not files:
-        print(f"{lang_dir}: no .ini files")
+        print(f"{lang_dir}: no */{LANG_FILE} files")
         return 1
 
     parsed = {}
@@ -131,15 +136,23 @@ def main(argv: list[str]) -> int:
     for path in files:
         errors += check_bom_section(path)
         try:
-            parsed[path] = parse_ini(path)
+            sections = parse_ini(path)
         except (ValueError, UnicodeDecodeError) as e:
             errors.append(str(e) if isinstance(e, ValueError) else f"{path}: not UTF-8 ({e.reason})")
+            continue
+        info = sections.pop(INFO, {})
+        if not info.get("name"):
+            errors.append(f"{path}: [{INFO}] name is missing (the language name shown in the menu)")
+        parsed[path] = sections
 
-    if len(parsed) > 1 and files[0] in parsed:
-        base = parsed[files[0]]
+    # Russian is the most complete translation, the others are compared to it
+    base_path = lang_dir / BASE_LANG / LANG_FILE
+    if base_path not in parsed and parsed:
+        base_path = next(iter(parsed))
+    if len(parsed) > 1:
         for path, lang in parsed.items():
-            if path != files[0]:
-                errors += [f"{path}: {e}" for e in compare_langs(base, lang)]
+            if path != base_path:
+                errors += [f"{path}: {e}" for e in compare_langs(parsed[base_path], lang)]
 
     if args.src:
         code, code_errors = code_keys(args.src)

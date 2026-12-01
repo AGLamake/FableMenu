@@ -52,18 +52,18 @@ QUESTS = {"cards": [
 ]}
 
 CSV_OBJ = [
-    "1,OBJECT_GHOST_SWORD,Меч призрак,,0",
-    "2,OBJECT_SCIMITAR,Кривая сабля,,0",
-    "3,OBJECT_AXE_VILLAGER_01,Кривая сабля (крестьянский топор 1),,0",
-    "4,OBJECT_MANA_AUG,Мана,,0",
-    "5,OBJECT_BOOK_X,Колизей,,0",
-    "6,OBJECT_NO_RU,Штука,,0",
-    "7,OBJECT_UNKNOWN,Неизвестное,,0",
-    "8,OBJECT_ROBE_UPPER,Светлая мантия (верх),,0",
+    "OBJECT_GHOST_SWORD,Меч призрак",
+    "OBJECT_SCIMITAR,Кривая сабля",
+    "OBJECT_AXE_VILLAGER_01,Кривая сабля (крестьянский топор 1)",
+    "OBJECT_MANA_AUG,Мана",
+    "OBJECT_BOOK_X,Колизей",
+    "OBJECT_NO_RU,Штука",
+    "OBJECT_UNKNOWN,Неизвестное",
+    "OBJECT_ROBE_UPPER,Светлая мантия (верх)",
 ]
 CSV_CRT = [
-    "10,CREATURE_BARMAN,Трактирщик (Бауэрстоун),,0,0",
-    "11,CREATURE_GUILDMASTER,Магистр гильдии,,0,0",
+    "CREATURE_BARMAN,Трактирщик (Бауэрстоун)",
+    "CREATURE_GUILDMASTER,Магистр гильдии",
 ]
 
 DATABASE = """
@@ -84,10 +84,10 @@ def make_tree(tmp_path):
     catalog.mkdir(parents=True)
     (catalog / "links.json").write_text(json.dumps(LINKS, ensure_ascii=False), encoding="utf-8")
     (tmp_path / "catalog" / "quests.json").write_text(json.dumps(QUESTS), encoding="utf-8")
-    data = tmp_path / "data"
-    data.mkdir()
-    (data / "obj.csv").write_text("﻿" + "\n".join(CSV_OBJ) + "\n", encoding="utf-8")
-    (data / "crt.csv").write_text("\n".join(CSV_CRT) + "\n", encoding="utf-8")
+    lang = tmp_path / "lang" / "ru"
+    lang.mkdir(parents=True)
+    (lang / "obj.csv").write_text("﻿" + "\n".join(CSV_OBJ) + "\n", encoding="utf-8")
+    (lang / "crt.csv").write_text("\n".join(CSV_CRT) + "\n", encoding="utf-8")
     plugin = tmp_path / "src" / "plugin"
     plugin.mkdir(parents=True)
     (plugin / "Database.cpp").write_text(DATABASE, encoding="utf-8")
@@ -113,7 +113,7 @@ def test_character_name():
 
 def test_compare_kinds(tmp_path):
     root = make_tree(tmp_path)
-    rows = by_name(compare(load_csv_names(root / "data"), load_catalog(root / "catalog" / "text")))
+    rows = by_name(compare(load_csv_names(root / "lang" / "ru"), load_catalog(root / "catalog" / "text")))
 
     assert rows["OBJECT_GHOST_SWORD"]["kind"] == CASE
     assert rows["OBJECT_GHOST_SWORD"]["proposal"] == "Меч-Призрак"
@@ -145,7 +145,7 @@ def test_main_writes_reports(tmp_path, capsys):
     root = make_tree(tmp_path)
     out = root / "out"
     code = main([
-        "--data", str(root / "data"),
+        "--lang", str(root / "lang" / "ru"),
         "--catalog", str(root / "catalog" / "text"),
         "--src", str(root / "src"),
         "--out", str(out),
