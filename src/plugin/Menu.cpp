@@ -22,7 +22,9 @@
 #include "../gui/log.h"
 #include "../utils/CsvReader.h"
 #include "../utils/IniReader.h"
+#include "../utils/ModPaths.h"
 #include <map>
+#include <memory>
 #include <new>
 #include <string>
 
@@ -39,15 +41,32 @@ FableMenu &GetMenu() {
 // English strings are the defaults in the code, so English reads no file
 class CLang {
 public:
-  std::string ReadString(const char *section, const char *key,
-                         const char *defaultValue) {
-    if (SettingsMgr->iLanguage == MENU_LANG_EN)
-      return defaultValue;
-    return m_file.ReadString(section, key, defaultValue);
+  void SetLanguage(const std::string &code) {
+    m_code = code;
+    m_name = "English";
+    m_file.reset();
+    // pick up edits of lang.ini made while the game runs
+    CIniReader::ClearCache();
+    if (code == "en")
+      return;
+    m_file.reset(new CIniReader((char *)GetLangIniName(code).c_str()));
+    m_name = m_file->ReadString("Info", "name", code.c_str());
   }
 
+  std::string ReadString(const char *section, const char *key,
+                         const char *defaultValue) {
+    if (!m_file)
+      return defaultValue;
+    return m_file->ReadString(section, key, defaultValue);
+  }
+
+  const std::string &Code() const { return m_code; }
+  const std::string &Name() const { return m_name; }
+
 private:
-  CIniReader m_file{(char *)"fablemenu_lang.ini"};
+  std::string m_code;
+  std::string m_name;
+  std::unique_ptr<CIniReader> m_file;
 };
 
 static CLang *g_pLang = nullptr;
@@ -55,6 +74,7 @@ static CLang *g_pLang = nullptr;
 CLang &GetLang() {
   if (!g_pLang) {
     g_pLang = new CLang();
+    g_pLang->SetLanguage(SettingsMgr->language);
   }
   return *g_pLang;
 }
@@ -243,8 +263,32 @@ void RegisterReverseLookup(const std::string &id, const Translation &trans,
   }
 }
 
+// internal name -> (translation, note) from FableMenu\lang\<code>\<list>.csv
+static std::map<std::string, std::pair<std::string, std::string>>
+LoadNames(const std::string &filename) {
+  std::map<std::string, std::pair<std::string, std::string>> names;
+  if (GetLang().Code() == "en")
+    return names;
+
+  // a language may leave lists out, those keep the internal names
+  CCsvReader reader(
+      (GetModDir() + "lang\\" + GetLang().Code() + "\\" + filename).c_str(),
+      true);
+  if (!reader.OpenCsv())
+    return names;
+
+  std::vector<std::string> columns;
+  while (!(columns = reader.ReadLine()).empty()) {
+    if (columns.size() >= 2 && !columns[1].empty())
+      names.emplace(
+          columns[0],
+          std::make_pair(columns[1], columns.size() > 2 ? columns[2] : ""));
+  }
+  return names;
+}
+
 bool LoadDictionary(DictionaryInfo &dictInfo) {
-  CCsvReader reader(dictInfo.filename.c_str(), true);
+  CCsvReader reader((GetModDir() + "data\\" + dictInfo.filename).c_str(), true);
   if (!reader.OpenCsv()) {
     Notifications->SetNotificationTime(5000);
     Notifications->PushNotification("Failed to open %s",
@@ -252,20 +296,23 @@ bool LoadDictionary(DictionaryInfo &dictInfo) {
     return false;
   }
 
+  auto names = LoadNames(dictInfo.filename);
   std::vector<std::string> columns;
   while (!(columns = reader.ReadLine()).empty()) {
-    if (columns.size() < 3)
+    if (columns.size() < 2)
       continue;
 
-    // id, internal name, translation, then optional note, crash and limited
+    // id, internal name, then optional crash and limited flags
     Translation trans;
     trans.original = columns[1];
-    // English shows internal names, the lists are still needed for crash flags
-    trans.translate =
-        SettingsMgr->iLanguage == MENU_LANG_EN ? columns[1] : columns[2];
-    trans.note = columns.size() > 3 ? columns[3] : "";
-    trans.crash = columns.size() > 4 ? columns[4] : "";
-    trans.limited = columns.size() > 5 ? columns[5] : "0";
+    trans.translate = columns[1];
+    auto name = names.find(columns[1]);
+    if (name != names.end()) {
+      trans.translate = name->second.first;
+      trans.note = name->second.second;
+    }
+    trans.crash = columns.size() > 2 ? columns[2] : "";
+    trans.limited = columns.size() > 3 ? columns[3] : "0";
 
     dictInfo.dictionary[columns[0]] = trans;
     RegisterReverseLookup(columns[0], trans, dictInfo.filename);
@@ -3836,26 +3883,30 @@ void FableMenu::DrawSettings() {
                     .ReadString("MenuMain", "stn_menu_language", "Language")
                     .c_str());
     {
-      const std::string languageNames[] = {
-          GetLang().ReadString("MenuMain", "stn_menu_lang_en", "English"),
-          GetLang().ReadString("MenuMain", "stn_menu_lang_ru", "Russian")};
+      // the folders are only listed when the list is opened
+      static std::vector<eLanguageInfo> languages;
+      static bool listOpen = false;
 
       ImGui::PushItemWidth(-FLT_MIN);
-      if (ImGui::BeginCombo("##language",
-                            languageNames[SettingsMgr->iLanguage].c_str())) {
-        for (int n = 0; n < IM_ARRAYSIZE(languageNames); n++) {
-          bool is_selected = (SettingsMgr->iLanguage == n);
-          if (ImGui::Selectable(languageNames[n].c_str(), is_selected) &&
+      if (ImGui::BeginCombo("##language", GetLang().Name().c_str())) {
+        if (!listOpen)
+          languages = FindLanguages();
+        listOpen = true;
+        for (const auto &language : languages) {
+          bool is_selected = (GetLang().Code() == language.code);
+          if (ImGui::Selectable(language.name.c_str(), is_selected) &&
               !is_selected) {
-            SettingsMgr->iLanguage = n;
+            SettingsMgr->language = language.code;
             SettingsMgr->SaveLanguage();
+            GetLang().SetLanguage(language.code);
             LoadAllDictionaries();
           }
           if (is_selected)
             ImGui::SetItemDefaultFocus();
         }
         ImGui::EndCombo();
-      }
+      } else
+        listOpen = false;
       ImGui::PopItemWidth();
     }
     break;
