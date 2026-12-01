@@ -78,6 +78,46 @@ static void ShowWarnMarker(const char *desc) {
   }
 }
 
+static std::string ToLowerUTF8(const char *text) {
+  int len = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0);
+  if (len <= 1)
+    return text;
+
+  std::wstring wide(len, L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, text, -1, &wide[0], len);
+  CharLowerBuffW(&wide[0], len - 1);
+
+  int size =
+      WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), -1, NULL, 0, NULL, NULL);
+  std::string result(size, '\0');
+  WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), -1, &result[0], size, NULL,
+                      NULL);
+  result.pop_back();
+  return result;
+}
+
+// ImGuiTextFilter ignores case only for latin letters, so compare lowercase
+// copies of both the filter and the text
+static bool PassFilterNoCase(const ImGuiTextFilter &filter, const char *text) {
+  if (!filter.IsActive())
+    return true;
+
+  struct LowerFilter {
+    std::string source;
+    ImGuiTextFilter filter;
+  };
+  static std::map<const ImGuiTextFilter *, LowerFilter> lowerFilters;
+
+  LowerFilter &lower = lowerFilters[&filter];
+  if (lower.source != filter.InputBuf) {
+    lower.source = filter.InputBuf;
+    std::string lowered = ToLowerUTF8(filter.InputBuf);
+    strncpy_s(lower.filter.InputBuf, lowered.c_str(), _TRUNCATE);
+    lower.filter.Build();
+  }
+  return lower.filter.PassFilter(ToLowerUTF8(text).c_str());
+}
+
 struct Translation {
   std::string original;
   std::string translate;
@@ -1905,7 +1945,8 @@ void FableMenu::DrawObjectsTab() {
           displayName = result.second.translate;
         }
 
-        if (filter.PassFilter(thingName)) {
+        if (PassFilterNoCase(
+                filter, (displayName + " " + thingName).c_str())) {
           ImGui::PushStyleColor(ImGuiCol_Text,
                                 ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
           ImGui::LabelText("", displayName.c_str());
@@ -3893,7 +3934,7 @@ void FableMenu::DrawCreatureList() {
     const std::string display_text =
         pair.second.translate + " [" + pair.second.original + "]";
 
-    if (filter.PassFilter(display_text.c_str())) {
+    if (PassFilterNoCase(filter, display_text.c_str())) {
       bool is_selected = (selectID == key);
       if (ImGui::Selectable(display_text.c_str(), is_selected)) {
         selectID = key;
@@ -3943,7 +3984,7 @@ void FableMenu::DrawObjectList() {
     const std::string display_text =
         pair.second.translate + " [" + pair.second.original + "]";
 
-    if (filter.PassFilter(display_text.c_str())) {
+    if (PassFilterNoCase(filter, display_text.c_str())) {
       bool is_selected = (selectID == key);
       if (ImGui::Selectable(display_text.c_str(), is_selected)) {
         selectID = key;
