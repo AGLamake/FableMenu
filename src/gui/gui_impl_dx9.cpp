@@ -211,8 +211,7 @@ void GUIImplementationDX9::GUI_Process()
 
 	if (ms_bFirstDraw)
 	{
-		Notifications->SetNotificationTime(5500);
-		Notifications->PushNotification("FableMenu %s is running! Press %s to open the menu.", FABLEMENU_VERSION, eKeyboardMan::KeyToString(SettingsMgr->iMenuOpenKey));
+		GetMenu().ShowStartupHint();
 		ms_bFirstDraw = false;
 	}
 

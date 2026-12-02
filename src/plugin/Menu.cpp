@@ -300,8 +300,11 @@ bool LoadDictionary(DictionaryInfo &dictInfo) {
     LogError("Failed to open %sdata\\%s", GetModDir().c_str(),
              dictInfo.filename.c_str());
     Notifications->SetNotificationTime(5000);
-    Notifications->PushNotification("Failed to open %s",
-                                    dictInfo.filename.c_str());
+    Notifications->PushNotification(
+        GetLang()
+            .ReadString("Lists", "list_open_failed", "Failed to open %s")
+            .c_str(),
+        dictInfo.filename.c_str());
     return false;
   }
 
@@ -361,6 +364,16 @@ void LoadAllDictionaries() {
 FableMenu::FableMenu() { sprintf(szFactionName, szFactions[0]); }
 
 void FableMenu::OnActivate() { m_bIsActive ^= 1; }
+
+void FableMenu::ShowStartupHint() {
+  Notifications->SetNotificationTime(5500);
+  Notifications->PushNotification(
+      GetLang()
+          .ReadString("Menu", "menu_running",
+                      "FableMenu %s is running! Press %s to open the menu.")
+          .c_str(),
+      FABLEMENU_VERSION, eKeyboardMan::KeyToString(SettingsMgr->iMenuOpenKey));
+}
 
 void FableMenu::Draw() {
 
@@ -3888,7 +3901,7 @@ void FableMenu::DrawSettings() {
     ImGui::TextWrapped(
         GetLang()
             .ReadString("MenuMain", "stn_menu_text",
-                        "All user settings are saved to fablemenu_user.ini.")
+                        "All user settings are saved to FableMenu\\user.ini.")
             .c_str());
     ImGui::Text(GetLang()
                     .ReadString("MenuMain", "stn_menu_scale", "Menu Scale")
@@ -4028,7 +4041,7 @@ void FableMenu::DrawSettings() {
     ImGui::TextWrapped(
         GetLang()
             .ReadString("MenuMain", "stn_menu_text",
-                        "All user settings are saved to fablemenu_user.ini.")
+                        "All user settings are saved to FableMenu\\user.ini.")
             .c_str());
     ImGui::Text(GetLang()
                     .ReadString("Mouse", "mouse_sensitivity", "Sensitivity")
@@ -4055,7 +4068,8 @@ void FableMenu::DrawSettings() {
         GetLang()
             .ReadString(
                 "Settings", "stn_save_notification",
-                "Settings saved to FableMenu.ini and fablemenu_user.ini!")
+                "Settings saved to FableMenu\\FableMenu.ini and "
+                "FableMenu\\user.ini!")
             .c_str());
     GUIImplementationDX9::RequestFontReload();
     SettingsMgr->SaveSettings();

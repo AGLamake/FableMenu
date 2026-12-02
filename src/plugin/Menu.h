@@ -87,6 +87,7 @@ public:
 	void	 OnActivate();
 
 	void	 Draw();
+	void	 ShowStartupHint();
 	void	 Process();
 
 	void	 DrawHeroTab();
