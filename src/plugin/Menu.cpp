@@ -3960,8 +3960,8 @@ void FableMenu::DrawSettings() {
     ImGui::TextWrapped(
         GetLang()
             .ReadString("INI", "stn_ini_text",
-                        "These settings control FableMenu.ini options. Any "
-                        "changes require game restart to take effect.")
+                        "Window, update rate and slow motion settings require a restart. "
+                        "The detailed log applies when saved.")
             .c_str());
     ImGui::LabelText(
         "##", GetLang().ReadString("INI", "stn_ini_core", "Core").c_str());

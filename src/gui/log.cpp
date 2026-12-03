@@ -86,11 +86,15 @@ void eLog::Initialize(bool detailed)
 	LeaveCriticalSection(&Lock());
 }
 
+void eLog::SetDetailed(bool detailed)
+{
+    EnterCriticalSection(&Lock());
+    s_maxLevel = detailed ? LOG_DEBUG : LOG_INFO;
+    LeaveCriticalSection(&Lock());
+}
+
 void eLog::Write(eLogLevel level, const char* function, const char* format, ...)
 {
-	if (s_open && level > s_maxLevel)
-		return;
-
 	char msg[2048];
 	va_list args;
 	va_start(args, format);
@@ -105,7 +109,10 @@ void eLog::Write(eLogLevel level, const char* function, const char* format, ...)
 
 	EnterCriticalSection(&Lock());
 	if (s_open)
-		Append(line);
+	{
+		if (level <= s_maxLevel)
+			Append(line);
+	}
 	else
 		Pending().emplace_back(level, line);
 	LeaveCriticalSection(&Lock());

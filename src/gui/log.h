@@ -16,6 +16,7 @@ public:
 
 	// opens the log and writes what was logged before it was open
 	static void Initialize(bool detailed);
+	static void SetDetailed(bool detailed);
 	static void Write(eLogLevel level, const char* function, const char* format, ...);
 };
 

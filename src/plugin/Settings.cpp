@@ -103,6 +103,7 @@ void eSettingsManager::SaveSettings()
 	user.WriteBoolean("Mouse", "InvertY", mouse.invert_y);
 	user.WriteBoolean("Mouse", "InvertX", mouse.invert_x);
 	SaveLanguage();
+	eLog::SetDetailed(bDetailedLog);
 	LogInfo("Settings saved");
 }
 
