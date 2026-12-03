@@ -36,7 +36,7 @@ eSettingsManager::eSettingsManager()
 		iFreeCameraKeyBack = ini.ReadInteger("Settings", "iFreeCameraKeyBack", 98);
 
 
-	iFreeCameraKeyLeft = user.ReadInteger("Settings", "iFreeCameraKeyLeft ", 0xFF);
+	iFreeCameraKeyLeft = user.ReadInteger("Settings", "iFreeCameraKeyLeft", 0xFF);
 	if (iFreeCameraKeyLeft == 0xFF)
 		iFreeCameraKeyLeft = ini.ReadInteger("Settings", "iFreeCameraKeyLeft", 100);
 
@@ -83,6 +83,14 @@ void eSettingsManager::SaveSettings()
 	CIniReader ini((char*)MOD_INI);
 	CIniReader user((char*)MOD_USER_INI);
 
+	ini.WriteInteger("Settings", "iMenuOpenKey", iMenuOpenKey);
+	ini.WriteInteger("Settings", "iOverwriteConstantFPS", iOverwriteConstantFPS);
+	ini.WriteBoolean("Settings", "bSlowMotionEveywhere", bSlowMotionEffectsEverything);
+	ini.WriteBoolean("Settings", "bUseBuiltInWindowedMode", bUseBuiltInWindowedMode);
+	ini.WriteInteger("Settings", "iDefaultXRes", iDefaultX);
+	ini.WriteInteger("Settings", "iDefaultYRes", iDefaultY);
+	ini.WriteBoolean("Settings", "bDetailedLog", bDetailedLog);
+
 	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
 	user.WriteInteger("Settings", "iFreeCameraKeyForward", iFreeCameraKeyForward);
 	user.WriteInteger("Settings", "iFreeCameraKeyBack", iFreeCameraKeyBack);
@@ -96,11 +104,6 @@ void eSettingsManager::SaveSettings()
 	user.WriteBoolean("Mouse", "InvertX", mouse.invert_x);
 	SaveLanguage();
 	LogInfo("Settings saved");
-
-	ini.WriteBoolean("Settings", "bSlowMotionEveywhere", bSlowMotionEffectsEverything);
-	ini.WriteBoolean("Settings", "bUseBuiltInWindowedMode", bUseBuiltInWindowedMode);
-
-
 }
 
 void eSettingsManager::SaveLanguage()

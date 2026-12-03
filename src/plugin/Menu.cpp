@@ -3956,7 +3956,7 @@ void FableMenu::DrawSettings() {
       ImGui::PopItemWidth();
     }
     break;
-  case INI:
+  case INI: {
     ImGui::TextWrapped(
         GetLang()
             .ReadString("INI", "stn_ini_text",
@@ -3976,9 +3976,29 @@ void FableMenu::DrawSettings() {
                         .ReadString("INI", "stn_ini_windowed", "Windowed Mode")
                         .c_str(),
                     &SettingsMgr->bUseBuiltInWindowedMode);
-    ImGui::Separator();
+    ImGui::Checkbox(
+        GetLang().ReadString("INI", "stn_ini_detailed_log", "Detailed Log").c_str(),
+        &SettingsMgr->bDetailedLog);
 
+    const auto positiveInput = [](const std::string &label, int &setting) {
+      int value = setting;
+      if (ImGui::InputInt(label.c_str(), &value, 0) && value > 0)
+        setting = value;
+    };
+
+    ImGui::PushItemWidth(8 * ImGui::GetFontSize());
+    positiveInput(
+        GetLang().ReadString("INI", "stn_ini_window_width", "Window Width"),
+        SettingsMgr->iDefaultX);
+    positiveInput(
+        GetLang().ReadString("INI", "stn_ini_window_height", "Window Height"),
+        SettingsMgr->iDefaultY);
+    positiveInput(
+        GetLang().ReadString("INI", "stn_ini_update_fps", "Game Update Rate (FPS)"),
+        SettingsMgr->iOverwriteConstantFPS);
+    ImGui::PopItemWidth();
     break;
+  }
   case KEYS:
     if (m_bPressingKey)
       ImGui::TextColored(
