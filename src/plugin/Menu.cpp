@@ -3209,6 +3209,31 @@ void FableMenu::DrawWorldTab() {
       Patch(0x7F0210, {(unsigned char)((BYTE)fishingAnywhere + 0x74)});
     }
     ImGui::Separator();
+    if (WeatherControlAvailable() && ImGui::CollapsingHeader(
+            GetLang().ReadString("World", "world_weather", "Weather").c_str())) {
+      static int weatherModes[3] = {};
+      const std::string labels[] = {
+          GetLang().ReadString("World", "weather_rain", "Rain"),
+          GetLang().ReadString("World", "weather_snow", "Snow"),
+          GetLang().ReadString("World", "weather_mist", "Mist")};
+      const std::string choices[] = {
+          GetLang().ReadString("World", "weather_auto", "Automatic"),
+          GetLang().ReadString("World", "weather_off", "Off"),
+          GetLang().ReadString("World", "weather_on", "On")};
+      for (int i = 0; i < 3; ++i) {
+        ImGui::PushID(i);
+        if (ImGui::BeginCombo(labels[i].c_str(), choices[weatherModes[i]].c_str())) {
+          for (int j = 0; j < 3; ++j) {
+            if (ImGui::Selectable(choices[j].c_str(), weatherModes[i] == j)) {
+              weatherModes[i] = j;
+              SetWeatherMode(i, j);
+            }
+          }
+          ImGui::EndCombo();
+        }
+        ImGui::PopID();
+      }
+    }
   }
   if (wrld) {
     if (ImGui::CollapsingHeader(

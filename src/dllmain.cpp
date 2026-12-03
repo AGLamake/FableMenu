@@ -53,7 +53,8 @@ void Init()
 	Patch<int>(0x137545C, SettingsMgr->iDefaultX);
 	Patch<int>(0x1375460, SettingsMgr->iDefaultY);
 
-	InjectHook(0xB5237F, HookEngineWeatherConstructor, PATCH_CALL);	
+	InjectHook(0xB5237F, HookEngineWeatherConstructor, PATCH_CALL);
+	InitializeWeatherControl();
 
 	// change dinput coop level
 	Patch<char>(0xAB5786 + 1, 10);
