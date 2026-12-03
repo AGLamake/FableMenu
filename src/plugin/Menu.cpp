@@ -23,6 +23,7 @@
 #include "../utils/CsvReader.h"
 #include "../utils/IniReader.h"
 #include "../utils/ModPaths.h"
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <new>
@@ -30,6 +31,10 @@
 
 using namespace Memory::VP;
 static FableMenu *g_pMenu = nullptr;
+#ifdef _DEBUG
+static std::vector<std::string> disabledQuestNames;
+static CQuestManager *disabledQuestOwner = nullptr;
+#endif
 
 FableMenu &GetMenu() {
   if (!g_pMenu) {
@@ -3627,7 +3632,6 @@ void FableMenu::DrawQuestTab() {
     static bool optionalQuests = false;
     static bool scriptQuests = false;
     static bool localizedQuests = false;
-    int activeQuests = 0;
 
     ImGui::Checkbox(
         GetLang().ReadString("Tweaks", "quest_core", "Core Quests").c_str(),
@@ -3655,8 +3659,6 @@ void FableMenu::DrawQuestTab() {
       const char *localizedName = "NONAME_QUEST";
 
       if (q->IsQuestActive(&quest_name)) {
-        activeQuests++;
-
         CThing *cardThing = q->GetActiveQuestCardFromScriptName(&quest_name);
         bool isScript = !cardThing;
 
@@ -3719,22 +3721,63 @@ void FableMenu::DrawQuestTab() {
     }
     ImGui::EndChild();
 #ifdef _DEBUG
-    if (activeQuests > 0) {
-      if (ImGui::Button(GetLang()
-                            .ReadString("Tweaks", "quest_deactivate_all",
-                                        "Deactivate All")
-                            .c_str(),
-                        {-FLT_MIN, 0})) {
+    if (disabledQuestOwner && disabledQuestOwner != q) {
+      disabledQuestNames.clear();
+      disabledQuestOwner = nullptr;
+    }
+    std::vector<std::string> activeQuestNames;
+    const bool capturedActiveQuests = q->GetActiveQuestNames(activeQuestNames);
+    if ((!capturedActiveQuests || !activeQuestNames.empty()) &&
+        ImGui::Button(GetLang()
+                          .ReadString("Tweaks", "quest_deactivate_all", "Deactivate All")
+                          .c_str(),
+                      {-FLT_MIN, 0})) {
+      if (capturedActiveQuests && !activeQuestNames.empty()) {
+        for (const auto &name : activeQuestNames) {
+          if (std::find(disabledQuestNames.begin(), disabledQuestNames.end(), name) ==
+              disabledQuestNames.end())
+            disabledQuestNames.push_back(name);
+        }
+        disabledQuestOwner = q;
         q->DeactivateAllQuests();
         Notifications->SetNotificationTime(2500);
         Notifications->PushNotification(
             GetLang()
-                .ReadString("Tweaks", "quest_all_deactivated",
-                            "All quests deactivated! (%d)")
+                .ReadString("Tweaks", "quest_all_deactivated", "All quests deactivated! (%d)")
                 .c_str(),
-            activeQuests);
-        activeQuests = 0;
+            static_cast<int>(activeQuestNames.size()));
+      } else {
+        Notifications->SetNotificationTime(2500);
+        Notifications->PushNotification(
+            "%s", GetLang()
+                      .ReadString("Tweaks", "quest_snapshot_failed",
+                                  "Could not capture active quests; nothing was deactivated.")
+                      .c_str());
       }
+    }
+    if (!disabledQuestNames.empty() &&
+        ImGui::Button(GetLang()
+                          .ReadString("Tweaks", "quest_restore_all", "Restore Deactivated")
+                          .c_str(),
+                      {-FLT_MIN, 0})) {
+      std::vector<std::string> failed;
+      int restored = 0;
+      for (const auto &name : disabledQuestNames) {
+        CCharString questName(const_cast<char *>(name.c_str()));
+        if (q->IsQuestActive(&questName))
+          continue;
+        if (q->ActivateQuest(&questName, false, true))
+          ++restored;
+        else
+          failed.push_back(name);
+      }
+      disabledQuestNames.swap(failed);
+      if (disabledQuestNames.empty())
+        disabledQuestOwner = nullptr;
+      Notifications->SetNotificationTime(3500);
+      Notifications->PushNotification(
+          GetLang().ReadString("Tweaks", "quest_restore_result", "Restored: %d; failed: %d").c_str(),
+          restored, static_cast<int>(disabledQuestNames.size()));
     }
 #endif
   }
@@ -4416,13 +4459,22 @@ void HookRegularUpdate() {
   Notifications->Update();
   GetMenu().Process();
 
-  if (!InGame())
+  if (!InGame()) {
+#ifdef _DEBUG
+    disabledQuestNames.clear();
+    disabledQuestOwner = nullptr;
+#endif
     return;
+  }
 
   CWorld *wrld = CMainGameComponent::Get()->GetWorld();
 
   if (wrld) {
     if (wrld->isLoadSave()) {
+#ifdef _DEBUG
+      disabledQuestNames.clear();
+      disabledQuestOwner = nullptr;
+#endif
       FableMenu::ms_bDisableCreateParticle = true;
       FableMenu::m_vCreatedParticles.clear();
       FableMenu::m_vAttachedParticles.clear();

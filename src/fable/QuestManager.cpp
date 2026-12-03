@@ -1,4 +1,5 @@
 #include "QuestManager.h"
+#include "QuestSnapshot.h"
 #include "../core.h"
 
 CQuestManager* CQuestManager::Get()
@@ -49,4 +50,17 @@ CThing* CQuestManager::GetActiveQuestCardFromScriptName(CCharString* script_name
 int CQuestManager::GetIndexFromRegisteredQuest(CCharString* name)
 {
 	return CallMethodAndReturn<int, 0x4AF740, CQuestManager*, CCharString*>(this, name);
+}
+
+bool CQuestManager::GetActiveQuestNames(std::vector<std::string>& names)
+{
+    // Retail CQuestManager::IsQuestActive uses the list at +0x38 and name at +0x30.
+    struct Node { Node* next; Node* previous; void* quest; void* info; };
+    auto* head = *reinterpret_cast<Node**>(reinterpret_cast<char*>(this) + 0x38);
+    return CollectQuestNames(head, [](Node* node) -> const char* {
+        if (!node->quest) return nullptr;
+        auto* name = reinterpret_cast<CCharString*>(static_cast<char*>(node->quest) + 0x30);
+        if (!*reinterpret_cast<void**>(name)) return nullptr;
+        return name->GetStringData();
+    }, names);
 }

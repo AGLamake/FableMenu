@@ -1,5 +1,7 @@
 #pragma once
 #include "FCore.h"
+#include <string>
+#include <vector>
 
 class CThing;
 
@@ -19,4 +21,5 @@ public:
 	int GetIndexFromRegisteredQuest(CCharString* name);
 
 	void DeactivateAllQuests();
+	bool GetActiveQuestNames(std::vector<std::string>& names);
 };
