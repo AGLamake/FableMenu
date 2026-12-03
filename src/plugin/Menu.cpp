@@ -2642,18 +2642,11 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         CGameScriptInterface *script =
             CMainGameComponent::Get()->GetWorld()->GetScriptInterface();
         if (script) {
-          if (ImGui::Button(GetLang()
-                                .ReadString("CrtData", "cd_make_killable",
-                                            "Make Killable")
-                                .c_str())) {
-            script->EntitySetAsKillable(creature, true);
-          }
-          ImGui::SameLine();
-          if (ImGui::Button(GetLang()
-                                .ReadString("CrtData", "cd_make_invulnerable",
-                                            "Make Immortal")
-                                .c_str())) {
-            script->EntitySetAsKillable(creature, false);
+          bool canBeKilled = creature->CanBeKilled();
+          if (ImGui::Checkbox(
+                  GetLang().ReadString("CrtData", "cd_can_be_killed", "Can Be Killed").c_str(),
+                  &canBeKilled)) {
+            script->EntitySetAsKillable(creature, canBeKilled);
           }
         }
         ImGui::Separator();

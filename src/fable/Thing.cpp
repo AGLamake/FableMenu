@@ -106,6 +106,14 @@ void CThing::Kill(bool perform)
     CallMethod<0x4C9B80, CThing*, bool>(this, perform);
 }
 
+bool CThing::CanBeKilled() const
+{
+    constexpr unsigned char damageable = 0x01;
+    constexpr unsigned char killable = 0x02;
+    const auto flags = reinterpret_cast<const unsigned char*>(this)[0xBC];
+    return (flags & (damageable | killable)) == (damageable | killable);
+}
+
 bool CThing::isThingAlive()
 {
 	if (!this) return false;

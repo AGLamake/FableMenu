@@ -130,6 +130,7 @@ private:
 void CGameScriptInterface::EntitySetAsKillable(CThing* thing, bool killable)
 {
     CScriptThing scriptThing(thing);
+    CallMethod<0x88EAD0, CGameScriptInterface*, const CScriptThing*, bool>(this, &scriptThing, killable);
     // Immortal creatures should not give the hero experience when hit.
     CallMethod<0x88EB30, CGameScriptInterface*, const CScriptThing*, bool, bool>(this, &scriptThing, killable, false);
 }

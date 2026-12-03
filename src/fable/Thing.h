@@ -79,6 +79,7 @@ public:
 
     void LockAllDoors(bool lock, bool avoid_hero);
     void Kill(bool perform);
+    bool CanBeKilled() const;
     bool isThingAlive();
     void SetInLimbo(bool on);
     bool IsChild();
