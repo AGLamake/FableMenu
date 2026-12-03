@@ -103,7 +103,15 @@ public:
 	void	 DrawQuestTab();
 	void	 DrawMiscTab();
 
-	void	 DrawCreatureData(const char* creatureName, CThing* creature, bool* isOpen);
+	struct CreatureDataWindow {
+		CThing* creature = nullptr;
+		bool isOpen = false;
+		int brainID = 0;
+		int attackStyleID = 0;
+		int factionID = 0;
+	};
+
+	void	 DrawCreatureData(const char* creatureName, CreatureDataWindow& window);
 	void	 TakeActionItem(CThing* creature, char* objectName);
 	void	 DrawPhysicsCollapse(CThing* creature);
 

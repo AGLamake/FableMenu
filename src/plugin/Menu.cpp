@@ -1552,7 +1552,7 @@ void FableMenu::DrawCreaturesTab()
               .ReadString("Creatures", "creature_region", "Region Creatures")
               .c_str())) {
     static std::vector<CThing *> filteredCreatures;
-    static std::vector<char> creatureDataWindowsOpen;
+    static std::vector<CreatureDataWindow> creatureDataWindows;
     static bool displayCreatureFilterOptions;
     static int filteredType = -1;
 
@@ -1668,7 +1668,7 @@ void FableMenu::DrawCreaturesTab()
     }
 
     size_t creatureNumber = creatureList ? creatureList->size() : 0;
-    creatureDataWindowsOpen.resize(creatureNumber, false);
+    creatureDataWindows.resize(creatureNumber);
 
     if (ImGui::Button(
             GetLang()
@@ -1716,21 +1716,24 @@ void FableMenu::DrawCreaturesTab()
         ImGui::PopStyleColor();
         ImGui::PopItemWidth();
         ImGui::SameLine();
-        char *isOpen = &creatureDataWindowsOpen[i];
+        auto &window = creatureDataWindows[i];
+        if (window.creature != creature) {
+          window = {creature, window.isOpen};
+        }
         ImGui::PushID(i);
         if (ImGui::Button(GetLang()
                               .ReadString("CreatureFilter", "filter_open_data",
                                           "Open Data")
                               .c_str())) {
-          *isOpen = !(*isOpen);
+          window.isOpen = !window.isOpen;
         }
         ImGui::PopID();
 
         char windowTitle[256];
         snprintf(windowTitle, sizeof(windowTitle), "%s##%d", thingName, i);
 
-        if (*isOpen) {
-          DrawCreatureData(windowTitle, creature, (bool *)isOpen);
+        if (window.isOpen) {
+          DrawCreatureData(windowTitle, window);
         }
         i++;
       }
@@ -2554,8 +2557,10 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
   }
 }
 
-void FableMenu::DrawCreatureData(const char *windowTitle, CThing *creature,
-                                 bool *isOpen) {
+void FableMenu::DrawCreatureData(const char *windowTitle,
+                                 CreatureDataWindow &window) {
+  CThing *creature = window.creature;
+  bool *isOpen = &window.isOpen;
   if (!creature)
     return;
   if (!creature) {
@@ -2638,7 +2643,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle, CThing *creature,
         ImGui::Text(
             GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());
         ImGui::Separator();
-        static int brainID = 0;
+        int &brainID = window.brainID;
 
         std::string currentDisplay = szBrainNames[brainID];
         auto result = findValue(brain_dir, szBrainNames[brainID]);
@@ -2699,7 +2704,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle, CThing *creature,
             GetLang().ReadString("CrtData", "cd_combat", "Combat").c_str());
         ImGui::Separator();
 
-        static int attackStyleID = 0;
+        int &attackStyleID = window.attackStyleID;
 
         std::string currentDisplayA = szAttackStyleNames[attackStyleID];
         auto resultA = findValue(attack_dir, szAttackStyleNames[attackStyleID]);
@@ -2770,7 +2775,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle, CThing *creature,
                   ? GetLang().ReadString("CrtData", "cd_is_yes", "Yes").c_str()
                   : GetLang().ReadString("CrtData", "cd_is_no", "No").c_str());
 
-          static int factionID = 0;
+          int &factionID = window.factionID;
 
           std::string currentDisplay = szFactions[factionID];
           auto result = findValue(factions_dir, szFactions[factionID]);
