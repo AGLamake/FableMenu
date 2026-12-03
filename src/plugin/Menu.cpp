@@ -19,10 +19,12 @@
 
 
 #include "../fable/Thing.h"
+#include "../fable/DeadCreature.h"
 #include "../gui/log.h"
 #include "../utils/CsvReader.h"
 #include "../utils/IniReader.h"
 #include "../utils/ModPaths.h"
+#include <algorithm>
 #include <algorithm>
 #include <map>
 #include <memory>
@@ -259,6 +261,33 @@ std::vector<CThing*> GetRegionThings(int type)
         }
         currNode = currNode->next;
         safetyCounter++;
+    }
+    return result;
+}
+
+static bool IsDeadBody(const CThing* thing)
+{
+    const auto* bytes = reinterpret_cast<const unsigned char*>(thing);
+    return IsVisibleDeadCreature(*reinterpret_cast<const uint32_t*>(bytes + 0x6c), bytes[0x91]);
+}
+
+static bool IsDeadOrBody(const CThing* thing)
+{
+    const auto* bytes = reinterpret_cast<const unsigned char*>(thing);
+    return (bytes[0x91] & 1) != 0 || IsDeadBody(thing);
+}
+
+static std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search)
+{
+    std::vector<CThing*> result;
+    if (!search) return result;
+    auto* list = reinterpret_cast<FableList*>(search->PeekClassList());
+    if (!list || !list->head) return result;
+    auto* head = list->head;
+    auto* node = head->next;
+    for (int count = 0; node && node != head && count < 10000; ++count, node = node->next) {
+        if (node->value && IsDeadBody(node->value))
+            result.push_back(node->value);
     }
     return result;
 }
@@ -1561,6 +1590,11 @@ void FableMenu::DrawCreaturesTab()
     static bool displayCreatureFilterOptions;
     static int filteredType = -1;
 
+    CThingSearchTools* search = mgc->GetWorld()->GetThingSearchTools();
+    for (CThing* body : GetRegionDeadCreatures(search)) {
+      if (std::find(regionCreatures.begin(), regionCreatures.end(), body) == regionCreatures.end())
+        regionCreatures.push_back(body);
+    }
     std::vector<CThing*>* creatureList = nullptr;
     filteredCreatures.clear();
 
@@ -1575,6 +1609,7 @@ void FableMenu::DrawCreaturesTab()
     else
     {
         for (CThing* t : regionCreatures) {
+        if (IsDeadOrBody(t)) continue;
         switch (filteredType) {
         case 0:
           if (t->GetCreatureType() == NOT_HUMAN)
@@ -1680,7 +1715,8 @@ void FableMenu::DrawCreaturesTab()
                 .ReadString("CreatureFilter", "filter_kill_all", "Kill All")
                 .c_str())) {
       for (auto creature : *creatureList) {
-        creature->Kill(true);
+        if (!IsDeadOrBody(creature))
+          creature->Kill(true);
       }
     }
     ImGui::SameLine();
@@ -1689,9 +1725,10 @@ void FableMenu::DrawCreaturesTab()
                                       "Teleport All")
                           .c_str())) {
       for (auto creature : *creatureList) {
+        if (IsDeadOrBody(creature) || !playerCharacter) continue;
         CTCPhysicsStandard *physics =
             (CTCPhysicsStandard *)creature->GetTC(TCI_PHYSICS);
-        physics->SetPosition(playerCharacter->GetPosition());
+        if (physics) physics->SetPosition(playerCharacter->GetPosition());
       }
     }
 
@@ -1700,10 +1737,12 @@ void FableMenu::DrawCreaturesTab()
       ImGui::BeginChild("##regionCreatureList",
                         {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
       for (CThing *creature : *creatureList) {
-        CDefString *defName = creature->GetDefName();
+        CDefString defName;
+        CallMethod<0x4C7CC0, CThing*, CDefString*>(creature, &defName);
         CCharString buffer;
-        CDefString::GetString(&buffer, defName->tablePos);
-        char *charDefName = buffer.GetStringData();
+        CDefString::GetString(&buffer, defName.tablePos);
+        const char *charDefName = buffer.unk ? buffer.GetStringData() : nullptr;
+        if (!charDefName) charDefName = "Unknown";
 
         const char *thingName;
 
@@ -1717,14 +1756,25 @@ void FableMenu::DrawCreaturesTab()
 
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
         ImGui::PushItemWidth(420.f);
-        ImGui::LabelText("", thingName);
+        const bool dead = IsDeadOrBody(creature);
+        if (dead) {
+          ImGui::LabelText("", "%s (%s)", thingName,
+                           GetLang().ReadString("CreatureFilter", "filter_dead", "Dead").c_str());
+        } else {
+          ImGui::LabelText("", "%s", thingName);
+        }
         ImGui::PopStyleColor();
         ImGui::PopItemWidth();
-        ImGui::SameLine();
         auto &window = creatureDataWindows[i];
         if (window.creature != creature) {
-          window = {creature, window.isOpen};
+          window = {creature, false};
         }
+        if (dead) {
+          window.isOpen = false;
+          ++i;
+          continue;
+        }
+        ImGui::SameLine();
         ImGui::PushID(i);
         if (ImGui::Button(GetLang()
                               .ReadString("CreatureFilter", "filter_open_data",
