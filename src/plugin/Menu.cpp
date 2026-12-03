@@ -2639,6 +2639,23 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               GetLang()
                   .ReadString("CrtData", "cd_behavior", "Behavior")
                   .c_str())) {
+        CGameScriptInterface *script =
+            CMainGameComponent::Get()->GetWorld()->GetScriptInterface();
+        if (script) {
+          if (ImGui::Button(GetLang()
+                                .ReadString("CrtData", "cd_make_killable",
+                                            "Make Killable")
+                                .c_str())) {
+            script->EntitySetAsKillable(creature, true);
+          }
+          ImGui::SameLine();
+          if (ImGui::Button(GetLang()
+                                .ReadString("CrtData", "cd_make_invulnerable",
+                                            "Make Immortal")
+                                .c_str())) {
+            script->EntitySetAsKillable(creature, false);
+          }
+        }
         ImGui::Separator();
         ImGui::Text(
             GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());

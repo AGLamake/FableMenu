@@ -48,6 +48,7 @@ public:
 	void ConfiscateItemsOfTypeFromHero(CCharString* item_name);
 	void ReturnAllConfiscatedItemsToHero();
 	bool IsHeroOnQuest();
+	void EntitySetAsKillable(CThing* thing, bool killable);
 	void SetGuildMasterMessages(bool state);
 	void RemoveAllAvailableQuestCardsFromGuild();
 	void RemoveAllQuestInfoElements();

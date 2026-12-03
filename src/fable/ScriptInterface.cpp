@@ -106,6 +106,34 @@ bool CGameScriptInterface::IsHeroOnQuest()
     return CallMethodAndReturn<bool, 0x891870, CGameScriptInterface*>(this);
 }
 
+namespace {
+class CScriptThing {
+public:
+    explicit CScriptThing(CThing* thing)
+    {
+        CallMethod<0x4C7E50, CThing*, CScriptThing*>(thing, this);
+    }
+
+    ~CScriptThing()
+    {
+        CallMethod<0x4AA840, CScriptThing*>(this);
+    }
+
+    CScriptThing(const CScriptThing&) = delete;
+    CScriptThing& operator=(const CScriptThing&) = delete;
+
+private:
+    alignas(void*) unsigned char storage[12];
+};
+}
+
+void CGameScriptInterface::EntitySetAsKillable(CThing* thing, bool killable)
+{
+    CScriptThing scriptThing(thing);
+    // Immortal creatures should not give the hero experience when hit.
+    CallMethod<0x88EB30, CGameScriptInterface*, const CScriptThing*, bool, bool>(this, &scriptThing, killable, false);
+}
+
 void CGameScriptInterface::SetGuildMasterMessages(bool state)
 {
     CallMethod<0x88E200, CGameScriptInterface*, bool>(this, state);
