@@ -5,7 +5,12 @@
 using namespace std;
 #pragma warning(disable:4996)
 EXTERN_C IMAGE_DOS_HEADER __ImageBase;
-static std::map<std::string, std::map<std::string, std::map<std::string, std::string> > > s_cache;
+static auto& Cache()
+{
+	// Settings can read the INI during DLL initialization.
+	static std::map<std::string, std::map<std::string, std::map<std::string, std::string>>> cache;
+	return cache;
+}
 
 CIniReader::CIniReader(char* szFileName)
 {
@@ -60,7 +65,7 @@ bool CIniReader::ReadBoolean(char* szSection, char* szKey, bool bolDefaultValue)
 }
 std::string CIniReader::ReadString(const char* szSection, const char* szKey, const char* szDefaultValue)
 {
-	std::map<std::string, std::map<std::string, std::string> >& fileCache = s_cache[m_szFileName];
+	std::map<std::string, std::map<std::string, std::string> >& fileCache = Cache()[m_szFileName];
 	std::map<std::string, std::string>& sectionCache = fileCache[szSection];
 	std::map<std::string, std::string>::iterator it = sectionCache.find(szKey);
 	if (it != sectionCache.end())
@@ -96,7 +101,7 @@ void CIniReader::WriteBoolean(char* szSection, char* szKey, bool bolValue)
 }
 void CIniReader::WriteString(char* szSection, char* szKey, char* szValue)
 {
-	s_cache[m_szFileName][szSection][szKey] = szValue;
+	Cache()[m_szFileName][szSection][szKey] = szValue;
 	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
 bool CIniReader::Exists()
@@ -105,5 +110,5 @@ bool CIniReader::Exists()
 }
 void CIniReader::ClearCache()
 {
-	s_cache.clear();
+	Cache().clear();
 }
