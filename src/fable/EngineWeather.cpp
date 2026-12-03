@@ -17,6 +17,7 @@ bool available = false;
 void* currentRenderer = nullptr;
 WeatherOverride rainOverride;
 WeatherOverride snowOverride;
+WeatherOverride mistOverride;
 
 void __fastcall WeatherUpdate(void* renderer, void*, bool update)
 {
@@ -24,6 +25,7 @@ void __fastcall WeatherUpdate(void* renderer, void*, bool update)
         currentRenderer = renderer;
         rainOverride = WeatherOverride();
         snowOverride = WeatherOverride();
+        mistOverride = WeatherOverride();
     }
     auto* p = static_cast<unsigned char*>(renderer);
     rainOverride.Apply(static_cast<WeatherMode>(modes[0].load()),
@@ -31,11 +33,9 @@ void __fastcall WeatherUpdate(void* renderer, void*, bool update)
     snowOverride.Apply(static_cast<WeatherMode>(modes[1].load()),
         *reinterpret_cast<float*>(p + 0x12f0), *reinterpret_cast<bool*>(p + 0x12f4));
     CallMethod<0xB52B30, void*, bool>(renderer, update);
-    const int mist = modes[2].load();
-    if (mist && p[8]) {
-        *reinterpret_cast<float*>(p + 0x188) = mist == 2 ? 1.0f : 0.0f;
-        p[0x5d2] = mist == 2;
-    }
+    if (p[8])
+        mistOverride.Apply(static_cast<WeatherMode>(modes[2].load()),
+            *reinterpret_cast<float*>(p + 0x188), *reinterpret_cast<bool*>(p + 0x5d2));
 }
 
 void __fastcall WeatherDestructor(void* renderer, void*)
