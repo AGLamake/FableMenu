@@ -43,6 +43,7 @@ public:
 
 	eMouseSettings mouse;
 	float fMenuScale;
+	int iMenuColor = 0;
 	// folder name in FableMenu\lang, "en" is the built-in English
 	std::string language;
 

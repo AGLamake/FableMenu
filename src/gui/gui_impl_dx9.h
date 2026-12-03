@@ -14,6 +14,7 @@ public:
 	static bool ImGui_Init(LPDIRECT3DDEVICE9 pDevice);
 
 	static void ImGui_SetStyle();
+	static void ApplyMenuColor();
 	static void	ImGui_ReloadFont();
 
 	static void OnEndScene(LPDIRECT3DDEVICE9 pDevice);

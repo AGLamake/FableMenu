@@ -3925,6 +3925,29 @@ void FableMenu::DrawSettings() {
     ImGui::InputFloat("##", &SettingsMgr->fMenuScale);
     ImGui::PopItemWidth();
 
+    {
+      const std::string colors[] = {
+          GetLang().ReadString("MenuMain", "stn_color_gold", "Gold"),
+          GetLang().ReadString("MenuMain", "stn_color_blue", "Blue"),
+          GetLang().ReadString("MenuMain", "stn_color_green", "Green"),
+          GetLang().ReadString("MenuMain", "stn_color_purple", "Purple")};
+      ImGui::Text(GetLang().ReadString("MenuMain", "stn_menu_color", "Menu Color").c_str());
+      ImGui::PushItemWidth(-FLT_MIN);
+      if (ImGui::BeginCombo("##menu_color", colors[SettingsMgr->iMenuColor].c_str())) {
+        for (int i = 0; i < IM_ARRAYSIZE(colors); i++) {
+          const bool selected = SettingsMgr->iMenuColor == i;
+          if (ImGui::Selectable(colors[i].c_str(), selected)) {
+            SettingsMgr->iMenuColor = i;
+            GUIImplementationDX9::ApplyMenuColor();
+          }
+          if (selected)
+            ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+      }
+      ImGui::PopItemWidth();
+      }
+
     ImGui::Text(GetLang()
                     .ReadString("MenuMain", "stn_menu_language", "Language")
                     .c_str());

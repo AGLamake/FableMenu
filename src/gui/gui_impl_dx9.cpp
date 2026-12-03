@@ -97,7 +97,47 @@ void GUIImplementationDX9::ImGui_SetStyle()
 	colors[ImGuiCol_TextSelectedBg] = ImVec4(0.94f, 0.80f, 0.38f, 1.00f);
 	colors[ImGuiCol_NavHighlight] = ImVec4(0.92f, 0.68f, 0.00f, 1.00f);
 
+	ApplyMenuColor();
 	ImGui_ReloadFont();
+}
+
+void GUIImplementationDX9::ApplyMenuColor()
+{
+    ImVec4* colors = ImGui::GetStyle().Colors;
+    const float hues[] = { 0.0f, 0.50f, 0.20f, 0.67f };
+    const ImGuiCol accentColors[] = {
+        ImGuiCol_FrameBg, ImGuiCol_FrameBgHovered, ImGuiCol_FrameBgActive,
+        ImGuiCol_TitleBgActive, ImGuiCol_CheckMark, ImGuiCol_SliderGrab,
+        ImGuiCol_SliderGrabActive, ImGuiCol_Button, ImGuiCol_ButtonHovered,
+        ImGuiCol_ButtonActive, ImGuiCol_Header, ImGuiCol_HeaderHovered,
+        ImGuiCol_HeaderActive, ImGuiCol_SeparatorHovered, ImGuiCol_SeparatorActive,
+        ImGuiCol_ResizeGrip, ImGuiCol_ResizeGripHovered, ImGuiCol_ResizeGripActive,
+        ImGuiCol_Tab, ImGuiCol_TabHovered, ImGuiCol_TabActive,
+        ImGuiCol_TabUnfocused, ImGuiCol_TabUnfocusedActive,
+        ImGuiCol_TextSelectedBg, ImGuiCol_NavHighlight
+    };
+
+    static float baseHue[IM_ARRAYSIZE(accentColors)];
+    static float saturation[IM_ARRAYSIZE(accentColors)];
+    static float value[IM_ARRAYSIZE(accentColors)];
+    static bool initialized = false;
+    if (!initialized) {
+        for (int i = 0; i < IM_ARRAYSIZE(accentColors); i++) {
+            const ImVec4& color = colors[accentColors[i]];
+            ImGui::ColorConvertRGBtoHSV(color.x, color.y, color.z,
+                                        baseHue[i], saturation[i], value[i]);
+        }
+        initialized = true;
+    }
+
+    for (int i = 0; i < IM_ARRAYSIZE(accentColors); i++) {
+        ImVec4& color = colors[accentColors[i]];
+        float hue = baseHue[i] + hues[SettingsMgr->iMenuColor];
+        if (hue >= 1.0f)
+            hue -= 1.0f;
+        ImGui::ColorConvertHSVtoRGB(hue, saturation[i], value[i],
+                                    color.x, color.y, color.z);
+    }
 }
 
 void GUIImplementationDX9::ImGui_ReloadFont()

@@ -57,6 +57,9 @@ eSettingsManager::eSettingsManager()
 		iHeroJumpKey = ini.ReadInteger("Settings", "iHeroJumpKey", 0);
 
 	fMenuScale = user.ReadFloat("MenuSettings", "fMenuScale", 1.0f);
+	iMenuColor = user.ReadInteger("MenuSettings", "iMenuColor", 0);
+	if (iMenuColor < 0 || iMenuColor > 3)
+		iMenuColor = 0;
 
 	if (fMenuScale < 1.0f)
 		fMenuScale = 1.0f;
@@ -92,6 +95,7 @@ void eSettingsManager::SaveSettings()
 	ini.WriteBoolean("Settings", "bDetailedLog", bDetailedLog);
 
 	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
+	user.WriteInteger("MenuSettings", "iMenuColor", iMenuColor);
 	user.WriteInteger("Settings", "iFreeCameraKeyForward", iFreeCameraKeyForward);
 	user.WriteInteger("Settings", "iFreeCameraKeyBack", iFreeCameraKeyBack);
 	user.WriteInteger("Settings", "iFreeCameraKeyLeft", iFreeCameraKeyLeft);
