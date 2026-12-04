@@ -651,16 +651,6 @@ void FableMenu::Process() {
 }
 
 void FableMenu::DrawHeroTab() {
-  bool hide = hideSheathedWeapons.load(std::memory_order_relaxed);
-  if (ImGui::Checkbox(GetLang().ReadString("Data", "data_hide_sheathed",
-                                          "Hide sheathed weapons").c_str(),
-                      &hide)) {
-    if (hide && !InstallSheathedVisibilityHook()) {
-      LogError("Unable to hook sheathed weapon visibility");
-      hide = false;
-    }
-    hideSheathedWeapons.store(hide, std::memory_order_relaxed);
-  }
   CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
   if (plr) {
     CThing *t = plr->GetCharacterThing();
@@ -873,9 +863,19 @@ void FableMenu::DrawHeroTab() {
         }
       }
     }
-    if (morph) {
-      if (ImGui::CollapsingHeader(
-              GetLang().ReadString("Morph", "morph_text", "Morph").c_str())) {
+    if (ImGui::CollapsingHeader(
+            GetLang().ReadString("Morph", "morph_text", "Morph").c_str())) {
+      bool hide = hideSheathedWeapons.load(std::memory_order_relaxed);
+      if (ImGui::Checkbox(GetLang().ReadString("Data", "data_hide_sheathed",
+                                              "Hide sheathed weapons").c_str(),
+                          &hide)) {
+        if (hide && !InstallSheathedVisibilityHook()) {
+          LogError("Unable to hook sheathed weapon visibility");
+          hide = false;
+        }
+        hideSheathedWeapons.store(hide, std::memory_order_relaxed);
+      }
+      if (morph) {
         ImGui::SliderFloat(
             GetLang().ReadString("Morph", "morph_strength", "Strength").c_str(),
             &morph->m_fStrength, 0.00f, 1.0f);
