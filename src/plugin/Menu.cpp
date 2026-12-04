@@ -841,11 +841,17 @@ void FableMenu::DrawHeroTab() {
                                             "Sound Radius Multiplier")
                                 .c_str(),
                             &stats->m_fSoundRadiusMultiplier);
+          ImGui::SameLine();
+          ShowHelpMarker(GetLang().ReadString("Stats", "stats_sound_help",
+              "Multiplies the hero's sound detection radius. Unusual values can affect how other characters notice the hero.").c_str());
           ImGui::InputFloat(GetLang()
                                 .ReadString("Stats", "stats_visibility_mult",
                                             "Visibility Multiplier")
                                 .c_str(),
                             &stats->m_fVisibilityMultiplier);
+          ImGui::SameLine();
+          ShowHelpMarker(GetLang().ReadString("Stats", "stats_visibility_help",
+              "Multiplies the hero's visibility to other characters. Unusual values can affect detection.").c_str());
           ImGui::InputFloat(GetLang()
                                 .ReadString("Stats", "stats_chicken_throw",
                                             "Max Chicken Throw")
@@ -908,6 +914,8 @@ void FableMenu::DrawHeroTab() {
                 GetLang().ReadString("Morph", "morph_update", "Update").c_str(),
                 ImVec2(-FLT_MIN, 0)))
           morph->m_bUpdate = true;
+        ShowHelpMarker(GetLang().ReadString("Morph", "morph_help",
+            "These values change the hero's appearance. Press Update to refresh the model; extreme changes can look unexpected.").c_str());
       }
     }
     if (carrying) {
@@ -1055,6 +1063,9 @@ void FableMenu::DrawHeroTab() {
               Patch(0x766D88, {0x7D, 0x38});
             }
           }
+          ImGui::SameLine();
+          ShowHelpMarker(GetLang().ReadString("Weapon", "weapon_slot_limit_help",
+              "Removes the game's slot limit before adding augmentation slots. Extra slots can affect weapon behavior; save before experimenting.").c_str());
 
           if (ImGui::Button(GetLang()
                                 .ReadString("Weapon", "weapon_add_new_slot",
@@ -1185,6 +1196,8 @@ void FableMenu::DrawHeroTab() {
         if (plr)
           plr->EnableInput();
       }
+      ShowHelpMarker(GetLang().ReadString("Input", "input_toggle_help",
+          "Disable blocks player input; use Enable to restore it. Keep the menu accessible before disabling input.").c_str());
     }
     if (ImGui::CollapsingHeader(
             GetLang()
@@ -1297,6 +1310,9 @@ void FableMenu::DrawPlayerTab() {
             {-FLT_MIN, 0})) {
       plr->AddMode((EPlayerMode)modeID, 0);
     }
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Player", "player_modes_help",
+        "Adds the selected player mode. Modes control player state; adding or removing the wrong mode may disrupt controls or game progress.").c_str());
     ImGui::Separator();
 
     static bool aggressiveMode;
@@ -1312,6 +1328,9 @@ void FableMenu::DrawPlayerTab() {
 
       plr->SetAgressiveMode(aggressiveMode);
     }
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Player", "player_aggressive_help",
+        "Switches the player's passive/aggressive mode. This may change how the hero interacts with others.").c_str());
   }
   if (ImGui::CollapsingHeader(
           GetLang()
@@ -1913,6 +1932,9 @@ void FableMenu::DrawCreaturesTab()
                                      "Villager Definition")
                          .c_str(),
                      villagerDef, sizeof(villagerDef));
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Village", "village_definition_help",
+        "Enter an internal villager definition name, not the displayed name. Changes affect village members of that definition.").c_str());
 
     if (ImGui::Button(
             (const char *)(disableVillager
@@ -2229,6 +2251,9 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
   ImGui::SliderInt(
       GetLang().ReadString("Appearance", "ap_alpha", "Alpha").c_str(), &alpha,
       0, 255);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_alpha_help",
+      "Controls visibility: 0 is transparent and 255 is opaque. Press Update to apply appearance changes.").c_str());
 
   static ImVec4 appearanceColor = {1.0, 1.0, 1.0, 1.0};
   ImGui::ColorEdit3(
@@ -2471,6 +2496,9 @@ void FableMenu::DrawActionsCollapse(CThing *thing) {
                                   "Destroy Dropped Weapon")
                       .c_str(),
                   &destroyDropped);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Actions", "act_destroy_help",
+      "When dropping a weapon, also removes the equipped item from inventory. This can permanently remove the item.").c_str());
   if (ImGui::Button(GetLang()
                         .ReadString("Actions", "act_take_crate", "Take Crate")
                         .c_str())) {
@@ -2517,6 +2545,9 @@ void FableMenu::DrawActionsCollapse(CThing *thing) {
 void FableMenu::DrawPhysicsCollapse(CThing *thing) {
   ImGui::Separator();
   ImGui::Text(GetLang().ReadString("Physics", "phys_xyz", "X | Y | Z").c_str());
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Physics", "phys_coordinates_help",
+      "Position and velocity use world coordinates; Forward and Up set orientation vectors. Incorrect values can move or rotate an entity unexpectedly.").c_str());
   ImGui::Separator();
   CTCPhysicsStandard *physics = (CTCPhysicsStandard *)thing->GetTC(TCI_PHYSICS);
   ImGui::InputFloat3(
@@ -2543,6 +2574,9 @@ void FableMenu::DrawPhysicsCollapse(CThing *thing) {
           &isPhysicsEnabled)) {
     physics->EnablePhysics(isPhysicsEnabled);
   }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Physics", "phys_enable_help",
+      "Controls this entity's physics simulation. Disabling it can stop normal movement or interactions.").c_str());
 }
 
 void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
@@ -2786,6 +2820,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                   &canBeKilled)) {
             script->EntitySetAsKillable(creature, canBeKilled);
           }
+          ImGui::SameLine();
+          ShowHelpMarker(GetLang().ReadString("CrtData", "cd_killable_help",
+              "Changes the creature's killable flags. Other game rules may still prevent its death; killing important characters may disrupt quests.").c_str());
         }
         ImGui::Separator();
         ImGui::Text(
@@ -3005,6 +3042,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           }
           ImGui::EndCombo();
         }
+        ImGui::SameLine();
+        ShowHelpMarker(GetLang().ReadString("CrtData", "cd_modes_help",
+            "Adds or removes the selected creature mode. Reset removes active modes and restores the default; changing modes may disrupt behavior.").c_str());
 
         NCreatureMode::EMode creatureMode =
             (NCreatureMode::EMode)creatureModeID;
@@ -3260,6 +3300,9 @@ void FableMenu::DrawCameraTab() {
   ImGui::Checkbox(
       GetLang().ReadString("Camera", "cam_free_camera", "Free Camera").c_str(),
       &ms_bFreeCam);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Camera", "cam_free_help",
+      "Lets the camera move independently of the hero. The custom mode uses configurable controls; enable Set Camera Position if prompted.").c_str());
   if (ms_bFreeCam) {
     ImGui::Separator();
     if (!m_bCustomCameraPos)
@@ -3338,6 +3381,9 @@ void FableMenu::DrawWorldTab() {
             .ReadString("World", "world_enemy_god_mode", "Enemy God Mode")
             .c_str(),
         &NGlobalConsole::EnemyGodMode);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("World", "world_enemy_god_help",
+        "Makes enemies invulnerable. This can prevent combat or quest objectives from being completed.").c_str());
     static bool fishingAnywhere;
     if (ImGui::Checkbox(
             GetLang()
@@ -3391,6 +3437,9 @@ void FableMenu::DrawWorldTab() {
                 .ReadString("World", "world_time_step", "Time Step")
                 .c_str(),
             &timeStep, 0.001f, 1.0f);
+        ImGui::SameLine();
+        ShowHelpMarker(GetLang().ReadString("World", "world_time_step_help",
+            "Controls how quickly game time advances. Freeze time stops the clock regardless of this value.").c_str());
         ImGui::Checkbox(
             GetLang().ReadString("World", "world_set_time", "Freeze time").c_str(),
             &ms_bChangeTime);
@@ -3460,6 +3509,9 @@ void FableMenu::DrawWorldTab() {
         Patch(0x81F3F6, {0x8A, 0x44});
       }
     }
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("World", "world_bounds_help",
+        "Disables region boundary checks. You may reach unfinished or unloaded areas and become stuck.").c_str());
     ImGui::Separator();
     if (m_bForceLoadRegion) {
       ImGui::BeginDisabled();
@@ -3995,11 +4047,17 @@ void FableMenu::DrawMiscTab() {
   ImGui::Checkbox(
       GetLang().ReadString("Misc", "misc_update_ai", "Update AI").c_str(),
       &NGlobalConsole::EnableUpdateAI);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Misc", "misc_update_ai_help",
+      "Controls the game's AI updates. Disabling them can stop characters from responding or acting and may interrupt quests.").c_str());
   ImGui::Checkbox(
       GetLang()
           .ReadString("Misc", "misc_update_objects", "Update Objects")
           .c_str(),
       &NGlobalConsole::EnableUpdateObjects);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Misc", "misc_update_objects_help",
+      "Controls game object updates. Disabling them can interrupt object behavior and scripted events.").c_str());
 
   static bool creatureDecay = 1;
   static bool enableShortMelee = 0;
@@ -4052,6 +4110,9 @@ void FableMenu::DrawMiscTab() {
     // Patch SaveGameState variable reset
     Patch(0x4A073B, {(BYTE)FGlobals::GDoNotCallStartAutoSaveProgress});
   }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Misc", "misc_autosave_help",
+      "Hides the auto-save progress display; it does not turn off automatic saving.").c_str());
 
   ImGui::Separator();
   ImGui::Text(GetLang().ReadString("Misc", "misc_cheats", "Cheats").c_str());
@@ -4245,6 +4306,9 @@ void FableMenu::DrawSettings() {
     ImGui::Checkbox(
         GetLang().ReadString("INI", "stn_ini_detailed_log", "Detailed Log").c_str(),
         &SettingsMgr->bDetailedLog);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("INI", "stn_ini_detailed_log_help",
+        "Writes additional diagnostic messages to FableMenu.log. Applies when settings are saved and can make the log grow faster.").c_str());
 
     const auto positiveInput = [](const std::string &label, int &setting) {
       int value = setting;
@@ -4262,6 +4326,9 @@ void FableMenu::DrawSettings() {
     positiveInput(
         GetLang().ReadString("INI", "stn_ini_update_fps", "Game Update Rate (FPS)"),
         SettingsMgr->iOverwriteConstantFPS);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("INI", "stn_ini_update_help",
+        "Sets the game's update rate, not just the display frame rate. Changes require saving and restarting; unusual values may affect gameplay.").c_str());
     ImGui::PopItemWidth();
     break;
   }
