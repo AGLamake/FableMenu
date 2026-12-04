@@ -1,55 +1,37 @@
-# FableMenu (FRC)
+﻿# FableMenu (FRC)
 
 [Русский](README.ru.md)
 
-FableMenu is a plugin for the PC version of Fable: The Lost Chapters that adds an ImGui menu with a free
-camera, object and creature spawning, player data editing and more. This is the FRC fork of
-[ermaccer/FableMenu](https://github.com/ermaccer/FableMenu): it translates the menu and the object and creature
-lists into Russian.
+FableMenu is a menu plugin for Fable: The Lost Chapters on PC. This version includes a Russian translation, support for additional languages, new features and fixes.
 
-**Tested only with the Steam version.**
-
-<!-- Screenshot: docs/images/menu.png -->
+Tested with the Steam version.
 
 ## Installation
 
 1. Download the latest archive from [Releases](https://github.com/AGLamake/FableMenu/releases).
-2. Extract everything into the Fable TLC folder (next to `Fable.exe`). Only `dinput8.dll` and `FableMenu.asi`
-   go to the game folder, the rest is in the `FableMenu` folder.
+2. Extract it into the game folder, next to `Fable.exe`.
 3. Start the game and press `~` to open the menu.
 
-More details and troubleshooting: [docs/players/install.md](docs/players/install.md).
+The game folder contains `FableMenu.asi` and `dinput8.dll`; data, translations, settings and the log are in `FableMenu/`. The archive contains `FableMenu.example.ini` as a reference and does not overwrite your settings.
 
-## Features
+## Updating from 0.6
 
-- Free camera
-- Player morph editor
-- Player data editor (gold, health, will, experience, position)
-- World time control
-- Object and creature spawning, including several at once; some creatures can follow and defend the player
-- HUD toggle
-- Simple slow motion toggle
-- Russian interface and translated object, creature and other lists; any language can be added as a folder in
-  `FableMenu\lang` and chosen in the settings
+Configuration and data files have moved into the `FableMenu/` folder. On the first launch, existing `FableMenu.ini` and `fablemenu_user.ini` next to the game are copied into that folder if the destination files do not already exist. Your original files are kept. Check the settings after updating.
 
-## Known issues
+## Language and translations
 
-- Hiding the HUD may make the menu disappear while an object is targeted. Close the menu and turn
-  "Display HUD" back on.
-- The interface translation sometimes stops loading. Restarting the game helps.
-- Loading a save with the menu open can crash the game, close the menu first.
+Choose the language in Settings → Menu → Language. English is built in; other languages are read from `FableMenu/lang/<code>/`.
 
-## Making your own translation
+To add a language, copy `FableMenu/lang/ru/` to a new folder under `FableMenu/lang/`, edit `[Info] name` and translate `lang.ini` and the CSV names. Keep the keys and internal names unchanged. The first line of `lang.ini` should be a comment. Missing interface strings fall back to English.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md#translations).
+## Troubleshooting
+
+If the menu does not open, check that `FableMenu.asi` and `dinput8.dll` are next to `Fable.exe` and check the menu key in `FableMenu/FableMenu.ini`. Close the menu before loading a save. If the menu disappears while the HUD is hidden, close the menu and turn the HUD back on. The log is `FableMenu/FableMenu.log`.
 
 ## Credits
 
-- [ermaccer](https://github.com/ermaccer) — author of FableMenu
-- beqwit, unveler — contributors to the original project
-- [FRC](https://fablegame.info/frc_en) (Russian Fable Community) — translation and this version
+- [ermaccer](https://github.com/ermaccer) — original FableMenu author
+- beqwit and unveler — contributors to the original project
+- [FRC](https://fablegame.info/frc_en) — translation and this version
 
-Thanks to the FRC members who translated the lists and helped with objects and creatures: Jacks (Egor Sychev),
-Ivan Vasiljevich, Stanislav Meshkov, OdarenkoAs (Andrey Odarenko).
-
-Original project: <https://github.com/ermaccer/FableMenu>
+Thanks to Jacks (Egor Sychev), Ivan Vasiljevich, Stanislav Meshkov and OdarenkoAs (Andrey Odarenko) for translation and help with the lists.
