@@ -1757,6 +1757,9 @@ void FableMenu::DrawCreaturesTab()
             .ReadString("CreatureFilter", "filter", "Creature Filter")
             .c_str(),
         &displayCreatureFilterOptions);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("CreatureFilter", "filter_scope_help",
+        "Filters the current location's creature list. Kill All and Teleport All use the displayed list; with All selected they affect all living creatures in that list. Important characters may be included.").c_str());
     if (displayCreatureFilterOptions) {
       ImGui::RadioButton(
           GetLang().ReadString("CreatureFilter", "filter_all", "All").c_str(),
@@ -2073,6 +2076,9 @@ void FableMenu::DrawObjectsTab() {
             .ReadString("Objects", "obj_shops_in_region", "Shops In Region: %d")
             .c_str(),
         shopsCount);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Objects", "obj_buildings_bulk_help",
+        "These buttons act on the current location: open doors, evict residents or transfer ownership of buyable buildings. They can affect quests and property; save first.").c_str());
     ImGui::Separator();
     if (ImGui::Button(
             GetLang()
@@ -2191,6 +2197,9 @@ void FableMenu::DrawObjectsTab() {
         Patch<char>(0x773538, 0x74);
       }
     }
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Objects", "obj_stock_help",
+        "Changes how stock items in the current location can be picked up. Switching it off also removes their action-use component; use caution with shops.").c_str());
     ImGui::Separator();
     ImGui::Text(
         GetLang().ReadString("Objects", "obj_list_search", "Search").c_str());
@@ -2403,6 +2412,9 @@ void DrawAnimationCollapse(CThing *thing) {
   ImGui::SameLine();
   ImGui::Text(
       GetLang().ReadString("Animation", "anim_name", "Animation Name").c_str());
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Animation", "anim_options_help",
+      "Select an animation or enter its internal name. Looping repeats it; movement and physics options control how it plays. Priority affects action ordering. An unsuitable animation may interrupt behavior.").c_str());
   ImGui::Checkbox(
       GetLang()
           .ReadString("Animation", "anim_manual_input", "Manual Input##anim")
@@ -2806,6 +2818,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               GetLang().ReadString("CrtData", "cd_hide", "Hide").c_str())) {
         creature->SetInLimbo(1);
       }
+      ImGui::SameLine();
+      ShowHelpMarker(GetLang().ReadString("CrtData", "cd_limbo_help",
+          "Show and Hide change the creature's limbo state; they do not finish its current action. Finish Current Action also clears its queued actions. Either can disrupt scripted behavior.").c_str());
       ImGui::Separator();
       if (ImGui::CollapsingHeader(
               GetLang()
@@ -2827,6 +2842,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         ImGui::Separator();
         ImGui::Text(
             GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());
+        ImGui::SameLine();
+        ShowHelpMarker(GetLang().ReadString("CrtData", "cd_brain_help",
+            "Changes the creature's behavior definition. An unsuitable definition can disrupt its reactions or scripts; save before experimenting.").c_str());
         ImGui::Separator();
         int &brainID = window.brainID;
 
@@ -2887,6 +2905,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         ImGui::Separator();
         ImGui::Text(
             GetLang().ReadString("CrtData", "cd_combat", "Combat").c_str());
+        ImGui::SameLine();
+        ShowHelpMarker(GetLang().ReadString("CrtData", "cd_combat_help",
+            "Selects the creature's combat definition. An incompatible choice can produce unexpected combat behavior.").c_str());
         ImGui::Separator();
 
         int &attackStyleID = window.attackStyleID;
@@ -2944,6 +2965,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           ImGui::Separator();
           ImGui::Text(
               GetLang().ReadString("CrtData", "cd_faction", "Faction").c_str());
+          ImGui::SameLine();
+          ShowHelpMarker(GetLang().ReadString("CrtData", "cd_faction_help",
+              "Changes the creature's faction, which can affect its relationships and hostility. Quest scripts may depend on the original faction.").c_str());
           ImGui::Separator();
           CThing *playerCharacter = CMainGameComponent::Get()
                                         ->GetPlayerManager()
@@ -3404,6 +3428,8 @@ void FableMenu::DrawWorldTab() {
           GetLang().ReadString("World", "weather_auto", "Automatic"),
           GetLang().ReadString("World", "weather_off", "Off"),
           GetLang().ReadString("World", "weather_on", "On")};
+      ShowHelpMarker(GetLang().ReadString("World", "weather_modes_help",
+          "Automatic lets the game control this weather effect. Off and On override it; each effect can be controlled separately.").c_str());
       for (int i = 0; i < 3; ++i) {
         ImGui::PushID(i);
         if (ImGui::BeginCombo(labels[i].c_str(), choices[weatherModes[i]].c_str())) {
@@ -3519,6 +3545,9 @@ void FableMenu::DrawWorldTab() {
     ImGui::Text(GetLang()
                     .ReadString("World", "world_hero_spawn", "Hero Spawn Point")
                     .c_str());
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("World", "world_spawn_help",
+        "Teleport moves the hero to the selected spawn point. Manual input expects the game's internal spawn-point name; invalid or unsuitable destinations can leave the hero stuck.").c_str());
     if (!manualInput) {
       std::string currentDisplay = szHolySites[hspID];
       auto result = findValue(holysites_dir, szHolySites[hspID]);
@@ -3631,6 +3660,9 @@ void FableMenu::DrawWorldTab() {
             .ReadString("World", "world_attach_body", "Attach To Body")
             .c_str(),
         &attachType, 1);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("World", "world_particle_attach_help",
+        "Default creates the effect at the coordinates; the other options attach it to the camera or hero. Clear Attachments detaches effects; Destroy All removes effects created here.").c_str());
 
     if (ms_bDisableCreateParticle)
       ImGui::BeginDisabled();
@@ -3782,6 +3814,9 @@ void FableMenu::DrawQuestTab() {
             .ReadString("Quest", "quest_manual_input", "Manual Input")
             .c_str(),
         &writeName);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Quest", "quest_manual_help",
+        "Manual input expects the quest's internal script name, not its displayed title. Activating or deactivating quests can break progress; use a backup save.").c_str());
 
     ImGui::PopItemWidth();
 
