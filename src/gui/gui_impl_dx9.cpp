@@ -130,12 +130,19 @@ void GUIImplementationDX9::ApplyMenuColor()
         initialized = true;
     }
 
+    float customHue = 0.0f, customSaturation = 0.0f, customValue = 0.0f;
+    if (SettingsMgr->iMenuColor == 4)
+        ImGui::ColorConvertRGBtoHSV(SettingsMgr->customMenuColor[0], SettingsMgr->customMenuColor[1],
+                                    SettingsMgr->customMenuColor[2], customHue, customSaturation, customValue);
+
     for (int i = 0; i < IM_ARRAYSIZE(accentColors); i++) {
         ImVec4& color = colors[accentColors[i]];
-        float hue = baseHue[i] + hues[SettingsMgr->iMenuColor];
-        if (hue >= 1.0f)
-            hue -= 1.0f;
-        ImGui::ColorConvertHSVtoRGB(hue, saturation[i], value[i],
+        float hue = SettingsMgr->iMenuColor == 4 ? customHue : baseHue[i] + hues[SettingsMgr->iMenuColor];
+        if (hue >= 1.0f) hue -= 1.0f;
+        float sat = SettingsMgr->iMenuColor == 4 ? customSaturation : saturation[i];
+        float val = SettingsMgr->iMenuColor == 4 ? customValue * value[i] / 0.78f : value[i];
+        if (val > 1.0f) val = 1.0f;
+        ImGui::ColorConvertHSVtoRGB(hue, sat, val,
                                     color.x, color.y, color.z);
     }
 }

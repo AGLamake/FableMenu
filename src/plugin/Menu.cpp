@@ -4168,7 +4168,8 @@ void FableMenu::DrawSettings() {
           GetLang().ReadString("MenuMain", "stn_color_gold", "Gold"),
           GetLang().ReadString("MenuMain", "stn_color_blue", "Blue"),
           GetLang().ReadString("MenuMain", "stn_color_green", "Green"),
-          GetLang().ReadString("MenuMain", "stn_color_purple", "Purple")};
+          GetLang().ReadString("MenuMain", "stn_color_purple", "Purple"),
+          GetLang().ReadString("MenuMain", "stn_color_custom", "Custom")};
       ImGui::Text(GetLang().ReadString("MenuMain", "stn_menu_color", "Menu Color").c_str());
       ImGui::PushItemWidth(-FLT_MIN);
       if (ImGui::BeginCombo("##menu_color", colors[SettingsMgr->iMenuColor].c_str())) {
@@ -4184,6 +4185,10 @@ void FableMenu::DrawSettings() {
         ImGui::EndCombo();
       }
       ImGui::PopItemWidth();
+      if (SettingsMgr->iMenuColor == 4 &&
+          ImGui::ColorEdit3(GetLang().ReadString("MenuMain", "stn_custom_color", "Custom Color").c_str(),
+                            SettingsMgr->customMenuColor, ImGuiColorEditFlags_DisplayHex))
+        GUIImplementationDX9::ApplyMenuColor();
       }
 
     ImGui::Text(GetLang()

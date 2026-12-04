@@ -58,8 +58,13 @@ eSettingsManager::eSettingsManager()
 
 	fMenuScale = user.ReadFloat("MenuSettings", "fMenuScale", 1.0f);
 	iMenuColor = user.ReadInteger("MenuSettings", "iMenuColor", 0);
-	if (iMenuColor < 0 || iMenuColor > 3)
+	if (iMenuColor < 0 || iMenuColor > 4)
 		iMenuColor = 0;
+	customMenuColor[0] = user.ReadFloat("MenuSettings", "fCustomColorR", 0.78f);
+	customMenuColor[1] = user.ReadFloat("MenuSettings", "fCustomColorG", 0.60f);
+	customMenuColor[2] = user.ReadFloat("MenuSettings", "fCustomColorB", 0.21f);
+	for (float& component : customMenuColor)
+		if (!(component >= 0.0f && component <= 1.0f)) component = 0.0f;
 
 	if (fMenuScale < 1.0f)
 		fMenuScale = 1.0f;
@@ -96,6 +101,9 @@ void eSettingsManager::SaveSettings()
 
 	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
 	user.WriteInteger("MenuSettings", "iMenuColor", iMenuColor);
+	user.WriteFloat("MenuSettings", "fCustomColorR", customMenuColor[0]);
+	user.WriteFloat("MenuSettings", "fCustomColorG", customMenuColor[1]);
+	user.WriteFloat("MenuSettings", "fCustomColorB", customMenuColor[2]);
 	user.WriteInteger("Settings", "iFreeCameraKeyForward", iFreeCameraKeyForward);
 	user.WriteInteger("Settings", "iFreeCameraKeyBack", iFreeCameraKeyBack);
 	user.WriteInteger("Settings", "iFreeCameraKeyLeft", iFreeCameraKeyLeft);
