@@ -3116,6 +3116,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
       bool hasCarryngTC = creature->HasTC(TCI_CARRYING);
 
       if (!hasCarryngTC) {
+        ImGui::TextUnformatted(GetLang().ReadString("CrtData", "cd_hands_unavailable", "Hand slot data unavailable.").c_str());
         ImGui::BeginDisabled();
       }
 
@@ -3123,9 +3124,12 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               GetLang()
                   .ReadString("CrtData", "cd_carrying", "Carrying")
                   .c_str())) {
-        static int selectedCarrySlot;
-        static int selectedWeaponID = 0;
+        int &selectedCarrySlot = window.selectedCarrySlot;
+        int &selectedWeaponID = window.selectedWeaponID;
         CTCCarrying *carry = (CTCCarrying *)creature->GetTC(TCI_CARRYING);
+        if (!carry) {
+          ImGui::TextUnformatted(GetLang().ReadString("CrtData", "cd_hands_unavailable", "Hand slot data unavailable.").c_str());
+        } else {
         bool isCarryWeapon = carry->IsCarryingWeapon(creature);
 
         ImGui::Text(
@@ -3136,6 +3140,46 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             isCarryWeapon
                 ? GetLang().ReadString("CrtData", "cd_is_yes", "Yes").c_str()
                 : GetLang().ReadString("CrtData", "cd_is_no", "No").c_str());
+
+        static const char *szCarrySlots[] = {"CARRY_SLOT_RIGHT_HAND",
+                                             "CARRY_SLOT_LEFT_HAND"};
+        CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+        static int handSlots[2] = {-1, -1};
+        if (defs && (handSlots[0] < 0 || handSlots[1] < 0)) {
+          for (int hand = 0; hand < 2; ++hand) {
+            CCharString slotName((char *)szCarrySlots[hand]);
+            handSlots[hand] = defs->GetDefGlobalIndexFromName(&slotName);
+          }
+        }
+        for (int hand = 0; hand < 2; ++hand) {
+          const std::string label = hand == 0
+              ? GetLang().ReadString("CrtData", "cd_right_hand", "Right Hand")
+              : GetLang().ReadString("CrtData", "cd_left_hand", "Left Hand");
+          std::string itemName = GetLang().ReadString("CrtData", "cd_slot_unavailable", "Unavailable");
+          if (defs) {
+            int slot = handSlots[hand];
+            if (slot >= 0) {
+              CThing *item = carry->GetThingInCarrySlot(slot);
+              if (!item) {
+                itemName = GetLang().ReadString("CrtData", "cd_slot_empty", "Empty");
+              } else {
+                CDefString name;
+                CallMethod<0x4C7CC0, CThing *, CDefString *>(item, &name);
+                CCharString buffer;
+                CDefString::GetString(&buffer, name.tablePos);
+                const char *internal = buffer.unk ? buffer.GetStringData() : nullptr;
+                if (internal && *internal) {
+                  auto translated = findValue(weapons_dir, internal);
+                  if (isPairEmpty(translated)) translated = findValue(object_dir, internal);
+                  itemName = isPairEmpty(translated) ? internal : translated.second.translate;
+                }
+              }
+            }
+          }
+          ImGui::Text("%s: %s", label.c_str(), itemName.c_str());
+        }
+
+        ImGui::TextUnformatted(GetLang().ReadString("CrtData", "cd_add_weapon_choice", "Item to add").c_str());
 
         std::string currentDisplay = szCreatureWeapons[selectedWeaponID];
         auto result = getById(weapons_dir, selectedWeaponID);
@@ -3181,9 +3225,6 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 .c_str(),
             &selectedCarrySlot, 2);
 
-        static const char *szCarrySlots[] = {"CARRY_SLOT_RIGHT_HAND",
-                                             "CARRY_SLOT_LEFT_HAND"};
-
         if (ImGui::Button(
                 GetLang()
                     .ReadString("CrtData", "cd_add_thing", "Add Thing")
@@ -3228,6 +3269,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               thingInSlot->Kill(0);
             }
           }
+        }
         }
       }
 

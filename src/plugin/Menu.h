@@ -109,6 +109,8 @@ public:
 		int brainID = 0;
 		int attackStyleID = 0;
 		int factionID = 0;
+		int selectedCarrySlot = 0;
+		int selectedWeaponID = 0;
 	};
 
 	void	 DrawCreatureData(const char* creatureName, CreatureDataWindow& window);
