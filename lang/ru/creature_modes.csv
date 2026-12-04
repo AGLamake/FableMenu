@@ -1,0 +1,96 @@
+MODE_NULL,Пустой режим
+MODE_STAND,Стоять
+MODE_STAND_HAPPY,Стоять (счастливый)
+MODE_STAND_BORED,Стоять (скучающий)
+MODE_CARRYING_WEAPON_STAND,Стоять с оружием
+MODE_CARRYING_PLATE_STAND,Стоять с тарелкой
+MODE_CARRYING_GOODS_STAND,Стоять с товаром
+MODE_SNEAK,Красться
+MODE_SIT_CHAIR,Сидеть на стуле
+MODE_SIT_BENCH,Сидеть на скамейке
+MODE_SIT_FLOOR,Сидеть на полу
+MODE_SIT_TAVERN_STOOL,Сидеть на табурете в таверне
+MODE_BLOCK,Блокировка
+MODE_SLEEP_BED,Спать в кровати
+MODE_COOK,Готовка
+MODE_SCARED,Испуганный
+MODE_OUTRAGED,Возмущённый
+MODE_CREEPING,Подкрадывание
+MODE_CHEERING,Ликование
+MODE_HECKLING,Освистывание/Высмеивание
+MODE_SAD,Грустный
+MODE_ATTRACTED,Привлечённый/Очарованный
+MODE_HERO_IMITATION,Подражание герою
+MODE_CURIOUS,Любопытный
+MODE_BULLY,Задира
+MODE_STRAFE,Стрейф (боковое движение)
+MODE_HOVER,Зависание
+MODE_CONVERSATION,Разговор
+MODE_STAND_IN_ALL_DIRECTIONS,Стоять (во все стороны)
+MODE_STUNNED,Ошеломлённый
+MODE_UNDERGROUND,Под землёй
+MODE_KNOCKED_DOWN,Сбитый с ног
+MODE_FORCE_PUSHED,Оттолкнутый силой
+MODE_FISHING,Рыбалка
+MODE_CARRYING_GENERIC_BOX,Переносит ящик
+MODE_BATTLE_CHARGE,Боевой рывок
+MODE_BERSERK,Берсерк
+MODE_ASSASSIN_RUSH,Рывок ассасина
+MODE_WADING,Бредёт по воде
+MODE_DRINKING_FROM_TANKARD,Пьёт из кружки
+MODE_EATING_AT_TABLE,Ест за столом
+MODE_HOLD_JUG,Держит кувшин
+MODE_SERVE_CUSTOMER,Обслуживает клиента
+MODE_FILL_JUG,Наполняет кувшин
+MODE_DRUNK,Пьяный
+MODE_ARMS_OFF_TABLE,Руки со стола
+MODE_HANDS_BOUND,Связанные руки
+MODE_SCORPION_KING_TAIL_PLUNGE,Король скорпионов: Удар хвостом
+MODE_JACK_OF_BLADES_SUMMON,Джек-из-Тени: Призыв
+MODE_JACK_OF_BLADES_FLOAT,Джек-из-Тени: Парение
+MODE_JACK_OF_BLADES_FLASH,Джек-из-Тени: Вспышка
+MODE_JACK_OF_BLADES_SCREAM,Джек-из-Тени: Крик
+MODE_JACK_OF_BLADES_VULNERABLE,Джек-из-Тени: Уязвимость
+MODE_JACK_OF_BLADES_DEATH,Джек-из-Тени: Смерть
+MODE_THUNDER_LIGHTNING_STORM,Гром: Грозовая буря
+MODE_SCORPION_KING_VULNERABLE,Король скорпионов: Уязвимость
+MODE_SCORPION_KING_EXHAUSTED,Король скорпионов: Истощение
+MODE_CREATURE_IS_PROJECTILE,Существо как снаряд
+MODE_ROCK_TROLL_VULNERABLE,Каменный тролль: Уязвимость
+MODE_GUILDMASTER_CONCENTRATE,Наставник: Концентрация
+MODE_GUILDMASTER_POWERUP_HEAL,Наставник: Усиление лечения
+MODE_GUILDMASTER_POWERUP_SHIELD,Наставник: Усиление щита
+MODE_GUILDMASTER_POWERUP_SPEED,Наставник: Усиление скорости
+MODE_BRIAR_ROSE_CONCENTRATE,Брайер Роуз: Концентрация
+MODE_BRIAR_ROSE_INVULNERABLE,Брайер Роуз: Неуязвимость
+MODE_BRIAR_ROSE_INTANGIBLE,Брайер Роуз: Нематериальность
+MODE_EXPLOSIVE_FORCE_PUSHED,Отброшенный взрывной силой
+MODE_DAZED,Оглушённый
+MODE_SCREAMER_AGGRESSIVE,Крикун: Агрессивный
+MODE_DRAINED,Опустошённый/Высосанный
+MODE_ROLL,Перекат
+MODE_DRAGON_HOVER,Дракон: Зависание
+MODE_DRAGON_SWOOP,Дракон: Пикирование
+MODE_DRAGON_DEFAULT,Дракон: Обычный режим
+MODE_DRAGON_REAR_UP,Дракон: Встаёт на дыбы
+MODE_DRAGON_FIRE_BEAM,Дракон: Огненный луч
+MODE_DRAGON_STRAFE,Дракон: Стрейф
+MODE_DRAGON_STRAFE_BURNINATE,Дракон: Стрейф с поджогом
+MODE_DRAGON_LANDED,Дракон: Приземлился
+MODE_DRAGON_GET_HIT,Дракон: Попадание
+MODE_DRAGON_FLYING,Дракон: Полёт
+MODE_INTANGIBLE,Нематериальный
+MODE_DRAGON_HOVER_NAPALM_GROUND,Дракон: Зависание с напалмом по земле
+MODE_VULNERABLE,Уязвимый
+MODE_UNDERWATER,Под водой
+MODE_DRAGON_HOVER_CHARGE_UP_NAPALM_GROUND,Дракон: Зарядка напалма в зависании
+MODE_CAGED,В клетке
+MODE_SCRIPTED,Скриптовый режим
+MODE_BASIC,Базовый режим
+MODE_SUMMONER_SUMMON,Призыватель: Призыв
+MODE_SUMMONER_LIGHTNING_ORB,Призыватель: Сфера молнии
+MODE_CHARGE_FORCE_PUSH,Зарядка Силового Толчка
+MODE_SUMMONER_DIE,Призыватель: Смерть
+MODE_ICE_TROLL_ICICLE_ASSAULT,Ледяной тролль: Атака сосульками
+MODE_SCREAMER_SUPER_ATTACK,Крикун: Супер-атака
+MODE_HIT_BY_EPIC_SPELL,Попадание эпического заклинания

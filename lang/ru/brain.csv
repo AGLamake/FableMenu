@@ -1,0 +1,113 @@
+BRAIN_NULL,Пустой мозг/ИИ
+BRAIN_GOOD_VILLAGER_BASE_NO_MELEE,Добрый житель (без ближнего боя)
+BRAIN_BANDIT_VILLAGER_BASE_NO_MELEE,Житель-бандит (без ближнего боя)
+BRAIN_GOOD_VILLAGER_BASE,Добрый житель
+BRAIN_BANDIT_VILLAGER_BASE,Житель-бандит
+BRAIN_BANDIT_ARCHER,Бандит-лучник
+BRAIN_GOOD_VILLAGER_MARKET_TRADER,Добрый рыночный торговец
+BRAIN_BANDIT_VILLAGER_MARKET_TRADER,Торговец-бандит
+BRAIN_GOOD_VILLAGER_SHOP_KEEPER,Добрый лавочник
+BRAIN_GOOD_VILLAGER_WAREHOUSE_WORKER,Добрый работник склада
+BRAIN_GOOD_VILLAGER_BARMAID,Добрая барменша
+BRAIN_GOOD_VILLAGER_BARMAN,Добрый бармен
+BRAIN_BOWERSTONE_POSH_VILLAGER,Житель Боурстоуна (богатый)
+BRAIN_BOWERSTONE_POSH_VILLAGER_SHOP_KEEPER,Лавочник Боурстоуна (богатый)
+BRAIN_NECROPOLIS_VILLAGER,Житель Некрополиса
+BRAIN_GUILD_APPRENTICE,Ученик гильдии (добрый)
+BRAIN_GUILD_APPRENTICE_EVIL,Ученик гильдии (злой)
+BRAIN_GUILD_SERVANT,Слуга гильдии
+BRAIN_GUILD_SHOPKEEPER,Лавочник гильдии
+BRAIN_GUILD_BARMAN,Бармен гильдии
+BRAIN_GUILD_BARMAID,Барменша гильдии
+BRAIN_GUARD_BASE,Стражник (базовый)
+BRAIN_GUARD,Стражник
+BRAIN_MELEE_GUARD,Стражник-ближник
+BRAIN_BANDIT_GUARD,Стражник-бандит
+BRAIN_MONSTER_GUARD,Стражник-монстр
+BRAIN_GHOST_SWORD,Призрачный меч
+BRAIN_GUILDKEEPER,Хранитель гильдии
+BRAIN_GUILDKEEPER_BOSS,Босс-хранитель гильдии
+BRAIN_SCARLET_ROBE,Алая мантия
+BRAIN_GOOD_VILLAGER_GAME_MASTER,Ведущий игр (добрый)
+BRAIN_WIFE,Жена
+BRAIN_DIVORCED_WIFE,Разведённая жена
+BRAIN_BODY_GUARD,Телохранитель
+BRAIN_STAND_AROUND_LIKE_A_MORON,Стоит на месте как идиот
+BRAIN_BOWERSTONE_VILLAGER_TEST_BUYER,"Покупатель (тестовый, Боурстоун)"
+BRAIN_BOWERSTONE_VILLAGER_TEST_WORKER,"Рабочий (тестовый, Боурстоун)"
+BRAIN_FOLLOW_PLAYER,Следует за игроком
+BRAIN_PLAYER_UNDEAD_SERVANT,Слуга-нежить игрока
+BRAIN_BANDIT_STEALTH_GUARD,Скрытный стражник-бандит
+BRAIN_QUEENS_GUARD_BASIC,Королевский стражник
+BRAIN_GENERIC_HUMAN,Обычный человек
+BRAIN_BOWERSTONE_VILLAGER,Житель Боурстоуна
+BRAIN_KNOTHOLE_VILLAGER,Житель Нотчхолла
+BRAIN_FARMERS_WIFE,Жена фермера
+BRAIN_CHILD,Ребёнок
+BRAIN_BOWERSTONE_CHILD,Ребёнок (Боурстоун)
+BRAIN_KNOTHOLE_CHILD,Ребёнок (Нотхоул Глэйд)
+BRAIN_KNOTHOLE_VILLAGER_BASE,Житель Нотхоул Глэйд (Основа)
+BRAIN_KNOTHOLE_WAREHOUSE_WORKER,Работник склада (Нотхоул Глэйд)
+BRAIN_KNOTHOLE_SHOP_KEEPER,Лавочник (Нотхоул Глэйд)
+BRAIN_KNOTHOLE_BARMAID,Барменша (Нотхоул Глэйд)
+BRAIN_BAR_STAFF,Персонал бара
+BRAIN_PROSTITUTE,Проститутка
+BRAIN_SHEEP,Овца
+BRAIN_CHICKEN,Курица
+BRAIN_SMALL_BIRD,Маленькая птица
+BRAIN_BUTTERFLY,Бабочка
+BRAIN_FIREFLY,Светлячок
+BRAIN_IC_INVENTOR,Изобретатель (IC)
+BRAIN_ARENA_CELLS,Арена (клетки)
+BRAIN_PASSIVE_OVERRIDE,Пассивное переопределение
+BRAIN_NULL_OVERRIDE,Пустое переопределение
+BRAIN_UNDEAD,Нежить
+BRAIN_EARTH_TROLL,Земляной тролль
+BRAIN_EARTH_TROLL_NEW,Земляной тролль (новый)
+BRAIN_TROLL_ROCK,Каменный тролль
+BRAIN_TROLL_ICE,Ледяной тролль
+BRAIN_BALVERINE,Оборотень
+BRAIN_WHITE_BALVERINE,Белый оборотень
+BRAIN_NYMPH,Нимфа
+BRAIN_HORNET,Пчела
+BRAIN_SCORPION,Скорпион
+BRAIN_SCORPION_KING_SUMMONED_SCORPION,Призванный скорпион короля скорпионов
+BRAIN_SCORPION_KING,Король скорпионов
+BRAIN_BEETLE,Жук
+BRAIN_HOBBE_GRUNT,Хобб-ворчун
+BRAIN_HOBBE_LIEUTENANT,Хобб-лейтенант
+BRAIN_HOBBE_SPELLCASTER,Хобб-заклинатель
+BRAIN_HORNET_PICNIC,Пчела (Парк)
+BRAIN_HORNET_PICNIC_QUEEN,Королева пчёл (пикник)
+BRAIN_BOSS_BANDIT_KING,Босс: Король бандитов
+BRAIN_WHISPER,Уиспер
+BRAIN_WHISPER_STANDARD_MELEE,Уиспер (ближний бой)
+BRAIN_THUNDER,Гром
+BRAIN_MINION,Миньон
+BRAIN_MINION_DREADWINGS,Миньон Ужасных Крыльев
+BRAIN_SUMMONER,Призыватель
+BRAIN_BRIAR_ROSE,Браэр Роуз
+BRAIN_BRIAR_ROSE_BOSS,Босс: Браэр Роуз
+BRAIN_BRIAR_ROSE_IMPOSTER,Браэр Роуз (предатель)
+BRAIN_BRIAR_ROSE_FOCAL_SITES,Браэр Роуз (точки сосредоточения)
+BRAIN_MAZE,Мэйз
+BRAIN_MAZE_TUTORIAL,Мэйз (обучение)
+BRAIN_SCYTHE,Жнец
+BRAIN_JACK_OF_BLADES,Джек-из-Тени
+BRAIN_DRAGON,Дракон
+BRAIN_JACK_DRAGON,Джек-дракон
+BRAIN_SCREAMER,Баньша (крикун)
+BRAIN_KRAKEN,Кракен
+BRAIN_KRAKEN_TENTACLE,Щупальце кракена
+BRAIN_SUMMONED_BANDIT_VILLAGER_BASE,Призванный житель-бандит (Основа)
+BRAIN_SUMMONED_BALVERINE,Призванный оборотень
+BRAIN_SUMMONED_HORNET,Призванная пчела
+BRAIN_SUMMONED_BEETLE,Призванный жук
+BRAIN_SUMMONED_SCORPION,Призванный скорпион
+BRAIN_SUMMONED_HOBBE_GRUNT,Призванный хобб-ворчун
+BRAIN_SUMMONED_HOBBE_LIEUTENANT,Призванный хобб-лейтенант
+BRAIN_SUMMONED_SCREAMER,Призванная баньша (крикун)
+BRAIN_SUMMONED_UNDEAD,Призванная нежить
+BRAIN_SUMMONED_NYMPH,Призванная нимфа
+BRAIN_SUMMONED_THUNDER,Призванный Гром
+BRAIN_SUMMONED_MINION,Призванный миньон

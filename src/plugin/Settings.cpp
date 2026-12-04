@@ -1,0 +1,153 @@
+#include "Settings.h"
+#include "../utils/IniReader.h"
+#include "../utils/ModPaths.h"
+#include "../gui/log.h"
+#include <algorithm>
+
+eSettingsManager* SettingsMgr = new eSettingsManager;
+
+static bool LanguageExists(const std::string& code)
+{
+	return code == "en" || CIniReader((char*)GetLangIniName(code).c_str()).Exists();
+}
+
+eSettingsManager::eSettingsManager()
+{
+	PrepareModFolder();
+
+	CIniReader ini((char*)MOD_INI);
+	CIniReader user((char*)MOD_USER_INI);
+
+
+	iMenuOpenKey = ini.ReadInteger("Settings", "iMenuOpenKey", VK_OEM_3);
+	iOverwriteConstantFPS = ini.ReadInteger("Settings", "iOverwriteConstantFPS", 15);
+	bSlowMotionEffectsEverything = ini.ReadBoolean("Settings", "bSlowMotionEveywhere", false);
+	bUseBuiltInWindowedMode = ini.ReadBoolean("Settings", "bUseBuiltInWindowedMode", false);
+	iDefaultX = ini.ReadInteger("Settings", "iDefaultXRes", 1024);
+	iDefaultY = ini.ReadInteger("Settings", "iDefaultYRes", 768);
+	bDetailedLog = ini.ReadBoolean("Settings", "bDetailedLog", false);
+
+	iFreeCameraKeyForward = user.ReadInteger("Settings", "iFreeCameraKeyForward", 0xFF);
+	if (iFreeCameraKeyForward == 0xFF)
+		iFreeCameraKeyForward = ini.ReadInteger("Settings", "iFreeCameraKeyForward", 104);
+
+	iFreeCameraKeyBack = user.ReadInteger("Settings", "iFreeCameraKeyBack", 0xFF);
+	if (iFreeCameraKeyBack == 0xFF)
+		iFreeCameraKeyBack = ini.ReadInteger("Settings", "iFreeCameraKeyBack", 98);
+
+
+	iFreeCameraKeyLeft = user.ReadInteger("Settings", "iFreeCameraKeyLeft", 0xFF);
+	if (iFreeCameraKeyLeft == 0xFF)
+		iFreeCameraKeyLeft = ini.ReadInteger("Settings", "iFreeCameraKeyLeft", 100);
+
+	iFreeCameraKeyRight = user.ReadInteger("Settings", "iFreeCameraKeyRight", 0xFF);
+	if (iFreeCameraKeyRight == 0xFF)
+		iFreeCameraKeyRight = ini.ReadInteger("Settings", "iFreeCameraKeyRight", 102);
+
+	iFreeCameraKeyUp = user.ReadInteger("Settings", "iFreeCameraKeyUp", 0xFF);
+	if (iFreeCameraKeyUp == 0xFF)
+		iFreeCameraKeyUp = ini.ReadInteger("Settings", "iFreeCameraKeyUp", 103);
+
+	iFreeCameraKeyDown = user.ReadInteger("Settings", "iFreeCameraKeyDown", 0xFF);
+	if (iFreeCameraKeyDown == 0xFF)
+		iFreeCameraKeyDown = ini.ReadInteger("Settings", "iFreeCameraKeyDown", 97);
+
+	iHeroJumpKey = user.ReadInteger("Settings", "iHeroJumpKey", 0xFF);
+	if (iHeroJumpKey == 0xFF)
+		iHeroJumpKey = ini.ReadInteger("Settings", "iHeroJumpKey", 0);
+
+	fMenuScale = user.ReadFloat("MenuSettings", "fMenuScale", 1.0f);
+	iMenuColor = user.ReadInteger("MenuSettings", "iMenuColor", 0);
+	if (iMenuColor < 0 || iMenuColor > 3)
+		iMenuColor = 0;
+
+	if (fMenuScale < 1.0f)
+		fMenuScale = 1.0f;
+
+
+	mouse.sens = user.ReadFloat("Mouse", "Sensitivity", 2.0f);
+	mouse.invert_y = user.ReadBoolean("Mouse", "InvertY", true);
+	mouse.invert_x = user.ReadBoolean("Mouse", "InvertX", false);
+
+	// Russian by default when its folder is there, English if the chosen one is gone
+	language = user.ReadString("Settings", "Language", "");
+	if (language.empty())
+		language = LanguageExists("ru") ? "ru" : "en";
+	else if (!LanguageExists(language))
+	{
+		LogWarning("Language folder %s has no lang.ini, using English", language.c_str());
+		language = "en";
+	}
+	LogDebug("Menu key 0x%X, menu scale %.2f", iMenuOpenKey, fMenuScale);
+}
+
+void eSettingsManager::SaveSettings()
+{
+	CIniReader ini((char*)MOD_INI);
+	CIniReader user((char*)MOD_USER_INI);
+
+	ini.WriteInteger("Settings", "iMenuOpenKey", iMenuOpenKey);
+	ini.WriteInteger("Settings", "iOverwriteConstantFPS", iOverwriteConstantFPS);
+	ini.WriteBoolean("Settings", "bSlowMotionEveywhere", bSlowMotionEffectsEverything);
+	ini.WriteBoolean("Settings", "bUseBuiltInWindowedMode", bUseBuiltInWindowedMode);
+	ini.WriteInteger("Settings", "iDefaultXRes", iDefaultX);
+	ini.WriteInteger("Settings", "iDefaultYRes", iDefaultY);
+	ini.WriteBoolean("Settings", "bDetailedLog", bDetailedLog);
+
+	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
+	user.WriteInteger("MenuSettings", "iMenuColor", iMenuColor);
+	user.WriteInteger("Settings", "iFreeCameraKeyForward", iFreeCameraKeyForward);
+	user.WriteInteger("Settings", "iFreeCameraKeyBack", iFreeCameraKeyBack);
+	user.WriteInteger("Settings", "iFreeCameraKeyLeft", iFreeCameraKeyLeft);
+	user.WriteInteger("Settings", "iFreeCameraKeyRight", iFreeCameraKeyRight);
+	user.WriteInteger("Settings", "iFreeCameraKeyUp", iFreeCameraKeyUp);
+	user.WriteInteger("Settings", "iFreeCameraKeyDown", iFreeCameraKeyDown);
+	user.WriteInteger("Settings", "iHeroJumpKey", iHeroJumpKey);
+	user.WriteFloat("Mouse", "Sensitivity", mouse.sens);
+	user.WriteBoolean("Mouse", "InvertY", mouse.invert_y);
+	user.WriteBoolean("Mouse", "InvertX", mouse.invert_x);
+	SaveLanguage();
+	eLog::SetDetailed(bDetailedLog);
+	LogInfo("Settings saved");
+}
+
+void eSettingsManager::SaveLanguage()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteString("Settings", "Language", (char*)language.c_str());
+}
+
+std::vector<eLanguageInfo> FindLanguages()
+{
+	std::vector<eLanguageInfo> languages;
+	WIN32_FIND_DATAA data;
+	HANDLE find = FindFirstFileA((GetModDir() + "lang\\*").c_str(), &data);
+	if (find != INVALID_HANDLE_VALUE)
+	{
+		do
+		{
+			std::string code = data.cFileName;
+			if (!(data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || code == "." || code == ".." || code == "en")
+				continue;
+			CIniReader lang((char*)GetLangIniName(code).c_str());
+			if (lang.Exists())
+				languages.push_back({ code, lang.ReadString("Info", "name", code.c_str()) });
+		} while (FindNextFileA(find, &data));
+		FindClose(find);
+	}
+	std::sort(languages.begin(), languages.end(),
+		[](const eLanguageInfo& a, const eLanguageInfo& b) { return a.code < b.code; });
+	languages.insert(languages.begin(), { "en", "English" });
+	return languages;
+}
+
+void eSettingsManager::ResetKeys()
+{
+	iMenuOpenKey = VK_OEM_3;
+	iFreeCameraKeyForward = 104;
+	iFreeCameraKeyBack = 98;
+	iFreeCameraKeyLeft = 100;
+	iFreeCameraKeyRight = 102;
+	iFreeCameraKeyUp = 103;
+	iFreeCameraKeyDown = 97;
+}

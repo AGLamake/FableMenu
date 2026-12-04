@@ -1,0 +1,21 @@
+﻿name: Build
+
+on:
+  push:
+    branches: [dev, master]
+  pull_request:
+    branches: [dev, master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build
+        shell: pwsh
+        run: ./tools/build.ps1 -Configuration Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FableMenu.asi
+          path: build/Release/FableMenu.asi

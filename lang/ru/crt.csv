@@ -1,0 +1,695 @@
+NULLDEF_CREATURE,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_BASE_TEMPLATE,Шаблон для существ,СБОЙ (вылетает игра)
+CREATURE_AI_BASE_TEMPLATE,Шаблон для существ с ИИ,СБОЙ (вылетает игра)
+CREATURE_VILLAGER_TEMPLATE,Шаблон для жителей,СБОЙ (вылетает игра)
+CREATURE_GENERIC_ADULT_MALE_VILLAGER_TEMPLATE,Ничего не появляется,"Ничего не появляется, сбоя нет"
+CREATURE_GENERIC_ADULT_FEMALE_VILLAGER_TEMPLATE,Ничего не появляется,"Ничего не появляется, сбоя нет"
+CREATURE_GENERIC_CHILD_VILLAGER_TEMPLATE,Шаблон для жителя-ребенка,СБОЙ (вылетает игра)
+CREATURE_COMBAT_ENEMY_HUMANOID_TEMPLATE,Шаблон для человекоподобного существа способного сражаться,СБОЙ (вылетает игра)
+CREATURE_BANDIT_SKELETON_COMMON_BASE,Говорящий меч,NPC
+CREATURE_BANDIT_BASE,Говорящий меч,NPC
+CREATURE_RIVAL_HERO_BASE,Говорящий меч,NPC
+CREATURE_GUARD_BASE,Говорящий меч,NPC
+CREATURE_OK_UNDEAD_TEMPLATE,Невидимка,NPC
+CREATURE_HOBBE_TEMPLATE,Секира со звуками хобба,NPC
+CREATURE_COMBAT_ENEMY_ANIMAL_TEMPLATE,СБОЙ,СБОЙ (вылетает игра)
+NYMPH_TEMPLATE,Шаблон нимфы,СБОЙ (вылетает игра)
+CREATURE_SCORPION_TEMPLATE,Шаблон Скорпиона,СБОЙ (вылетает игра)
+CREATURE_LIVESTOCK_TEMPLATE,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_MOUNT_TEMPLATE,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_SCRIPTED_TEMPLATE,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_MINION_TEMPLATE,Шаблон для миньона,Без дополнительных функций
+CREATURE_SUMMONER_TEMPLATE,Шаблон призывающего,СБОЙ (вылетает игра)
+CREATURE_STAG_BEETLE_BASE,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_HORNET_TEMPLATE,Шаблон для осы,NPC
+CREATURE_RIVAL_HERO_WHISPER_BASE,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_RIVAL_HERO_JACK_OF_BLADES_BASE,Шаблон для Джека-из-Тени,NPC
+CREATURE_BANDIT_FOOTSOLDIER_BASE,Разбойник,NPC
+CREATURE_BANDIT_FOOTSOLDIER_TBG_BASE,Разбойник,NPC
+CREATURE_BANDIT_FOOTSOLDIER_BLG_BASE,Разбойник,NPC
+CREATURE_GHOST_VILLAGER_MALE,Призрак мужчины,NPC
+CREATURE_GHOST_VILLAGER_FEMALE,Призрак женщины,NPC
+CREATURE_BANDIT_ARCHER_BASE,Разбойник,NPC
+CREATURE_BANDIT_ARCHER_TBG_BASE,Разбойник,NPC
+CREATURE_BANDIT_ARCHER_BLG_BASE,Разбойник,NPC
+CREATURE_BANDIT_GRUNT,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_TALKING,Разбойник,NPC
+CREATURE_BANDIT_IN_HOBBE_CAVE,Разбойник,NPC
+CREATURE_BANDIT_LIEUTENANT,Разбойник (сильный),NPC
+CREATURE_BANDIT_KING_ARMOURED,Два-Ножа (с одним ножом),NPC
+CREATURE_BANDIT_LEADER,Разбойник (сильный),NPC
+CREATURE_BANDIT_BOUNTYHUNT,Разбойник,NPC
+CREATURE_BANDIT_ARCHER,Разбойник,NPC
+CREATURE_BANDIT_ARCHER_TBG,Разбойник,NPC
+CREATURE_BANDIT_ARCHER_BLG,Разбойник,NPC
+CREATURE_BANDIT_FIRE_ARCHER,Разбойник,NPC
+CREATURE_BANDIT_FIRE_ARCHER_TBG,Разбойник,NPC
+CREATURE_BANDIT_FIRE_ARCHER_BLG,Разбойник,NPC
+CREATURE_ASSASSIN,Разбойник,NPC
+CREATURE_MURDER_TWIST_ASSASSIN,Ассасин,NPC
+CREATURE_RANSOM_VICTIM_ASSASSIN,Ассасин,NPC
+CREATURE_BANDIT_MAULED,Разбойник (раненый),NPC
+CREATURE_BANDIT_CAMP_BANDIT,Разбойник,NPC
+CREATURE_MURDER_TWIST_BANDIT,Разбойник,NPC
+CREATURE_BREAKSIEGE_PRISONER_BANDIT,Разбойник (сильный),NPC
+CREATURE_BANDIT_CAMP_GUARD,Разбойник (сильный),NPC
+CREATURE_BANDIT_GRUNT_LEVEL1,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL1_A,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL1_B,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL1_C,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL1_D,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL2,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL2_A,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL2_B,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL2_C,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL2_D,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL3,Разбойник (большой),NPC
+CREATURE_BANDIT_GRUNT_LEVEL3_A,Разбойник (большой),NPC
+CREATURE_BANDIT_GRUNT_LEVEL3_B,Разбойник (большой),NPC
+CREATURE_BANDIT_GRUNT_LEVEL3_C,Разбойник (большой),NPC
+CREATURE_BANDIT_GRUNT_LEVEL3_D,Разбойник (большой),NPC
+CREATURE_BANDIT_ARCHER_LEVEL1,Разбойник,NPC
+CREATURE_BANDIT_ARCHER_LEVEL2,Разбойник,NPC
+CREATURE_BANDIT_ARCHER_LEVEL3,Разбойник (большой),NPC
+CREATURE_BANDIT_ARCHER_LEVEL1_NO_DROP,Разбойник,NPC
+CREATURE_BANDIT_FIRE_ARCHER_LEVEL1,Разбойник,NPC
+CREATURE_BANDIT_FIRE_ARCHER_LEVEL2,Разбойник,NPC
+CREATURE_BANDIT_FIRE_ARCHER_LEVEL3,Разбойник (большой),NPC
+CREATURE_BANDIT_LEADER_LEVEL1,Разбойник (сильный),NPC
+CREATURE_BANDIT_LEADER_LEVEL2,Разбойник (сильный),NPC
+CREATURE_BANDIT_LEADER_LEVEL3,Разбойник (сильный),NPC
+CREATURE_BANDIT_LEADER_LEVEL1_GUARD,Разбойник (сильный),NPC
+CREATURE_BANDIT_LEADER_LEVEL2_GUARD,Разбойник (сильный),NPC
+CREATURE_BANDIT_LEADER_LEVEL3_GUARD,Разбойник (сильный),NPC
+CREATURE_BANDIT_GRUNT_LEVEL1_VILLAGER,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL2_VILLAGER,Разбойник,NPC
+CREATURE_BANDIT_GRUNT_LEVEL3_VILLAGER,Разбойник (большой),NPC
+CREATURE_BANDIT_ARCHER_LEVEL1_VILLAGER,Разбойник,NPC
+CREATURE_BANDIT_ARCHER_LEVEL2_VILLAGER,Разбойник,NPC
+CREATURE_BANDIT_ARCHER_LEVEL3_VILLAGER,Разбойник (большой),NPC
+CREATURE_BANDIT_FIRE_ARCHER_LEVEL1_VILLAGER,Разбойник,NPC
+CREATURE_BANDIT_FIRE_ARCHER_LEVEL2_VILLAGER,Разбойник,NPC
+CREATURE_BANDIT_FIRE_ARCHER_LEVEL3_VILLAGER,Разбойник (большой),NPC
+CREATURE_BANDIT_LEADER_LEVEL1_VILLAGER,Разбойник (сильный),NPC
+CREATURE_BANDIT_LEADER_LEVEL2_VILLAGER,Разбойник (сильный),NPC
+CREATURE_BANDIT_LEADER_LEVEL3_VILLAGER,Разбойник (сильный),NPC
+CREATURE_BANDIT_LEADER_LEVEL1_GUARD_VILLAGER,Разбойник (сильный),NPC
+CREATURE_BANDIT_LEADER_LEVEL2_GUARD_VILLAGER,Разбойник (сильный),NPC
+CREATURE_BANDIT_LEADER_LEVEL3_GUARD_VILLAGER,Разбойник (сильный),NPC
+CREATURE_TEMPORARY_HACKED_FRIENDLY_BANDIT,Разбойник,NPC
+CREATURE_BOSS_BANDIT_KING,Два-Ножа,NPC
+CREATURE_KRAKEN_01,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_KRAKEN_TENTACLE_01,Ничего не появляется,"Ничего не появляется, сбоя нет"
+CREATURE_KRAKEN_TENTACLE_02,Ничего не появляется,"Ничего не появляется, сбоя нет"
+CREATURE_SPIRIT_TEMPLATE,СБОЙ,СБОЙ (вылетает игра)
+COOP_SPIRIT_PLAYER_ONE,СБОЙ,СБОЙ (вылетает игра)
+COOP_SPIRIT_PLAYER_TWO,СБОЙ,СБОЙ (вылетает игра)
+COOP_SPIRIT_PLAYER_THREE,СБОЙ,СБОЙ (вылетает игра)
+COOP_SPIRIT_PLAYER_FOUR,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_EARTH_TROLL_BASE,Земляной тролль,NPC
+CREATURE_EARTH_TROLL,Земляной тролль,NPC
+CREATURE_EARTH_TROLL_START_STANDING,Земляной тролль,NPC
+CREATURE_ROCK_TROLL_BASE,Каменный тролль,NPC
+CREATURE_ROCK_TROLL,Каменный тролль,NPC
+CREATURE_ROCK_TROLL_START_STANDING,Каменный тролль,NPC
+CREATURE_ICE_TROLL_BASE,Ледяной тролль,NPC
+CREATURE_ICE_TROLL,Ледяной тролль,NPC
+CREATURE_ICE_TROLL_START_STANDING,Ледяной тролль,NPC
+CREATURE_ICE_TROLL_FIRST_ENCOUNTER,Ледяной тролль,NPC
+CREATURE_MINION_DREADWINGS,Миньон-смертокрыл,NPC
+CREATURE_MINION_CAMP_MINION_DREADWINGS,Миньон-смертокрыл,NPC
+CREATURE_MINION_WARDOG,Миньон,NPC
+CREATURE_MINION_CAMP_MINION_WARDOG,Миньон,NPC
+CREATURE_SUMMONER_01,Призывающий (синий),NPC
+CREATURE_SUMMONER_02,Призывающий (красный),NPC
+CREATURE_SUMMONER_FLAME_SLICE_DUMMY,Оса,NPC
+CREATURE_INVISIBLE_BODGE,Ничего не появляется,Ничего не появляется сбоя нет
+CREATURE_DRAGON_BASE,СБОЙ - Шаблон дракона,СБОЙ (вылетает игра)
+CREATURE_DRAGON_01,Дракон,NPC
+CREATURE_DRAGON_01_HOVER,Дракон (зависший на хвосте),NPC
+CREATURE_DRAGON_01_FLY,Дракон (сидит и махает крыльями),NPC
+CREATURE_BALVERINE_01,Оборотень,NPC
+CREATURE_BALVERINE_EASY,Оборотень Лёгкий,NPC
+CREATURE_FULLMOON_BALVERINE,Белый оборотень,NPC
+CREATURE_NW_BALVERINE_01,Снежный оборотень,NPC
+CREATURE_HOBBE_GRUNT_BASE,Секира со звуками хобба,NPC
+CREATURE_HOBBE_GRUNT,Хобб,NPC
+CREATURE_HOBBE_GRUNT_HAMMER,Хобб,NPC
+CREATURE_HOBBE_GRUNT_SPIKE,Хобб,NPC
+CREATURE_HOBBE_LIEUTENANT,Хобб (толстый красный),NPC
+CREATURE_HOBBE_SPELLCASTER_BASE,Хобб-заклинатель,NPC
+CREATURE_HOBBE_SPELLCASTER,Хобб-заклинатель,NPC
+CREATURE_HOBBE_GRUNT_TALKING,Хобб,NPC
+CREATURE_HOBBE_BASIC,Хобб,NPC
+CREATURE_HOBBE_BASIC_HAMMER,Хобб,NPC
+CREATURE_HOBBE_BASIC_SPIKE,Хобб,NPC
+CREATURE_HOBBE_BASIC_SPELLCASTER,Хобб-заклинатель,NPC
+CREATURE_WOOD_NYMPH_01,Нимфа (лесная),NPC
+CREATURE_LAKE_NYMPH_01,Нимфа (синяя),NPC
+CREATURE_HAUNTED_POOL_NYMPH,Нимфа (синяя),NPC
+CREATURE_SUCCUBUS_NYMPH_01,Нимфа (оранжевая),NPC
+CREATURE_ICE_NYMPH_01,Нимфа (ледяная),NPC
+CREATURE_QUEEN_NYMPH_01,Нимфа (синяя),NPC
+CREATURE_LAKE_NYMPH_01_TALKING,Нимфа (синяя),NPC
+CREATURE_SCREAMER_01,Баньши,NPC
+CREATURE_NW_SCREAMER_01,Баньши,NPC
+CREATURE_OK_UNDEAD_SOLDIER_SWORD_NO_FX,Нежить,NPC
+CREATURE_OK_UNDEAD_SOLDIER_SWORD,Нежить,NPC
+CREATURE_OK_UNDEAD_SOLDIER_AXE_NO_FX,Нежить,NPC
+CREATURE_OK_UNDEAD_SOLDIER_AXE,Нежить,NPC
+CREATURE_OK_UNDEAD_LIEUTENANT_NO_FX,Нежить (средняя),NPC
+CREATURE_OK_UNDEAD_LIEUTENANT,Нежить (средняя),NPC
+CREATURE_OK_UNDEAD_LIEUTENANT_AXE_NO_FX,Нежить (средняя),NPC
+CREATURE_OK_UNDEAD_LIEUTENANT_AXE,Нежить (средняя),NPC
+CREATURE_OK_UNDEAD_GENERAL_NO_FX,Нежить (большая),NPC
+CREATURE_OK_UNDEAD_GENERAL,Нежить (большая),NPC
+CREATURE_OK_UNDEAD_GENERAL_MINUS_SUMMONING,Нежить (большая),NPC
+CREATURE_UNDEAD_NOSTRO_MINION,Нежить,NPC
+CREATURE_OK_UNDEAD_SOLDIER_AXE_LOW_DETAIL,Нежить,NPC
+CREATURE_OK_UNDEAD_SOLDIER_SWORD_LOW_DETAIL,Нежить,NPC
+CREATURE_OK_UNDEAD_LIEUTENANT_LOW_DETAIL,Нежить (средняя),NPC
+CREATURE_OK_UNDEAD_LIEUTENANT_AXE_LOW_DETAIL,Нежить (средняя),NPC
+CREATURE_OK_UNDEAD_GENERAL_LOW_DETAIL,Нежить (большая),NPC
+CREATURE_OK_UNDEAD_GENERAL_GTHC,Нежить (большая),NPC
+CREATURE_OK_UNDEAD_LIEUTENANT_GTHC,Нежить (средняя),NPC
+CREATURE_OK_UNDEAD_SOLDIER_SWORD_GTHC,Нежить (солдат с мечом),NPC
+CREATURE_OK_UNDEAD_LIEUTENANT_AXE_GTHC,Нежить (лейтенант),NPC
+CREATURE_OK_UNDEAD_SOLDIER_SWORD_HH,Нежить (солдат с мечом),NPC
+CREATURE_OK_UNDEAD_SOLDIER_AXE_HH,Нежить (солдат с топором),NPC
+CREATURE_NW_ICE_HORDE_01,Умерл 1,NPC
+CREATURE_NW_ICE_HORDE_02,Умерл 2,NPC
+CREATURE_NOSTRO_01,Ностро,NPC
+CREATURE_ROCK_CUBE,Летающий куб с лицами,NPC
+CREATURE_ROCK_LAVA_CUBE,Летающий лавовый куб с лицами,NPC
+CREATURE_HORNET_01,Оса,NPC
+CREATURE_HORNET_PICNIC,Оса,NPC
+CREATURE_HORNET_FIRST_SUMMON,Оса,NPC
+CREATURE_HORNET_LEV_02,Оса,NPC
+CREATURE_HORNET_LEV_03,Оса,NPC
+CREATURE_HORNET_QUEEN_01,Королева ос,NPC
+CREATURE_SCORPION_BLACK,Скорпион,NPC
+CREATURE_SCORPION_KING_SUMMONED_SCORPION,Скорпион призываемый Арахноксом,NPC
+CREATURE_SCORPION_BROWN,Скорпион,NPC
+CREATURE_SCORPION_QUEEN,Большой скорпион,NPC
+CREATURE_SCORPION_KING,Арахнокс (король скорпионов),NPC
+CREATURE_LOBSTER_01,Лобстер,Без дополнительных функций
+CREATURE_OAKVALE_STAG_BEETLE,Жук,NPC
+CREATURE_GUILD_STAG_BEETLE,Жук,NPC
+CREATURE_STAG_BEETLE,Жук,NPC
+CREATURE_STAG_BEETLE_QUEEN,Жук (красный),NPC
+CREATURE_MONSTER_GUARD,Стражник-оборотень,NPC
+CREATURE_HERO_TEMPLATE,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_HERO_HUMAN_BASE,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_HERO,Герой Оуквэйла,NPC
+CREATURE_HERO_TRAINING,Герой Оуквэйла (гильдеец),NPC
+CREATURE_HERO_CHILD,Герой Оуквэйла (ребенок),NPC
+CREATURE_HERO_BALVERINE,Оборотень (в присиде),NPC
+CREATURE_NEW_CHICKEN_01,Курица,Без дополнительных функций
+CREATURE_NEW_CHICKEN_02,Курица,Без дополнительных функций
+CREATURE_NEW_CHICKEN_03,Курица,Без дополнительных функций
+CREATURE_NEW_CHICKEN_04,Курица,Без дополнительных функций
+CREATURE_KICKING_CHICKEN_01,Курица,Без дополнительных функций
+CREATURE_CHICK_01,Цыпленок,Без дополнительных функций
+CREATURE_BIRD_GUILD_SPARROW,Воробей,NPC
+CREATURE_BIRD_RAVEN,Ворон (улетает),Без дополнительных функций
+CREATURE_RAVEN_WHITE,Белый ворон (прыгает),Без дополнительных функций
+CREATURE_BIRD_SEAGULL,Чайка,Без дополнительных функций
+CREATURE_BIRD_GUILD_SEAGULL,Чайка,Без дополнительных функций
+CREATURE_BUTTERFLY_TORTOISESHELL,Бабочка,Без дополнительных функций
+CREATURE_BUTTERFLY_COMMONBLUE,Бабочка,Без дополнительных функций
+CREATURE_BUTTERFLY_RANDOM,Бабочка,Без дополнительных функций
+CREATURE_RAT_01,Крыса,Без дополнительных функций
+CREATURE_MAGGOT,Перо курицы (можно пинать),Без дополнительных функций
+CREATURE_SPIDER_BLACK,Паук (можно пинать),Без дополнительных функций
+CREATURE_SPIDER_BLUE,Паук (можно пинать),Без дополнительных функций
+CREATURE_SPIDER_RED,Паук (можно пинать),Без дополнительных функций
+CREATURE_SPIDER_WHITE,Паук (можно пинать),Без дополнительных функций
+CREATURE_FIREFLY,Светящийся шар,Без дополнительных функций
+CREATURE_CHICKEN,Курица (больная),Без дополнительных функций
+CREATURE_YOURE_ONLY_INTERESTED_IN_ME_FOR_MY_NAVIGATION_PLEASE_DONT_DELETE_ME,Курица,Без дополнительных функций
+CREATURE_RIVAL_HERO_WHISPER_APPRENTICE_BASE,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_RIVAL_HERO_JACK_OF_BLADES,Джек-из-Тени (с мечом Веков),NPC
+CREATURE_RIVAL_HERO_JACK_OF_BLADES_UNARMED,Джек-из-Тени (без оружия),NPC
+CREATURE_RIVAL_HERO_JACK_OF_BLADES_NOSCALE,Джек-из-Тени (с мастеровым тесаком),NPC
+CREATURE_RIVAL_HERO_JACK_OF_BLADES_NO_AEONS,Джек-из-Тени (с мастеровым тесаком),NPC
+CREATURE_RIVAL_HERO_MAZE,Мэйз,NPC
+CREATURE_RIVAL_HERO_MAZE_TUTORIAL,Мэйз,NPC
+CREATURE_RIVAL_HERO_MAZE_CUTSCENE,Мэйз,NPC
+CREATURE_RIVAL_HERO_SCYTHE,Жнец,NPC
+CREATURE_RIVAL_HERO_SCYTHE_CUTSCENE,Жнец,NPC
+CREATURE_RIVAL_HERO_THUNDER,Громобой,NPC
+CREATURE_RIVAL_HERO_THUNDER_TLC,Громобой (без шлема),NPC
+CREATURE_RIVAL_HERO_WHISPER,Уиспер,NPC
+CREATURE_RIVAL_HERO_WHISPER_HOODED,Уиспер,NPC
+CREATURE_RIVAL_HERO_WHISPER_ARENA,Уиспер,NPC
+CREATURE_RIVAL_HERO_WHISPER_ORCHARD_FARM,Уиспер,NPC
+CREATURE_RIVAL_HERO_WHISPER_HOBBE_TEETH_CONTEST,Уиспер,NPC
+CREATURE_RIVAL_HERO_WHISPER_APPRENTICE,Уиспер (ученица),NPC
+CREATURE_RIVAL_HERO_WHISPER_TEEN_APPRENTICE,Уиспер (ученица),NPC
+CREATURE_RIVAL_HERO_BRIAR_ROSE,Браэр Роуз,NPC
+CREATURE_BRIAR_ROSE_MINION_CAMP,Браэр Роуз,NPC
+CREATURE_RIVAL_HERO_BRIAR_ROSE_BOSS,Браэр Роуз,NPC
+CREATURE_RIVAL_HERO_BRIAR_ROSE_IMPOSTER,Браэр Роуз,NPC
+CREATURE_BRIAR,Браэр Роуз,NPC
+CREATURE_RIVAL_HERO_BRIAR_ROSE_VILLAGER,Браэр Роуз,NPC
+CREATURE_RIVAL_HERO_BRIAR_ROSE_02,Браэр Роуз,NPC
+CREATURE_HERO_RIVAL_GOOD_01,Герой-Разбойник,NPC
+CREATURE_HERO_RIVAL_GOOD_01_FRIENDLY,Герой-Разбойник,NPC
+CREATURE_HERO_RIVAL_EVIL_01,Герой-Разбойник (сильный),NPC
+CREATURE_BODY_GUARD_BASE,Телохранитель (без головы),NPC
+CREATURE_DOMINATRIX,Ядвига (проститутка),NPC
+CREATURE_MADAME_MINCHE,Мадам Минже,NPC
+CREATURE_EXOTIC_PROSTITUTE,Лукреция (проститутка),NPC
+CREATURE_NORMAL_PROSTITUTE,Амелия (проститутка),NPC
+CREATURE_HIGHCLASS_PROSTITUTE,Леди София (проститутка),NPC
+CREATURE_CHEAP_PROSTITUTE,Милашка Полли (проститутка),NPC
+CREATURE_GRANNY,Бабушка из Розового домика,NPC
+CREATURE_WITCH,Ведьма,NPC
+CREATURE_TEEN_CAPTIVE,Джеймс (внук),NPC
+CREATURE_KHG_CHIEFS_SON,Сын старосты (младший),NPC
+CREATURE_LUNA,Девшука (в северном наряде),NPC
+CREATURE_TRADER_01,Торговец,NPC
+CREATURE_TRADER_02,Торговец (в шляпе),NPC
+CREATURE_TRADER_FRIENDLY,Торговец (с усами),NPC
+CREATURE_TRADER_INFECTED,Торговец (укушенный оборотнем),NPC
+CREATURE_TRADER_SCARED,Торговец (в шляпе),NPC
+CREATURE_TRADER_WITH_BANDITS_01,Торговец (с усами),NPC
+CREATURE_TRADER_WITH_BANDITS_02,Торговец (в шляпе),NPC
+CREATURE_TRADER_ARENA_EXTERIOR_MARKET_TRADER,"Линч (торговец, с усами)",NPC
+CREATURE_TRADER_BANDIT_CAMP_MARKET_TRADER,Торговец (в шляпе),NPC
+CREATURE_TRADER_STOCKED_BASE,"Торговец (светится зеленым, но пустой)",NPC
+CREATURE_TRADER_STOCKED_01,Торговец (продает зелья и еду),NPC
+CREATURE_TRADER_STOCKED_02,Торговец (продает оружие и еду),NPC
+CREATURE_TRADER_STOCKED_03,"Торговец (продает одежду, оружие и зелья)",NPC
+CREATURE_TRADER_STOCKED_04,"Торговец (продает одежду, подарки и еду)",NPC
+CREATURE_TRADER_STOCKED_TATTOOIST_01,Торговец (татуировщик),NPC
+CREATURE_TRADER_STOCKED_TATTOOIST_02,Торговец (татуировщик),NPC
+CREATURE_TRADER_STOCKED_TATTOOIST_03,Торговец (татуировщик),NPC
+CREATURE_TRADER_STOCKED_BARBER_01,Торговец (барбер),NPC
+CREATURE_TRADER_STOCKED_BARBER_02,Торговец (барбер),NPC
+CREATURE_BANDIT_CAMP_VILLAGER_GAME_MASTER,"Беннис (профессиональный игрок, лагерь разбойников)",NPC
+CREATURE_HERO_FATHER,Бром (отец Героя),NPC
+CREATURE_BEGGAR_01,Бомж со Смотровой площади,NPC
+CREATURE_FEARLESS_MAN,Перещуп,NPC
+CREATURE_PRISONER,Заключенный (которого ведут на Плаху),NPC
+CREATURE_PRISON_GUARD_TORTURER,"Стражник (из тюрьмы, без оружия)",NPC
+CREATURE_PRISON_GUARD,Стражник (из тюрьмы),NPC
+CREATURE_PRISON_GUARD_SMALL,Стражник (из тюрьмы),NPC
+CREATURE_GUILDKEEPER,Наставник,NPC
+CREATURE_GUILDKEEPER_FIGHT,Наставник (во время квеста Души Героев),NPC
+CREATURE_SCARLET_ROBE,Скарлетт Роуб,NPC
+CREATURE_SCARLET_ROBE_GHOST,Скарлетт Роуб (призрак),NPC
+CREATURE_SCARLET_ROBE_JOB,Скарлетт Роуб (высокая),NPC
+CREATURE_SISTER,Тереза,NPC
+CREATURE_YOUNG_SISTER,Тереза (ребенок),NPC
+CREATURE_YOUNG_HERO,Герой Оуквэйла (ребенок),NPC
+CREATURE_LADY_GREY,Леди Грей,NPC
+CREATURE_LADY_GREYS_SISTER,Аманда Грей,NPC
+CREATURE_BODY_GUARD,Телохранитель (сильный злой),NPC
+CREATURE_BODY_GUARD_WEAK,Телохранитель (слабый злой),NPC
+CREATURE_BODY_GUARD_GOOD,Телохранитель (сильный добрый),NPC
+CREATURE_BODY_GUARD_GOOD_WEAK,"Телохранитель (слабый, добрый)",NPC
+GHOSTLY_SWORD,Меч-Призрак,NPC
+CREATURE_GRAVEYARD_CARETAKER,Могильщик,NPC
+CREATURE_FISHERMAN,Рыбак,NPC
+CREATURE_GUARDIAN,Наставник (слабый),NPC
+CREATURE_MAPKEEPER,Археолог,NPC
+CREATURE_TROPHYDEALER,Археолог,NPC
+CREATURE_EXECUTIONER,Палач,NPC
+CREATURE_MADBOMBER,Палач (слабый),NPC
+CREATURE_PUNCH_CLUB_CHAMPION_01,Чемпион Бойцовского клуба,NPC
+CREATURE_ARENA_CHAMPION_01,Рот (главный на Арене),NPC
+CREATURE_BS_PUNCH_CLUB_CHAMPION_01,Чемпион Бойцовского клуба,NPC
+CREATURE_OV_PUNCH_CLUB_CHAMPION_01,Чемпион Бойцовского клуба,NPC
+CREATURE_BC_PUNCH_CLUB_CHAMPION_01,Чемпион Бойцовского клуба,NPC
+CREATURE_KHG_PUNCH_CLUB_CHAMPION_01,Чемпион Бойцовского клуба,NPC
+CREATURE_GUILD_APPRENTICE_MALE,Ученик Гильдии,NPC
+CREATURE_GUILD_APPRENTICE_MALE_ARMED,Ученик Гильдии,NPC
+CREATURE_GUILD_APPRENTICE_MALE_ARMED_ENDGAME,Ученик Гильдии (с мечом),NPC
+CREATURE_GUILD_EVIL_APPRENTICE_MALE,Экзаменатор Гильдии,NPC
+CREATURE_GUILD_EVIL_APPRENTICE_MALE_ARMED,Экзаменатор Гильдии,NPC
+CREATURE_PROPHET_01,Пророк Огненного Сердца 1,NPC
+CREATURE_PROPHET_02,Пророк Огненного Сердца 2,NPC
+CREATURE_PROPHET_03,Пророк Огненного Сердца 3,NPC
+CREATURE_PROPHET_04,Пророк Огненного Сердца 4,NPC
+CREATURE_PROPHET_05,Пророк Огненного Сердца 5,NPC
+CREATURE_BS_ARMED_VILLAGER_BULLY_MALE_ADULT,Хулиган (с мечом),NPC
+CREATURE_BIGASS_CHICKEN,Курица (огромная),Без дополнительных функций
+CREATURE_GUILD_GOOD_APPRENTICE_MALE,Экзаменатор Гильдии,NPC
+CREATURE_GUILD_APPRENTICE_FEMALE,Ученица Гильдии,NPC
+CREATURE_GUILD_EVIL_APPRENTICE_FEMALE,Ученица Гильдии (в черном),NPC
+CREATURE_GUILD_GOOD_APPRENTICE_FEMALE,Ученица Гильдии (в черном),NPC
+CREATURE_OAKVALE_VILLAGER_MALE_FEARLESS,Мужчина,NPC
+CREATURE_BS_FISTICUFFS_TYLER,Торговец (в шляпе),NPC
+CREATURE_BANDIT_FISTICUFFS_TYLER,Торговец (в шляпе),NPC
+CREATURE_FEMALE_APPRENTICE_FIGHTER,Уиспер (бессмертная),NPC
+CREATURE_CONDEMNED_MAN,Торговец (с усами),NPC
+CREATURE_GUARD,Стражник (синий),NPC
+CREATURE_BS_GUARD_RED,Стражник (бордовый),NPC
+CREATURE_MURDER_TWIST_GUARD,Стражник (бордовый),NPC
+CREATURE_BS_GUARD_BLACK,Стражник (черный),NPC
+CREATURE_MURDER_TWIST_SHERIFF,Стражник (черный),NPC
+CREATURE_GUILDMASTER_BODYGUARD,Стражник (черный),NPC
+CREATURE_KNOTHOLE_CHIEFS_GUARD,Стражник (бордовый),NPC
+CREATURE_BOWERSTONE_BARD,Роббин (бард),NPC
+CREATURE_BS_VILLAGER_INNKEEPER,Трактирщик,NPC
+CREATURE_BS_VILLAGER_BULLY_MALE,Хулиган,NPC
+CREATURE_BS_VILLAGER_BULLY_MALE_ADULT,Хулиган (повзрослевший),NPC
+CREATURE_BOWERSTONE_TAILOR,Портной (Бауэрстоун),NPC
+CREATURE_BOWERSTONE_BARBER,Барбер (Южный Бауэрстоун),NPC
+CREATURE_ARENA_SHOPKEEPER,Торговец (Арена),NPC
+CREATURE_BOWERSTONE_SMITH,СБОЙ,СБОЙ (вылетает игра)
+CREATURE_BS_VILLAGER_MALE,Мужчина из Бауэрстоуна,NPC
+CREATURE_BS_VILLAGER_FEMALE,Женщина из Бауэрстоуна,NPC
+CREATURE_CAGED_VILLAGER_FEMALE,Девушка (пленница),NPC
+CREATURE_BS_VILLAGER_BOY,Мальчик (ребенок),NPC
+CREATURE_BS_VILLAGER_GIRL,Девочка (ребенок),NPC
+CREATURE_BS_VILLAGER_DEAD_MALE,Мужчина (не прозрачный призрак),NPC
+CREATURE_BS_VILLAGER_MARKET_TRADER,Житель Бауэрстоуна,NPC
+CREATURE_BS_VILLAGER_GREENGROCER,Житель Бауэрстоуна,NPC
+CREATURE_BS_VILLAGER_BUTCHER,Житель Бауэрстоуна,NPC
+CREATURE_BS_VILLAGER_ARMOURER,Житель Бауэрстоуна,NPC
+CREATURE_BS_VILLAGER_GIFTSELLER,Житель Бауэрстоуна,NPC
+CREATURE_BS_VILLAGER_BLACK_MARKETEER,Житель Бауэрстоуна,NPC
+CREATURE_BS_VILLAGER_OFF_LICENCE_MARKETEER,Житель Бауэрстоуна,NPC
+CREATURE_BS_VILLAGER_SHOP_KEEPER,Торговец (житель Бауэрстоуна),NPC
+CREATURE_VILLAGER_BASE,Житель Бауэрстоуна,NPC
+CREATURE_BS_VILLAGER_GAME_MASTER,"Уитли (профессиональный игрок, Бауэрстоун)",NPC
+CREATURE_BS_SHERIFF,Шериф стражи,NPC
+CREATURE_BS_GUARD,Стражник (синий),NPC
+CREATURE_BS_GUARD_CROSSBOW,Стражник (синий),NPC
+CREATURE_BS_GUARD_BLUE,Стражник (синий),NPC
+CREATURE_BS_GUARD_BLUE_CROSSBOW,Стражник (синий),NPC
+CREATURE_ORCHARD_FARM_GUARD,Стражник (синий),NPC
+CREATURE_BS_FISTICUFFS_MEMBER,Боец клуба Бауэрстоуна,NPC
+CREATURE_BS_FISTICUFFS_FIGHTER_01,Боец клуба Бауэрстоуна,NPC
+CREATURE_BS_FISTICUFFS_FIGHTER_02,Боец клуба Бауэрстоуна,NPC
+CREATURE_BS_FISTICUFFS_FIGHTER_03,Боец клуба Бауэрстоуна,NPC
+CREATURE_BS_FISTICUFFS_FIGHTER_04,Боец клуба Бауэрстоуна,NPC
+CREATURE_BS_FISTICUFFS_FIGHTER_05,Боец клуба Бауэрстоуна,NPC
+CREATURE_OV_FISTICUFFS_MEMBER,Боец клуба Оуквэйла,NPC
+CREATURE_OV_FISTICUFFS_FIGHTER_01,Боец клуба Оуквэйла,NPC
+CREATURE_OV_FISTICUFFS_FIGHTER_02,Боец клуба Оуквэйла,NPC
+CREATURE_OV_FISTICUFFS_FIGHTER_03,Боец клуба Оуквэйла,NPC
+CREATURE_OV_FISTICUFFS_FIGHTER_04,Боец клуба Оуквэйла,NPC
+CREATURE_OV_FISTICUFFS_FIGHTER_05,Боец клуба Оуквэйла,NPC
+CREATURE_BC_FISTICUFFS_MEMBER,Боец клуба лагеря Два-Ножа,NPC
+CREATURE_BC_FISTICUFFS_FIGHTER_01,Боец клуба лагеря Два-Ножа,NPC
+CREATURE_BC_FISTICUFFS_FIGHTER_02,Боец клуба лагеря Два-Ножа,NPC
+CREATURE_BC_FISTICUFFS_FIGHTER_03,Боец клуба лагеря Два-Ножа,NPC
+CREATURE_BC_FISTICUFFS_FIGHTER_04,Боец клуба лагеря Два-Ножа,NPC
+CREATURE_BC_FISTICUFFS_FIGHTER_05,Боец клуба лагеря Два-Ножа,NPC
+CREATURE_KHG_FISTICUFFS_MEMBER,Боец клуба Нотхоул Глэйда,NPC
+CREATURE_KHG_FISTICUFFS_FIGHTER_01,Боец клуба Нотхоул Глэйда,NPC
+CREATURE_KHG_FISTICUFFS_FIGHTER_02,Боец клуба Нотхоул Глэйда,NPC
+CREATURE_KHG_FISTICUFFS_FIGHTER_03,Боец клуба Нотхоул Глэйда,NPC
+CREATURE_KHG_FISTICUFFS_FIGHTER_04,Боец клуба Нотхоул Глэйда,NPC
+CREATURE_KHG_FISTICUFFS_FIGHTER_05,Боец клуба Нотхоул Глэйда,NPC
+CREATURE_BANDIT_FISTICUFFS_MEMBER,Боец бойцовского клуба,NPC
+CREATURE_KHG_GUARD,Стражник (синий),NPC
+CREATURE_KN_VILLAGER_MALE,Мужчина из Нотхоул Глэйда,NPC
+CREATURE_KN_VILLAGER_FEMALE,Женщина из Нотхоул Глэйда,NPC
+CREATURE_KN_GUARD,Стражник (синий),NPC
+CREATURE_KG_CHIEF,Староста Нотхоул Глэйд,NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_MALE_BASE,Житель Нотхоул Глэйда (невидимый),NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_MALE_NORMAL_MESH,Житель Нотхоул Глэйда,NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_FEMALE_BASE,Житель Нотхоул Глэйда (невидимый),NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_FEMALE_NORMAL_MESH,Жительница Нотхоул Глэйда,NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_MALE_SHOPKEEPER,"Клэй (лавочник, Нотхоул Глэйд)",NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_MALE_BLACKSMITH,"Вуки (кузнец, Нотхоул Глэйд)",NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_MALE_TATTOOIST,"Бонзо (татуировщик, Нотхоул Глэйд)",NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_MALE_BARMAN,"Джефф (трактирщик, Нотхоул Глэйд)",NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_MALE_WAREHOUSE_WORKER,Житель Нотхоул Глэйда,NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_MALE_UNEMPLOYED,Житель Нотхоул Глэйда,NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_GAME_MASTER,Эмелин (житель Нотхоул Глэйда),NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_FEMALE_BARMAID,Барменша (Нотхоул Глэйд),NPC
+CREATURE_KNOTHOLE_GLADE_VILLAGER_FEMALE_UNEMPLOYED,Жительница Нотхоул Глэйда,NPC
+ORCHARD_FARMER_MALE,Фермер,NPC
+ORCHARD_FARMER_FEMALE,Жена фермера,NPC
+CREATURE_TEMPORARY_HACKED_ENEMY_GUARD,Стражник (синий),NPC
+CREATURE_TEMPORARY_HACKED_ENEMY_GUARD_CROSSBOW,Стражник (синий),NPC
+CREATURE_ORCHARD_FARMHAND,Стражник (синий),NPC
+CREATURE_BS_VILLAGER_TEST_BUYER,Жительница Бауэрстоуна,NPC
+CREATURE_BS_VILLAGER_TEST_WORKER,Житель Бауэрстоуна,NPC
+CREATURE_OAKVALE_VILLAGER_MALE_BASE,Житель Оуквэйла (невидимый),NPC
+CREATURE_OAKVALE_VILLAGER_MALE_NORMAL_MESH,Житель Оуквэйла,NPC
+CREATURE_OAKVALE_VILLAGER_FEMALE_BASE,Житель Оуквэйла (невидимый),NPC
+CREATURE_OAKVALE_VILLAGER_FEMALE_NORMAL_MESH,Житель Оуквэйла,NPC
+CREATURE_OAKVALE_VILLAGER_MALE_SHOPKEEPER,Лавочник (Оуквэйл),NPC
+CREATURE_OAKVALE_VILLAGER_MALE_FAKE_SHOPKEEPER,Лавочник (Оуквэйл),NPC
+CREATURE_OAKVALE_VILLAGER_MALE_BLACKSMITH,"Хофштадер (оружейник, Оуквэйл)",NPC
+CREATURE_OAKVALE_VILLAGER_MALE_BARMAN,"Фишер (трактирщик, Оуквэйл)",NPC
+CREATURE_OAKVALE_VILLAGER_MALE_WAREHOUSE_WORKER,Житель Оуквэйла,NPC
+CREATURE_OAKVALE_VILLAGER_MALE_UNEMPLOYED,Житель Оуквэйла,NPC
+CREATURE_OAKVALE_VILLAGER_FEMALE_BARMAID,Барменша (Оуквэйл),NPC
+CREATURE_OAKVALE_VILLAGER_FEMALE_UNEMPLOYED,Жительница Оуквэйла,NPC
+CREATURE_OAKVALE_VILLAGER_GAME_MASTER,"Доукинс (профессиональный игрок, Оуквэйл)",NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_BASE,Житель Бауэрстоуна (невидимый),NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_NORMAL_MESH,Житель Бауэрстоуна,NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_FEMALE_BASE,Житель Бауэрстоуна (невидимый),NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_FEMALE_NORMAL_MESH,Жительница Бауэрстоуна,NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_SHOPKEEPER,"Хью (лавочник, Бауэрстоун)",NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_FEMALE_SHOPKEEPER,Жительница Бауэрстоуна,NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_BLACKSMITH,"Элвин (кузнец, Бауэрстоун)",NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_MARKET_TRADER,"Дерек (лавочник, Бауэрстоун)",NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_FEMALE_TAILOR,Портной (Бауэрстоун),NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_FEMALE_BARBER,Скарлетт (цирюрьник),NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_BARMAN,"Мюррэй (трактирщик, Бауэрстоун)",NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_WAREHOUSE_WORKER,Житель Бауэрстоуна,NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_UNEMPLOYED,Житель Бауэрстоуна,NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_TEACHER,Господин Гаут (учитель),NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_FEMALE_BARMAID,Барменша (Бауэрстоун),NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_FEMALE_UNEMPLOYED,Жительница Бауэрстоуна,NPC
+CREATURE_BOWERSTONE_POSH_VILLAGER_MALE_BASE,Житель Северного Бауэрстоуна (невидимый),NPC
+CREATURE_BOWERSTONE_POSH_VILLAGER_MALE_NORMAL_MESH,Житель Северного Бауэрстоуна,NPC
+CREATURE_BOWERSTONE_POSH_VILLAGER_FEMALE_BASE,Житель Северного Бауэрстоуна (невидимый),NPC
+CREATURE_BOWERSTONE_POSH_VILLAGER_FEMALE_NORMAL_MESH,Жительница Северного Бауэрстоуна,NPC
+CREATURE_BOWERSTONE_POSH_VILLAGER_MALE_SHOPKEEPER,"Драго (лавочник, Северный Бауэрстоун)",NPC
+CREATURE_BOWERSTONE_POSH_VILLAGER_MALE_UNEMPLOYED,Житель Северного Бауэрстоуна,NPC
+CREATURE_BOWERSTONE_POSH_VILLAGER_FEMALE_UNEMPLOYED,Жительница Северного Бауэрстоуна,NPC
+CREATURE_BOWERSTONE_POSH_VILLAGER_FEMALE_HELPFUL,Жительница Северного Бауэрстоуна,NPC
+CREATURE_DARKWOOD_TRADER_CAMP_SHOPKEEPER,Лавочник (Темнолесье),NPC
+CREATURE_DARKWOOD_TRADER_CAMP_GAME_MASTER,"Рюстер (профессиональный игрок, Темнолесье)",NPC
+CREATURE_GUILD_VILLAGER_MALE,Житель Гильдии,NPC
+CREATURE_GUILD_VILLAGER_FEMALE,Жительница Гильдии,NPC
+CREATURE_GUILD_VILLAGER_SERVANT_MALE,Житель Гильдии,NPC
+CREATURE_GUILD_VILLAGER_SERVANT_FEMALE,Жительница Гильдии,NPC
+CREATURE_GUILD_VILLAGER_INNKEEPER,"Элфи (трактирщик, Гильдия)",NPC
+CREATURE_GUILD_VILLAGER_BARMAID,Житель Гильдии,NPC
+CREATURE_GUILD_VILLAGER_LIBRARIAN,Жительница Гильдии,NPC
+CREATURE_GUILD_VILLAGER_SHOPKEEPER,"Дилан (лавочник, Гильдия)",NPC
+CREATURE_GUILD_VILLAGER_TITLE_VENDOR,Лео (торговец титулами),NPC
+CREATURE_HOOK_COAST_VILLAGER_MALE_BASE,Житель Крючьего берега (невидимый),NPC
+CREATURE_HOOK_COAST_VILLAGER_MALE_NORMAL_MESH,Житель Крючьего берега,NPC
+CREATURE_HOOK_COAST_VILLAGER_FEMALE_BASE,Житель Крючьего берега (невидимый),NPC
+CREATURE_HOOK_COAST_VILLAGER_FEMALE_NORMAL_MESH,Жительница Крючьего берега,NPC
+CREATURE_HOOK_COAST_VILLAGER_MALE,Житель Крючьего берега,NPC
+CREATURE_HOOK_COAST_VILLAGER_FEMALE,Жительница Крючьего берега,NPC
+CREATURE_HOOK_COAST_VILLAGER_MALE_SHOPKEEPER,"Джеймс (торговец, невидимый)",NPC
+CREATURE_HOOK_COAST_VILLAGER_FEMALE_SHOPKEEPER,"Кэйти (торговец, невидимая)",NPC
+CREATURE_HOOK_COAST_VILLAGER_MALE_BLACKSMITH,"Бенбо (кузнец, Крючий берег)",NPC
+CREATURE_HOOK_COAST_VILLAGER_FEMALE_TAILOR,"Кэйти (лавочник, Крючий берег)",NPC
+CREATURE_HOOK_COAST_VILLAGER_MALE_BARMAN,"Сквайр (трактирщик, Крючий берег)",NPC
+CREATURE_HOOK_COAST_VILLAGER_MALE_UNEMPLOYED,Житель Крючьего берега,NPC
+CREATURE_HOOK_COAST_VILLAGER_FEMALE_BARMAID,Барменша (Крючий берег),NPC
+CREATURE_HOOK_COAST_VILLAGER_FEMALE_UNEMPLOYED,Жительница Крючьего берега,NPC
+CREATURE_HOOK_COAST_GAMES_MASTER,"Смоллетт (профессиональный игрок, Крючий берег)",NPC
+CREATURE_KNOTHOLE_ARCHERY_OWNER,Берроуз (организатор конкурса стрелков),NPC
+CREATURE_HOOK_COAST_WANDERING_TRADER_TEST,Житель Крючьего берега,NPC
+CREATURE_SS_VILLAGER_FEMALE,Жительница Белогорья,NPC
+CREATURE_SS_VILLAGER_MALE,Житель Белогорья,NPC
+CREATURE_SS_VILLAGER_INNKEEPER,"Финниган (трактирщик, Белогорье)",NPC
+CREATURE_SS_VILLAGER_BARMAID,"Дженни (барменша, Белогорье)",NPC
+CREATURE_SS_VILLAGER_SMITH,"Джейглоу (кузнец, Белогорье)",NPC
+CREATURE_SS_ORACLE_GUARD,Стражник (Белогорье),NPC
+CREATURE_SS_GAMES_MASTER,"Тимминс (профессиональный игрок, Белогорье)",NPC
+CREATURE_SS_ORACLE_GAMES_MASTER,"Джейглоу (профессиональный игрок, Белогорье)",NPC
+CREATURE_SS_TAILOR,"Хэтеуэй (портной, Белогорье)",NPC
+CREATURE_SS_CHARITY_WORKER,"Анна (сборщик пожертвований, Белогорье)",NPC
+CREATURE_SS_TRADER,Торговец (Белогорье),NPC
+CREATURE_SS_VILLAGER_MALE_WAREHOUSE_WORKER,Житель Белогорья,NPC
+CREATURE_BORDELLO_VILLAGER_BARMAID,"Офелия (барменша, Белогорье)",NPC
+CREATURE_BORDELLO_VILLAGER_INNKEEPER,"Ригсби (трактирщик, Белогорье)",NPC
+CREATURE_NECROPOLIS_VILLAGER_MALE_UNEMPLOYED,Призрак мужчины (Некрополь),NPC
+CREATURE_NECROPOLIS_VILLAGER_FEMALE_UNEMPLOYED,Призрак женщины (Некрополь),NPC
+CREATURE_DEMON_DOOR_FACE_01,Голова Демона-стража,Без дополнительных функций
+CREATURE_NW_DEMON_DOOR_FACE_01,Голова Демона-стража,Без дополнительных функций
+CREATURE_ORACLE_HEAD_01,Голова Оракула,Без дополнительных функций
+FODDER_CREATURE_ATTACK_STYLE_EASY,Тип боя: рядовые существа (лёгкий),СБОЙ (не существо: тип боя)
+FODDER_CREATURE_ATTACK_STYLE,Тип боя: рядовые существа,СБОЙ (не существо: тип боя)
+FODDER_CREATURE_ATTACK_STYLE_NASTY,Тип боя: рядовые существа (опасный),СБОЙ (не существо: тип боя)
+CREATURE_ABILITY_ATTACK,Способность существа: атака,СБОЙ (не существо: способность)
+CREATURE_ABILITY_FLOURISH,Способность существа: особый приём,СБОЙ (не существо: способность)
+CREATURE_ABILITY_FLOURISH_360_CLOCKWISE_ATTACK,Способность существа: круговой удар по часовой стрелке,СБОЙ (не существо: способность)
+CREATURE_ABILITY_FLOURISH_360_ANTICLOCKWISE_ATTACK,Способность существа: круговой удар против часовой стрелки,СБОЙ (не существо: способность)
+CREATURE_ABILITY_FLOURISH_UPTHRUST_RIGHT,Способность существа: удар снизу справа,СБОЙ (не существо: способность)
+CREATURE_ABILITY_FLOURISH_UPTHRUST_LEFT,Способность существа: удар снизу слева,СБОЙ (не существо: способность)
+CREATURE_ABILITY_FLOURISH_MAXIMUM_DAMAGE,Способность существа: максимальный урон,СБОЙ (не существо: способность)
+CREATURE_ABILITY_BREAK_BLOCK,Способность существа: пробитие блока,СБОЙ (не существо: способность)
+CREATURE_GENERATOR_JUMPOUT_TEMPLATE,Шаблон генератора существ (выпрыгивают),СБОЙ (не существо: семейство генерации)
+CREATURE_GENERATOR_DROP_IN_TEMPLATE,Шаблон генератора существ (падают сверху),СБОЙ (не существо: семейство генерации)
+CREATURE_GENERATOR_NORMAL_TEMPLATE,Шаблон генератора существ (обычный),СБОЙ (не существо: семейство генерации)
+CREATURE_GENERATOR_UNDEAD_TEMPLATE,Шаблон генератора существ (нежить),СБОЙ (не существо: семейство генерации)
+WASPS_01,Семейство: осы 1,СБОЙ (не существо: семейство генерации)
+WASPS_02,Семейство: осы 2,СБОЙ (не существо: семейство генерации)
+WASPS_03,Семейство: осы 3,СБОЙ (не существо: семейство генерации)
+WASPS_04,Семейство: осы 4,СБОЙ (не существо: семейство генерации)
+WASPS_05,Семейство: осы 5,СБОЙ (не существо: семейство генерации)
+BEETLES_01,Семейство: жуки 1,СБОЙ (не существо: семейство генерации)
+BEETLES_02,Семейство: жуки 2,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_01_A,Семейство: разбойники 1A,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_01_B,Семейство: разбойники 1B,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_01_C,Семейство: разбойники 1C,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_01_D,Семейство: разбойники 1D,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_02_A,Семейство: разбойники 2A,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_02_B,Семейство: разбойники 2B,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_02_C,Семейство: разбойники 2C,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_02_D,Семейство: разбойники 2D,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_03_A,Семейство: разбойники 3A,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_03_B,Семейство: разбойники 3B,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_03_C,Семейство: разбойники 3C,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_03_D,Семейство: разбойники 3D,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_04_A,Семейство: разбойники 4A,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_04_B,Семейство: разбойники 4B,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_04_C,Семейство: разбойники 4C,СБОЙ (не существо: семейство генерации)
+BASIC_BANDITS_04_D,Семейство: разбойники 4D,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_01_A,Семейство: разбойники Два-Ножа 1A,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_01_B,Семейство: разбойники Два-Ножа 1B,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_01_C,Семейство: разбойники Два-Ножа 1C,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_01_D,Семейство: разбойники Два-Ножа 1D,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_02_A,Семейство: разбойники Два-Ножа 2A,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_02_B,Семейство: разбойники Два-Ножа 2B,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_02_C,Семейство: разбойники Два-Ножа 2C,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_02_D,Семейство: разбойники Два-Ножа 2D,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_03_A,Семейство: разбойники Два-Ножа 3A,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_03_B,Семейство: разбойники Два-Ножа 3B,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_03_C,Семейство: разбойники Два-Ножа 3C,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_03_D,Семейство: разбойники Два-Ножа 3D,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_04_A,Семейство: разбойники Два-Ножа 4A,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_04_B,Семейство: разбойники Два-Ножа 4B,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_04_C,Семейство: разбойники Два-Ножа 4C,СБОЙ (не существо: семейство генерации)
+TWINBLADE_BANDITS_04_D,Семейство: разбойники Два-Ножа 4D,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_01_A,Семейство: разбойники-ассасины 1A,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_01_B,Семейство: разбойники-ассасины 1B,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_01_C,Семейство: разбойники-ассасины 1C,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_01_D,Семейство: разбойники-ассасины 1D,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_02_A,Семейство: разбойники-ассасины 2A,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_02_B,Семейство: разбойники-ассасины 2B,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_02_C,Семейство: разбойники-ассасины 2C,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_02_D,Семейство: разбойники-ассасины 2D,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_03_A,Семейство: разбойники-ассасины 3A,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_03_B,Семейство: разбойники-ассасины 3B,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_03_C,Семейство: разбойники-ассасины 3C,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_03_D,Семейство: разбойники-ассасины 3D,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_04_A,Семейство: разбойники-ассасины 4A,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_04_B,Семейство: разбойники-ассасины 4B,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_04_C,Семейство: разбойники-ассасины 4C,СБОЙ (не существо: семейство генерации)
+ASSASSIN_BANDITS_04_D,Семейство: разбойники-ассасины 4D,СБОЙ (не существо: семейство генерации)
+HOBBES_01_A,Семейство: хоббы 1A,СБОЙ (не существо: семейство генерации)
+HOBBES_01_B,Семейство: хоббы 1B,СБОЙ (не существо: семейство генерации)
+HOBBES_01_C,Семейство: хоббы 1C,СБОЙ (не существо: семейство генерации)
+HOBBES_02_A,Семейство: хоббы 2A,СБОЙ (не существо: семейство генерации)
+HOBBES_02_B,Семейство: хоббы 2B,СБОЙ (не существо: семейство генерации)
+HOBBES_02_C,Семейство: хоббы 2C,СБОЙ (не существо: семейство генерации)
+HOBBES_03_A,Семейство: хоббы 3A,СБОЙ (не существо: семейство генерации)
+HOBBES_03_B,Семейство: хоббы 3B,СБОЙ (не существо: семейство генерации)
+HOBBES_03_C,Семейство: хоббы 3C,СБОЙ (не существо: семейство генерации)
+HOBBES_04_A,Семейство: хоббы 4A,СБОЙ (не существо: семейство генерации)
+HOBBES_04_B,Семейство: хоббы 4B,СБОЙ (не существо: семейство генерации)
+HOBBES_04_C,Семейство: хоббы 4C,СБОЙ (не существо: семейство генерации)
+HOBBES_05_A,Семейство: хоббы 5A,СБОЙ (не существо: семейство генерации)
+HOBBES_05_B,Семейство: хоббы 5B,СБОЙ (не существо: семейство генерации)
+HOBBES_05_C,Семейство: хоббы 5C,СБОЙ (не существо: семейство генерации)
+UNDEADS_01,Семейство: нежить 1,СБОЙ (не существо: семейство генерации)
+UNDEADS_02,Семейство: нежить 2,СБОЙ (не существо: семейство генерации)
+UNDEADS_03,Семейство: нежить 3,СБОЙ (не существо: семейство генерации)
+UNDEADS_04,Семейство: нежить 4,СБОЙ (не существо: семейство генерации)
+UNDEADS_05,Семейство: нежить 5,СБОЙ (не существо: семейство генерации)
+BALVERINES_01,Семейство: оборотни 1,СБОЙ (не существо: семейство генерации)
+BALVERINES_02,Семейство: оборотни 2,СБОЙ (не существо: семейство генерации)
+BALVERINES_03,Семейство: оборотни 3,СБОЙ (не существо: семейство генерации)
+BALVERINES_04,Семейство: оборотни 4,СБОЙ (не существо: семейство генерации)
+WOOD_NYMPHS_01,Семейство: лесные нимфы 1,СБОЙ (не существо: семейство генерации)
+WOOD_NYMPHS_02,Семейство: лесные нимфы 2,СБОЙ (не существо: семейство генерации)
+WATER_NYMPHS_01,Семейство: водные нимфы 1,СБОЙ (не существо: семейство генерации)
+WATER_NYMPHS_02,Семейство: водные нимфы 2,СБОЙ (не существо: семейство генерации)
+SUCCUBUS_NYMPHS_01,Семейство: нимфы-суккубы 1,СБОЙ (не существо: семейство генерации)
+SUCCUBUS_NYMPHS_02,Семейство: нимфы-суккубы 2,СБОЙ (не существо: семейство генерации)
+EARTH_TROLLS_01,Семейство: земляные тролли 1,СБОЙ (не существо: семейство генерации)
+EARTH_TROLLS_02,Семейство: земляные тролли 2,СБОЙ (не существо: семейство генерации)
+ROCK_TROLLS_01,Семейство: каменные тролли 1,СБОЙ (не существо: семейство генерации)
+ROCK_TROLLS_02,Семейство: каменные тролли 2,СБОЙ (не существо: семейство генерации)
+ICE_TROLLS_01,Семейство: ледяные тролли 1,СБОЙ (не существо: семейство генерации)
+ICE_TROLLS_02,Семейство: ледяные тролли 2,СБОЙ (не существо: семейство генерации)
+ICE_TROLLS_FIRST_ENC_01,Семейство: ледяные тролли (первая встреча) 1,СБОЙ (не существо: семейство генерации)
+SCREAMERS_01,Семейство: крикуны 1,СБОЙ (не существо: семейство генерации)
+SCREAMERS_02,Семейство: крикуны 2,СБОЙ (не существо: семейство генерации)
+MINIONS_01,Семейство: миньоны 1,СБОЙ (не существо: семейство генерации)
+MINIONS_02,Семейство: миньоны 2,СБОЙ (не существо: семейство генерации)
+FROSTY_BALVERINES_01,Семейство: ледяные оборотни 1,СБОЙ (не существо: семейство генерации)
+FROSTY_BALVERINES_02,Семейство: ледяные оборотни 2,СБОЙ (не существо: семейство генерации)
+NYMPH_QUEEN_01,Семейство: королева нимф 1,СБОЙ (не существо: семейство генерации)
+FROSTY_BALVS_AND_NYMPH_QUEEN,Семейство: ледяные оборотни и королева нимф,СБОЙ (не существо: семейство генерации)
+ICE_HORDE_01,Семейство: ледяная орда 1,СБОЙ (не существо: семейство генерации)
+ICE_HORDE_02,Семейство: ледяная орда 2,СБОЙ (не существо: семейство генерации)
+ICE_HORDE_AND_BALVS_01,Семейство: ледяная орда и оборотни,СБОЙ (не существо: семейство генерации)
+SCRIPT_DARKWOOD8_UNDEAD,"Семейство: нежить (скрипт, Темнолесье)",СБОЙ (не существо: семейство генерации)
+SCRIPT_HAUNTEDHOUSE_UNDEAD,"Семейство: нежить (скрипт, дом с привидениями)",СБОЙ (не существо: семейство генерации)
+SCRIPT_MCC_MINION,"Семейство: миньоны (скрипт, погоня на утёсе)",СБОЙ (не существо: семейство генерации)
+SCRIPT_ORACLE_1,Семейство: Оракул (скрипт) 1,СБОЙ (не существо: семейство генерации)
+SCRIPT_ORACLE_2,Семейство: Оракул (скрипт) 2,СБОЙ (не существо: семейство генерации)
+SCRIPT_ORACLE_3,Семейство: Оракул (скрипт) 3,СБОЙ (не существо: семейство генерации)
+SCRIPT_ORACLE_4,Семейство: Оракул (скрипт) 4,СБОЙ (не существо: семейство генерации)
+NYMPH_ICE_FAMILY_01,Семейство: ледяные нимфы 1,СБОЙ (не существо: семейство генерации)
+NYMPH_SUCCUBUS_FAMILY_01,Семейство: нимфы-суккубы 1,СБОЙ (не существо: семейство генерации)
+NYMPH_WATER_FAMILY_01,Семейство: водные нимфы 1,СБОЙ (не существо: семейство генерации)
+NYMPH_WOOD_FAMILY_01,Семейство: лесные нимфы 1,СБОЙ (не существо: семейство генерации)
+BANDIT_FAMILY_01,Семейство: разбойники 1,СБОЙ (не существо: семейство генерации)
+BANDIT_FAMILY_02,Семейство: разбойники 2,СБОЙ (не существо: семейство генерации)
+BANDIT_FAMILY_03,Семейство: разбойники 3,СБОЙ (не существо: семейство генерации)
+BANDIT_FAMILY_04,Семейство: разбойники 4,СБОЙ (не существо: семейство генерации)
+BANDIT_FAMILY_05,Семейство: разбойники 5,СБОЙ (не существо: семейство генерации)
+TROLL_EARTH_FAMILY_01,Семейство: земляные тролли 1,СБОЙ (не существо: семейство генерации)
+TROLL_EARTH_FAMILY_02,Семейство: земляные тролли 2,СБОЙ (не существо: семейство генерации)
+TROLL_EARTH_FAMILY_03,Семейство: земляные тролли 3,СБОЙ (не существо: семейство генерации)
+BALVERINE_FAMILY_01,Семейство: оборотни 1,СБОЙ (не существо: семейство генерации)
+BALVERINE_FAMILY_02,Семейство: оборотни 2,СБОЙ (не существо: семейство генерации)
+BALVERINE_FAMILY_03,Семейство: оборотни 3,СБОЙ (не существо: семейство генерации)
+BALVERINE_FAMILY_04,Семейство: оборотни 4,СБОЙ (не существо: семейство генерации)
+INSECT_FAMILY_01,Семейство: насекомые 1,СБОЙ (не существо: семейство генерации)
+INSECT_FAMILY_02,Семейство: насекомые 2,СБОЙ (не существо: семейство генерации)
+INSECT_FAMILY_03,Семейство: насекомые 3,СБОЙ (не существо: семейство генерации)
+INSECT_FAMILY_04,Семейство: насекомые 4,СБОЙ (не существо: семейство генерации)
+HOBBE_FAMILY_01,Семейство: хоббы 1,СБОЙ (не существо: семейство генерации)
+HOBBE_FAMILY_02,Семейство: хоббы 2,СБОЙ (не существо: семейство генерации)
+HOBBE_FAMILY_03,Семейство: хоббы 3,СБОЙ (не существо: семейство генерации)
+HOBBE_FAMILY_04,Семейство: хоббы 4,СБОЙ (не существо: семейство генерации)
+HOBBE_FAMILY_05,Семейство: хоббы 5,СБОЙ (не существо: семейство генерации)
+HOBBE_FAMILY_06,Семейство: хоббы 6,СБОЙ (не существо: семейство генерации)
+UNDEAD_FAMILY_01,Семейство: нежить 1,СБОЙ (не существо: семейство генерации)
+UNDEAD_FAMILY_02,Семейство: нежить 2,СБОЙ (не существо: семейство генерации)
+GRAVEYARD_PATH_FAMILY,Семейство: кладбищенская тропа,СБОЙ (не существо: семейство генерации)
+PRISON_SP_FAMILY_01,"Семейство: тюрьма, тайный ход 1",СБОЙ (не существо: семейство генерации)
+PRISON_SP_FAMILY_02,"Семейство: тюрьма, тайный ход 2",СБОЙ (не существо: семейство генерации)
+PRISON_SP_FAMILY_03,"Семейство: тюрьма, тайный ход 3",СБОЙ (не существо: семейство генерации)
+PRISON_SP_FAMILY_04,"Семейство: тюрьма, тайный ход 4",СБОЙ (не существо: семейство генерации)
+MINION_FAMILY_01,Семейство: миньоны 1,СБОЙ (не существо: семейство генерации)
+END_BATTLE_MINION_FAMILY,"Семейство: финальная битва, миньоны",СБОЙ (не существо: семейство генерации)
+END_BATTLE_GUARD_FAMILY,"Семейство: финальная битва, стражники",СБОЙ (не существо: семейство генерации)
+END_BATTLE_APPRENTICE_FAMILY,"Семейство: финальная битва, ученики",СБОЙ (не существо: семейство генерации)
+END_BATTLE_UNDEAD_SWORD_FAMILY,"Семейство: финальная битва, нежить с мечами",СБОЙ (не существо: семейство генерации)
+END_BATTLE_UNDEAD_AXE_FAMILY,"Семейство: финальная битва, нежить с топорами",СБОЙ (не существо: семейство генерации)
+END_BATTLE_UNDEAD_LIEUTENANT_SWORD_FAMILY,"Семейство: финальная битва, нежить-лейтенанты с мечами",СБОЙ (не существо: семейство генерации)
+END_BATTLE_UNDEAD_LIEUTENANT_AXE_FAMILY,"Семейство: финальная битва, нежить-лейтенанты с топорами",СБОЙ (не существо: семейство генерации)
+END_BATTLE_SCREAMER_FAMILY,"Семейство: финальная битва, крикуны",СБОЙ (не существо: семейство генерации)
+JACK_BATTLE_PHASE_1_MINIONS_FAMILY,"Семейство: битва с Джеком, фаза 1, миньоны",СБОЙ (не существо: семейство генерации)
+JACK_BATTLE_PHASE_2_MINIONS_FAMILY,"Семейство: битва с Джеком, фаза 2, миньоны",СБОЙ (не существо: семейство генерации)
+KING_SCORPION_SUMMON_FAMILY,Семейство: призыв Короля скорпионов,СБОЙ (не существо: семейство генерации)
+QUEEN_NYMPH_SUMMON_FAMILY,Семейство: призыв королевы нимф,СБОЙ (не существо: семейство генерации)
+EXPLOSIONEARTH_TROLL_RISE_CREATURE_BASE,Взрыв: появление земляного тролля,СБОЙ (не существо)
+HIT_LOCATION_CREATURE_DEFAULT,Зона попадания существа: по умолчанию,СБОЙ (не существо: зона попадания)
+HIT_LOCATION_CREATURE_HEAD,Зона попадания существа: голова,СБОЙ (не существо: зона попадания)
+MARKER_CREATURE_GENERATOR,Маркер: генератор существ,СБОЙ (не существо: маркер)
+MARKER_GLOBAL_CREATURE_GENERATOR,Маркер: глобальный генератор существ,СБОЙ (не существо: маркер)
+MARKER_CREATURE_GENERATOR_INVISIBLE,Маркер: невидимый генератор существ,СБОЙ (не существо: маркер)
+MARKER_SET_BAD_CREATURE_GENERATION_AREA,Маркер: зона без генерации существ,СБОЙ (не существо: маркер)

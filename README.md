@@ -1,85 +1,37 @@
-# FableMenu by ermaccer
+﻿# FableMenu (FRC)
 
-FableMenu is a plugin for the PC version of Fable: The Lost Chapters, it adds an ImGui powered menu with many features including free camera, object creation, player data manipulation and more!
+[Русский](README.ru.md)
 
-**Tested only with Steam version!**
+FableMenu is a menu plugin for Fable: The Lost Chapters on PC. This version includes a Russian translation, support for additional languages, new features and fixes.
 
-# FRC
+Tested with the Steam version.
 
-FRC - Russian Fable Community
-It is a group of people involved in developing Fable projects, creating mods for games in the series, and discussing the lore of games.
+## Installation
 
-The team includes coders, artists, musicians and many other interesting personalities.
+1. Download the latest archive from [Releases](https://github.com/AGLamake/FableMenu/releases).
+2. Extract it into the game folder, next to `Fable.exe`.
+3. Start the game and press `~` to open the menu.
 
+The game folder contains `FableMenu.asi` and `dinput8.dll`; data, translations, settings and the log are in `FableMenu/`. The archive contains `FableMenu.example.ini` as a reference and does not overwrite your settings.
 
-# Features
+## Updating from 0.6
 
-- Free camera
-- Player morph editor
-- Player data editor (Gold, Health, Will, Experience, Position)
-- World time control
-- World object creation
-- World creature creation (also has an option to make some creatures follow and defend player)
-- HUD toggle
-- Simple slowmotion toggle
+Configuration and data files have moved into the `FableMenu/` folder. On the first launch, existing `FableMenu.ini` and `fablemenu_user.ini` next to the game are copied into that folder if the destination files do not already exist. Your original files are kept. Check the settings after updating.
 
-and more!
+## Language and translations
 
-## FRC version Updates
+Choose the language in Settings → Menu → Language. English is built in; other languages are read from `FableMenu/lang/<code>/`.
 
-- Added support for using custom translations for the interface and lists of objects and entities.
-- The design of the creation tab (objects, creatures) has been changed and brought to a single, dynamically changing view.
-- Added the ability to simultaneously create multiple objects/creatures.
+To add a language, copy `FableMenu/lang/ru/` to a new folder under `FableMenu/lang/`, edit `[Info] name` and translate `lang.ini` and the CSV names. Keep the keys and internal names unchanged. The first line of `lang.ini` should be a comment. Missing interface strings fall back to English.
 
-# Installation
+## Troubleshooting
 
-Download binary files from [Releases](https://github.com/AGLamake/FableMenu/releases) and extract the .zip
-archive to root folder of Fable TLC.
+If the menu does not open, check that `FableMenu.asi` and `dinput8.dll` are next to `Fable.exe` and check the menu key in `FableMenu/FableMenu.ini`. Close the menu before loading a save. If the menu disappears while the HUD is hidden, close the menu and turn the HUD back on. The log is `FableMenu/FableMenu.log`.
 
-Archive breakdown:
+## Credits
 
- - dinput8.dll - [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader/)
- - FableMenu.asi 
- - FableMenu.ini - configuration file
- - fablemneu_lang.ini - Decoding phrases of the main menu.
- - obj.csv - Decoding of the object list.
- - crt.csv - Decoding of the creatures list.
+- [ermaccer](https://github.com/ermaccer) — original FableMenu author
+- beqwit and unveler — contributors to the original project
+- [FRC](https://fablegame.info/frc_en) — translation and this version
 
-# Issues
-- Hiding HUD might make menu disappear when any object is being targeted, simple way to fix is to close menu if open and untick hide HUD option in the pause menu.
-- Custom interface translation may be disabled and no longer load. Restarting the game helps avoid the problem.
-
-# Usage
-
-Press ~ (default) to open or close menu.
-
-Check .ini file for extra options.
-
-
-## How to make your own translation
-
-Getting your own translation working involves making changes to the fablemenu_lang.ini, obj.csv and crt.csv files.
-
-fablemenu_lang.ini - is responsible for translating the interface.
-Changes made to this file will be automatically applied.
-Losing this file will include the original text.
-
-If you want to update the lists of objects and/or creatures, you need to change the obj.csv and crt.csv files.
-If you are developing mods, you can also add your own lines to these files so that they can be used in FableMenu.
-
-The format is as follows:
-ID, Original_name, Translated_name, Note, Crash, Limited
-- ID - identifier
-- Original_name - unique name
-- Translated_name - translation for beautiful display
-- Note - note
-- Crash - 1 causes a crash (The trainer will not allow you to create anything with crash=1)
-- Limited - 1 spawn is allowed only with limited settings (Used for spawning creatures that do not support factions)
-
-## Acknowledgments
-
-- Jacks (Егор Сычёв) - Ideological mastermind, leader of FRC. Made a great contribution to the translation of the list of objects and entities.
-- Ivan Vasiljevich - Contributed to the translation of the list of objects and entities.
-- Stanislav Meshkov - Contributed to the translation of the list of objects and entities.
-- OdarenkoAs (Андрей Одаренко) - FRC Administrator. Providing advice on some issues related to objects and entities.
-
+Thanks to Jacks (Egor Sychev), Ivan Vasiljevich, Stanislav Meshkov and OdarenkoAs (Andrey Odarenko) for translation and help with the lists.
