@@ -20,18 +20,90 @@
 
 #include "../fable/Thing.h"
 #include "../fable/DeadCreature.h"
+#include "../core.h"
+#include "../minhook/include/MinHook.h"
 #include "../gui/log.h"
 #include "../utils/CsvReader.h"
 #include "../utils/IniReader.h"
 #include "../utils/ModPaths.h"
 #include <algorithm>
-#include <algorithm>
+#include <atomic>
 #include <map>
 #include <memory>
 #include <new>
 #include <string>
 
 using namespace Memory::VP;
+static std::atomic<bool> hideSheathedWeapons{false};
+static std::atomic<CThing *> sheathedItems[2]{};
+using DrawIsDrawableFn = bool(__thiscall *)(CThing *);
+static DrawIsDrawableFn originalDrawIsDrawable = nullptr;
+
+static bool __fastcall DrawIsDrawableHook(CThing *thing, void *) {
+  if (hideSheathedWeapons.load(std::memory_order_relaxed) && thing &&
+      (thing == sheathedItems[0].load(std::memory_order_relaxed) ||
+       thing == sheathedItems[1].load(std::memory_order_relaxed)))
+    return false;
+  return originalDrawIsDrawable(thing);
+}
+
+static bool InstallSheathedVisibilityHook() {
+  if (originalDrawIsDrawable)
+    return true;
+  void *target = reinterpret_cast<void *>(0x4C7790);
+  if (MH_CreateHook(target, reinterpret_cast<void *>(&DrawIsDrawableHook),
+                    reinterpret_cast<void **>(&originalDrawIsDrawable)) != MH_OK)
+    return false;
+  if (MH_EnableHook(target) != MH_OK) {
+    MH_RemoveHook(target);
+    originalDrawIsDrawable = nullptr;
+    return false;
+  }
+  return true;
+}
+
+static void UpdateSheathedItems(CThing *hero) {
+  static bool previousEnabled = false;
+  CThing *first = nullptr, *second = nullptr;
+  const bool enabled = hideSheathedWeapons.load(std::memory_order_relaxed);
+  if (hero && (enabled || previousEnabled)) {
+    CTCCarrying *carrying = (CTCCarrying *)hero->GetTC(TCI_CARRYING);
+    CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+    if (carrying && defs) {
+      static int slots[2] = {-1, -1};
+      static bool slotsResolved = false;
+      if (!slotsResolved) {
+        CCharString primary((char *)"CARRY_SLOT_PRIMARY_SHEATHE");
+        CCharString secondary((char *)"CARRY_SLOT_SECONDARY_SHEATHE");
+        slots[0] = defs->GetDefGlobalIndexFromName(&primary);
+        slots[1] = defs->GetDefGlobalIndexFromName(&secondary);
+        slotsResolved = true;
+        if (slots[0] < 0 || slots[1] < 0)
+          LogError("Unable to resolve sheathed weapon slots");
+      }
+      if (slots[0] >= 0)
+        first = carrying->GetThingInCarrySlot(slots[0]);
+      if (slots[1] >= 0)
+        second = carrying->GetThingInCarrySlot(slots[1]);
+    }
+  }
+  if (previousEnabled != enabled ||
+      (enabled && (first != sheathedItems[0].load(std::memory_order_relaxed) ||
+                   second != sheathedItems[1].load(std::memory_order_relaxed)))) {
+    for (CThing *thing : {first, second}) {
+      if (thing) {
+        CTCGraphicAppearance *appearance =
+            (CTCGraphicAppearance *)thing->GetTC(TCI_GRAPHIC_APPEARANCE_NEW);
+        if (appearance)
+          CallMethod<0x4BF9E0, CTCGraphicAppearance *, unsigned int>(appearance, 15);
+      }
+    }
+  }
+  sheathedItems[0].store(enabled ? first : nullptr, std::memory_order_relaxed);
+  sheathedItems[1].store(enabled ? second : nullptr, std::memory_order_relaxed);
+  previousEnabled = enabled;
+}
+
 static FableMenu *g_pMenu = nullptr;
 #ifdef _DEBUG
 static std::vector<std::string> disabledQuestNames;
@@ -579,6 +651,16 @@ void FableMenu::Process() {
 }
 
 void FableMenu::DrawHeroTab() {
+  bool hide = hideSheathedWeapons.load(std::memory_order_relaxed);
+  if (ImGui::Checkbox(GetLang().ReadString("Data", "data_hide_sheathed",
+                                          "Hide sheathed weapons").c_str(),
+                      &hide)) {
+    if (hide && !InstallSheathedVisibilityHook()) {
+      LogError("Unable to hook sheathed weapon visibility");
+      hide = false;
+    }
+    hideSheathedWeapons.store(hide, std::memory_order_relaxed);
+  }
   CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
   if (plr) {
     CThing *t = plr->GetCharacterThing();
@@ -4446,8 +4528,10 @@ void FableMenu::KeyBind(int *var, const char *bindName, const char *name) {
 }
 
 void HookWorldUpdate() {
-  if (!InGame())
+  if (!InGame()) {
+    UpdateSheathedItems(nullptr);
     return;
+  }
 
   CWorld *wrld = CMainGameComponent::Get()->GetWorld();
   if (wrld) {
@@ -4475,6 +4559,8 @@ void HookWorldUpdate() {
         CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
     if (plr) {
       CThing *t = plr->GetCharacterThing();
+      UpdateSheathedItems(wrld->isLoadRegion() || wrld->isLoadSave() ? nullptr
+                                                                   : t);
 
       if (GetMenu().m_bIsActive && !GetMenu().m_bFrozeControls) {
         plr->DisableInput();
@@ -4500,7 +4586,11 @@ void HookWorldUpdate() {
       if (GetMenu().m_bCustomCameraPos && GetMenu().ms_bFreeCam &&
           GetMenu().m_nFreeCameraMode == FREE_CAMERA_CUSTOM)
         FreeCamera::Update();
+    } else {
+      UpdateSheathedItems(nullptr);
     }
+  } else {
+    UpdateSheathedItems(nullptr);
   }
 }
 
