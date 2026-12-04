@@ -20,6 +20,7 @@
 
 #include "../fable/Thing.h"
 #include "../fable/DeadCreature.h"
+#include "GameTime.h"
 #include "../core.h"
 #include "../minhook/include/MinHook.h"
 #include "../gui/log.h"
@@ -3378,23 +3379,60 @@ void FableMenu::DrawWorldTab() {
       int time = *(int *)((int)wrld + 28);
       if (time) {
         float &timeStep = *(float *)((int)time + 16);
+        float &curTime = *(float *)((int)time + 8);
+        char displayTime[6];
+        FormatGameTime(curTime, displayTime);
+        ImGui::Text("%s: %s",
+                    GetLang().ReadString("World", "world_current_time", "Current time").c_str(),
+                    displayTime);
+
         ImGui::SliderFloat(
             GetLang()
                 .ReadString("World", "world_time_step", "Time Step")
                 .c_str(),
             &timeStep, 0.001f, 1.0f);
-
         ImGui::Checkbox(
-            GetLang().ReadString("World", "world_set_time", "Set Time").c_str(),
+            GetLang().ReadString("World", "world_set_time", "Freeze time").c_str(),
             &ms_bChangeTime);
+        ImGui::SameLine();
+        ShowHelpMarker(GetLang().ReadString(
+            "World", "world_freeze_help",
+            "Stops the clock. Turn off to resume time.").c_str());
         if (ms_bChangeTime) {
-          float &curTime = *(float *)((int)time + 8);
           ImGui::SliderFloat(
               GetLang()
                   .ReadString("World", "world_time_value", "Time##set")
                   .c_str(),
               &curTime, 0.0, 1.0f);
         }
+
+        if (ImGui::Button(GetLang().ReadString("World", "world_midnight", "Midnight (00:00)").c_str()))
+          curTime = GameTimeFromMinutes(0);
+        ImGui::SameLine();
+        if (ImGui::Button(GetLang().ReadString("World", "world_morning", "Morning (06:00)").c_str()))
+          curTime = GameTimeFromMinutes(360);
+        if (ImGui::Button(GetLang().ReadString("World", "world_noon", "Noon (12:00)").c_str()))
+          curTime = GameTimeFromMinutes(720);
+        ImGui::SameLine();
+        if (ImGui::Button(GetLang().ReadString("World", "world_evening", "Evening (18:00)").c_str()))
+          curTime = GameTimeFromMinutes(1080);
+
+        static char manualTime[16] = "12:00";
+        static bool invalidTime = false;
+        ImGui::SetNextItemWidth(100.0f);
+        bool enter = ImGui::InputText(
+            GetLang().ReadString("World", "world_manual_time", "Time (HH:MM)").c_str(),
+            manualTime, IM_ARRAYSIZE(manualTime), ImGuiInputTextFlags_EnterReturnsTrue);
+        ImGui::SameLine();
+        if (ImGui::Button(GetLang().ReadString("World", "world_apply_time", "Apply##time").c_str()) || enter) {
+          int minutes;
+          invalidTime = !ParseGameTime(manualTime, minutes);
+          if (!invalidTime)
+            curTime = GameTimeFromMinutes(minutes);
+        }
+        if (invalidTime)
+          ImGui::TextUnformatted(GetLang().ReadString(
+              "World", "world_invalid_time", "Enter a time from 00:00 to 23:59.").c_str());
       }
     }
   }
