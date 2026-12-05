@@ -1,7 +1,8 @@
 #pragma once
+#include <cstring>
 
 struct GiveItemSpec { const char *name; int group; };
-static const GiveItemSpec giveItems[] = {
+static constexpr GiveItemSpec giveItems[] = {
     {"OBJECT_HOBBE_WEAPON_HAMMER", 17},
     {"OBJECT_HOBBE_WEAPON_HAMMER_BASIC", 17},
     {"OBJECT_HOBBE_WEAPON_SPIKE", 17},
@@ -549,3 +550,118 @@ static const GiveItemSpec giveItems[] = {
     {"OBJECT_EXPRESSION_C_DUMMY", 31},
     {"OBJECT_EXPRESSION_A_DUMMY", 31},
 };
+
+// Hero suits from the game's CHeroSuitDef records (HERO_SUIT_*), parts in
+// slot order: hat, shirt, gloves, trousers, boots. Empty slots (OBJECT_HERO_NO_*)
+// are left out. HERO_SUIT_NAKED has no parts and is skipped.
+struct GiveSuitSpec { const char *key; const char *label; const char *parts[5]; };
+static const int giveSuitGroupBase = 100;
+static constexpr GiveSuitSpec giveSuits[] = {
+    {"suit_oak_vale", "Villager Outfit",
+     {nullptr, "OBJECT_HERO_SHIRT", "OBJECT_HERO_GLOVES", "OBJECT_HERO_TROUSERS", "OBJECT_HERO_BOOTS"}},
+    {"suit_bright_oak_vale", "Villager's Bright Outfit",
+     {nullptr, "OBJECT_HERO_SHIRT_GOOD", "OBJECT_HERO_GLOVES_GOOD", "OBJECT_HERO_TROUSERS_GOOD", "OBJECT_HERO_BOOTS_GOOD"}},
+    {"suit_dark_oak_vale", "Dark Villager Outfit",
+     {nullptr, "OBJECT_HERO_SHIRT_EVIL", "OBJECT_HERO_GLOVES_EVIL", "OBJECT_HERO_TROUSERS_EVIL", "OBJECT_HERO_BOOTS_EVIL"}},
+    {"suit_bandit", "Bandit Outfit",
+     {"OBJECT_HERO_HAT_BANDITCAMP", "OBJECT_HERO_SHIRT_BANDITCAMP", "OBJECT_HERO_GLOVES_BANDITCAMP",
+      "OBJECT_HERO_TROUSERS_BANDITCAMP", "OBJECT_HERO_BOOTS_BANDITCAMP"}},
+    {"suit_stealth", "Assassin Outfit",
+     {nullptr, "OBJECT_HERO_SHIRT_STEALTH", "OBJECT_HERO_GLOVES_STEALTH", "OBJECT_HERO_TROUSERS_STEALTH",
+      "OBJECT_HERO_BOOTS_STEALTH"}},
+    {"suit_stealth_red", "Fire Assassin Outfit",
+     {nullptr, "OBJECT_HERO_SHIRT_STEALTH_RED", "OBJECT_HERO_GLOVES_STEALTH_RED", "OBJECT_HERO_TROUSERS_STEALTH_RED",
+      "OBJECT_HERO_BOOTS_STEALTH_RED"}},
+    {"suit_armour", "Platemail Suit",
+     {nullptr, "OBJECT_HERO_SHIRT_ARMOUR", "OBJECT_HERO_GLOVES_ARMOUR", "OBJECT_HERO_TROUSERS_ARMOUR",
+      "OBJECT_HERO_BOOTS_ARMOUR"}},
+    {"suit_bright_armour", "Bright Platemail Suit",
+     {nullptr, "OBJECT_HERO_SHIRT_ARMOUR_GOOD", "OBJECT_HERO_GLOVES_ARMOUR_GOOD", "OBJECT_HERO_TROUSERS_ARMOUR_GOOD",
+      "OBJECT_HERO_BOOTS_ARMOUR_GOOD"}},
+    {"suit_dark_armour", "Dark Platemail Suit",
+     {nullptr, "OBJECT_HERO_SHIRT_ARMOUR_EVIL", "OBJECT_HERO_GLOVES_ARMOUR_EVIL", "OBJECT_HERO_TROUSERS_ARMOUR_EVIL",
+      "OBJECT_HERO_BOOTS_ARMOUR_EVIL"}},
+    {"suit_platinum", "Archon's Battle Armour",
+     {"OBJECT_HERO_HELMET_PLATINUM", "OBJECT_HERO_SHIRT_PLATINUM", "OBJECT_HERO_GLOVES_PLATINUM",
+      "OBJECT_HERO_TROUSERS_PLATINUM", "OBJECT_HERO_BOOTS_PLATINUM"}},
+    {"suit_will_robe", "Will User's Outfit",
+     {nullptr, "OBJECT_HERO_SHIRT_WILLROBE", "OBJECT_HERO_GLOVES_WILLROBE", "OBJECT_HERO_TROUSERS_WILLROBE",
+      "OBJECT_HERO_BOOTS_WILLROBE"}},
+    {"suit_dark_will_robe", "Dark Will User's Outfit",
+     {nullptr, "OBJECT_HERO_SHIRT_WILLROBE_EVIL", "OBJECT_HERO_GLOVES_WILLROBE_EVIL", "OBJECT_HERO_TROUSERS_WILLROBE_EVIL",
+      "OBJECT_HERO_BOOTS_WILLROBE_EVIL"}},
+    {"suit_bright_will_robe", "Will User's Bright Outfit",
+     {nullptr, "OBJECT_HERO_SHIRT_WILLROBE_GOOD", "OBJECT_HERO_GLOVES_WILLROBE_GOOD", "OBJECT_HERO_TROUSERS_WILLROBE_GOOD",
+      "OBJECT_HERO_BOOTS_WILLROBE_GOOD"}},
+    {"suit_leather", "Leather Suit",
+     {nullptr, "OBJECT_HERO_SHIRT_LEATHERARMOUR", "OBJECT_HERO_GLOVES_LEATHERARMOUR",
+      "OBJECT_HERO_TROUSERS_LEATHERARMOUR", "OBJECT_HERO_BOOTS_LEATHERARMOUR"}},
+    {"suit_dark_leather", "Dark Leather Suit",
+     {nullptr, "OBJECT_HERO_SHIRT_LEATHERARMOUR_EVIL", "OBJECT_HERO_GLOVES_LEATHERARMOUR_EVIL",
+      "OBJECT_HERO_TROUSERS_LEATHERARMOUR_EVIL", "OBJECT_HERO_BOOTS_LEATHERARMOUR_EVIL"}},
+    {"suit_bright_leather", "Bright Leather Suit",
+     {nullptr, "OBJECT_HERO_SHIRT_LEATHERARMOUR_GOOD", "OBJECT_HERO_GLOVES_LEATHERARMOUR_GOOD",
+      "OBJECT_HERO_TROUSERS_LEATHERARMOUR_GOOD", "OBJECT_HERO_BOOTS_LEATHERARMOUR_GOOD"}},
+    {"suit_guard", "Guard Uniform",
+     {"OBJECT_HERO_HAT_GUARD", "OBJECT_HERO_SHIRT_GUARD", "OBJECT_HERO_GLOVES_GUARD", "OBJECT_HERO_TROUSERS_GUARD",
+      "OBJECT_HERO_BOOTS_GUARD"}},
+    {"suit_apprentice", "Apprentice Outfit",
+     {nullptr, "OBJECT_HERO_SHIRT_APPRENTICE", "OBJECT_HERO_GLOVES_APPRENTICE", "OBJECT_HERO_TROUSERS_APPRENTICE",
+      "OBJECT_HERO_BOOTS_APPRENTICE"}},
+    {"suit_apprentice_hoodup", "Hooded Apprentice Outfit",
+     {nullptr, "OBJECT_HERO_SHIRT_APPRENTICE_HOODUP", "OBJECT_HERO_GLOVES_APPRENTICE",
+      "OBJECT_HERO_TROUSERS_APPRENTICE", "OBJECT_HERO_BOOTS_APPRENTICE"}},
+    {"suit_chainmail", "Chainmail Suit",
+     {"OBJECT_HERO_HELMET_CHAINMAIL", "OBJECT_HERO_SHIRT_CHAINMAIL", "OBJECT_HERO_GLOVES_CHAINMAIL",
+      "OBJECT_HERO_TROUSERS_CHAINMAIL", "OBJECT_HERO_BOOTS_CHAINMAIL"}},
+    {"suit_dark_chainmail", "Dark Chainmail Suit",
+     {"OBJECT_HERO_HELMET_CHAINMAIL_EVIL", "OBJECT_HERO_SHIRT_CHAINMAIL_EVIL", "OBJECT_HERO_GLOVES_CHAINMAIL_EVIL",
+      "OBJECT_HERO_TROUSERS_CHAINMAIL_EVIL", "OBJECT_HERO_BOOTS_CHAINMAIL_EVIL"}},
+    {"suit_bright_chainmail", "Bright Chainmail Suit",
+     {"OBJECT_HERO_HELMET_CHAINMAIL_GOOD", "OBJECT_HERO_SHIRT_CHAINMAIL_GOOD", "OBJECT_HERO_GLOVES_CHAINMAIL_GOOD",
+      "OBJECT_HERO_TROUSERS_CHAINMAIL_GOOD", "OBJECT_HERO_BOOTS_CHAINMAIL_GOOD"}},
+    {"suit_dress", "Dress",
+     {nullptr, "OBJECT_HERO_SHIRT_DRESS", "OBJECT_HERO_GLOVES_DRESS", "OBJECT_HERO_TROUSERS_DRESS", nullptr}},
+    {"suit_bright_dress", "Bright Dress",
+     {nullptr, "OBJECT_HERO_SHIRT_DRESS_GOOD", "OBJECT_HERO_GLOVES_DRESS_GOOD", "OBJECT_HERO_TROUSERS_DRESS_GOOD",
+      nullptr}},
+    {"suit_dark_dress", "Dark Dress",
+     {nullptr, "OBJECT_HERO_SHIRT_DRESS_EVIL", "OBJECT_HERO_GLOVES_DRESS_EVIL", "OBJECT_HERO_TROUSERS_DRESS_EVIL",
+      nullptr}},
+};
+
+static bool IsGiveSuitPart(int suit, const char *name) {
+  for (const char *part : giveSuits[suit].parts)
+    if (part && strcmp(part, name) == 0) return true;
+  return false;
+}
+
+// Every part has to be a clothing entry of giveItems, so a suit can only hand
+// out items the menu already gives one by one.
+namespace give_suit_check {
+constexpr bool Same(const char *a, const char *b) {
+  while (*a && *a == *b) ++a, ++b;
+  return *a == *b;
+}
+constexpr bool IsClothing(const char *name) {
+  for (const auto &item : giveItems)
+    if (Same(item.name, name)) return (item.group >= 4 && item.group <= 8) || item.group == 13;
+  return false;
+}
+constexpr bool PartsValid() {
+  for (const auto &suit : giveSuits) {
+    int count = 0;
+    for (int i = 0; i < 5; ++i) {
+      const char *part = suit.parts[i];
+      if (!part) continue;
+      ++count;
+      if (!IsClothing(part)) return false;
+      for (int j = 0; j < i; ++j)
+        if (suit.parts[j] && Same(suit.parts[j], part)) return false;
+    }
+    if (count < 2) return false;
+  }
+  return true;
+}
+}
+static_assert(give_suit_check::PartsValid(), "Suit parts must be distinct clothing items from giveItems");

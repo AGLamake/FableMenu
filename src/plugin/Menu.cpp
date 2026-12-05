@@ -114,6 +114,7 @@ static const GiveStyleCard giveStyleCards[] = {
 };
 
 static bool MatchesGiveGroup(int index, int group) {
+  if (group >= giveSuitGroupBase) return IsGiveSuitPart(group - giveSuitGroupBase, giveItems[index].name);
   return group == 25 || giveItems[index].group == group;
 }
 
@@ -979,11 +980,14 @@ void FableMenu::DrawHeroTab() {
 
           GetLang().ReadString("GiveAll", "category_no_inventory", "Hair and beard styles"),
           GetLang().ReadString("GiveAll", "category_abilities", "Abilities"),
-          GetLang().ReadString("GiveAll", "category_expressions", "Expressions")};
+          GetLang().ReadString("GiveAll", "category_expressions", "Expressions"),
+          GetLang().ReadString("GiveAll", "category_suits", "Clothing sets")};
 
-      const int categoryGroups[] = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,29,30,31};
+      // 32 only selects the set list below, the real group is giveSuitGroupBase + set
+      const int categoryGroups[] = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,29,30,31,32};
       static_assert(IM_ARRAYSIZE(categories) == IM_ARRAYSIZE(categoryGroups), "Give item groups must match labels");
       static int selectedGroup = 0;
+      static int selectedSuit = 0;
       static bool dryRun = false;
       static bool expandSlots = true;
       int state = givePotionState.load();
@@ -997,8 +1001,19 @@ void FableMenu::DrawHeroTab() {
         }
         ImGui::EndCombo();
       }
+      const bool suitMode = categoryGroups[selectedGroup] == 32;
+      if (suitMode) {
+        const std::string suitName = GetLang().ReadString("GiveAll", giveSuits[selectedSuit].key, giveSuits[selectedSuit].label);
+        if (ImGui::BeginCombo("##give_suit", suitName.c_str())) {
+          for (int i = 0; i < IM_ARRAYSIZE(giveSuits); ++i) {
+            const std::string name = GetLang().ReadString("GiveAll", giveSuits[i].key, giveSuits[i].label);
+            if (ImGui::Selectable(name.c_str(), i == selectedSuit)) selectedSuit = i;
+          }
+          ImGui::EndCombo();
+        }
+      }
       if (state == 1 || state == 2) ImGui::EndDisabled();
-      const int group = categoryGroups[selectedGroup];
+      const int group = suitMode ? giveSuitGroupBase + selectedSuit : categoryGroups[selectedGroup];
       int total = 0, added = 0, failed = 0, existing = 0, compatible = 0, skipped = 0, learned = 0, styles = 0;
       const bool showResult = state != 0 && givePotionGroups.load() == group;
       ImGui::BeginChild("##give_items", ImVec2(0, 220), true);
@@ -1038,11 +1053,16 @@ void FableMenu::DrawHeroTab() {
       if (existing) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "existing", "Already present or limit reached").c_str(), existing);
       if (compatible) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "compatible", "Category available").c_str(), compatible);
       if (skipped) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "skipped", "Not tested").c_str(), skipped);
+      if (suitMode && showResult && state == 3 && !dryRun)
+        ImGui::TextUnformatted(added + existing == total
+            ? GetLang().ReadString("GiveAll", "suit_complete", "The whole set is in the inventory.").c_str()
+            : GetLang().ReadString("GiveAll", "suit_incomplete", "Some parts of the set were not added.").c_str());
       if (state == 1 || state == 2) {
         ImGui::TextUnformatted(GetLang().ReadString("GiveAll", "in_progress", "Giving items...").c_str());
         if (ImGui::Button(GetLang().ReadString("GiveAll", "stop", "Stop").c_str())) giveItemCancel.store(true);
       } else {
-        if (ImGui::Button(GetLang().ReadString("GiveAll", "button", "Give selected category").c_str()))
+        if (ImGui::Button(suitMode ? GetLang().ReadString("GiveAll", "suit_button", "Give selected set").c_str()
+                                   : GetLang().ReadString("GiveAll", "button", "Give selected category").c_str()))
           ImGui::OpenPopup("##give_confirm");
       }
       if (ImGui::BeginPopupModal("##give_confirm", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
