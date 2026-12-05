@@ -15,6 +15,8 @@ bool  GUIImplementationDX9::ms_bFailed = false;
 bool  GUIImplementationDX9::ms_bShouldReloadFonts = false;
 HWND  GUIImplementationDX9::ms_hWindow = 0;
 WNDPROC GUIImplementationDX9::ms_pWndProc = 0;
+bool  GUIImplementationDX9::ms_bWindowed = false;
+bool  GUIImplementationDX9::ms_bCursorClipped = false;
 
 
 void GUIImplementationDX9::Shutdown()
@@ -49,6 +51,9 @@ bool GUIImplementationDX9::ImGui_Init(LPDIRECT3DDEVICE9 pDevice)
 		return false;
 	}
 	
+	// the windowed patch is applied once at startup, so read the setting only here
+	ms_bWindowed = SettingsMgr->bUseBuiltInWindowedMode;
+
 	ms_pWndProc = (WNDPROC)SetWindowLongPtr(ms_hWindow, GWLP_WNDPROC, (LONG_PTR)WndProc);
 	
 	if (!ms_pWndProc)
@@ -194,6 +199,7 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 	{
 	case WM_KILLFOCUS:
 		GetMenu().m_bIsFocused = false;
+		UpdateCursorClip(false);
 		break;
 	case WM_SETFOCUS:
 		GetMenu().m_bIsFocused = true;
@@ -201,6 +207,14 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 	case WM_KEYDOWN:
 		if (wParam == SettingsMgr->iMenuOpenKey)
 			GetMenu().OnActivate();
+		break;
+	case WM_SETCURSOR:
+		// the game and the menu both draw their own cursor
+		if (ms_bWindowed && LOWORD(lParam) == HTCLIENT)
+		{
+			SetCursor(nullptr);
+			return TRUE;
+		}
 		break;
 	default:
 		break;
@@ -213,6 +227,28 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 
 
 	return CallWindowProc(ms_pWndProc, hWnd, uMsg, wParam, lParam);
+}
+
+void GUIImplementationDX9::UpdateCursorClip(bool clip)
+{
+	if (clip)
+	{
+		RECT rect;
+		if (!GetClientRect(ms_hWindow, &rect))
+			return;
+		MapWindowPoints(ms_hWindow, nullptr, (LPPOINT)&rect, 2);
+
+		RECT current;
+		if (ms_bCursorClipped && GetClipCursor(&current) && EqualRect(&current, &rect))
+			return;
+
+		ms_bCursorClipped = ClipCursor(&rect) != FALSE;
+	}
+	else if (ms_bCursorClipped)
+	{
+		ClipCursor(nullptr);
+		ms_bCursorClipped = false;
+	}
 }
 
 void GUIImplementationDX9::OnEndScene_GUIStart(LPDIRECT3DDEVICE9 pDevice)
@@ -253,6 +289,10 @@ void GUIImplementationDX9::ImGui_Process(LPDIRECT3DDEVICE9 pDevice)
 void GUIImplementationDX9::GUI_Process()
 {
 	ImGui::GetIO().MouseDrawCursor = false;
+
+	// keep the cursor inside the window while playing, so a click can't land on the desktop
+	if (ms_bWindowed)
+		UpdateCursorClip(!GetMenu().m_bIsActive && GetForegroundWindow() == ms_hWindow && !IsIconic(ms_hWindow));
 
 	static bool ms_bFirstDraw = true;
 
