@@ -1058,23 +1058,28 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 ? GetLang().ReadString("CrtData", "cd_is_yes", "Yes").c_str()
                 : GetLang().ReadString("CrtData", "cd_is_no", "No").c_str());
 
-        static const char *szCarrySlots[] = {"CARRY_SLOT_RIGHT_HAND",
-                                             "CARRY_SLOT_LEFT_HAND"};
+        // bows and crossbows are kept in the second sheathe, like the hero's
+        static const char *szCarrySlots[] = {"CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND",
+                                             "CARRY_SLOT_PRIMARY_SHEATHE",
+                                             "CARRY_SLOT_SECONDARY_SHEATHE"};
+        const std::string slotLabels[] = {
+            GetLang().ReadString("CrtData", "cd_right_hand", "Right Hand"),
+            GetLang().ReadString("CrtData", "cd_left_hand", "Left Hand"),
+            GetLang().ReadString("CrtData", "cd_melee_sheathe", "Melee Weapon (sheathed)"),
+            GetLang().ReadString("CrtData", "cd_ranged_sheathe", "Ranged Weapon (sheathed)")};
         CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
-        static int handSlots[2] = {-1, -1};
-        if (defs && (handSlots[0] < 0 || handSlots[1] < 0)) {
-          for (int hand = 0; hand < 2; ++hand) {
-            CCharString slotName((char *)szCarrySlots[hand]);
-            handSlots[hand] = defs->GetDefGlobalIndexFromName(&slotName);
+        static int carrySlots[4] = {-1, -1, -1, -1};
+        if (defs && carrySlots[3] < 0) {
+          for (int slot = 0; slot < 4; ++slot) {
+            CCharString slotName((char *)szCarrySlots[slot]);
+            carrySlots[slot] = defs->GetDefGlobalIndexFromName(&slotName);
           }
         }
-        for (int hand = 0; hand < 2; ++hand) {
-          const std::string label = hand == 0
-              ? GetLang().ReadString("CrtData", "cd_right_hand", "Right Hand")
-              : GetLang().ReadString("CrtData", "cd_left_hand", "Left Hand");
+        for (int hand = 0; hand < 4; ++hand) {
+          const std::string &label = slotLabels[hand];
           std::string itemName = GetLang().ReadString("CrtData", "cd_slot_unavailable", "Unavailable");
           if (defs) {
-            int slot = handSlots[hand];
+            int slot = carrySlots[hand];
             if (slot >= 0) {
               CThing *item = carry->GetThingInCarrySlot(slot);
               if (!item) {
@@ -1141,6 +1146,11 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 .ReadString("CrtData", "cd_both_hands", "Both Hands")
                 .c_str(),
             &selectedCarrySlot, 2);
+        ImGui::RadioButton(slotLabels[2].c_str(), &selectedCarrySlot, 3);
+        ImGui::SameLine();
+        ImGui::RadioButton(slotLabels[3].c_str(), &selectedCarrySlot, 4);
+        // 2 is both hands, the sheathes come after it
+        const int carrySlot = selectedCarrySlot < 2 ? selectedCarrySlot : selectedCarrySlot - 1;
 
         if (ImGui::Button(
                 GetLang()
@@ -1155,9 +1165,11 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
 
           if (!thing) {
             LogWarning("Unable to create %s for a creature", szCreatureWeapons[selectedWeaponID]);
+          } else if (selectedCarrySlot != 2 && carrySlots[carrySlot] < 0) {
+            LogWarning("Carry slot %s not found", szCarrySlots[carrySlot]);
+            thing->Kill(0);
           } else if (selectedCarrySlot != 2) {
-            CCharString slotName((char *)szCarrySlots[selectedCarrySlot]);
-            int index = defManager->GetDefGlobalIndexFromName(&slotName);
+            int index = carrySlots[carrySlot];
             if (!carry->IsCarrySlotFree(index)) {
               CThing *thingInSlot = carry->GetThingInCarrySlot(index);
 
@@ -1179,11 +1191,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 GetLang()
                     .ReadString("CrtData", "cd_remove_thing", "Remove Thing")
                     .c_str())) {
-          if (selectedCarrySlot != 2) {
-            CGameDefinitionManager *defManager =
-                CGameDefinitionManager::GetDefinitionManager();
-            CCharString slotName((char *)szCarrySlots[selectedCarrySlot]);
-            int index = defManager->GetDefGlobalIndexFromName(&slotName);
+          if (selectedCarrySlot != 2 && carrySlots[carrySlot] >= 0) {
+            int index = carrySlots[carrySlot];
             CThing *thingInSlot = carry->GetThingInCarrySlot(index);
 
             if (!carry->IsCarrySlotFree(index)) {
