@@ -25,6 +25,7 @@
 #include "RememberedToggles.h"
 #include "BodyModels.h"
 #include "CharacterAppearance.h"
+#include "HeroTattoos.h"
 #include "ItemModels.h"
 #include "GiveAllItems.h"
 #include "../core.h"
@@ -1015,6 +1016,7 @@ void HookWorldUpdate() {
   if (!InGame()) {
     UpdateRememberedToggles(nullptr);
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
+    HeroTattoos::Update(nullptr, true);
     UpdateSheathedItems(nullptr);
     if (givePotionState.load() == 1 || givePotionState.load() == 2)
       givePotionState.store(4);
@@ -1049,6 +1051,8 @@ void HookWorldUpdate() {
     CharacterAppearance::Update(plr ? plr->GetCharacterThing() : nullptr,
                                 wrld->isLoadRegion() || wrld->isLoadSave(),
                                 FindAppearanceThing);
+    HeroTattoos::Update(plr ? plr->GetCharacterThing() : nullptr,
+                        wrld->isLoadRegion() || wrld->isLoadSave());
     if (givePotionState.load() == 1 || givePotionState.load() == 2) {
       static int giveIndex = 0;
       if (givePotionState.load() == 1) {

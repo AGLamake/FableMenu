@@ -162,6 +162,9 @@
     <ClInclude Include="plugin\CharacterAppearance.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\HeroTattoos.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\Menu.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -447,6 +450,9 @@
       <Filter>Header Files\gui\imgui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\CharacterAppearance.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\HeroTattoos.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\Menu.cpp">

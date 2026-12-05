@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../HeroTattoos.h"
 
 void DrawCharacterModels(CThing *thing, bool hero) {
   const auto source = CharacterAppearance::BodyModel(thing);
@@ -187,6 +188,62 @@ static void DrawHeroHair(CThing *hero) {
   ImGui::EndDisabled();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hair_help",
       "The haircut applies immediately and is kept when you save. Bald removes hair that the game adds as a hairstyle.").c_str());
+}
+
+static std::string TattooName(int card) {
+  const auto &tattoo = HeroTattoos::cards[card];
+  auto id = object_original_to_id.find(tattoo.object);
+  if (id != object_original_to_id.end()) {
+    auto item = object_dir.find(id->second);
+    if (item != object_dir.end() && item->second.translate != item->second.original)
+      return item->second.translate;
+  }
+  return tattoo.name;
+}
+
+static void DrawHeroTattoos() {
+  const auto state = HeroTattoos::GetState();
+  if (!state.available)
+    return;
+  const auto label = GetLang().ReadString("Appearance", "ap_tattoo", "Add tattoo");
+  ImGui::BeginDisabled(state.busy);
+  if (ImGui::BeginCombo(label.c_str(), label.c_str(), ImGuiComboFlags_NoPreview)) {
+    for (int i = 0; i < HeroTattoos::numCards; ++i) {
+      bool worn = false;
+      for (int card : state.worn)
+        worn |= card == i;
+      ImGui::PushID(i);
+      if (ImGui::Selectable(TattooName(i).c_str(), worn) && !worn)
+        HeroTattoos::RequestAdd(i);
+      ImGui::PopID();
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_tattoo_help",
+      "Works like the game's tattoo cards: the tattoo applies immediately and is kept when you save. A new tattoo replaces the one on the same part of the body.").c_str());
+
+  if (!state.worn.empty() || state.unknown) {
+    ImGui::TextUnformatted(GetLang().ReadString("Appearance", "ap_tattoo_worn", "Tattoos on the hero:").c_str());
+    const auto remove = GetLang().ReadString("Appearance", "ap_tattoo_remove", "Remove");
+    for (int card : state.worn) {
+      ImGui::PushID(card);
+      if (!state.unknown) {
+        if (ImGui::SmallButton(remove.c_str()))
+          HeroTattoos::RequestRemove(card);
+        ImGui::SameLine();
+      }
+      ImGui::TextUnformatted(TattooName(card).c_str());
+      ImGui::PopID();
+    }
+    if (state.unknown)
+      ImGui::TextWrapped(GetLang().ReadString("Appearance", "ap_tattoo_unknown",
+          "Tattoos not in this list: %d, so they can only be removed all at once.").c_str(),
+          state.unknown);
+    if (ImGui::Button(GetLang().ReadString("Appearance", "ap_tattoo_remove_all", "Remove all tattoos").c_str()))
+      HeroTattoos::RequestRemoveAll();
+  }
+  ImGui::EndDisabled();
 }
 
 void FableMenu::DrawHeroTab() {
@@ -879,6 +936,7 @@ void FableMenu::DrawHeroTab() {
                 .c_str())) {
       DrawCharacterModels(t, true);
       DrawHeroHair(t);
+      DrawHeroTattoos();
       DrawHeroWeaponModels(t);
       DrawAppearanceCollapse(t);
     }
