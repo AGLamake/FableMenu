@@ -1,0 +1,906 @@
+#include "MenuCommon.h"
+
+void DrawCharacterModels(CThing *thing, bool hero) {
+  const auto source = CharacterAppearance::BodyModel(thing);
+  const auto models = FableBody::CompatibleModels(hero, source);
+  if (!models.begin) {
+    if (!hero)
+      return;
+    ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", "ap_model_unavailable",
+        "No compatible body models for this character. Eyes are separate.").c_str());
+    return;
+  }
+
+  const auto preview = CharacterAppearance::PreviewModel(thing);
+  const auto label = GetLang().ReadString("Appearance", "ap_model", "Body ModelID");
+  ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
+  if (ImGui::BeginCombo(label.c_str(), std::to_string(preview ? preview : source).c_str())) {
+    for (auto model = models.begin; model != models.end; ++model) {
+      const auto option = std::to_string(*model);
+      if (ImGui::Selectable(option.c_str(), *model == (preview ? preview : source)))
+        CharacterAppearance::RequestModel(thing, *model == source ? 0 : *model, hero);
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::SameLine();
+  ImGui::EndDisabled();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_model_help",
+      "Select the original ModelID to restore it. Loading resets previews. Eyes, clothes and hairstyles may use separate meshes. Clothes can clip through a different body, and hair built into the mesh stays visible.").c_str());
+}
+
+void DrawCustomModel(CThing *thing, int &model, bool item) {
+  using CharacterAppearance::ModelResult;
+  const auto source = item ? CharacterAppearance::ItemModel(thing)
+                           : CharacterAppearance::BodyModel(thing);
+  if (!source) {
+    if (item)
+      ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", "ap_item_model_unavailable",
+          "Model replacement is unavailable for this object's rendering mode.").c_str());
+    else
+      ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", "ap_custom_model_unavailable",
+          "Body replacement is unavailable for this NPC's rendering mode.").c_str());
+    return;
+  }
+
+  const auto preview = CharacterAppearance::PreviewModel(thing);
+  const auto status = CharacterAppearance::LastModelResult(thing);
+  const bool busy = CharacterAppearance::RequestBusy();
+  ImGui::Text(GetLang().ReadString("Appearance", "ap_custom_model_ids",
+      "Original ModelID: %u. Current: %u.").c_str(), source, preview ? preview : source);
+  ImGui::TextUnformatted(GetLang().ReadString("Appearance", "ap_custom_model",
+      "Custom ModelID").c_str());
+  ImGui::SameLine();
+  if (item)
+    ShowHelpMarker(GetLang().ReadString("Appearance", "ap_item_model_help",
+        "Enter a mesh ID of the same type from the loaded model bank: static for most objects, skinned with the same bones for animated ones. Only the look changes; collision and the item itself stay the same. Loading or restoring the original ends the preview.").c_str());
+  else
+    ShowHelpMarker(GetLang().ReadString("Appearance", "ap_custom_model_help",
+        "Enter a skinned mesh ID from the loaded model bank. The game checks the main mesh's bones. Loading or restoring the original ends the preview.").c_str());
+  ImGui::SetNextItemWidth(-FLT_MIN);
+  ImGui::InputInt("##CustomModel", &model, 0);
+  ImGui::BeginDisabled(model <= 0 || busy);
+  if (ImGui::Button(GetLang().ReadString("Appearance", "ap_custom_model_apply",
+          "Preview##NpcModel").c_str())) {
+    if (item)
+      CharacterAppearance::RequestItemModel(thing, static_cast<unsigned int>(model), true);
+    else
+      CharacterAppearance::RequestModel(thing, static_cast<unsigned int>(model), false, true);
+  }
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ImGui::BeginDisabled(!preview || busy);
+  if (ImGui::Button(GetLang().ReadString("Appearance", "ap_custom_model_reset",
+          "Restore original##NpcModel").c_str())) {
+    if (item)
+      CharacterAppearance::RequestItemModel(thing, 0);
+    else
+      CharacterAppearance::RequestModel(thing, 0, false);
+  }
+  ImGui::EndDisabled();
+
+  const char *key = nullptr;
+  const char *message = nullptr;
+  switch (status) {
+  case ModelResult::Pending:
+    key = "ap_custom_model_pending";
+    message = "Checking model compatibility...";
+    break;
+  case ModelResult::Missing:
+    key = "ap_custom_model_missing";
+    message = "This ModelID is missing from the loaded model bank.";
+    break;
+  case ModelResult::NotAnimated:
+    key = "ap_custom_model_not_animated";
+    message = "A skinned body mesh is required.";
+    break;
+  case ModelResult::NotStatic:
+    key = "ap_item_model_not_static";
+    message = "A static mesh of the same type is required.";
+    break;
+  case ModelResult::Incompatible:
+    key = "ap_custom_model_incompatible";
+    message = "Bone names or hierarchy differ from the original mesh.";
+    break;
+  case ModelResult::Unavailable:
+    key = "ap_custom_model_failed";
+    message = "The game could not load the mesh or the NPC is unavailable.";
+    break;
+  default:
+    break;
+  }
+  if (message)
+    ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", key, message).c_str());
+}
+
+static std::string WeaponModelName(const FableItems::ItemModel &model) {
+  auto translated = findValue(weapons_dir, model.object);
+  if (isPairEmpty(translated))
+    translated = findValue(object_dir, model.object);
+  return isPairEmpty(translated) ? model.object : translated.second.translate;
+}
+
+static void DrawHeroWeaponModels(CThing *hero) {
+  CTCCarrying *carrying = (CTCCarrying *)hero->GetTC(TCI_CARRYING);
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  if (!carrying || !defs)
+    return;
+  static const char *slotNames[] = {"CARRY_SLOT_PRIMARY_SHEATHE", "CARRY_SLOT_SECONDARY_SHEATHE",
+                                    "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND"};
+  static int slots[4] = {-1, -1, -1, -1};
+  static bool resolved = false;
+  if (!resolved) {
+    for (int i = 0; i < 4; ++i) {
+      CCharString name((char *)slotNames[i]);
+      slots[i] = defs->GetDefGlobalIndexFromName(&name);
+    }
+    resolved = true;
+  }
+
+  bool shown = false;
+  const bool busy = CharacterAppearance::RequestBusy();
+  for (int i = 0; i < 4; ++i) {
+    CThing *weapon = slots[i] >= 0 ? carrying->GetThingInCarrySlot(slots[i]) : nullptr;
+    bool animated = false;
+    const auto source = weapon ? CharacterAppearance::ItemModel(weapon, &animated) : 0;
+    const auto group = FableItems::WeaponModels(source);
+    if (!group.begin || group.animated != animated)
+      continue;
+    shown = true;
+    const auto preview = CharacterAppearance::PreviewModel(weapon);
+    const auto current = group.Find(preview ? preview : source);
+    const bool melee = group.begin == FableItems::meleeModels;
+    const auto label = GetLang().ReadString("Appearance", melee ? "ap_weapon_melee" : "ap_weapon_ranged",
+        melee ? "Melee weapon model" : "Ranged weapon model") + "##WeaponModel" + std::to_string(i);
+    ImGui::BeginDisabled(busy);
+    if (ImGui::BeginCombo(label.c_str(), current ? WeaponModelName(*current).c_str() : "")) {
+      for (auto model = group.begin; model != group.end; ++model) {
+        if (ImGui::Selectable(WeaponModelName(*model).c_str(), model == current))
+          CharacterAppearance::RequestItemModel(weapon, model->id == source ? 0 : model->id);
+      }
+      ImGui::EndCombo();
+    }
+    ImGui::EndDisabled();
+  }
+  if (!shown)
+    return;
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_weapon_help",
+      "Changes only how the equipped weapon looks: damage, augments and the item stay the same. Select the weapon's own model to restore it. The preview belongs to this weapon until you load a game and is not saved.").c_str());
+}
+
+static void DrawHeroHair(CThing *hero) {
+  if (!hero->GetTC(TCI_HERO_ATTACHABLE_APPEARANCE_MODIFIERS))
+    return;
+  const auto label = GetLang().ReadString("Appearance", "ap_hair", "Change hairstyle");
+  ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
+  if (ImGui::BeginCombo(label.c_str(), label.c_str(), ImGuiComboFlags_NoPreview)) {
+    for (const auto &style : giveStyleCards) {
+      if (!style.hairKey)
+        continue;
+      const auto name = GetLang().ReadString("Appearance", style.hairKey, style.hairLabel);
+      if (ImGui::Selectable(name.c_str()))
+        CharacterAppearance::RequestHair(hero, style.model);
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::SameLine();
+  ImGui::EndDisabled();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hair_help",
+      "The haircut applies immediately and is kept when you save. Bald removes hair that the game adds as a hairstyle.").c_str());
+}
+
+void FableMenu::DrawHeroTab() {
+  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  if (plr) {
+    CThing *t = plr->GetCharacterThing();
+    CTCHeroStats *stats = (CTCHeroStats *)t->GetTC(TCI_HERO_STATS);
+    CTCHeroMorph *morph = (CTCHeroMorph *)t->GetTC(TCI_APPEARANCE_MORPH);
+    CTCHeroExperience *exp = (CTCHeroExperience *)t->GetTC(TCI_HERO_EXPERIENCE);
+    CTCLook *look = (CTCLook *)t->GetTC(TCI_LOOK);
+    CTCHero *hero = (CTCHero *)t->GetTC(TCI_HERO);
+    CTCHaste *haste = (CTCHaste *)t->GetTC(TCI_HASTE);
+    CTCPhysicsStandard *physics = (CTCPhysicsStandard *)t->GetTC(TCI_PHYSICS);
+    CTCCarrying *carrying = (CTCCarrying *)t->GetTC(TCI_CARRYING);
+    if (ImGui::CollapsingHeader(GetLang().ReadString("GiveAll", "title", "Give items").c_str())) {
+      ImGui::TextWrapped("%s", GetLang().ReadString("GiveAll", "description",
+          "Select a category or give everything. Inventory capacity is limited by the game.").c_str());
+      const std::string categories[] = {
+          GetLang().ReadString("GiveAll", "category_food", "Food and potions"),
+          GetLang().ReadString("GiveAll", "category_melee", "Melee weapons"),
+          GetLang().ReadString("GiveAll", "category_ranged", "Ranged weapons"),
+          GetLang().ReadString("GiveAll", "category_feet", "Footwear"),
+          GetLang().ReadString("GiveAll", "category_hands", "Gloves"),
+          GetLang().ReadString("GiveAll", "category_head", "Headwear"),
+          GetLang().ReadString("GiveAll", "category_legs", "Legwear"),
+          GetLang().ReadString("GiveAll", "category_body", "Torso clothing"),
+          GetLang().ReadString("GiveAll", "category_tools", "Tools and gifts"),
+          GetLang().ReadString("GiveAll", "category_designs", "Books and designs"),
+          GetLang().ReadString("GiveAll", "category_rare_melee", "Rare melee weapons"),
+          GetLang().ReadString("GiveAll", "category_rare_ranged", "Rare ranged weapons"),
+          GetLang().ReadString("GiveAll", "category_rare_clothes", "Rare clothing"),
+          GetLang().ReadString("GiveAll", "category_rare_designs", "Rare designs"),
+          GetLang().ReadString("GiveAll", "category_extra_food", "Other food and potions"),
+          GetLang().ReadString("GiveAll", "category_extra_ranged", "Repeating crossbows"),
+          GetLang().ReadString("GiveAll", "category_hobbe_melee", "Hobbe melee weapons"),
+          GetLang().ReadString("GiveAll", "category_hobbe_ranged", "Hobbe ranged weapons"),
+          GetLang().ReadString("GiveAll", "category_other_tools", "Other items"),
+          GetLang().ReadString("GiveAll", "category_other_books", "Other books"),
+          GetLang().ReadString("GiveAll", "category_other_melee", "Other melee weapons"),
+          GetLang().ReadString("GiveAll", "category_other_ranged", "Other ranged weapons"),
+
+          GetLang().ReadString("GiveAll", "category_augments", "Augmentations"),
+          GetLang().ReadString("GiveAll", "category_all", "All categories"),
+          GetLang().ReadString("GiveAll", "category_extra_general", "Other food"),
+
+          GetLang().ReadString("GiveAll", "category_no_inventory", "Hair and beard styles"),
+          GetLang().ReadString("GiveAll", "category_abilities", "Abilities"),
+          GetLang().ReadString("GiveAll", "category_expressions", "Expressions"),
+          GetLang().ReadString("GiveAll", "category_suits", "Clothing sets")};
+
+      // 32 only selects the set list below, the real group is giveSuitGroupBase + set
+      const int categoryGroups[] = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,29,30,31,32};
+      static_assert(IM_ARRAYSIZE(categories) == IM_ARRAYSIZE(categoryGroups), "Give item groups must match labels");
+      static int selectedGroup = 0;
+      static int selectedSuit = 0;
+      static bool dryRun = false;
+      static bool expandSlots = true;
+      int state = givePotionState.load();
+      if (state == 1 || state == 2) ImGui::BeginDisabled();
+      ImGui::Checkbox(GetLang().ReadString("GiveAll", "check_only", "Check compatibility without adding").c_str(), &dryRun);
+      ImGui::Checkbox(GetLang().ReadString("GiveAll", "expand_test", "Temporarily expand inventory slots (test only)").c_str(), &expandSlots);
+      if (expandSlots) ImGui::TextWrapped("%s", GetLang().ReadString("GiveAll", "expand_warning", "Test save only. Do not save: expanded slots may be lost on reload.").c_str());
+      if (ImGui::BeginCombo("##give_category", categories[selectedGroup].c_str())) {
+        for (int i = 0; i < IM_ARRAYSIZE(categories); ++i) {
+          if (ImGui::Selectable(categories[i].c_str(), i == selectedGroup)) selectedGroup = i;
+        }
+        ImGui::EndCombo();
+      }
+      const bool suitMode = categoryGroups[selectedGroup] == 32;
+      if (suitMode) {
+        const std::string suitName = GetLang().ReadString("GiveAll", giveSuits[selectedSuit].key, giveSuits[selectedSuit].label);
+        if (ImGui::BeginCombo("##give_suit", suitName.c_str())) {
+          for (int i = 0; i < IM_ARRAYSIZE(giveSuits); ++i) {
+            const std::string name = GetLang().ReadString("GiveAll", giveSuits[i].key, giveSuits[i].label);
+            if (ImGui::Selectable(name.c_str(), i == selectedSuit)) selectedSuit = i;
+          }
+          ImGui::EndCombo();
+        }
+      }
+      if (state == 1 || state == 2) ImGui::EndDisabled();
+      const int group = suitMode ? giveSuitGroupBase + selectedSuit : categoryGroups[selectedGroup];
+      int total = 0, added = 0, failed = 0, existing = 0, compatible = 0, skipped = 0, learned = 0, styles = 0;
+      const bool showResult = state != 0 && givePotionGroups.load() == group;
+      ImGui::BeginChild("##give_items", ImVec2(0, 220), true);
+      for (int i = 0; i < IM_ARRAYSIZE(giveItems); ++i) {
+        if (!MatchesGiveGroup(i, group)) continue;
+        ++total;
+        int result = showResult ? giveItemResults[i].load() : 0;
+        if (result == 1) ++added;
+        if (result == 2 || result == 7) ++failed;
+        if (result == 4) ++existing;
+        if (result == 3) ++compatible;
+        if (result == 5 || result == 6) ++skipped;
+        if (result == 8) ++learned;
+        if (result == 9) ++styles;
+        auto id = object_original_to_id.find(giveItems[i].name);
+        auto item = id == object_original_to_id.end() ? object_dir.end() : object_dir.find(id->second);
+        const char *display = item == object_dir.end() ? giveItems[i].name : item->second.translate.c_str();
+        if (result) {
+          const std::string status = result == 1
+              ? GetLang().ReadString("GiveAll", "added", "Added")
+              : result == 3 ? GetLang().ReadString("GiveAll", "compatible", "Category available")
+              : result == 4 ? GetLang().ReadString("GiveAll", "existing", "Already present or limit reached")
+              : result == 5 ? GetLang().ReadString("GiveAll", "special", "Not tested: special definition")
+              : result == 6 ? GetLang().ReadString("GiveAll", "known_crash", "Not tested: known crash risk")
+              : result == 7 ? GetLang().ReadString("GiveAll", "full", "No free slot or item limit reached")
+              : result == 8 ? GetLang().ReadString("GiveAll", "learn_requested", "Learning requested")
+              : result == 9 ? GetLang().ReadString("GiveAll", "style_available", "Style card available")
+                            : GetLang().ReadString("GiveAll", "failed", "Not added");
+          ImGui::BulletText("%s: %s", display, status.c_str());
+        } else ImGui::BulletText("%s", display);
+      }
+      ImGui::EndChild();
+      ImGui::Text("%s: %d / %d; %s: %d", GetLang().ReadString("GiveAll", "added", "Added").c_str(),
+                  added, total, GetLang().ReadString("GiveAll", "failed", "Not added").c_str(), failed);
+      if (styles) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "style_available", "Style card available").c_str(), styles);
+      if (learned) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "learn_requested", "Learning requested").c_str(), learned);
+      if (existing) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "existing", "Already present or limit reached").c_str(), existing);
+      if (compatible) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "compatible", "Category available").c_str(), compatible);
+      if (skipped) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "skipped", "Not tested").c_str(), skipped);
+      if (suitMode && showResult && state == 3 && !dryRun)
+        ImGui::TextUnformatted(added + existing == total
+            ? GetLang().ReadString("GiveAll", "suit_complete", "The whole set is in the inventory.").c_str()
+            : GetLang().ReadString("GiveAll", "suit_incomplete", "Some parts of the set were not added.").c_str());
+      if (state == 1 || state == 2) {
+        ImGui::TextUnformatted(GetLang().ReadString("GiveAll", "in_progress", "Giving items...").c_str());
+        if (ImGui::Button(GetLang().ReadString("GiveAll", "stop", "Stop").c_str())) giveItemCancel.store(true);
+      } else {
+        if (ImGui::Button(suitMode ? GetLang().ReadString("GiveAll", "suit_button", "Give selected set").c_str()
+                                   : GetLang().ReadString("GiveAll", "button", "Give selected category").c_str()))
+          ImGui::OpenPopup("##give_confirm");
+      }
+      if (ImGui::BeginPopupModal("##give_confirm", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        const std::string confirmText = dryRun
+            ? GetLang().ReadString("GiveAll", "confirm_check", "Check categories without adding items?")
+            : GetLang().ReadString("GiveAll", "confirm", "Add the listed items and learn selected abilities and expressions?");
+        ImGui::TextWrapped("%s", confirmText.c_str());
+        if (ImGui::Button(GetLang().ReadString("GiveAll", "yes", "Give").c_str())) {
+          for (auto &result : giveItemResults) result.store(0);
+          giveItemCancel.store(false);
+          givePotionHero.store(t);
+          givePotionGroups.store(group);
+          giveItemDryRun.store(dryRun);
+          giveExpandSlots.store(expandSlots);
+          givePotionState.store(1);
+          ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button(GetLang().ReadString("GiveAll", "cancel", "Cancel").c_str()))
+          ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+      }
+      if (state == 4)
+        ImGui::TextUnformatted(GetLang().ReadString("GiveAll", "unavailable",
+            "Stopped: hero, inventory or world unavailable, or cancelled.").c_str());
+    }
+    if (stats) {
+      if (ImGui::CollapsingHeader(
+              GetLang().ReadString("Data", "data_text", "Data").c_str())) {
+        ImGui::InputFloat(
+            GetLang().ReadString("Data", "data_health", "Health").c_str(),
+            &t->m_fHealth);
+        ImGui::InputFloat(
+            GetLang()
+                .ReadString("Data", "data_max_health", "Max. Health")
+                .c_str(),
+            &t->m_fMaxHealth);
+        ImGui::InputInt(
+            GetLang().ReadString("Data", "data_max_will", "Will").c_str(),
+            &stats->m_nStamina, 0);
+        ImGui::InputInt(
+            GetLang().ReadString("Data", "data_max_will", "Max. Will").c_str(),
+            &stats->m_nMaxStamina, 0);
+        ImGui::InputInt(
+            GetLang().ReadString("Data", "data_gold", "Gold").c_str(),
+            &stats->m_nMoney);
+        ImGui::InputFloat(
+            GetLang().ReadString("Data", "data_age", "Age").c_str(),
+            &stats->m_fAge);
+        if (hero) {
+          ImGui::Checkbox(
+              GetLang()
+                  .ReadString("Data", "data_can_use_weapons", "Can Use Weapons")
+                  .c_str(),
+              &hero->m_bCanUseWeapons);
+          ImGui::Checkbox(
+              GetLang()
+                  .ReadString("Data", "data_can_use_will", "Can Use Will")
+                  .c_str(),
+              &hero->m_bCanUseWill);
+
+          ImGui::Separator();
+          ImGui::Text(GetLang()
+                          .ReadString("Data", "data_renown_text", "Renown Data")
+                          .c_str());
+          ImGui::Separator();
+
+          ImGui::InputInt(
+              GetLang().ReadString("Data", "data_renown", "Renown").c_str(),
+              &stats->m_nRenownTotal);
+          if (ImGui::SliderInt(
+                  GetLang()
+                      .ReadString("Data", "data_renown_level", "Renown Level")
+                      .c_str(),
+                  &stats->m_nRenownLevel, 1, stats->m_nRenownMaxLevel)) {
+            stats->CheckForNewExpressions();
+          }
+          ImGui::InputInt(GetLang()
+                              .ReadString("Data", "data_renown_points",
+                                          "Renown Points In Level")
+                              .c_str(),
+                          &stats->m_nRenownPointsInLevel);
+          ImGui::InputInt(
+              GetLang().ReadString("Data", "data_morality", "Morality").c_str(),
+              &stats->m_nMorality);
+
+          static int titleObjectID = 1220;
+          const char *defPrefix = "OBJECT_HERO_TITLE";
+          size_t prefixLen = strlen(defPrefix);
+
+          ImGui::Separator();
+          ImGui::Text(
+              GetLang().ReadString("Data", "data_title", "Title").c_str());
+          ImGui::Separator();
+          ImGui::PushItemWidth(-FLT_MIN);
+
+          std::string currentTitle = "Unknown";
+          std::string translate = "Unknown";
+
+          auto it = object_dir.find(std::to_string(titleObjectID));
+          if (it != object_dir.end()) {
+            currentTitle = it->second.original;
+            translate = it->second.translate;
+          }
+
+          if (ImGui::BeginCombo("##title", translate.c_str())) {
+            for (const auto &pair : object_dir) {
+              const std::string &key = pair.first;
+              const Translation &trans = pair.second;
+
+              if (trans.original.find(defPrefix) == 0) {
+                int id = std::stoi(key);
+                bool is_selected = (titleObjectID == id);
+
+                if (ImGui::Selectable(trans.translate.c_str(), is_selected)) {
+                  titleObjectID = id;
+                }
+                if (is_selected) {
+                  ImGui::SetItemDefaultFocus();
+                }
+              }
+            }
+            ImGui::EndCombo();
+          }
+          ImGui::PopItemWidth();
+
+          if (ImGui::Button(
+                  GetLang()
+                      .ReadString("Data", "data_set_title", "Set Title")
+                      .c_str(),
+                  {-FLT_MIN, 0})) {
+            CGameDefinitionManager *defManager =
+                CGameDefinitionManager::GetDefinitionManager();
+            CCharString titleDef((char *)(currentTitle.c_str()));
+
+            Notifications->SetNotificationTime(2500);
+            Notifications->PushNotification(
+                (translate + " [" + currentTitle + "]").c_str());
+
+            int titleDefIndex =
+                defManager->GetDefGlobalIndexFromName(&titleDef);
+            hero->SetTitle(titleDefIndex);
+          }
+        }
+        if (exp) {
+          ImGui::Separator();
+          ImGui::Text(
+              GetLang().ReadString("Exp", "exp_text", "Experience").c_str());
+          ImGui::Separator();
+
+          ImGui::InputInt(
+              GetLang().ReadString("Exp", "exp_general", "General").c_str(),
+              &exp->m_nGeneralExperience, 0);
+          ImGui::InputInt(
+              GetLang().ReadString("Exp", "exp_strength", "Strength").c_str(),
+              &exp->m_pExperience[EXPERIENCE_STRENGTH], 0);
+          ImGui::InputInt(
+              GetLang().ReadString("Exp", "exp_will", "Will").c_str(),
+              &exp->m_pExperience[EXPERIENCE_WILL], 0);
+          ImGui::InputInt(
+              GetLang().ReadString("Exp", "exp_skill", "Skill").c_str(),
+              &exp->m_pExperience[EXPERIENCE_SKILL], 0);
+
+          if (ImGui::Button(
+                  GetLang()
+                      .ReadString("Exp", "exp_learn_all", "Learn All Abilities")
+                      .c_str())) {
+            for (int i = 1; i < MAX_NUMBER_OF_HERO_ABILITIES; i++) {
+              t->LearnAbility((EHeroAbility)i, 1, -1, 1);
+            }
+          }
+          ImGui::SameLine();
+          if (ImGui::Button(GetLang()
+                                .ReadString("Exp", "exp_abilities_to_max",
+                                            "Abilities To Max Level")
+                                .c_str())) {
+            CTCInventoryAbilities *abilities =
+                (CTCInventoryAbilities *)t->GetTC(TCI_HERO_ABILITIES);
+
+            if (abilities)
+              abilities->ForceAllAbilitesToMaxLevel();
+          }
+          if (ImGui::Button(GetLang()
+                                .ReadString("Exp", "exp_learn_all_expressions",
+                                            "Learn All Expressions")
+                                .c_str(),
+                            {-FLT_MIN, 0})) {
+            for (auto expression : expressionNames) {
+              CCharString expressionName((char *)expression);
+              t->LearnExpression(&expressionName, -1, 1);
+            }
+          }
+        }
+        if (stats) {
+          ImGui::Separator();
+          ImGui::Text(
+              GetLang().ReadString("Stats", "stats_text", "Misc.").c_str());
+          ImGui::Separator();
+
+          ImGui::InputFloat(GetLang()
+                                .ReadString("Stats", "stats_sound_radius_mult",
+                                            "Sound Radius Multiplier")
+                                .c_str(),
+                            &stats->m_fSoundRadiusMultiplier);
+          ImGui::SameLine();
+          ShowHelpMarker(GetLang().ReadString("Stats", "stats_sound_help",
+              "Multiplies the hero's sound detection radius. Unusual values can affect how other characters notice the hero.").c_str());
+          ImGui::InputFloat(GetLang()
+                                .ReadString("Stats", "stats_visibility_mult",
+                                            "Visibility Multiplier")
+                                .c_str(),
+                            &stats->m_fVisibilityMultiplier);
+          ImGui::SameLine();
+          ShowHelpMarker(GetLang().ReadString("Stats", "stats_visibility_help",
+              "Multiplies the hero's visibility to other characters. Unusual values can affect detection.").c_str());
+          ImGui::InputFloat(GetLang()
+                                .ReadString("Stats", "stats_chicken_throw",
+                                            "Max Chicken Throw")
+                                .c_str(),
+                            &stats->m_fMaxChickenThrow);
+          ImGui::Checkbox(GetLang()
+                              .ReadString("Stats", "stats_has_scripted_sex",
+                                          "Had Scripted Sex")
+                              .c_str(),
+                          &stats->m_bHadScriptedSex);
+          ImGui::Checkbox(GetLang()
+                              .ReadString("Stats", "stats_has_scripted_gay_sex",
+                                          "Had Scripted Gay Sex")
+                              .c_str(),
+                          &stats->m_bHadScriptedGaySex);
+        }
+      }
+    }
+    if (ImGui::CollapsingHeader(
+            GetLang().ReadString("Morph", "morph_text", "Morph").c_str())) {
+      bool hide = hideSheathedWeapons.load(std::memory_order_relaxed);
+      if (ImGui::Checkbox(GetLang().ReadString("Data", "data_hide_sheathed",
+                                              "Hide sheathed weapons").c_str(),
+                          &hide)) {
+        ApplyToggle(RT_HIDE_SHEATHED, hide, nullptr);
+        RememberToggle(RT_HIDE_SHEATHED, hideSheathedWeapons.load());
+      }
+      if (morph) {
+        ImGui::SliderFloat(
+            GetLang().ReadString("Morph", "morph_strength", "Strength").c_str(),
+            &morph->m_fStrength, 0.00f, 1.0f);
+        ImGui::SliderFloat(
+            GetLang().ReadString("Morph", "morph_berserk", "Berserk").c_str(),
+            &morph->m_fBerserk, 0.00f, 1.0f);
+        ImGui::SliderFloat(
+            GetLang().ReadString("Morph", "morph_will", "Will").c_str(),
+            &morph->m_fWill, 0.00f, 1.0f);
+        ImGui::SliderFloat(
+            GetLang().ReadString("Morph", "morph_skill", "Skill").c_str(),
+            &morph->m_fSkill, 0.00f, 1.0f);
+        ImGui::SliderFloat(
+            GetLang().ReadString("Morph", "morph_age", "Age").c_str(),
+            &morph->m_fAge, 0.00f, 1.0f);
+        ImGui::SliderFloat(
+            GetLang()
+                .ReadString("Morph", "morph_alignment", "Alignment")
+                .c_str(),
+            &morph->m_fAlign, 0.00f, 1.0f);
+        ImGui::SliderFloat(
+            GetLang().ReadString("Morph", "morph_fatness", "Fatness").c_str(),
+            &morph->m_fFat, 0.00f, 1.0f);
+
+        ImGui::Checkbox(
+            GetLang().ReadString("Morph", "morph_kid", "Kid").c_str(),
+            &morph->m_bKid);
+        if (ImGui::Button(
+                GetLang().ReadString("Morph", "morph_update", "Update").c_str(),
+                ImVec2(-FLT_MIN, 0)))
+          morph->m_bUpdate = true;
+        ShowHelpMarker(GetLang().ReadString("Morph", "morph_help",
+            "These values change the hero's appearance. Press Update to refresh the model; extreme changes can look unexpected.").c_str());
+      }
+    }
+    if (carrying) {
+      if (ImGui::CollapsingHeader(
+              GetLang()
+                  .ReadString("Weapon", "weapon_text", "Weapon")
+                  .c_str())) {
+        CThing *thingPrimarySlot = carrying->GetThingInPrimarySlot();
+
+        CTCObjectAugmentations *augObject =
+            thingPrimarySlot && thingPrimarySlot->HasTC(TCI_WEAPON)
+                ? (CTCObjectAugmentations *)thingPrimarySlot->GetTC(TCI_OBJECT_AUGMENTATIONS)
+                : nullptr;
+
+        if (augObject) {
+          ImGui::Separator();
+          ImGui::Text(
+              GetLang()
+                  .ReadString("Weapon", "weapon_augmentation", "Augmentations")
+                  .c_str());
+          ImGui::Separator();
+
+          int numberOfSlots = augObject->GetNumberOfSlots();
+          static int selectedAug = 0;
+
+          std::vector<std::pair<std::string, std::string>> augList;
+          for (const auto &pair : object_dir) {
+            const std::string &key = pair.first;
+            const Translation &trans = pair.second;
+
+            if (key.find("AUGMENTATION") != std::string::npos ||
+                trans.original.find("AUGMENTATION") != std::string::npos) {
+              augList.push_back({key, trans.original});
+            }
+          }
+
+          if (selectedAug >= (int)augList.size()) selectedAug = 0;
+
+          ImGui::Text(GetLang()
+                          .ReadString("Weapon", "weapon_dmg_multi",
+                                      "Damage Multiplier: %f")
+                          .c_str(),
+                      augObject->GetDamageMultiplier());
+          ImGui::Text(GetLang()
+                          .ReadString("Weapon", "weapon_exp_multi",
+                                      "Expirience Multiplier: %f")
+                          .c_str(),
+                      augObject->GetExperienceMultiplier());
+
+          ImGui::BeginChild(
+              GetLang()
+                  .ReadString("Weapon", "weapon_aug_slots", "Augmention Slots")
+                  .c_str(),
+              {0, -ImGui::GetFrameHeightWithSpacing() + 200}, true);
+          if (numberOfSlots == 0) {
+            ImGui::LabelText("", GetLang()
+                                     .ReadString("Weapon", "weapon_no_slots",
+                                                 "No Slots Available")
+                                     .c_str());
+          } else {
+            for (int i = 0; i < numberOfSlots; i++) {
+              CWideString name;
+              augObject->GetAugmentationNameInSlot(&name, i);
+
+              // the game may leave the string without data
+              wchar_t *wstr = name.unk ? name.GetWideStringData() : nullptr;
+              std::string augName = wstr ? GetUTF8String(wstr) : "";
+
+              std::string displayName = augName;
+
+              auto it_id = object_original_to_id.find(augName);
+              if (it_id != object_original_to_id.end()) {
+                auto it_trans = object_dir.find(it_id->second);
+                if (it_trans != object_dir.end())
+                  displayName = it_trans->second.translate;
+              }
+
+              ImGui::LabelText("", "%s", displayName.c_str());
+
+              ImGui::SameLine();
+              ImGui::PushID(i);
+              if (ImGui::Button(
+                      GetLang()
+                          .ReadString("Weapon", "weapon_btn_set", "Set")
+                          .c_str())) {
+                if (!augList.empty() && selectedAug < augList.size()) {
+                  CCharString augDefName(
+                      (char *)augList[selectedAug].second.c_str());
+                  int augIndex = CGameDefinitionManager::GetDefinitionManager()
+                                     ->GetDefGlobalIndexFromName(&augDefName);
+                  augObject->AttachAugmentationToSlot(augIndex, i);
+                }
+              }
+              ImGui::SameLine();
+              if (ImGui::Button(
+                      GetLang()
+                          .ReadString("Weapon", "weapon_btn_clear", "Clear")
+                          .c_str())) {
+                augObject->RemoveAugmentationFromSlot(i);
+              }
+              ImGui::PopID();
+            }
+          }
+          ImGui::EndChild();
+
+          ImGui::LabelText("", GetLang()
+                                   .ReadString("Weapon", "weapon_aug_name",
+                                               "Augmentation Name")
+                                   .c_str());
+          ImGui::PushItemWidth(-FLT_MIN);
+
+          if (ImGui::BeginCombo(
+                  "##augmentation",
+                  !augList.empty()
+                      ? object_dir[augList[selectedAug].first].translate.c_str()
+                      : "No augmentations")) {
+            for (size_t n = 0; n < augList.size(); n++) {
+              auto it = object_dir.find(augList[n].first);
+              if (it == object_dir.end())
+                continue;
+
+              bool is_selected = (selectedAug == (int)n);
+              if (ImGui::Selectable(it->second.translate.c_str(),
+                                    is_selected)) {
+                selectedAug = (int)n;
+              }
+              if (is_selected) {
+                ImGui::SetItemDefaultFocus();
+              }
+            }
+            ImGui::EndCombo();
+          }
+
+          ImGui::PopItemWidth();
+
+          if (ImGui::Checkbox(GetLang()
+                                  .ReadString("Weapon",
+                                              "weapon_disable_slot_limit",
+                                              "Disable Slots Limit")
+                                  .c_str(),
+                              &slotsLimit)) {
+            SetSlotsLimitDisabled(slotsLimit);
+            RememberToggle(RT_NO_SLOTS_LIMIT, slotsLimit);
+          }
+          ImGui::SameLine();
+          ShowHelpMarker(GetLang().ReadString("Weapon", "weapon_slot_limit_help",
+              "Removes the game's slot limit before adding augmentation slots. Extra slots can affect weapon behavior; save before experimenting.").c_str());
+
+          if (ImGui::Button(GetLang()
+                                .ReadString("Weapon", "weapon_add_new_slot",
+                                            "Add New Slot")
+                                .c_str(),
+                            {-FLT_MIN, 0})) {
+            augObject->AddNewSlot();
+          }
+        } else {
+          ImGui::Text(GetLang()
+                          .ReadString("Weapon", "weapon_so_selected_weapon",
+                                      "No selected weapon")
+                          .c_str());
+        }
+      }
+    }
+    if (haste) {
+      if (ImGui::CollapsingHeader(
+              GetLang().ReadString("Haste", "haste_text", "Haste").c_str())) {
+        static float combatSpeed = 1;
+        ImGui::InputFloat(
+            GetLang()
+                .ReadString("Haste", "haste_adr_multi", "Adrenaline Multiplier")
+                .c_str(),
+            &combatSpeed);
+        if (ImGui::Button(
+                GetLang()
+                    .ReadString("Haste", "haste_set_adr", "Set Adrenaline")
+                    .c_str(),
+                {-FLT_MIN, 0})) {
+          haste->UnsetActionSpeedMultiplier(t);
+          haste->SetActionSpeedMultiplier(t, combatSpeed);
+        }
+        ImGui::Separator();
+        ImGui::Text(GetLang()
+                        .ReadString("Haste", "haste_movement", "Movement")
+                        .c_str());
+        ImGui::Separator();
+
+        const std::string movementNames[] = {
+            GetLang().ReadString("Movement", "mov_slow", "Slow Walk"),
+            GetLang().ReadString("Movement", "mov_walk", "Walk"),
+            GetLang().ReadString("Movement", "mov_jog", "Jog"),
+            GetLang().ReadString("Movement", "mov_run", "Run"),
+            GetLang().ReadString("Movement", "mov_roll", "Roll")};
+
+        for (int i = 0; i < TOTAL_MOVEMENT_TYPES - 1; i++) {
+          float &speed = *(float *)((int)t + 0x18C + (i * sizeof(int)));
+
+          ImGui::InputFloat(movementNames[i].c_str(), &speed);
+        }
+
+        static int movementType = -1;
+
+        ImGui::Separator();
+        ImGui::Text(GetLang()
+                        .ReadString("Haste", "haste_move_type", "Movement Type")
+                        .c_str());
+        ImGui::Separator();
+
+        ImGui::RadioButton(
+            GetLang()
+                .ReadString("Haste", "haste_move_type_default", "Default")
+                .c_str(),
+            &movementType, DEFAULT_MOVEMENT);
+        ImGui::SameLine();
+        ImGui::RadioButton(
+            GetLang()
+                .ReadString("Haste", "haste_move_type_walk", "Walk Movement")
+                .c_str(),
+            &movementType, WALK_MOVEMENT);
+        ImGui::SameLine();
+        ImGui::RadioButton(
+            GetLang()
+                .ReadString("Haste", "haste_move_type_jog", "Jog Movement")
+                .c_str(),
+            &movementType, JOG_MOVEMENT);
+        ImGui::SameLine();
+        ImGui::RadioButton(
+            GetLang()
+                .ReadString("Haste", "haste_move_type_run", "Run Movement")
+                .c_str(),
+            &movementType, RUN_MOVEMENT);
+
+        Memory::VP::Patch(0x6AB514,
+                          {0xB8, (movementType != DEFAULT_MOVEMENT
+                                      ? (unsigned char)movementType
+                                      : (unsigned char)JOG_MOVEMENT)});
+        Memory::VP::Patch(0x6AB5BC,
+                          {0xB8, (movementType != DEFAULT_MOVEMENT
+                                      ? (unsigned char)movementType
+                                      : (unsigned char)RUN_MOVEMENT)});
+      }
+    }
+    if (ImGui::CollapsingHeader(
+            GetLang()
+                .ReadString("Spell", "spell_text", "Spell Data")
+                .c_str())) {
+      int &curSummonCreature = *(int *)(0x138306C);
+      ImGui::TextWrapped(GetLang()
+                             .ReadString("Spell", "spell_current",
+                                         "Current Summon Creature ID")
+                             .c_str());
+      ImGui::SameLine();
+      ShowHelpMarker(GetLang()
+                         .ReadString("Spell", "spell_help",
+                                     "You can get desired creature ID from "
+                                     "World->Cretures section.")
+                         .c_str());
+      ImGui::PushItemWidth(-FLT_MIN);
+      ImGui::InputInt("##creaturesumid", &curSummonCreature);
+      ImGui::PopItemWidth();
+      ImGui::Separator();
+    }
+    if (ImGui::CollapsingHeader(
+            GetLang().ReadString("Input", "input_text", "Input").c_str())) {
+      ImGui::TextWrapped(
+          GetLang().ReadString("Input", "input_help", "").c_str());
+      if (ImGui::Button(
+              GetLang().ReadString("Input", "input_disable", "Disable").c_str(),
+              {-FLT_MIN, 0})) {
+        if (plr)
+          plr->DisableInput();
+      }
+      if (ImGui::Button(
+              GetLang().ReadString("Input", "input_enable", "Enable").c_str(),
+              {-FLT_MIN, 0})) {
+        if (plr)
+          plr->EnableInput();
+      }
+      ShowHelpMarker(GetLang().ReadString("Input", "input_toggle_help",
+          "Disable blocks player input; use Enable to restore it. Keep the menu accessible before disabling input.").c_str());
+    }
+    if (ImGui::CollapsingHeader(
+            GetLang()
+                .ReadString("Appearance", "ap_text", "Appearance")
+                .c_str())) {
+      DrawCharacterModels(t, true);
+      DrawHeroHair(t);
+      DrawHeroWeaponModels(t);
+      DrawAppearanceCollapse(t);
+    }
+    if (physics) {
+      if (ImGui::CollapsingHeader(
+              GetLang()
+                  .ReadString("Physics", "phys_text", "Physics")
+                  .c_str())) {
+        DrawPhysicsCollapse(t);
+        bool isGravityEnabled = physics->IsGravityEnabled();
+        if (ImGui::Checkbox(GetLang()
+                                .ReadString("Physics", "phys_enable_gravity",
+                                            "Enable Gravity")
+                                .c_str(),
+                            &isGravityEnabled))
+          physics->EnableGravity(isGravityEnabled);
+        ImGui::Checkbox(GetLang()
+                            .ReadString("Physics", "phys_enable_collision",
+                                        "Enable Player Collision")
+                            .c_str(),
+                        &NGlobalConsole::EnableHeroThingCollision);
+      }
+    }
+  }
+}

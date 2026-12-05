@@ -1,0 +1,269 @@
+#include "MenuCommon.h"
+
+void FableMenu::DrawObjectsTab() {
+  static CVector position = {};
+  static int objectId = 0;
+  static char objectName[512] = {};
+  CPlayer *player =
+      CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+
+  if (ImGui::CollapsingHeader(
+          GetLang()
+              .ReadString("Objects", "obj_spawner_text", "Object Spawner")
+              .c_str())) {
+    ImGui::TextWrapped(GetLang()
+                           .ReadString("Objects", "obj_spawn_position",
+                                       "Spawn Position (X | Y | Z)")
+                           .c_str());
+    ImGui::PushItemWidth(-FLT_MIN);
+    ImGui::InputFloat3("", &position.X);
+    ImGui::PopItemWidth();
+    if (ImGui::Button(GetLang()
+                          .ReadString("Objects", "obj_get_player_pos",
+                                      "Get Player Position")
+                          .c_str(),
+                      {-FLT_MIN, 0})) {
+      if (player)
+        position = *player->GetCharacterThing()->GetPosition();
+    }
+
+    ImGui::Text(
+        GetLang().ReadString("Objects", "obj_name", "Object Name").c_str());
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang()
+                       .ReadString("Objects", "obj_help",
+                                   "Object list is available in Help menu.")
+                       .c_str());
+    ImGui::PushItemWidth(-FLT_MIN);
+    ImGui::InputText("##object", objectName, sizeof(objectName));
+    ImGui::PopItemWidth();
+
+    if (ImGui::Button(
+            GetLang().ReadString("Objects", "obj_get_id", "Get ID").c_str(),
+            {-FLT_MIN, 0}))
+      objectId = GetThingID(objectName);
+
+    ImGui::InputInt(
+        GetLang().ReadString("Objects", "obj_id", "Object ID").c_str(),
+        &objectId);
+
+    if (objectId <= 0)
+      ImGui::TextWrapped(
+          GetLang()
+              .ReadString("Objects", "obj_invalid_id", "Invalid object ID!")
+              .c_str());
+    else if (getById(object_dir, objectId).second.crash == "1")
+      ImGui::TextColored(
+          ImVec4(1.f, 0.3f, 0.3f, 1.f),
+          GetLang()
+              .ReadString("Objects", "obj_crash_warning",
+                          "This object is known to crash the game, spawning "
+                          "it is disabled.")
+              .c_str());
+    else if (ImGui::Button(
+                 GetLang()
+                     .ReadString("Objects", "obj_create", "Create Object")
+                     .c_str())) {
+      LogDebug("Creating object %d", objectId);
+      CreateThing(objectId, &position, 0, 0, 0, "newObj");
+    }
+  }
+  if (ImGui::CollapsingHeader(
+          GetLang()
+              .ReadString("Objects", "obj_region_buildings", "Region Buildings")
+              .c_str())) {
+    static std::vector<char> objectDataWindowsOpen;
+    std::vector<CThing*> regionBuildings = GetRegionThings(3);
+    size_t buildingCount = regionBuildings.size();
+    CTCHeroStats *heroStats =
+        (CTCHeroStats *)player->GetCharacterThing()->GetTC(TCI_HERO_STATS);
+    int shopsCount = 0;
+    objectDataWindowsOpen.resize(buildingCount, false);
+
+    for (auto building : regionBuildings) {
+      if (building->HasTC(TCI_SHOP))
+        shopsCount++;
+    }
+    ImGui::Text(
+        GetLang()
+            .ReadString("Objects", "obj_shops_in_region", "Shops In Region: %d")
+            .c_str(),
+        shopsCount);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Objects", "obj_buildings_bulk_help",
+        "These buttons act on the current location: open doors, evict residents or transfer ownership of buyable buildings. They can affect quests and property; save first.").c_str());
+    ImGui::Separator();
+    if (ImGui::Button(
+            GetLang()
+                .ReadString("Objects", "obj_unlock_doors", "Unlock All Doors")
+                .c_str())) {
+      std::vector<CThing *> allObjects = GetRegionThings(5);
+      for (auto object : allObjects) {
+        CTCDoor *door = (CTCDoor *)object->GetTC(TCI_DOOR);
+        if (door) {
+          door->Open((CTCAnimationComplex *)1);
+        }
+      }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button(GetLang()
+                          .ReadString("Objects", "obj_evict_residents",
+                                      "Evict All Residents")
+                          .c_str())) {
+      for (auto building : regionBuildings) {
+        CTCBuyableHouse *buyable =
+            (CTCBuyableHouse *)building->GetTC(TCI_BUYABLE_HOUSE);
+
+        if (buyable) {
+          buyable->Evict();
+        }
+      }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button(
+            GetLang()
+                .ReadString("Objects", "obj_own_buildings", "Own All Buildings")
+                .c_str())) {
+      for (auto building : regionBuildings) {
+        if (building->HasTC(TCI_BUYABLE_HOUSE)) {
+          CTCBuyableHouse *buyable =
+              (CTCBuyableHouse *)building->GetTC(TCI_BUYABLE_HOUSE);
+          buyable->SetOwnedByPlayer(heroStats);
+        }
+      }
+    }
+    if (buildingCount != 0) {
+      int i = 0;
+      ImGui::BeginChild("##regionBuildingList",
+                        {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
+      for (CThing *object : regionBuildings) {
+        CDefString *defName = object->GetDefName();
+        CCharString buffer;
+        CDefString::GetString(&buffer, defName->tablePos);
+        char *charDefName = buffer.GetStringData();
+        const char *thingName = (const char *)charDefName;
+
+        std::string displayName = thingName;
+        auto result = findValue(building_dir, thingName);
+        if (!isPairEmpty(result)) {
+          displayName = result.second.translate;
+        }
+
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
+        ImGui::LabelText("", displayName.c_str());
+        ImGui::PopStyleColor();
+        ImGui::SameLine();
+        char *isOpen = &objectDataWindowsOpen[i];
+        ImGui::PushID(i);
+        if (ImGui::Button(
+                GetLang()
+                    .ReadString("Objects", "obj_open_data", "Open Data")
+                    .c_str())) {
+          *isOpen = !(*isOpen);
+        }
+        ImGui::PopID();
+
+        char windowTitle[256];
+        snprintf(windowTitle, sizeof(windowTitle), "%s##%d",
+                 displayName.c_str(), i);
+
+        if (*isOpen) {
+          FableMenu::DrawObjectData(windowTitle, object, (bool *)isOpen);
+        }
+        i++;
+      }
+      ImGui::EndChild();
+    }
+  }
+
+  if (ImGui::CollapsingHeader(
+          GetLang()
+              .ReadString("Objects", "obj_region_objects", "Region Objects")
+              .c_str())) {
+    static std::vector<char> objectDataWindowsOpen;
+    std::vector<CThing *> allObjects = GetRegionThings(5);
+    size_t objectCount = allObjects.size();
+    objectDataWindowsOpen.resize(objectCount, false);
+    static ImGuiTextFilter filter;
+    static bool canTakeStockItems;
+    if (ImGui::Checkbox(GetLang()
+                            .ReadString("Objects", "obj_can_take_shop",
+                                         "Can Take Shop Items")
+                            .c_str(),
+                        &canTakeStockItems)) {
+      std::vector<CThing *> stockItems;
+      for (CThing *object : allObjects) {
+        if (object->HasTC(TCI_STOCK_ITEM))
+          stockItems.push_back(object);
+      }
+      if (canTakeStockItems) {
+        for (CThing *stockItem : stockItems) {
+          CCharString AddToInventory((char *)"CTCActionUsePutInInventory");
+          stockItem->AddTC(&AddToInventory, 0, 0);
+        }
+        Patch<char>(0x773538, 0x75);
+      } else {
+        for (CThing *stockItem : stockItems) {
+          if (stockItem->HasTC(TCI_ON_ACTION_USE))
+            stockItem->RemoveTC(TCI_ON_ACTION_USE);
+        }
+        Patch<char>(0x773538, 0x74);
+      }
+    }
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Objects", "obj_stock_help",
+        "Changes how stock items in the current location can be picked up. Switching it off also removes their action-use component; use caution with shops.").c_str());
+    ImGui::Separator();
+    ImGui::Text(
+        GetLang().ReadString("Objects", "obj_list_search", "Search").c_str());
+    ImGui::PushItemWidth(-FLT_MIN);
+    filter.Draw("##rolist");
+    ImGui::PopItemWidth();
+    ImGui::BeginChild("##regionObjectsList",
+                      {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
+    if (objectCount != 0) {
+      int i = 0;
+      for (CThing *object : allObjects) {
+        CDefString *defName = object->GetDefName();
+        CCharString buffer;
+        CDefString::GetString(&buffer, defName->tablePos);
+        char *charDefName = buffer.GetStringData();
+        const char *thingName = (const char *)charDefName;
+
+        std::string displayName = thingName;
+        auto result = findValue(object_dir, thingName);
+        if (!isPairEmpty(result)) {
+          displayName = result.second.translate;
+        }
+
+        if (PassFilterNoCase(
+                filter, (displayName + " " + thingName).c_str())) {
+          ImGui::PushStyleColor(ImGuiCol_Text,
+                                ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
+          ImGui::LabelText("", displayName.c_str());
+          ImGui::PopStyleColor();
+          ImGui::SameLine();
+          char *isOpen = &objectDataWindowsOpen[i];
+          ImGui::PushID(i);
+          if (ImGui::Button(
+                  GetLang()
+                      .ReadString("Objects", "obj_open_data", "Open Data")
+                      .c_str())) {
+            *isOpen = !(*isOpen);
+          }
+          ImGui::PopID();
+
+          char windowTitle[256];
+          snprintf(windowTitle, sizeof(windowTitle), "%s##%d",
+                   displayName.c_str(), i);
+
+          if (*isOpen) {
+            FableMenu::DrawObjectData(windowTitle, object, (bool *)isOpen);
+          }
+          ++i;
+        }
+      }
+    }
+    ImGui::EndChild();
+  }
+}

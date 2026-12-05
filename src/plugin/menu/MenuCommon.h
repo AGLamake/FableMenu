@@ -1,0 +1,261 @@
+// Shared by Menu.cpp and the tab files in this folder
+#pragma once
+#include "../Menu.h"
+#include "../Settings.h"
+
+#include "../../helper/eKeyboardMan.h"
+#include "../../helper/eMouse.h"
+
+#include "../../Fable.h"
+#include "../../utils/MemoryMgr.h"
+
+#include "../../gui/gui_impl_dx9.h"
+#include "../../gui/imgui/imgui.h"
+#include "../../gui/notifications.h"
+
+#include "../FreeCamera.h"
+
+#include <Windows.h>
+#include <iostream>
+
+#include "../../fable/Thing.h"
+#include "../../fable/DeadCreature.h"
+#include "../GameTime.h"
+#include "../GuardRespawn.h"
+#include "../RememberedToggles.h"
+#include "../BodyModels.h"
+#include "../CharacterAppearance.h"
+#include "../ItemModels.h"
+#include "../GiveAllItems.h"
+#include "../../core.h"
+#include "../../minhook/include/MinHook.h"
+#include "../../gui/log.h"
+#include "../../utils/CsvReader.h"
+#include "../../utils/IniReader.h"
+#include "../../utils/ModPaths.h"
+#include <algorithm>
+#include <atomic>
+#include <map>
+#include <memory>
+#include <new>
+#include <unordered_map>
+#include <string>
+
+using namespace Memory::VP;
+
+extern std::atomic<bool> hideSheathedWeapons;
+extern std::atomic<int> givePotionState;
+extern std::atomic<int> givePotionGroups;
+extern std::atomic<int> giveItemResults[IM_ARRAYSIZE(giveItems)];
+extern std::atomic<bool> giveItemCancel;
+extern std::atomic<bool> giveItemDryRun;
+extern std::atomic<bool> giveExpandSlots;
+extern std::atomic<CThing *> givePotionHero;
+
+struct GiveStyleCard {
+  const char *model;
+  const char *card;
+  const char *hairKey = nullptr;
+  const char *hairLabel = nullptr;
+};
+static const GiveStyleCard giveStyleCards[] = {
+    {"OBJECT_HERO_HAIR", "OBJECT_HAIRCUT_CARD_01",
+     "ap_hair_default", "Default"},
+    {"OBJECT_HERO_HAIR_SHORT_01", "OBJECT_HAIRCUT_CARD_SHORT",
+     "ap_hair_short", "Short"},
+    {"OBJECT_HERO_HAIR_PONYTAIL_01", "OBJECT_HAIRCUT_CARD_PONYTAIL",
+     "ap_hair_ponytail", "Ponytail"},
+    {"OBJECT_HERO_HAIR_YOUNG_01", "OBJECT_HAIRCUT_CARD_06",
+     "ap_hair_young", "Young hero"},
+    {"OBJECT_HERO_HAIR_MOHAWK_01", "OBJECT_HAIRCUT_CARD_07",
+     "ap_hair_mohawk", "Mohawk"},
+    {"OBJECT_HERO_HAIR_PLATS_01", "OBJECT_HAIRCUT_CARD_08",
+     "ap_hair_plaits", "Plaits"},
+    {"OBJECT_HERO_HAIR_BASIN_01", "OBJECT_HAIRCUT_CARD_MOP",
+     "ap_hair_basin", "Basin"},
+    {"OBJECT_HERO_HAIR_BUZZ_01", "OBJECT_HAIRCUT_CARD_SHAVED",
+     "ap_hair_buzz", "Buzz cut"},
+    {"OBJECT_HERO_NO_HAIR_01", "OBJECT_HAIRCUT_CARD_BALD",
+     "ap_hair_bald", "Bald"},
+    {"OBJECT_HERO_BEARD_01", "OBJECT_BEARD_CARD_01"},
+    {"OBJECT_HERO_BEARD_02", "OBJECT_BEARD_CARD_02"},
+    {"OBJECT_HERO_BEARD_03", "OBJECT_BEARD_CARD_03"},
+    {"OBJECT_HERO_BEARD_MUTTON_01", "OBJECT_BEARD_CARD_04"},
+    {"OBJECT_HERO_BEARD_LONG_01", "OBJECT_BEARD_CARD_05"},
+    {"OBJECT_HERO_BEARD_CHIN_01", "OBJECT_BEARD_CARD_06"},
+    {"OBJECT_HERO_BEARD_STRIP_01", "OBJECT_BEARD_CARD_07"},
+    {"OBJECT_HERO_BEARD_TRAMP_01", "OBJECT_BEARD_CARD_08"},
+    {"OBJECT_HERO_BEARD_WATSON_01", "OBJECT_BEARD_CARD_09"},
+    {"OBJECT_HERO_NO_BEARD_OR_TASH", "OBJECT_BEARD_CARD_CLEAN_SHAVEN"},
+    {"OBJECT_HERO_TASHTRADER_01", "OBJECT_TASH_CARD_02"},
+    {"OBJECT_HERO_TASHKHG_01", "OBJECT_TASH_CARD_03"},
+    {"OBJECT_HERO_TASHSHERIFF_01", "OBJECT_TASH_CARD_04"},
+    {"OBJECT_HERO_TASHCHINESE_01", "OBJECT_TASH_CARD_05"},
+    {"OBJECT_HERO_TASHSMALL_01", "OBJECT_TASH_CARD_06"},
+    {"OBJECT_HERO_TASHSMITH_01", "OBJECT_TASH_CARD_01"},
+};
+bool MatchesGiveGroup(int index, int group);
+
+extern std::atomic<bool> stopLastGuardTier;
+
+extern bool slotsLimit;
+extern bool fishingAnywhere;
+extern bool disableRegionBounds;
+extern bool creatureDecay;
+
+void SetSlotsLimitDisabled(bool disabled);
+void SetLandFishing(bool enabled);
+void SetRegionBoundsDisabled(bool disabled);
+void SetCreatureDecay(bool enabled);
+void SetHideAutoSave(bool hide);
+
+// Menu toggles kept in user.ini [Toggles] while bRememberToggles is on.
+// Toggles of a single creature or object are never kept.
+enum eRememberedToggle {
+  RT_INFINITE_HEALTH,
+  RT_INFINITE_WILL,
+  RT_HERO_GOD_MODE,
+  RT_HERO_JUMP,
+  RT_HERO_SPRINT,
+  RT_NO_SLOTS_LIMIT,
+  RT_LAND_FISHING,
+  RT_NO_REGION_BOUNDS,
+  RT_CREATURE_DECAY,
+  RT_NO_BODYGUARDS_LIMIT,
+  RT_HIDE_AUTOSAVE,
+  RT_HIDE_SHEATHED,
+  RT_STOP_LAST_GUARD_TIER,
+  RT_MINIMAP,
+  RT_DISPLAY_HUD,
+  RT_ENEMY_GOD_MODE,
+  RT_PARTICLES,
+  RT_QUEST_REGIONS,
+  RT_REGION_LOCKING,
+  RT_COUNT
+};
+
+void RememberToggle(int id, bool value);
+void RememberCurrentToggles();
+void ApplyToggle(int id, bool value, CWorld *wrld);
+
+#ifdef _DEBUG
+extern std::vector<std::string> disabledQuestNames;
+extern CQuestManager *disabledQuestOwner;
+#endif
+
+// English strings are the defaults in the code, so English reads no file
+class CLang {
+public:
+  void SetLanguage(const std::string &code) {
+    m_code = code;
+    m_name = "English";
+    m_file.reset();
+    // pick up edits of lang.ini made while the game runs
+    CIniReader::ClearCache();
+    if (code == "en")
+      return;
+    m_file.reset(new CIniReader((char *)GetLangIniName(code).c_str()));
+    m_name = m_file->ReadString("Info", "name", code.c_str());
+    if (!m_file->Exists())
+      LogWarning("%s not found, strings stay in English",
+                 GetLangIniName(code).c_str());
+    LogInfo("Interface language %s (%s)", code.c_str(), m_name.c_str());
+  }
+
+  std::string ReadString(const char *section, const char *key,
+                         const char *defaultValue) {
+    if (!m_file)
+      return defaultValue;
+    return m_file->ReadString(section, key, defaultValue);
+  }
+
+  const std::string &Code() const { return m_code; }
+  const std::string &Name() const { return m_name; }
+
+private:
+  std::string m_code;
+  std::string m_name;
+  std::unique_ptr<CIniReader> m_file;
+};
+
+CLang &GetLang();
+
+void ShowHelpMarker(const char *desc);
+void ShowWarnMarker(const char *desc);
+bool PassFilterNoCase(const ImGuiTextFilter &filter, const char *text);
+
+struct Translation {
+  std::string original;
+  std::string translate;
+  std::string note;
+  std::string crash;
+  std::string limited;
+};
+
+struct DictionaryInfo {
+  std::string filename;
+  std::map<std::string, Translation> &dictionary;
+};
+
+extern std::map<std::string, Translation> object_dir;
+extern std::map<std::string, Translation> crt_dir;
+extern std::map<std::string, Translation> attack_dir;
+extern std::map<std::string, Translation> brain_dir;
+extern std::map<std::string, Translation> expressions_dir;
+extern std::map<std::string, Translation> creature_animations_dir;
+extern std::map<std::string, Translation> factions_dir;
+extern std::map<std::string, Translation> building_dir;
+extern std::map<std::string, Translation> holysites_dir;
+extern std::map<std::string, Translation> quests_dir;
+extern std::map<std::string, Translation> weapons_dir;
+
+extern std::map<std::string, Translation> creature_modes_dir;
+extern std::map<std::string, Translation> player_modes_dir;
+
+extern std::map<std::string, std::string> object_original_to_id;
+extern std::map<std::string, std::string> crt_original_to_id;
+
+template <typename K, typename V>
+std::pair<K, V> findValue(const std::map<K, V> &map, const std::string &value) {
+  for (const auto &pair : map) {
+    if (pair.second.original == value || pair.first == value) {
+      return pair;
+    }
+  }
+  return std::pair<K, V>();
+}
+
+template <typename K, typename V>
+std::pair<K, V> getByKey(const std::map<K, V> &map, const K &key) {
+  auto it = map.find(key);
+  if (it != map.end()) {
+    return *it;
+  }
+  return std::pair<K, V>();
+}
+
+std::pair<std::string, Translation>
+getById(const std::map<std::string, Translation> &map, int id);
+
+template <typename K, typename V>
+bool isPairEmpty(const std::pair<K, V> &pair) {
+  return pair.first.empty();
+}
+
+struct FableList {
+    struct Node {
+        Node* next;
+        Node* prev;
+        CThing* value;
+    };
+    Node* head;
+    size_t size;
+};
+
+std::vector<CThing*> GetRegionThings(int type);
+bool IsDeadOrBody(const CThing* thing);
+std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search);
+void LoadAllDictionaries();
+
+void DrawCharacterModels(CThing *thing, bool hero);
+void DrawCustomModel(CThing *thing, int &model, bool item);

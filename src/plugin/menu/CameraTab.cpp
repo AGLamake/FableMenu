@@ -1,0 +1,84 @@
+#include "MenuCommon.h"
+
+void FableMenu::DrawCameraTab() {
+  if (TheCamera) {
+    ImGui::Checkbox(
+        GetLang()
+            .ReadString("Camera", "cam_set_position", "Set Camera Position")
+            .c_str(),
+        &m_bCustomCameraPos);
+    ImGui::InputFloat3(
+        GetLang().ReadString("Camera", "cam_xyz", "X | Y | Z").c_str(),
+        &camPos.X);
+
+    ImGui::Checkbox(
+        GetLang().ReadString("Camera", "cam_set_fov", "Set FOV").c_str(),
+        &m_bCustomCameraFOV);
+
+    if (m_bCustomCameraFOV)
+      ImGui::InputFloat(
+          GetLang().ReadString("Camera", "cam_fov", "FOV").c_str(),
+          &TheCamera->FOV);
+    ImGui::Separator();
+  }
+
+  ImGui::Checkbox(
+      GetLang().ReadString("Camera", "cam_free_camera", "Free Camera").c_str(),
+      &ms_bFreeCam);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Camera", "cam_free_help",
+      "Lets the camera move independently of the hero. The custom mode uses configurable controls; enable Set Camera Position if prompted.").c_str());
+  if (ms_bFreeCam) {
+    ImGui::Separator();
+    if (!m_bCustomCameraPos)
+      ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
+                         GetLang()
+                             .ReadString("Camera", "cam_warn_set_pos",
+                                         "Check \"Set Camera Position\"!")
+                             .c_str());
+
+    ImGui::Text(GetLang()
+                    .ReadString("Camera", "cam_free_type", "Free Camera Type")
+                    .c_str());
+    ImGui::Separator();
+    ImGui::RadioButton(
+        GetLang()
+            .ReadString("Camera", "cam_custom", "Custom (Recommended)")
+            .c_str(),
+        &m_nFreeCameraMode, FREE_CAMERA_CUSTOM);
+    ImGui::SameLine();
+    ShowHelpMarker(
+        GetLang()
+            .ReadString("Camera", "cam_custom_help",
+                        "A custom free camera implementation, uses NUMPAD keys "
+                        "by default to move the camera. Mouse and key settings "
+                        "can be changed in the Settings menu.")
+            .c_str());
+    ImGui::RadioButton(
+        GetLang().ReadString("Camera", "cam_original", "Original").c_str(),
+        &m_nFreeCameraMode, FREE_CAMERA_ORIGINAL);
+    if (m_nFreeCameraMode == FREE_CAMERA_CUSTOM) {
+      ImGui::Separator();
+      ImGui::InputFloat(
+          GetLang()
+              .ReadString("Camera", "cam_speed", "Free Camera Speed")
+              .c_str(),
+          &m_fFreeCamSpeed);
+    }
+
+    ImGui::Separator();
+  }
+
+  if (ImGui::Button(GetLang()
+                        .ReadString("Camera", "cam_teleport_player",
+                                    "Teleport Player To Camera Location")
+                        .c_str(),
+                    {-FLT_MIN, 0})) {
+    CPlayer *plr =
+        CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+    if (plr) {
+      CThing *t = plr->GetCharacterThing();
+      *t->GetPosition() = TheCamera->pos;
+    }
+  }
+}
