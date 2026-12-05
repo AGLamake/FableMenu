@@ -39,6 +39,7 @@
 #include "ThingComponents/Look.h"
 #include "ThingComponents/Chest.h"
 #include "ThingComponents/Teleporter.h"
+#include "ThingComponents/Bed.h"
 
 #include "Creature.h"
 

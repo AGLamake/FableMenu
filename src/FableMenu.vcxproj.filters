@@ -72,6 +72,9 @@
     <ClInclude Include="plugin\Travel.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\GameFlow.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="helper\eMouse.h">
       <Filter>Header Files\helper</Filter>
     </ClInclude>
@@ -369,6 +372,9 @@
     <ClInclude Include="fable\ThingComponents\Teleporter.h">
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClInclude>
+    <ClInclude Include="fable\ThingComponents\Bed.h">
+      <Filter>Header Files\fable\ThingComponents</Filter>
+    </ClInclude>
     <ClInclude Include="utils\CsvReader.h">
       <Filter>Header Files\utils</Filter>
     </ClInclude>
@@ -393,6 +399,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\Travel.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\GameFlow.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="helper\eMouse.cpp">

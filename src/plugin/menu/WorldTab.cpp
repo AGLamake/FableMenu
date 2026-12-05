@@ -1,5 +1,74 @@
 #include "MenuCommon.h"
 
+static const char *SaveBlockText(GameFlow::SaveBlock block) {
+  static std::string text;
+  switch (block) {
+  case GameFlow::SaveBlock::Loading:
+    text = GetLang().ReadString("World", "save_block_loading", "Wait for the region to load.");
+    break;
+  case GameFlow::SaveBlock::NoHero:
+    text = GetLang().ReadString("World", "save_block_hero", "The hero is not available.");
+    break;
+  case GameFlow::SaveBlock::Disabled:
+    text = GetLang().ReadString("World", "save_block_disabled", "The game does not allow saving right now.");
+    break;
+  case GameFlow::SaveBlock::Cutscene:
+    text = GetLang().ReadString("World", "save_block_cutscene", "Not during a cutscene.");
+    break;
+  case GameFlow::SaveBlock::Enemies:
+    text = GetLang().ReadString("World", "save_block_enemies", "Enemies are nearby.");
+    break;
+  case GameFlow::SaveBlock::OtherSaveMode:
+    text = GetLang().ReadString("World", "save_block_quest_regions", "Turn off Quest Regions (Region section) first.");
+    break;
+  default:
+    text.clear();
+  }
+  return text.c_str();
+}
+
+static void DrawSaveAndRest() {
+  const bool busy = GameFlow::Busy();
+  const GameFlow::SaveBlock block = GameFlow::SaveBlocked();
+  if (busy)
+    ImGui::BeginDisabled();
+
+  ImGui::BeginDisabled(block != GameFlow::SaveBlock::None);
+  if (ImGui::Button(GetLang().ReadString("World", "save_now", "Save to AutoSave").c_str()))
+    GameFlow::Request(GameFlow::Action::Save);
+  ImGui::SameLine();
+  if (ImGui::Button(GetLang().ReadString("World", "save_checkpoint", "Checkpoint Here").c_str()))
+    GameFlow::Request(GameFlow::Action::CheckPoint);
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("World", "save_help",
+      "Save to AutoSave writes the game's AutoSave slot; your own save slots are not touched. Checkpoint Here moves the game's checkpoint to this moment: the pause menu saves the world from the last checkpoint. Not available in cutscenes, with enemies nearby or when a quest forbids saving.").c_str());
+  if (block != GameFlow::SaveBlock::None)
+    ImGui::TextUnformatted(SaveBlockText(block));
+  else if (GameFlow::LastSaveResult() == 1)
+    ImGui::TextUnformatted(GetLang().ReadString("World", "save_done", "Saved.").c_str());
+  else if (GameFlow::LastSaveResult() == 0)
+    ImGui::Text("%s %s", GetLang().ReadString("World", "save_failed", "Not saved.").c_str(),
+                SaveBlockText(GameFlow::LastSaveBlock()));
+
+  ImGui::Separator();
+  if (ConfirmButton(
+          GetLang().ReadString("World", "beds_open", "Open All Beds Here").c_str(),
+          GetLang().ReadString("World", "beds_open_confirm",
+              "Every bed in the loaded area becomes available for sleeping; the change stays in the save. Continue?").c_str()))
+    GameFlow::Request(GameFlow::Action::OpenBeds);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("World", "beds_help",
+      "Beds the game has marked as unavailable become usable for sleeping. Only beds in the loaded area are changed.").c_str());
+  if (GameFlow::OpenedBeds() >= 0)
+    ImGui::Text("%s %d / %d",
+                GetLang().ReadString("World", "beds_opened", "Opened now / beds:").c_str(),
+                GameFlow::OpenedBeds(), GameFlow::TotalBeds());
+
+  if (busy)
+    ImGui::EndDisabled();
+}
+
 static void DrawTravel(CWorld *wrld) {
   const bool busy = Travel::Busy();
   if (busy)
@@ -93,6 +162,16 @@ void FableMenu::DrawWorldTab() {
       SetLandFishing(fishingAnywhere);
       RememberToggle(RT_LAND_FISHING, fishingAnywhere);
     }
+    bool skipCutscenes = GameFlow::SkipCutscenes();
+    if (ImGui::Checkbox(GetLang().ReadString("World", "world_skip_cutscenes",
+                            "Skippable Cutscenes").c_str(),
+                        &skipCutscenes)) {
+      GameFlow::SetSkipCutscenes(skipCutscenes);
+      RememberToggle(RT_SKIP_CUTSCENES, skipCutscenes);
+    }
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("World", "world_skip_cutscenes_help",
+        "Lets you skip any cutscene with the game's skip button. Some cutscenes were not meant to be skipped; skipping them can break a quest, so save first.").c_str());
     ImGui::Separator();
     if (WeatherControlAvailable() && ImGui::CollapsingHeader(
             GetLang().ReadString("World", "world_weather", "Weather").c_str())) {
@@ -283,6 +362,9 @@ void FableMenu::DrawWorldTab() {
   if (wrld && ImGui::CollapsingHeader(
                   GetLang().ReadString("World", "world_travel", "Travel").c_str()))
     DrawTravel(wrld);
+  if (wrld && ImGui::CollapsingHeader(
+                  GetLang().ReadString("World", "world_save_rest", "Saving and Sleep").c_str()))
+    DrawSaveAndRest();
   if (ImGui::CollapsingHeader(
           GetLang()
               .ReadString("World", "world_particles", "Particles")

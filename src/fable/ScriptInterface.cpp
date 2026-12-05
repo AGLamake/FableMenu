@@ -247,6 +247,11 @@ void CGameScriptInterface::SetSaveGameMarkerPos(const CVector* pos)
     CallMethod<0x88F960, CGameScriptInterface*, const CVector*>(this, pos);
 }
 
+bool CGameScriptInterface::IsSavingEnabled()
+{
+    return CallMethodAndReturn<bool, 0x88F950, CGameScriptInterface*>(this);
+}
+
 void CGameScriptInterface::SetGuildSealRecallLocation(const CVector* pos, float angle_xy)
 {
     CallMethod<0x88F980, CGameScriptInterface*, const CVector*, float>(this, pos, angle_xy);

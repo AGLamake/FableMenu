@@ -133,6 +133,7 @@ public:
 	void EnableDangerMusic(bool enable);
 	bool IsDangerMusicEnabled();
 	void SetSaveGameMarkerPos(const CVector* pos);
+	bool IsSavingEnabled();
 	void SetGuildSealRecallLocation(const CVector* pos, float angle_xy);
 	CVector* GetGuildSealRecallPos(CVector* result);
 	float GetGuildSealRecallAngleXY();

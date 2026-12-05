@@ -28,6 +28,7 @@
 #include "../ItemModels.h"
 #include "../GiveAllItems.h"
 #include "../Travel.h"
+#include "../GameFlow.h"
 #include "../../core.h"
 #include "../../minhook/include/MinHook.h"
 #include "../../gui/log.h"
@@ -132,6 +133,7 @@ enum eRememberedToggle {
   RT_PARTICLES,
   RT_QUEST_REGIONS,
   RT_REGION_LOCKING,
+  RT_SKIP_CUTSCENES,
   RT_COUNT
 };
 

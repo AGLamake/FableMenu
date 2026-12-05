@@ -129,6 +129,7 @@
     <ClInclude Include="fable\ThingComponents\Carrying.h" />
     <ClInclude Include="fable\ThingComponents\Chest.h" />
     <ClInclude Include="fable\ThingComponents\Teleporter.h" />
+    <ClInclude Include="fable\ThingComponents\Bed.h" />
     <ClInclude Include="fable\ThingComponents\Combat.h" />
     <ClInclude Include="fable\ThingComponents\CreatureAI.h" />
     <ClInclude Include="fable\ThingComponents\Door.h" />
@@ -191,6 +192,7 @@
     <ClInclude Include="Fable.h" />
     <ClInclude Include="plugin\FreeCamera.h" />
     <ClInclude Include="plugin\Travel.h" />
+    <ClInclude Include="plugin\GameFlow.h" />
     <ClInclude Include="plugin\Menu.h" />
     <ClInclude Include="plugin\menu\MenuCommon.h" />
     <ClInclude Include="plugin\BodyModels.h" />
@@ -299,6 +301,7 @@
     <ClCompile Include="plugin\Database.cpp" />
     <ClCompile Include="plugin\FreeCamera.cpp" />
     <ClCompile Include="plugin\Travel.cpp" />
+    <ClCompile Include="plugin\GameFlow.cpp" />
     <ClCompile Include="plugin\Menu.cpp" />
     <ClCompile Include="plugin\menu\CameraTab.cpp" />
     <ClCompile Include="plugin\menu\CheatsTab.cpp" />

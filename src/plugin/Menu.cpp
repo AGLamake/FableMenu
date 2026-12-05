@@ -242,7 +242,7 @@ static const char *const rememberedToggleKeys[RT_COUNT] = {
     "bNoBodyguardsLimit", "bHideAutoSave",     "bHideSheathed",
     "bStopLastGuardTier", "bMinimap",          "bDisplayHUD",
     "bEnemyGodMode",    "bParticles",          "bQuestRegions",
-    "bRegionLocking"};
+    "bRegionLocking",   "bSkipCutscenes"};
 
 static std::atomic<int> rememberedToggles[RT_COUNT];
 static eToggleApplyGate rememberedTogglesGate;
@@ -298,6 +298,7 @@ static bool GetToggle(int id, bool &value) {
   case RT_PARTICLES: value = NGlobalConsole::EnableParticles; return true;
   case RT_QUEST_REGIONS: value = *(bool *)0x1375741; return true;
   case RT_REGION_LOCKING: value = NGlobalConsole::GEnableRegionLockingSaveSystem; return true;
+  case RT_SKIP_CUTSCENES: value = GameFlow::SkipCutscenes(); return true;
   }
   return false;
 }
@@ -350,6 +351,7 @@ void ApplyToggle(int id, bool value, CWorld *wrld) {
   case RT_PARTICLES: NGlobalConsole::EnableParticles = value; break;
   case RT_QUEST_REGIONS: *(bool *)0x1375741 = value; break;
   case RT_REGION_LOCKING: NGlobalConsole::GEnableRegionLockingSaveSystem = value; break;
+  case RT_SKIP_CUTSCENES: GameFlow::SetSkipCutscenes(value); break;
   }
 }
 
@@ -1017,6 +1019,7 @@ void HookWorldUpdate() {
   if (!InGame()) {
     UpdateRememberedToggles(nullptr);
     Travel::Update(nullptr);
+    GameFlow::Update(nullptr);
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
     HeroTattoos::Update(nullptr, true);
     HeroProgress::Update(nullptr, nullptr, true);
@@ -1029,6 +1032,7 @@ void HookWorldUpdate() {
   CWorld *wrld = CMainGameComponent::Get()->GetWorld();
   UpdateRememberedToggles(wrld);
   Travel::Update(wrld);
+  GameFlow::Update(wrld);
   if (wrld) {
     CBulletTimeManager *time = wrld->GetBulletTime();
     if (wrld->isLoadRegion()) {
