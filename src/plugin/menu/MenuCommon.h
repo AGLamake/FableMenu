@@ -110,6 +110,9 @@ void SetLandFishing(bool enabled);
 void SetRegionBoundsDisabled(bool disabled);
 void SetCreatureDecay(bool enabled);
 void SetHideAutoSave(bool hide);
+extern bool keepSummonCreature;
+// stops kills from changing the creature of the Summon spell
+void SetKeepSummonCreature(bool keep);
 
 // Menu toggles kept in user.ini [Toggles] while bRememberToggles is on.
 // Toggles of a single creature or object are never kept.
@@ -134,6 +137,7 @@ enum eRememberedToggle {
   RT_QUEST_REGIONS,
   RT_REGION_LOCKING,
   RT_SKIP_CUTSCENES,
+  RT_KEEP_SUMMON_CREATURE,
   RT_COUNT
 };
 

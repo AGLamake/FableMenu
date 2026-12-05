@@ -1109,6 +1109,18 @@ void FableMenu::DrawHeroTab() {
       ImGui::PushItemWidth(-FLT_MIN);
       ImGui::InputInt("##creaturesumid", &curSummonCreature);
       ImGui::PopItemWidth();
+      bool keepSummon = keepSummonCreature;
+      if (ImGui::Checkbox(GetLang()
+                              .ReadString("Spell", "spell_keep_summon",
+                                          "Keep Summon Creature")
+                              .c_str(),
+                          &keepSummon)) {
+        SetKeepSummonCreature(keepSummon);
+        RememberToggle(RT_KEEP_SUMMON_CREATURE, keepSummonCreature);
+      }
+      ImGui::SameLine();
+      ShowHelpMarker(GetLang().ReadString("Spell", "spell_keep_summon_help",
+          "Killing creatures no longer changes who the Summon spell calls; the ID above stays as set. Turn off to let the game choose again.").c_str());
       ImGui::Separator();
     }
     if (ImGui::CollapsingHeader(

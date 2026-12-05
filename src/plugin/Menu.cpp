@@ -230,6 +230,24 @@ void SetCreatureDecay(bool enabled) {
   Patch<char>(0x8362EA + 1, enabled + 0x84);
 }
 
+bool keepSummonCreature = false;
+
+void SetKeepSummonCreature(bool keep) {
+  // CTCSummonableCreature::OnDie: when the hero's minion kills a weaker creature
+  // it calls CTCSummonSpell::SetSummonCreatureGlobalDefNum, which stores that
+  // creature in 0x138306C and recreates the minion as it. Skipping the call
+  // (its three arguments are already pushed) keeps the minion and the ID.
+  constexpr uintptr_t turnMinionCall = 0x79C3CA;
+  if (!Memory::MemEquals(turnMinionCall, {0xE8, 0x81, 0xF2, 0xFF, 0xFF}) &&
+      !Memory::MemEquals(turnMinionCall, {0x83, 0xC4, 0x0C, 0x90, 0x90}))
+    return;
+  keepSummonCreature = keep;
+  if (keep)
+    Patch(turnMinionCall, {0x83, 0xC4, 0x0C, 0x90, 0x90});
+  else
+    Patch(turnMinionCall, {0xE8, 0x81, 0xF2, 0xFF, 0xFF});
+}
+
 void SetHideAutoSave(bool hide) {
   FGlobals::GDoNotCallStartAutoSaveProgress = hide;
   // Patch SaveGameState variable reset
@@ -243,7 +261,7 @@ static const char *const rememberedToggleKeys[RT_COUNT] = {
     "bNoBodyguardsLimit", "bHideAutoSave",     "bHideSheathed",
     "bStopLastGuardTier", "bMinimap",          "bDisplayHUD",
     "bEnemyGodMode",    "bParticles",          "bQuestRegions",
-    "bRegionLocking",   "bSkipCutscenes"};
+    "bRegionLocking",   "bSkipCutscenes",      "bKeepSummonCreature"};
 
 static std::atomic<int> rememberedToggles[RT_COUNT];
 static eToggleApplyGate rememberedTogglesGate;
@@ -300,6 +318,7 @@ static bool GetToggle(int id, bool &value) {
   case RT_QUEST_REGIONS: value = *(bool *)0x1375741; return true;
   case RT_REGION_LOCKING: value = NGlobalConsole::GEnableRegionLockingSaveSystem; return true;
   case RT_SKIP_CUTSCENES: value = GameFlow::SkipCutscenes(); return true;
+  case RT_KEEP_SUMMON_CREATURE: value = keepSummonCreature; return true;
   }
   return false;
 }
@@ -353,6 +372,7 @@ void ApplyToggle(int id, bool value, CWorld *wrld) {
   case RT_QUEST_REGIONS: *(bool *)0x1375741 = value; break;
   case RT_REGION_LOCKING: NGlobalConsole::GEnableRegionLockingSaveSystem = value; break;
   case RT_SKIP_CUTSCENES: GameFlow::SetSkipCutscenes(value); break;
+  case RT_KEEP_SUMMON_CREATURE: SetKeepSummonCreature(value); break;
   }
 }
 
