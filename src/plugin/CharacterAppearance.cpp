@@ -1,6 +1,7 @@
 #include "CharacterAppearance.h"
 
 #include "BodyModels.h"
+#include "ItemModels.h"
 #include "../core.h"
 #include "../fable/GameDefinitionManager.h"
 #include "../fable/Thing.h"
@@ -15,7 +16,9 @@ namespace CharacterAppearance {
 namespace {
 
 constexpr uintptr_t animatedMeshVtable = 0x126acdc;
+constexpr uintptr_t staticMeshVtable = 0x126ad6c;
 constexpr uintptr_t drawAnimatedMesh = 0x77b350;
+constexpr uintptr_t drawStaticMesh = 0x77ba40;
 constexpr int hairModifier = 0;
 constexpr unsigned int refreshGraphics = 4;
 constexpr unsigned int clearPrimitives = 8;
@@ -31,6 +34,7 @@ struct Request {
   bool hero = false;
   const char *hair = nullptr;
   bool custom = false;
+  bool item = false;
   unsigned int attempts = 0;
 };
 
@@ -49,6 +53,7 @@ std::unordered_map<uint64_t, Preview> previews;
 
 using DrawMesh = bool(__thiscall *)(void *, CTCGraphicAppearance *, void *);
 DrawMesh originalDraw = nullptr;
+DrawMesh originalStaticDraw = nullptr;
 
 template <class T, class Object>
 T &Field(Object *object, unsigned int offset) {
@@ -63,18 +68,29 @@ bool IsLive(const CThing *thing) {
   return thing && !(reinterpret_cast<const unsigned char *>(thing)[0x91] & 1);
 }
 
-CTCGraphicAppearance *AnimatedAppearance(CThing *thing) {
+CTCGraphicAppearance *MeshAppearance(CThing *thing, bool animated) {
   if (!IsLive(thing))
     return nullptr;
   auto *mesh = thing->GetTC(TCI_GRAPHIC_APPEARANCE_BASIC_COMPONENT);
-  if (!mesh || Field<uintptr_t>(mesh, 0) != animatedMeshVtable)
+  if (!mesh || Field<uintptr_t>(mesh, 0) != (animated ? animatedMeshVtable : staticMeshVtable))
     return nullptr;
   return static_cast<CTCGraphicAppearance *>(
       static_cast<void *>(thing->GetTC(TCI_GRAPHIC_APPEARANCE_NEW)));
 }
 
-bool __fastcall DrawBody(void *mesh, void *, CTCGraphicAppearance *appearance,
-                         void *drawInfo) {
+CTCGraphicAppearance *AnimatedAppearance(CThing *thing) {
+  return MeshAppearance(thing, true);
+}
+
+CTCGraphicAppearance *ItemAppearance(CThing *thing, bool &animated) {
+  animated = false;
+  if (auto *appearance = MeshAppearance(thing, false))
+    return appearance;
+  animated = true;
+  return MeshAppearance(thing, true);
+}
+
+bool DrawPreview(DrawMesh draw, void *mesh, CTCGraphicAppearance *appearance, void *drawInfo) {
   // The draw interface is the secondary base at +0xc. Its owner is at +4
   // in the complete component.
   auto *thing = Field<CThing *>(static_cast<unsigned char *>(mesh) - 0xc, 4);
@@ -96,7 +112,7 @@ bool __fastcall DrawBody(void *mesh, void *, CTCGraphicAppearance *appearance,
   }
 
   if (!replacement && !refresh)
-    return originalDraw(mesh, appearance, drawInfo);
+    return draw(mesh, appearance, drawInfo);
 
   auto &reason = Field<unsigned int>(drawInfo, 0x1c);
   const auto savedReason = reason;
@@ -106,29 +122,53 @@ bool __fastcall DrawBody(void *mesh, void *, CTCGraphicAppearance *appearance,
     reason = refreshGraphics;
   if (replacement)
     bankIndex = replacement;
-  const bool drawn = originalDraw(mesh, appearance, drawInfo);
+  const bool drawn = draw(mesh, appearance, drawInfo);
   bankIndex = savedIndex;
   reason = savedReason;
   if (refresh)
-    LogInfo("Body model %u -> %u", savedIndex, replacement ? replacement : savedIndex);
+    LogInfo("Model %u -> %u", savedIndex, replacement ? replacement : savedIndex);
   return drawn;
 }
 
-bool InstallBodyHook() {
-  if (originalDraw)
+bool __fastcall DrawBody(void *mesh, void *, CTCGraphicAppearance *appearance,
+                         void *drawInfo) {
+  return DrawPreview(originalDraw, mesh, appearance, drawInfo);
+}
+
+// Static meshes keep the same layout: the bank index at +0x44 and the reason
+// at +0x1c of the draw info. Reason 1 only moves an existing primitive.
+bool __fastcall DrawStatic(void *mesh, void *, CTCGraphicAppearance *appearance,
+                           void *drawInfo) {
+  return DrawPreview(originalStaticDraw, mesh, appearance, drawInfo);
+}
+
+bool InstallHook(uintptr_t address, void *detour, DrawMesh &original) {
+  if (original)
     return true;
-  if (!Memory::MemEquals(drawAnimatedMesh, {0x81, 0xec, 0xdc, 0, 0, 0, 0x53, 0x55}) ||
-      !Memory::MemEquals(0x77b458, {0x8b, 0x46, 0x44, 0x51, 0x8b, 0x4c, 0x24, 0x5c}))
-    return false;
-  auto *entry = reinterpret_cast<void *>(drawAnimatedMesh);
-  if (MH_CreateHook(entry, reinterpret_cast<void *>(&DrawBody),
-                    reinterpret_cast<void **>(&originalDraw)) != MH_OK)
+  auto *entry = reinterpret_cast<void *>(address);
+  if (MH_CreateHook(entry, detour, reinterpret_cast<void **>(&original)) != MH_OK)
     return false;
   if (MH_EnableHook(entry) == MH_OK)
     return true;
   MH_RemoveHook(entry);
-  originalDraw = nullptr;
+  original = nullptr;
   return false;
+}
+
+bool InstallBodyHook() {
+  if (!originalDraw &&
+      (!Memory::MemEquals(drawAnimatedMesh, {0x81, 0xec, 0xdc, 0, 0, 0, 0x53, 0x55}) ||
+       !Memory::MemEquals(0x77b458, {0x8b, 0x46, 0x44, 0x51, 0x8b, 0x4c, 0x24, 0x5c})))
+    return false;
+  return InstallHook(drawAnimatedMesh, reinterpret_cast<void *>(&DrawBody), originalDraw);
+}
+
+bool InstallStaticHook() {
+  if (!originalStaticDraw &&
+      !Memory::MemEquals(drawStaticMesh, {0x81, 0xec, 0x90, 0, 0, 0, 0x53, 0x55, 0x56, 0x8b,
+                                          0xb4, 0x24, 0xa0, 0, 0, 0, 0x8b, 0x46, 0x44}))
+    return false;
+  return InstallHook(drawStaticMesh, reinterpret_cast<void *>(&DrawStatic), originalStaticDraw);
 }
 
 // The engine's GetMesh returns a CCountedPointer. Use its assignment routine
@@ -152,7 +192,7 @@ struct LoadedMesh {
   }
 };
 
-ModelResult ValidateNpcModel(unsigned int source, unsigned int replacement) {
+ModelResult ValidateModel(unsigned int source, unsigned int replacement, bool animated) {
   if (!Memory::MemEquals(0x70c0d0, {0xa1, 0xa0, 0x86, 0x3b, 0x01, 0x8b, 0x48, 0x24}) ||
       !Memory::MemEquals(0x9cc210, {0x8b, 0x41, 0x5c, 0x85, 0xc0, 0x8b, 0x44, 0x24, 0x04}) ||
       !Memory::MemEquals(0xa25e70, {0x53, 0x55, 0x8b, 0x6c, 0x24, 0x10, 0x83, 0xfd, 0x03}) ||
@@ -177,9 +217,16 @@ ModelResult ValidateNpcModel(unsigned int source, unsigned int replacement) {
     return ModelResult::Unavailable;
 
   constexpr unsigned int skinnedMesh = 5;
-  for (const auto id : {source, replacement}) {
-    if (CallMethodAndReturn<unsigned int, 0x9cc210, void *, unsigned int>(bank, id) != skinnedMesh)
-      return ModelResult::NotAnimated;
+  const auto type = [bank](unsigned int id) {
+    return CallMethodAndReturn<unsigned int, 0x9cc210, void *, unsigned int>(bank, id);
+  };
+  if (animated) {
+    for (const auto id : {source, replacement}) {
+      if (type(id) != skinnedMesh)
+        return ModelResult::NotAnimated;
+    }
+  } else if (type(source) == skinnedMesh || type(replacement) != type(source)) {
+    return ModelResult::NotStatic;
   }
 
   if (!Field<unsigned int>(entries[source], 0x50) ||
@@ -192,6 +239,8 @@ ModelResult ValidateNpcModel(unsigned int source, unsigned int replacement) {
   const bool candidateReady = candidate.Load(entries[replacement]);
   if (!originalReady || !candidateReady)
     return ModelResult::Pending;
+  if (!animated)
+    return ModelResult::Applied;
 
   // The retail mesh layout stores the bone count and its 60-byte records here.
   const auto first = Field<const FableBody::SkeletonBone *>(original.data, 0x9c);
@@ -227,6 +276,14 @@ unsigned int BodyModel(CThing *thing) {
   return appearance ? Field<unsigned int>(appearance, 0x44) : 0;
 }
 
+unsigned int ItemModel(CThing *thing, bool *animated) {
+  bool skinned = false;
+  auto *appearance = ItemAppearance(thing, skinned);
+  if (animated)
+    *animated = skinned;
+  return appearance ? Field<unsigned int>(appearance, 0x44) : 0;
+}
+
 unsigned int PreviewModel(CThing *thing) {
   const auto target = Identify(thing);
   std::lock_guard<std::mutex> lock(stateMutex);
@@ -258,6 +315,17 @@ bool RequestModel(CThing *thing, unsigned int model, bool hero, bool custom) {
   return true;
 }
 
+bool RequestItemModel(CThing *thing, unsigned int model, bool custom) {
+  const auto target = Identify(thing);
+  std::lock_guard<std::mutex> lock(stateMutex);
+  if (!target.uid || pending.target.thing)
+    return false;
+  pending = {target, model, false, nullptr, custom, true};
+  lastModelTarget = target;
+  lastModelResult = ModelResult::Pending;
+  return true;
+}
+
 bool RequestHair(CThing *hero, const char *definition) {
   const auto target = Identify(hero);
   std::lock_guard<std::mutex> lock(stateMutex);
@@ -267,7 +335,7 @@ bool RequestHair(CThing *hero, const char *definition) {
   return true;
 }
 
-void Update(CThing *hero, bool loading, CThing *(*findNpc)(CThing *)) {
+void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
   Request request;
   {
     std::lock_guard<std::mutex> lock(stateMutex);
@@ -293,7 +361,7 @@ void Update(CThing *hero, bool loading, CThing *(*findNpc)(CThing *)) {
       lastModelResult = result;
   };
 
-  CThing *thing = request.hero ? hero : findNpc(request.target.thing);
+  CThing *thing = request.hero ? hero : findThing(request.target.thing);
   if (thing != request.target.thing || Identify(thing).uid != request.target.uid ||
       !IsLive(thing)) {
     finishRequest(ModelResult::Unavailable);
@@ -307,7 +375,8 @@ void Update(CThing *hero, bool loading, CThing *(*findNpc)(CThing *)) {
     return;
   }
 
-  auto *appearance = AnimatedAppearance(thing);
+  bool animated = true;
+  auto *appearance = request.item ? ItemAppearance(thing, animated) : AnimatedAppearance(thing);
   if (!appearance || (!request.hero && thing == hero)) {
     finishRequest(ModelResult::Unavailable);
     return;
@@ -317,8 +386,11 @@ void Update(CThing *hero, bool loading, CThing *(*findNpc)(CThing *)) {
     request.model = 0;
   if (request.model) {
     auto result = ModelResult::Applied;
-    if (request.custom && !request.hero)
-      result = ValidateNpcModel(source, request.model);
+    if (request.item && !request.custom &&
+        !FableItems::CanReplace(source, request.model, animated))
+      result = ModelResult::Incompatible;
+    else if (request.item || (request.custom && !request.hero))
+      result = ValidateModel(source, request.model, animated);
     else if (!FableBody::CanReplace(request.hero, source, request.model))
       result = ModelResult::Incompatible;
     if (result == ModelResult::Pending) {
@@ -331,7 +403,7 @@ void Update(CThing *hero, bool loading, CThing *(*findNpc)(CThing *)) {
       }
       result = ModelResult::Unavailable;
     }
-    if (result != ModelResult::Applied || !InstallBodyHook()) {
+    if (result != ModelResult::Applied || !(animated ? InstallBodyHook() : InstallStaticHook())) {
       if (result == ModelResult::Applied)
         result = ModelResult::Unavailable;
       finishRequest(result);

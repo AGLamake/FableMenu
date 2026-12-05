@@ -25,6 +25,7 @@
 #include "RememberedToggles.h"
 #include "BodyModels.h"
 #include "CharacterAppearance.h"
+#include "ItemModels.h"
 #include "GiveAllItems.h"
 #include "../core.h"
 #include "../minhook/include/MinHook.h"
@@ -37,6 +38,7 @@
 #include <map>
 #include <memory>
 #include <new>
+#include <unordered_map>
 #include <string>
 
 using namespace Memory::VP;
@@ -1051,12 +1053,17 @@ static void DrawCharacterModels(CThing *thing, bool hero) {
       "Select the original ModelID to restore it. Loading resets previews. Eyes, clothes and hairstyles may use separate meshes. Clothes can clip through a different body, and hair built into the mesh stays visible.").c_str());
 }
 
-static void DrawCustomNpcModel(CThing *thing, int &model) {
+static void DrawCustomModel(CThing *thing, int &model, bool item) {
   using CharacterAppearance::ModelResult;
-  const auto source = CharacterAppearance::BodyModel(thing);
+  const auto source = item ? CharacterAppearance::ItemModel(thing)
+                           : CharacterAppearance::BodyModel(thing);
   if (!source) {
-    ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", "ap_custom_model_unavailable",
-        "Body replacement is unavailable for this NPC's rendering mode.").c_str());
+    if (item)
+      ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", "ap_item_model_unavailable",
+          "Model replacement is unavailable for this object's rendering mode.").c_str());
+    else
+      ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", "ap_custom_model_unavailable",
+          "Body replacement is unavailable for this NPC's rendering mode.").c_str());
     return;
   }
 
@@ -1068,20 +1075,32 @@ static void DrawCustomNpcModel(CThing *thing, int &model) {
   ImGui::TextUnformatted(GetLang().ReadString("Appearance", "ap_custom_model",
       "Custom ModelID").c_str());
   ImGui::SameLine();
-  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_custom_model_help",
-      "Enter a skinned mesh ID from the loaded model bank. The game checks the main mesh's bones. Loading or restoring the original ends the preview.").c_str());
+  if (item)
+    ShowHelpMarker(GetLang().ReadString("Appearance", "ap_item_model_help",
+        "Enter a mesh ID of the same type from the loaded model bank: static for most objects, skinned with the same bones for animated ones. Only the look changes; collision and the item itself stay the same. Loading or restoring the original ends the preview.").c_str());
+  else
+    ShowHelpMarker(GetLang().ReadString("Appearance", "ap_custom_model_help",
+        "Enter a skinned mesh ID from the loaded model bank. The game checks the main mesh's bones. Loading or restoring the original ends the preview.").c_str());
   ImGui::SetNextItemWidth(-FLT_MIN);
-  ImGui::InputInt("##CustomNpcModel", &model, 0);
+  ImGui::InputInt("##CustomModel", &model, 0);
   ImGui::BeginDisabled(model <= 0 || busy);
   if (ImGui::Button(GetLang().ReadString("Appearance", "ap_custom_model_apply",
-          "Preview##NpcModel").c_str()))
-    CharacterAppearance::RequestModel(thing, static_cast<unsigned int>(model), false, true);
+          "Preview##NpcModel").c_str())) {
+    if (item)
+      CharacterAppearance::RequestItemModel(thing, static_cast<unsigned int>(model), true);
+    else
+      CharacterAppearance::RequestModel(thing, static_cast<unsigned int>(model), false, true);
+  }
   ImGui::EndDisabled();
   ImGui::SameLine();
   ImGui::BeginDisabled(!preview || busy);
   if (ImGui::Button(GetLang().ReadString("Appearance", "ap_custom_model_reset",
-          "Restore original##NpcModel").c_str()))
-    CharacterAppearance::RequestModel(thing, 0, false);
+          "Restore original##NpcModel").c_str())) {
+    if (item)
+      CharacterAppearance::RequestItemModel(thing, 0);
+    else
+      CharacterAppearance::RequestModel(thing, 0, false);
+  }
   ImGui::EndDisabled();
 
   const char *key = nullptr;
@@ -1099,6 +1118,10 @@ static void DrawCustomNpcModel(CThing *thing, int &model) {
     key = "ap_custom_model_not_animated";
     message = "A skinned body mesh is required.";
     break;
+  case ModelResult::NotStatic:
+    key = "ap_item_model_not_static";
+    message = "A static mesh of the same type is required.";
+    break;
   case ModelResult::Incompatible:
     key = "ap_custom_model_incompatible";
     message = "Bone names or hierarchy differ from the original mesh.";
@@ -1112,6 +1135,60 @@ static void DrawCustomNpcModel(CThing *thing, int &model) {
   }
   if (message)
     ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", key, message).c_str());
+}
+
+static std::string WeaponModelName(const FableItems::ItemModel &model) {
+  const auto translated = findValue(weapons_dir, model.object);
+  return isPairEmpty(translated) ? model.object : translated.second.translate;
+}
+
+static void DrawHeroWeaponModels(CThing *hero) {
+  CTCCarrying *carrying = (CTCCarrying *)hero->GetTC(TCI_CARRYING);
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  if (!carrying || !defs)
+    return;
+  static const char *slotNames[] = {"CARRY_SLOT_PRIMARY_SHEATHE", "CARRY_SLOT_SECONDARY_SHEATHE",
+                                    "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND"};
+  static int slots[4] = {-1, -1, -1, -1};
+  static bool resolved = false;
+  if (!resolved) {
+    for (int i = 0; i < 4; ++i) {
+      CCharString name((char *)slotNames[i]);
+      slots[i] = defs->GetDefGlobalIndexFromName(&name);
+    }
+    resolved = true;
+  }
+
+  bool shown = false;
+  const bool busy = CharacterAppearance::RequestBusy();
+  for (int i = 0; i < 4; ++i) {
+    CThing *weapon = slots[i] >= 0 ? carrying->GetThingInCarrySlot(slots[i]) : nullptr;
+    bool animated = false;
+    const auto source = weapon ? CharacterAppearance::ItemModel(weapon, &animated) : 0;
+    const auto group = FableItems::WeaponModels(source);
+    if (!group.begin || group.animated != animated)
+      continue;
+    shown = true;
+    const auto preview = CharacterAppearance::PreviewModel(weapon);
+    const auto current = group.Find(preview ? preview : source);
+    const bool melee = group.begin == FableItems::meleeModels;
+    const auto label = GetLang().ReadString("Appearance", melee ? "ap_weapon_melee" : "ap_weapon_ranged",
+        melee ? "Melee weapon model" : "Ranged weapon model") + "##WeaponModel" + std::to_string(i);
+    ImGui::BeginDisabled(busy);
+    if (ImGui::BeginCombo(label.c_str(), current ? WeaponModelName(*current).c_str() : "")) {
+      for (auto model = group.begin; model != group.end; ++model) {
+        if (ImGui::Selectable(WeaponModelName(*model).c_str(), model == current))
+          CharacterAppearance::RequestItemModel(weapon, model->id == source ? 0 : model->id);
+      }
+      ImGui::EndCombo();
+    }
+    ImGui::EndDisabled();
+  }
+  if (!shown)
+    return;
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_weapon_help",
+      "Changes only how the equipped weapon looks: damage, augments and the item stay the same. Select the weapon's own model to restore it. Loading, or changing the weapon, resets the preview; it is not saved.").c_str());
 }
 
 static void DrawHeroHair(CThing *hero) {
@@ -1823,6 +1900,7 @@ void FableMenu::DrawHeroTab() {
                 .c_str())) {
       DrawCharacterModels(t, true);
       DrawHeroHair(t);
+      DrawHeroWeaponModels(t);
       DrawAppearanceCollapse(t);
     }
     if (physics) {
@@ -3453,6 +3531,8 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
               GetLang()
                   .ReadString("ObjData", "od_appearance", "Appearance")
                   .c_str())) {
+        static std::unordered_map<CThing *, int> customModels;
+        DrawCustomModel(object, customModels[object], true);
         DrawAppearanceCollapse(object);
       }
       ImGui::End();
@@ -4054,7 +4134,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                   .ReadString("Appearance", "ap_text", "Appearance")
                   .c_str())) {
         DrawCharacterModels(creature, false);
-        DrawCustomNpcModel(creature, window.customModelId);
+        DrawCustomModel(creature, window.customModelId, false);
         DrawAppearanceCollapse(creature);
       }
       ImGui::End();
@@ -5463,16 +5543,32 @@ void FableMenu::KeyBind(int *var, const char *bindName, const char *name) {
   DrawKeyBind(name, var);
 }
 
-static CThing *FindAppearanceNpc(CThing *target) {
-  const auto creatures = GetRegionThings(1);
-  return std::find(creatures.begin(), creatures.end(), target) != creatures.end()
-      ? target : nullptr;
+static CThing *FindAppearanceThing(CThing *target) {
+  for (int type : {1, 3, 5}) {
+    const auto things = GetRegionThings(type);
+    if (std::find(things.begin(), things.end(), target) != things.end())
+      return target;
+  }
+  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
+  CTCCarrying *carrying = hero ? (CTCCarrying *)hero->GetTC(TCI_CARRYING) : nullptr;
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  if (!carrying || !defs)
+    return nullptr;
+  for (const char *slot : {"CARRY_SLOT_PRIMARY_SHEATHE", "CARRY_SLOT_SECONDARY_SHEATHE",
+                           "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND"}) {
+    CCharString name((char *)slot);
+    const int index = defs->GetDefGlobalIndexFromName(&name);
+    if (index >= 0 && carrying->GetThingInCarrySlot(index) == target)
+      return target;
+  }
+  return nullptr;
 }
 
 void HookWorldUpdate() {
   if (!InGame()) {
     UpdateRememberedToggles(nullptr);
-    CharacterAppearance::Update(nullptr, true, FindAppearanceNpc);
+    CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
     UpdateSheathedItems(nullptr);
     if (givePotionState.load() == 1 || givePotionState.load() == 2)
       givePotionState.store(4);
@@ -5506,7 +5602,7 @@ void HookWorldUpdate() {
         CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
     CharacterAppearance::Update(plr ? plr->GetCharacterThing() : nullptr,
                                 wrld->isLoadRegion() || wrld->isLoadSave(),
-                                FindAppearanceNpc);
+                                FindAppearanceThing);
     if (givePotionState.load() == 1 || givePotionState.load() == 2) {
       static int giveIndex = 0;
       if (givePotionState.load() == 1) {

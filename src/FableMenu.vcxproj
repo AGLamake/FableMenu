@@ -191,6 +191,7 @@
     <ClInclude Include="plugin\FreeCamera.h" />
     <ClInclude Include="plugin\Menu.h" />
     <ClInclude Include="plugin\BodyModels.h" />
+    <ClInclude Include="plugin\ItemModels.h" />
     <ClInclude Include="plugin\CharacterAppearance.h" />
     <ClInclude Include="plugin\GuardRespawn.h" />
     <ClInclude Include="plugin\RememberedToggles.h" />
