@@ -192,6 +192,7 @@
     <ClInclude Include="plugin\Menu.h" />
     <ClInclude Include="plugin\BodyModels.h" />
     <ClInclude Include="plugin\CharacterAppearance.h" />
+    <ClInclude Include="plugin\GuardRespawn.h" />
     <ClInclude Include="plugin\Settings.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="utils\CsvReader.h" />
