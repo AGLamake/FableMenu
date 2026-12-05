@@ -1258,6 +1258,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                   .ReadString("Appearance", "ap_text", "Appearance")
                   .c_str())) {
         DrawCharacterModels(creature, false);
+        if (DeveloperMode())
+          DrawEyeModels(creature, false);
         DrawCustomModel(creature, window.customModelId, false);
         DrawAppearanceCollapse(creature);
       }

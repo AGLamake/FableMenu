@@ -35,7 +35,17 @@ struct Request {
   const char *hair = nullptr;
   bool custom = false;
   bool item = false;
+  bool eyes = false;
   unsigned int attempts = 0;
+};
+
+// CEngineGraphic of CThingCreatureDef::EyeGraphic
+struct EngineGraphic {
+  unsigned int bankIndex;
+  float animStep;
+  float renderSizeX;
+  bool additiveAlpha;
+  unsigned char type;
 };
 
 struct Preview {
@@ -50,10 +60,24 @@ Request pending;
 Target lastModelTarget;
 ModelResult lastModelResult = ModelResult::None;
 std::unordered_map<uint64_t, Preview> previews;
+// eye mesh per creature, keyed like previews
+std::unordered_map<uint64_t, std::pair<Target, unsigned int>> eyeModels;
 
 using DrawMesh = bool(__thiscall *)(void *, CTCGraphicAppearance *, void *);
 DrawMesh originalDraw = nullptr;
 DrawMesh originalStaticDraw = nullptr;
+DrawMesh originalEyesDraw = nullptr;
+
+using GetEyeGraphicFn = const EngineGraphic *(__thiscall *)(CThing *);
+GetEyeGraphicFn originalGetEyeGraphic = nullptr;
+
+constexpr uintptr_t drawLookEyes = 0x7542b0;
+constexpr uintptr_t getEyeGraphic = 0x662160;
+
+// Set only while the game draws the eyes of a creature with a chosen mesh;
+// both hooks run on the draw thread.
+CThing *eyeOverrideThing = nullptr;
+EngineGraphic eyeOverride;
 
 template <class T, class Object>
 T &Field(Object *object, unsigned int offset) {
@@ -169,6 +193,60 @@ bool InstallStaticHook() {
                                           0xb4, 0x24, 0xa0, 0, 0, 0, 0x8b, 0x46, 0x44}))
     return false;
   return InstallHook(drawStaticMesh, reinterpret_cast<void *>(&DrawStatic), originalStaticDraw);
+}
+
+// CThingCreatureBase::GetEyeGraphic returns &PDef->EyeGraphic. The address is
+// shared with other one-line getters, so only the creature being drawn is changed.
+const EngineGraphic *__fastcall GetEyeGraphic(CThing *thing) {
+  if (eyeOverrideThing && thing == eyeOverrideThing)
+    return &eyeOverride;
+  return originalGetEyeGraphic(thing);
+}
+
+// CTCLook::OnAppearanceDraw on its draw interface (+0xc); the creature is at +4.
+// It reads the eye graphic again each call and passes it to the engine with the
+// eye primitives, so the mesh only has to be replaced for the call.
+bool __fastcall DrawEyes(void *look, void *, CTCGraphicAppearance *appearance,
+                         void *drawInfo) {
+  auto *thing = Field<CThing *>(look, 4);
+  unsigned int model = 0;
+  if (IsLive(thing)) {
+    const auto target = Identify(thing);
+    std::lock_guard<std::mutex> lock(stateMutex);
+    auto it = eyeModels.find(target.uid);
+    if (it != eyeModels.end() && it->second.first.thing == thing)
+      model = it->second.second;
+  }
+  if (!model)
+    return originalEyesDraw(look, appearance, drawInfo);
+
+  eyeOverride = *originalGetEyeGraphic(thing);
+  eyeOverride.bankIndex = model;
+  eyeOverrideThing = thing;
+  const bool drawn = originalEyesDraw(look, appearance, drawInfo);
+  eyeOverrideThing = nullptr;
+  return drawn;
+}
+
+bool InstallEyeHooks() {
+  if (originalEyesDraw && originalGetEyeGraphic)
+    return true;
+  if (!Memory::MemEquals(drawLookEyes, {0x81, 0xec, 0x68, 0x01, 0, 0, 0x53, 0x57, 0x8b, 0xf9}) ||
+      !Memory::MemEquals(0x75430b, {0x8b, 0xc8, 0xe8, 0x4e, 0xde, 0xf0, 0xff}) ||
+      !Memory::MemEquals(getEyeGraphic, {0x8b, 0x81, 0xe0, 0, 0, 0, 0x05, 0x0e, 0x01, 0, 0, 0xc3}))
+    return false;
+  if (!originalGetEyeGraphic) {
+    auto *entry = reinterpret_cast<void *>(getEyeGraphic);
+    if (MH_CreateHook(entry, reinterpret_cast<void *>(&GetEyeGraphic),
+                      reinterpret_cast<void **>(&originalGetEyeGraphic)) != MH_OK)
+      return false;
+    if (MH_EnableHook(entry) != MH_OK) {
+      MH_RemoveHook(entry);
+      originalGetEyeGraphic = nullptr;
+      return false;
+    }
+  }
+  return InstallHook(drawLookEyes, reinterpret_cast<void *>(&DrawEyes), originalEyesDraw);
 }
 
 // The engine's GetMesh returns a CCountedPointer. Use its assignment routine
@@ -326,6 +404,25 @@ bool RequestItemModel(CThing *thing, unsigned int model, bool custom) {
   return true;
 }
 
+unsigned int EyeModel(CThing *thing) {
+  const auto target = Identify(thing);
+  std::lock_guard<std::mutex> lock(stateMutex);
+  const auto it = eyeModels.find(target.uid);
+  return it != eyeModels.end() && it->second.first.thing == thing ? it->second.second : 0;
+}
+
+bool RequestEyes(CThing *thing, unsigned int model, bool hero) {
+  const auto target = Identify(thing);
+  std::lock_guard<std::mutex> lock(stateMutex);
+  if (!target.uid || pending.target.thing)
+    return false;
+  pending = {target, model, hero};
+  pending.eyes = true;
+  lastModelTarget = target;
+  lastModelResult = ModelResult::Pending;
+  return true;
+}
+
 bool RequestHair(CThing *hero, const char *definition) {
   const auto target = Identify(hero);
   std::lock_guard<std::mutex> lock(stateMutex);
@@ -346,6 +443,8 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
     }
     if (!hero)
       previews.clear();
+    if (!hero || loading)
+      eyeModels.clear();
     if (loading) {
       for (auto &entry : previews)
         entry.second.desired = 0;
@@ -365,6 +464,43 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
   if (thing != request.target.thing || Identify(thing).uid != request.target.uid ||
       !IsLive(thing)) {
     finishRequest(ModelResult::Unavailable);
+    return;
+  }
+
+  if (request.eyes) {
+    auto *appearance = AnimatedAppearance(thing);
+    auto result = appearance ? ModelResult::Applied : ModelResult::Unavailable;
+    if (appearance && request.model) {
+      // Eyes are static meshes; MESH_HERO_EYE is the reference for the type.
+      constexpr unsigned int heroEye = 120;
+      result = ValidateModel(heroEye, request.model, false);
+      if (result == ModelResult::Pending) {
+        constexpr unsigned int maxLoadUpdates = 180;
+        if (++request.attempts < maxLoadUpdates) {
+          std::lock_guard<std::mutex> lock(stateMutex);
+          pending.attempts = request.attempts;
+          return;
+        }
+        result = ModelResult::Unavailable;
+      }
+      if (result == ModelResult::Applied && !InstallEyeHooks())
+        result = ModelResult::Unavailable;
+    }
+    if (result == ModelResult::Applied) {
+      {
+        std::lock_guard<std::mutex> lock(stateMutex);
+        if (request.model)
+          eyeModels[request.target.uid] = {request.target, request.model};
+        else
+          eyeModels.erase(request.target.uid);
+      }
+      CallMethod<0x4bf9e0, CTCGraphicAppearance *, unsigned int>(appearance, refreshGraphics | clearPrimitives);
+      LogInfo("Eye model %u", request.model);
+    } else {
+      LogWarning("Unable to use eye model %u (result %d)", request.model,
+                 static_cast<int>(result));
+    }
+    finishRequest(result == ModelResult::Applied && !request.model ? ModelResult::None : result);
     return;
   }
 

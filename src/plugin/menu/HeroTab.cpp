@@ -30,6 +30,61 @@ void DrawCharacterModels(CThing *thing, bool hero) {
       "Select the original ModelID to restore it. Loading resets previews. Eyes, clothes and hairstyles may use separate meshes. Clothes can clip through a different body, and hair built into the mesh stays visible.").c_str());
 }
 
+void DrawEyeModels(CThing *thing, bool hero) {
+  struct EyeMesh {
+    unsigned int id;
+    const char *name;
+  };
+  // biped eye meshes from the game's mesh list
+  static const EyeMesh eyes[] = {
+      {120, "MESH_HERO_EYE"},
+      {94, "MESH_BIPED_EYE_BROWN"},
+      {8111, "MESH_EYE_BROWN_DARK"},
+      {8112, "MESH_EYE_BLUE_DARK"},
+      {8110, "MESH_BIPED_EYE_GREEN"},
+      {8109, "MESH_BIPED_EYE_GREY"},
+      {8108, "MESH_BIPED_EYE_GREY_DARK"},
+      {8107, "MESH_EYE_GREY_DARK_02"},
+      {8106, "MESH_BIPED_EYE_GREY_OLD"},
+      {8105, "MESH_BIPED_EYE_EVIL"},
+      {3908, "MESH_VILLAGER_GHOST_EYE"},
+      {8104, "MESH_GHOST_EYE_02"},
+      {7673, "MESH_JACK_OF_BLADES_EYES_01"},
+  };
+
+  const auto current = CharacterAppearance::EyeModel(thing);
+  const auto own = GetLang().ReadString("Appearance", "ap_eyes_own", "Own eyes");
+  std::string shown = own;
+  for (const auto &eye : eyes) {
+    if (eye.id == current)
+      shown = eye.name;
+  }
+
+  ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
+  if (ImGui::BeginCombo(
+          GetLang().ReadString("Appearance", "ap_eyes", "Eyes (experimental)").c_str(),
+          shown.c_str())) {
+    if (ImGui::Selectable(own.c_str(), current == 0))
+      CharacterAppearance::RequestEyes(thing, 0, hero);
+    for (const auto &eye : eyes) {
+      if (ImGui::Selectable(eye.name, eye.id == current))
+        CharacterAppearance::RequestEyes(thing, eye.id, hero);
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_eyes_help",
+      "Replaces the eye mesh the game attaches to the head. Not tested on every character; loading a save returns the creature's own eyes.").c_str());
+
+  const auto status = CharacterAppearance::LastModelResult(thing);
+  if (status == CharacterAppearance::ModelResult::Missing ||
+      status == CharacterAppearance::ModelResult::NotStatic ||
+      status == CharacterAppearance::ModelResult::Unavailable)
+    ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", "ap_eyes_failed",
+        "These eyes could not be used for this character.").c_str());
+}
+
 void DrawCustomModel(CThing *thing, int &model, bool item) {
   using CharacterAppearance::ModelResult;
   const auto source = item ? CharacterAppearance::ItemModel(thing)
@@ -1013,6 +1068,8 @@ void FableMenu::DrawHeroTab() {
                 .ReadString("Appearance", "ap_text", "Appearance")
                 .c_str())) {
       DrawCharacterModels(t, true);
+      if (DeveloperMode())
+        DrawEyeModels(t, true);
       DrawHeroHair(t);
       DrawHeroTattoos();
       DrawHeroWeaponModels(t);

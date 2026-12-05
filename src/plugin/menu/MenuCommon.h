@@ -266,4 +266,5 @@ std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search);
 void LoadAllDictionaries();
 
 void DrawCharacterModels(CThing *thing, bool hero);
+void DrawEyeModels(CThing *thing, bool hero);
 void DrawCustomModel(CThing *thing, int &model, bool item);
