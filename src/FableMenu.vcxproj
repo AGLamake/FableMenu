@@ -190,6 +190,8 @@
     <ClInclude Include="Fable.h" />
     <ClInclude Include="plugin\FreeCamera.h" />
     <ClInclude Include="plugin\Menu.h" />
+    <ClInclude Include="plugin\BodyModels.h" />
+    <ClInclude Include="plugin\CharacterAppearance.h" />
     <ClInclude Include="plugin\Settings.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="utils\CsvReader.h" />
@@ -288,6 +290,7 @@
     <ClCompile Include="plugin\Database.cpp" />
     <ClCompile Include="plugin\FreeCamera.cpp" />
     <ClCompile Include="plugin\Menu.cpp" />
+    <ClCompile Include="plugin\CharacterAppearance.cpp" />
     <ClCompile Include="plugin\Settings.cpp" />
     <ClCompile Include="utils\CsvReader.cpp" />
     <ClCompile Include="utils\ModPaths.cpp" />

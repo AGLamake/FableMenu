@@ -144,6 +144,12 @@
     <ClInclude Include="gui\imgui\imstb_truetype.h">
       <Filter>Header Files\gui\imgui</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\BodyModels.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\CharacterAppearance.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\Menu.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -424,6 +430,9 @@
     </ClCompile>
     <ClCompile Include="gui\imgui\imgui_widgets.cpp">
       <Filter>Header Files\gui\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\CharacterAppearance.cpp">
+      <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\Menu.cpp">
       <Filter>Header Files\plugin</Filter>

@@ -21,6 +21,8 @@
 #include "../fable/Thing.h"
 #include "../fable/DeadCreature.h"
 #include "GameTime.h"
+#include "BodyModels.h"
+#include "CharacterAppearance.h"
 #include "GiveAllItems.h"
 #include "../core.h"
 #include "../minhook/include/MinHook.h"
@@ -67,17 +69,31 @@ static const char *giveAbilityNames[] = {
     "OBJECT_ABILITY_UNHOLY_POWER_SPELL_DUMMY",
 };
 
-struct GiveStyleCard { const char *model; const char *card; };
+struct GiveStyleCard {
+  const char *model;
+  const char *card;
+  const char *hairKey = nullptr;
+  const char *hairLabel = nullptr;
+};
 static const GiveStyleCard giveStyleCards[] = {
-    {"OBJECT_HERO_HAIR", "OBJECT_HAIRCUT_CARD_01"},
-    {"OBJECT_HERO_HAIR_SHORT_01", "OBJECT_HAIRCUT_CARD_SHORT"},
-    {"OBJECT_HERO_HAIR_PONYTAIL_01", "OBJECT_HAIRCUT_CARD_PONYTAIL"},
-    {"OBJECT_HERO_HAIR_YOUNG_01", "OBJECT_HAIRCUT_CARD_06"},
-    {"OBJECT_HERO_HAIR_MOHAWK_01", "OBJECT_HAIRCUT_CARD_07"},
-    {"OBJECT_HERO_HAIR_PLATS_01", "OBJECT_HAIRCUT_CARD_08"},
-    {"OBJECT_HERO_HAIR_BASIN_01", "OBJECT_HAIRCUT_CARD_MOP"},
-    {"OBJECT_HERO_HAIR_BUZZ_01", "OBJECT_HAIRCUT_CARD_SHAVED"},
-    {"OBJECT_HERO_NO_HAIR_01", "OBJECT_HAIRCUT_CARD_BALD"},
+    {"OBJECT_HERO_HAIR", "OBJECT_HAIRCUT_CARD_01",
+     "ap_hair_default", "Default"},
+    {"OBJECT_HERO_HAIR_SHORT_01", "OBJECT_HAIRCUT_CARD_SHORT",
+     "ap_hair_short", "Short"},
+    {"OBJECT_HERO_HAIR_PONYTAIL_01", "OBJECT_HAIRCUT_CARD_PONYTAIL",
+     "ap_hair_ponytail", "Ponytail"},
+    {"OBJECT_HERO_HAIR_YOUNG_01", "OBJECT_HAIRCUT_CARD_06",
+     "ap_hair_young", "Young hero"},
+    {"OBJECT_HERO_HAIR_MOHAWK_01", "OBJECT_HAIRCUT_CARD_07",
+     "ap_hair_mohawk", "Mohawk"},
+    {"OBJECT_HERO_HAIR_PLATS_01", "OBJECT_HAIRCUT_CARD_08",
+     "ap_hair_plaits", "Plaits"},
+    {"OBJECT_HERO_HAIR_BASIN_01", "OBJECT_HAIRCUT_CARD_MOP",
+     "ap_hair_basin", "Basin"},
+    {"OBJECT_HERO_HAIR_BUZZ_01", "OBJECT_HAIRCUT_CARD_SHAVED",
+     "ap_hair_buzz", "Buzz cut"},
+    {"OBJECT_HERO_NO_HAIR_01", "OBJECT_HAIRCUT_CARD_BALD",
+     "ap_hair_bald", "Bald"},
     {"OBJECT_HERO_BEARD_01", "OBJECT_BEARD_CARD_01"},
     {"OBJECT_HERO_BEARD_02", "OBJECT_BEARD_CARD_02"},
     {"OBJECT_HERO_BEARD_03", "OBJECT_BEARD_CARD_03"},
@@ -762,6 +778,49 @@ void FableMenu::Process() {
   Patch(0x4A415D, {(BYTE)m_bForceLoadRegion});
 }
 
+static void DrawCharacterModels(CThing *thing, bool hero) {
+  const auto source = CharacterAppearance::BodyModel(thing);
+  const auto models = FableBody::CompatibleModels(hero, source);
+  if (!models.begin) {
+    ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", "ap_model_unavailable",
+        "No compatible body models for this character. Eyes are separate.").c_str());
+    return;
+  }
+
+  const auto preview = CharacterAppearance::PreviewModel(thing);
+  const auto label = GetLang().ReadString("Appearance", "ap_model", "Body ModelID");
+  if (ImGui::BeginCombo(label.c_str(), std::to_string(preview ? preview : source).c_str())) {
+    for (auto model = models.begin; model != models.end; ++model) {
+      const auto option = std::to_string(*model);
+      if (ImGui::Selectable(option.c_str(), *model == (preview ? preview : source)))
+        CharacterAppearance::RequestModel(thing, *model == source ? 0 : *model, hero);
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_model_help",
+      "Select the original ModelID to restore it. Loading resets previews. Eyes, clothes and hairstyles may use separate meshes. Clothes can clip through a different body, and hair built into the mesh stays visible.").c_str());
+}
+
+static void DrawHeroHair(CThing *hero) {
+  if (!hero->GetTC(TCI_HERO_ATTACHABLE_APPEARANCE_MODIFIERS))
+    return;
+  const auto label = GetLang().ReadString("Appearance", "ap_hair", "Change hairstyle");
+  if (ImGui::BeginCombo(label.c_str(), label.c_str(), ImGuiComboFlags_NoPreview)) {
+    for (const auto &style : giveStyleCards) {
+      if (!style.hairKey)
+        continue;
+      const auto name = GetLang().ReadString("Appearance", style.hairKey, style.hairLabel);
+      if (ImGui::Selectable(name.c_str()))
+        CharacterAppearance::RequestHair(hero, style.model);
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hair_help",
+      "The haircut applies immediately and is kept when you save. Bald removes hair that the game adds as a hairstyle.").c_str());
+}
+
 void FableMenu::DrawHeroTab() {
   CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
   if (plr) {
@@ -1437,6 +1496,8 @@ void FableMenu::DrawHeroTab() {
             GetLang()
                 .ReadString("Appearance", "ap_text", "Appearance")
                 .c_str())) {
+      DrawCharacterModels(t, true);
+      DrawHeroHair(t);
       DrawAppearanceCollapse(t);
     }
     if (physics) {
@@ -3568,6 +3629,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               GetLang()
                   .ReadString("Appearance", "ap_text", "Appearance")
                   .c_str())) {
+        DrawCharacterModels(creature, false);
         DrawAppearanceCollapse(creature);
       }
       ImGui::End();
@@ -4948,8 +5010,15 @@ void FableMenu::KeyBind(int *var, const char *bindName, const char *name) {
   DrawKeyBind(name, var);
 }
 
+static CThing *FindAppearanceNpc(CThing *target) {
+  const auto creatures = GetRegionThings(1);
+  return std::find(creatures.begin(), creatures.end(), target) != creatures.end()
+      ? target : nullptr;
+}
+
 void HookWorldUpdate() {
   if (!InGame()) {
+    CharacterAppearance::Update(nullptr, true, FindAppearanceNpc);
     UpdateSheathedItems(nullptr);
     if (givePotionState.load() == 1 || givePotionState.load() == 2)
       givePotionState.store(4);
@@ -4980,6 +5049,9 @@ void HookWorldUpdate() {
 
     CPlayer *plr =
         CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+    CharacterAppearance::Update(plr ? plr->GetCharacterThing() : nullptr,
+                                wrld->isLoadRegion() || wrld->isLoadSave(),
+                                FindAppearanceNpc);
     if (givePotionState.load() == 1 || givePotionState.load() == 2) {
       static int giveIndex = 0;
       if (givePotionState.load() == 1) {
