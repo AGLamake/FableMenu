@@ -5145,7 +5145,7 @@ const char* szBuiltInQuests[] = {
     "Q_GuildTrainingPreMelee",
     "Q_GuildTrainingSkill",
     "Q_GuildTrainingWill",
-    "Q_GuildTrainingWoodsDeparture"
+    "Q_GuildTrainingWoodsDeparture",
     "Q_GuildTrainingWoodsDeparture",
     "Q_GuildTrainingWoodsMelee",
     "Q_GuildTrainingWoodsWill",
@@ -5198,7 +5198,7 @@ const char* szBuiltInQuests[] = {
     "Q_TraderPath",
     "Q_UndeadRising",
     "Q_WaspBoss",
-    "Q_WhiteBalverineKnotholeGlade"
+    "Q_WhiteBalverineKnotholeGlade",
     "Q_WhiteBalverineKnotholeGlade",
     "Q_WhiteBalverineWW",
     "Q_WizardBattle",
