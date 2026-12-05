@@ -840,6 +840,16 @@ void LoadAllDictionaries() {
     dict.dictionary.clear();
     LoadDictionary(dict);
   }
+
+  // The weapon picker shows names by row id, so the table must follow the list
+  for (int i = 0; i < NUM_CREATURE_WEAPONS; ++i) {
+    const auto entry = getById(weapons_dir, i);
+    if (!isPairEmpty(entry) && entry.second.original != szCreatureWeapons[i]) {
+      LogWarning("weapons.csv row %d is %s, expected %s", i, entry.second.original.c_str(),
+                 szCreatureWeapons[i]);
+      break;
+    }
+  }
 }
 
 FableMenu::FableMenu() { sprintf(szFactionName, szFactions[0]); }
@@ -4034,17 +4044,22 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                     .c_str())) {
           CGameDefinitionManager *defManager = CGameDefinitionManager::GetDefinitionManager();
           CCharString thingName((char *)szCreatureWeapons[selectedWeaponID]);
-          int thingIndex = defManager->GetDefGlobalIndexFromName(&thingName);
-          CThing *thing = CreateThing(thingIndex, creature->GetPosition(), 0, 0, 0, (char *)"obj");
+          int thingIndex = defManager ? defManager->GetDefGlobalIndexFromName(&thingName) : -1;
+          CThing *thing = thingIndex > 0
+              ? CreateThing(thingIndex, creature->GetPosition(), 0, 0, 0, (char *)"obj")
+              : nullptr;
 
-          if (selectedCarrySlot != 2) {
+          if (!thing) {
+            LogWarning("Unable to create %s for a creature", szCreatureWeapons[selectedWeaponID]);
+          } else if (selectedCarrySlot != 2) {
             CCharString slotName((char *)szCarrySlots[selectedCarrySlot]);
             int index = defManager->GetDefGlobalIndexFromName(&slotName);
             if (!carry->IsCarrySlotFree(index)) {
               CThing *thingInSlot = carry->GetThingInCarrySlot(index);
 
               carry->RemoveThingInCarrySlot(index, true);
-              thingInSlot->Kill(0);
+              if (thingInSlot)
+                thingInSlot->Kill(0);
             }
             carry->AddThingInCarrySlot(thing, index, true);
           } else {
@@ -4069,7 +4084,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
 
             if (!carry->IsCarrySlotFree(index)) {
               carry->RemoveThingInCarrySlot(index, true);
-              thingInSlot->Kill(0);
+              if (thingInSlot)
+                thingInSlot->Kill(0);
             }
           }
         }
