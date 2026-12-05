@@ -1138,7 +1138,9 @@ static void DrawCustomModel(CThing *thing, int &model, bool item) {
 }
 
 static std::string WeaponModelName(const FableItems::ItemModel &model) {
-  const auto translated = findValue(weapons_dir, model.object);
+  auto translated = findValue(weapons_dir, model.object);
+  if (isPairEmpty(translated))
+    translated = findValue(object_dir, model.object);
   return isPairEmpty(translated) ? model.object : translated.second.translate;
 }
 
@@ -1188,7 +1190,7 @@ static void DrawHeroWeaponModels(CThing *hero) {
     return;
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_weapon_help",
-      "Changes only how the equipped weapon looks: damage, augments and the item stay the same. Select the weapon's own model to restore it. Loading, or changing the weapon, resets the preview; it is not saved.").c_str());
+      "Changes only how the equipped weapon looks: damage, augments and the item stay the same. Select the weapon's own model to restore it. The preview belongs to this weapon until you load a game and is not saved.").c_str());
 }
 
 static void DrawHeroHair(CThing *hero) {
