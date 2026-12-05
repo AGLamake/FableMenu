@@ -2,6 +2,7 @@
 #include "../HeroTattoos.h"
 #include "../HeroAbilities.h"
 #include "../HeroProgress.h"
+#include "../HeroHands.h"
 
 void DrawCharacterModels(CThing *thing, bool hero) {
   const auto source = CharacterAppearance::BodyModel(thing);
@@ -224,6 +225,49 @@ static void DrawHeroWeaponModels(CThing *hero) {
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_weapon_help",
       "Changes only how the equipped weapon looks: damage, augments and the item stay the same. Select the weapon's own model to restore it. The preview belongs to this weapon until you load a game and is not saved.").c_str());
+}
+
+static std::string HandItemName(int item) {
+  if (item < 0)
+    return GetLang().ReadString("Appearance", "ap_hand_none", "None");
+  auto translated = findValue(object_dir, HeroHands::items[item].object);
+  return isPairEmpty(translated) ? HeroHands::items[item].name : translated.second.translate;
+}
+
+static void DrawHeroHandItem() {
+  const int current = HeroHands::Requested();
+  const auto label = GetLang().ReadString("Appearance", "ap_hand_item", "Item in left hand (experimental)");
+  if (ImGui::BeginCombo(label.c_str(), HandItemName(current).c_str())) {
+    for (int i = -1; i < HeroHands::numItems; ++i) {
+      if (ImGui::Selectable(HandItemName(i).c_str(), i == current))
+        HeroHands::Request(i);
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hand_help",
+      "Only for looks. The item leaves the hand when you draw a weapon, pick something up, save or change region, and comes back once the hands are free. It is not saved.").c_str());
+
+  const char *key = nullptr;
+  const char *message = nullptr;
+  switch (HeroHands::GetStatus()) {
+  case HeroHands::Status::Waiting:
+    key = "ap_hand_waiting";
+    message = "Waiting for free hands.";
+    break;
+  case HeroHands::Status::Failed:
+    key = "ap_hand_failed";
+    message = "The game could not put this item in the hand.";
+    break;
+  case HeroHands::Status::Unavailable:
+    key = "ap_hand_unavailable";
+    message = "Not available in this version of the game.";
+    break;
+  default:
+    break;
+  }
+  if (message)
+    ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", key, message).c_str());
 }
 
 static void DrawHeroHair(CThing *hero) {
@@ -1152,6 +1196,8 @@ void FableMenu::DrawHeroTab() {
       DrawHeroHair(t);
       DrawHeroTattoos();
       DrawHeroWeaponModels(t);
+      if (DeveloperMode())
+        DrawHeroHandItem();
       DrawAppearanceCollapse(t);
     }
     if (physics) {

@@ -26,6 +26,7 @@
 #include "BodyModels.h"
 #include "CharacterAppearance.h"
 #include "HeroTattoos.h"
+#include "HeroHands.h"
 #include "HeroAbilities.h"
 #include "HeroProgress.h"
 #include "ItemModels.h"
@@ -1043,6 +1044,7 @@ void HookWorldUpdate() {
     GameFlow::Update(nullptr);
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
     HeroTattoos::Update(nullptr, true);
+    HeroHands::Update(nullptr);
     HeroAbilities::Update(nullptr, true);
     HeroProgress::Update(nullptr, nullptr, true);
     UpdateSheathedItems(nullptr);
@@ -1083,6 +1085,7 @@ void HookWorldUpdate() {
                                 FindAppearanceThing);
     HeroTattoos::Update(plr ? plr->GetCharacterThing() : nullptr,
                         wrld->isLoadRegion() || wrld->isLoadSave());
+    HeroHands::Update(wrld);
     HeroAbilities::Update(plr ? plr->GetCharacterThing() : nullptr,
                           wrld->isLoadRegion() || wrld->isLoadSave());
     HeroProgress::Update(plr ? plr->GetCharacterThing() : nullptr, wrld->GetScriptInterface(),
