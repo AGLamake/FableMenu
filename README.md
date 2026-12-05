@@ -28,6 +28,8 @@ To add a language, copy `FableMenu/lang/ru/` to a new folder under `FableMenu/la
 
 If the menu does not open, check that `FableMenu.asi` and `dinput8.dll` are next to `Fable.exe` and check the menu key in `FableMenu/FableMenu.ini`. Close the menu before loading a save. If the menu disappears while the HUD is hidden, close the menu and turn the HUD back on. The log is `FableMenu/FableMenu.log`.
 
+With dgVoodoo2, put `D3D9.dll` from the `MS/x86` folder of the dgVoodoo2 archive next to `Fable.exe`; the mod files stay where they are. If the menu does not open, look for `No NULLREF device` and `Failed to create D3D9 device` in the log and attach the log to your report. If the menu cursor does not match the pointer, keep the DirectX resolution at `Unforced` in dgVoodooCpl.
+
 ## Credits
 
 - [ermaccer](https://github.com/ermaccer) — original FableMenu author

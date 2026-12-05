@@ -28,6 +28,8 @@ FableMenu — плагин для Fable: The Lost Chapters на PC. В этой 
 
 Если меню не открывается, проверьте расположение `FableMenu.asi` и `dinput8.dll` рядом с `Fable.exe` и клавишу открытия в `FableMenu/FableMenu.ini`. Перед загрузкой сохранения закрывайте меню. Если меню пропадает при скрытом HUD, закройте меню и снова включите HUD. Журнал находится в `FableMenu/FableMenu.log`.
 
+С dgVoodoo2 положите `D3D9.dll` из папки `MS/x86` архива dgVoodoo2 рядом с `Fable.exe`; файлы мода остаются на своих местах. Если меню не открывается, найдите в журнале строки `No NULLREF device` и `Failed to create D3D9 device` и приложите журнал к сообщению об ошибке. Если курсор меню не совпадает с указателем, в dgVoodooCpl на вкладке DirectX оставьте разрешение `Unforced`.
+
 ## Авторы
 
 - [ermaccer](https://github.com/ermaccer) — автор оригинального FableMenu

@@ -83,9 +83,30 @@ bool DX9Hook::Initialize()
 
 	hResult = d3d9->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_NULLREF, hWnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_DISABLE_DRIVER_MANAGEMENT, &params, &device);
 
+	// wrappers such as dgVoodoo2 have no null device, a real one on a hidden window gives the same vtable
+	HWND dummyWnd = nullptr;
+	if (FAILED(hResult))
+	{
+		LogWarning("No NULLREF device (0x%X), trying HAL", hResult);
+		WNDCLASSEXW wc = { sizeof(WNDCLASSEXW) };
+		wc.lpfnWndProc = DefWindowProcW;
+		wc.hInstance = GetModuleHandleW(nullptr);
+		wc.lpszClassName = L"FableMenuDX9Probe";
+		RegisterClassExW(&wc);
+		dummyWnd = CreateWindowExW(0, wc.lpszClassName, L"", WS_OVERLAPPEDWINDOW, 0, 0, 64, 64, nullptr, nullptr, wc.hInstance, nullptr);
+		if (dummyWnd)
+		{
+			params.hDeviceWindow = dummyWnd;
+			hResult = d3d9->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, dummyWnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_DISABLE_DRIVER_MANAGEMENT, &params, &device);
+		}
+	}
+
 	if (FAILED(hResult))
 	{
 		LogError("Failed to create D3D9 device. Error code: 0x%X", hResult);
+		d3d9->Release();
+		if (dummyWnd)
+			DestroyWindow(dummyWnd);
 		return false;
 	}
 
@@ -114,6 +135,8 @@ bool DX9Hook::Initialize()
 	device->Release();
 	device = nullptr;
 	d3d9 = nullptr;
+	if (dummyWnd)
+		DestroyWindow(dummyWnd);
 
 	LogInfo("Finished");
 	return true;
