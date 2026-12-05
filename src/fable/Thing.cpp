@@ -23,10 +23,13 @@ CTCBase* CThing::GetTC(ETCInterfaceType id)
 	if (!this) return nullptr;
     if (!HasTC(id)) return nullptr;
 
+    // Components are a sorted vector of {id, component} pairs at +0x44 (first) and +0x48 (last).
+    // Offsets are in bytes: this + 72 on a CThing* used to read 72 * sizeof(CThing) away.
     int v29 = id;
-    int v5 = CallMethodAndReturn<int, 0x40F020, int, int*>((int)((int)this + 68), &v29);
-    if (v5 == *(int*)(this + 72) || *(int*)v5 > id)
-        v5 = *(int*)(this + 72);
+    int v5 = CallMethodAndReturn<int, 0x40F020, int, int*>((int)this + 68, &v29);
+    int last = *(int*)((char*)this + 72);
+    if (!v5 || v5 == last || *(int*)v5 != id)
+        return nullptr;
     return *(CTCBase**)(v5 + 4);
 }
 

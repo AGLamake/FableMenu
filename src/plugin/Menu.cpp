@@ -1627,7 +1627,12 @@ void FableMenu::DrawHeroTab() {
                   .c_str())) {
         CThing *thingPrimarySlot = carrying->GetThingInPrimarySlot();
 
-        if (thingPrimarySlot && thingPrimarySlot->HasTC(TCI_WEAPON)) {
+        CTCObjectAugmentations *augObject =
+            thingPrimarySlot && thingPrimarySlot->HasTC(TCI_WEAPON)
+                ? (CTCObjectAugmentations *)thingPrimarySlot->GetTC(TCI_OBJECT_AUGMENTATIONS)
+                : nullptr;
+
+        if (augObject) {
           ImGui::Separator();
           ImGui::Text(
               GetLang()
@@ -1635,9 +1640,6 @@ void FableMenu::DrawHeroTab() {
                   .c_str());
           ImGui::Separator();
 
-          CTCObjectAugmentations *augObject =
-              (CTCObjectAugmentations *)thingPrimarySlot->GetTC(
-                  TCI_OBJECT_AUGMENTATIONS);
           int numberOfSlots = augObject->GetNumberOfSlots();
           static int selectedAug = 0;
 
@@ -1651,6 +1653,8 @@ void FableMenu::DrawHeroTab() {
               augList.push_back({key, trans.original});
             }
           }
+
+          if (selectedAug >= (int)augList.size()) selectedAug = 0;
 
           ImGui::Text(GetLang()
                           .ReadString("Weapon", "weapon_dmg_multi",
@@ -1678,11 +1682,9 @@ void FableMenu::DrawHeroTab() {
               CWideString name;
               augObject->GetAugmentationNameInSlot(&name, i);
 
-              wchar_t *wstr = name.GetWideStringData();
-              int len = wcslen(wstr);
-              std::string augName(len, '\0');
-              WideCharToMultiByte(CP_UTF8, 0, wstr, len, &augName[0], len, NULL,
-                                  NULL);
+              // the game may leave the string without data
+              wchar_t *wstr = name.unk ? name.GetWideStringData() : nullptr;
+              std::string augName = wstr ? GetUTF8String(wstr) : "";
 
               std::string displayName = augName;
 
