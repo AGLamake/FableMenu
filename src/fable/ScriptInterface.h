@@ -146,4 +146,8 @@ public:
 	bool IsCameraPosOnScreen(const CVector* pos);
 	void CameraEarthquakeIntensityAtPos(const CVector* pos, float intensity, float duration);
 	void CameraShake(float intensity, float duration);
+	void GiveHeroRenownPoints(int points);
+	void SetHeroAge(float age);
+	void SetHeroAsTeenager(bool teenager);
+	void GiveHeroMorality(float amount);
 };

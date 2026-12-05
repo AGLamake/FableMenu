@@ -13,7 +13,8 @@ class CTCHeroStats {
 public:
     char pad[0x28];
     int m_nMorality;
-    char _pad[0x2];
+    bool m_bMoralityChangeEnabled;
+    char _pad[0x1];
     float m_fAge;
     float m_fSunTan;
     float m_fFatness;
@@ -86,4 +87,6 @@ public:
     bool m_bHadScriptedGaySex;
 
     void CheckForNewExpressions();
+    void ForceRenownLevelTo(int level);
+    int GetMoralityMax();
 };

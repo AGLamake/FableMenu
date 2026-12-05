@@ -312,3 +312,23 @@ void CGameScriptInterface::CameraShake(float intensity, float duration)
 {
     CallMethod<0x88ECE0, CGameScriptInterface*, float, float>(this, intensity, duration);
 }
+
+void CGameScriptInterface::GiveHeroRenownPoints(int points)
+{
+    CallMethod<0x8990C0, CGameScriptInterface*, int>(this, points);
+}
+
+void CGameScriptInterface::SetHeroAge(float age)
+{
+    CallMethod<0x8994E0, CGameScriptInterface*, float>(this, age);
+}
+
+void CGameScriptInterface::SetHeroAsTeenager(bool teenager)
+{
+    CallMethod<0x8995D0, CGameScriptInterface*, bool>(this, teenager);
+}
+
+void CGameScriptInterface::GiveHeroMorality(float amount)
+{
+    CallMethod<0x899EF0, CGameScriptInterface*, float>(this, amount);
+}

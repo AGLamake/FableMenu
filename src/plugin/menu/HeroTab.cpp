@@ -1,5 +1,6 @@
 #include "MenuCommon.h"
 #include "../HeroTattoos.h"
+#include "../HeroProgress.h"
 
 void DrawCharacterModels(CThing *thing, bool hero) {
   const auto source = CharacterAppearance::BodyModel(thing);
@@ -188,6 +189,101 @@ static void DrawHeroHair(CThing *hero) {
   ImGui::EndDisabled();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hair_help",
       "The haircut applies immediately and is kept when you save. Bald removes hair that the game adds as a hairstyle.").c_str());
+}
+
+// Sliders below keep their own value while dragged and hand it to the game
+// once the edit is finished
+static void DrawHeroAge(CTCHeroStats *stats, CTCHeroMorph *morph) {
+  const auto label = GetLang().ReadString("Data", "data_age", "Age");
+  float minAge = 0.0f, maxAge = 0.0f;
+  if (!HeroProgress::AgeRange(minAge, maxAge)) {
+    ImGui::InputFloat(label.c_str(), &stats->m_fAge);
+    return;
+  }
+  static float age = 0.0f;
+  static bool editing = false;
+  if (!editing)
+    age = stats->m_fAge;
+  ImGui::SliderFloat(label.c_str(), &age, minAge, maxAge, "%.0f");
+  editing = ImGui::IsItemActive();
+  if (ImGui::IsItemDeactivatedAfterEdit())
+    HeroProgress::RequestAge(age);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Data", "data_age_help",
+      "The game ages the hero: the face and hair change right away, and the age is kept when you save.").c_str());
+  if (morph) {
+    bool teenager = morph->m_bKid;
+    if (ImGui::Checkbox(GetLang().ReadString("Data", "data_teenager", "Teenager").c_str(), &teenager))
+      HeroProgress::RequestTeenager(teenager);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Data", "data_teenager_help",
+        "The young hero's body, as before the Guild training ends. Uncheck to return to the adult hero.").c_str());
+  }
+}
+
+static void DrawHeroMorality(CTCHeroStats *stats) {
+  const auto label = GetLang().ReadString("Data", "data_morality", "Morality");
+  const int max = HeroProgress::MoralityMax();
+  if (max <= 0) {
+    ImGui::InputInt(label.c_str(), &stats->m_nMorality);
+    return;
+  }
+  static int morality = 0;
+  static bool editing = false;
+  if (!editing)
+    morality = stats->m_nMorality;
+  ImGui::BeginDisabled(!stats->m_bMoralityChangeEnabled);
+  ImGui::SliderInt(label.c_str(), &morality, -max, max);
+  editing = ImGui::IsItemActive();
+  if (ImGui::IsItemDeactivatedAfterEdit())
+    HeroProgress::RequestMorality(morality);
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Data", "data_morality_help",
+      "Evil on the left, good on the right. The game shifts morality as after a deed: the morality bar appears and the hero's look follows. While a quest locks morality the slider is unavailable.").c_str());
+}
+
+static void DrawHeroRenown(CTCHeroStats *stats) {
+  if (!HeroProgress::Available()) {
+    ImGui::InputInt(GetLang().ReadString("Data", "data_renown", "Renown").c_str(),
+                    &stats->m_nRenownTotal);
+    if (ImGui::SliderInt(GetLang().ReadString("Data", "data_renown_level", "Renown Level").c_str(),
+                         &stats->m_nRenownLevel, 1, stats->m_nRenownMaxLevel))
+      stats->CheckForNewExpressions();
+    ImGui::InputInt(GetLang().ReadString("Data", "data_renown_points", "Renown Points In Level").c_str(),
+                    &stats->m_nRenownPointsInLevel);
+    return;
+  }
+
+  ImGui::Text(GetLang().ReadString("Data", "data_renown_total", "Renown: %d").c_str(),
+              stats->m_nRenownTotal);
+  static int level = 0;
+  static bool editing = false;
+  if (!editing)
+    level = stats->m_nRenownLevel;
+  ImGui::SliderInt(GetLang().ReadString("Data", "data_renown_level", "Renown Level").c_str(),
+                   &level, 1, stats->m_nRenownMaxLevel);
+  editing = ImGui::IsItemActive();
+  if (ImGui::IsItemDeactivatedAfterEdit())
+    HeroProgress::RequestRenownLevel(level);
+
+  static int points = 1000;
+  ImGui::InputInt("##renownpoints", &points, 100, 1000);
+  ImGui::SameLine();
+  ImGui::BeginDisabled(HeroProgress::Busy());
+  if (ImGui::Button(GetLang().ReadString("Data", "data_renown_give", "Give renown").c_str()))
+    HeroProgress::RequestRenown(points);
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Data", "data_renown_help",
+      "Renown is given as for a quest: the level rises by itself when it fills, and new expressions open. Setting the level directly starts it from zero.").c_str());
+
+  if (DeveloperMode()) {
+    ImGui::InputInt(GetLang().ReadString("Data", "data_renown", "Renown").c_str(),
+                    &stats->m_nRenownTotal);
+    ImGui::InputInt(GetLang().ReadString("Data", "data_renown_points", "Renown Points In Level").c_str(),
+                    &stats->m_nRenownPointsInLevel);
+  }
 }
 
 static std::string TattooName(int card) {
@@ -420,9 +516,7 @@ void FableMenu::DrawHeroTab() {
         ImGui::InputInt(
             GetLang().ReadString("Data", "data_gold", "Gold").c_str(),
             &stats->m_nMoney);
-        ImGui::InputFloat(
-            GetLang().ReadString("Data", "data_age", "Age").c_str(),
-            &stats->m_fAge);
+        DrawHeroAge(stats, morph);
         if (hero) {
           ImGui::Checkbox(
               GetLang()
@@ -441,24 +535,8 @@ void FableMenu::DrawHeroTab() {
                           .c_str());
           ImGui::Separator();
 
-          ImGui::InputInt(
-              GetLang().ReadString("Data", "data_renown", "Renown").c_str(),
-              &stats->m_nRenownTotal);
-          if (ImGui::SliderInt(
-                  GetLang()
-                      .ReadString("Data", "data_renown_level", "Renown Level")
-                      .c_str(),
-                  &stats->m_nRenownLevel, 1, stats->m_nRenownMaxLevel)) {
-            stats->CheckForNewExpressions();
-          }
-          ImGui::InputInt(GetLang()
-                              .ReadString("Data", "data_renown_points",
-                                          "Renown Points In Level")
-                              .c_str(),
-                          &stats->m_nRenownPointsInLevel);
-          ImGui::InputInt(
-              GetLang().ReadString("Data", "data_morality", "Morality").c_str(),
-              &stats->m_nMorality);
+          DrawHeroRenown(stats);
+          DrawHeroMorality(stats);
 
           static int titleObjectID = 1220;
           const char *defPrefix = "OBJECT_HERO_TITLE";
