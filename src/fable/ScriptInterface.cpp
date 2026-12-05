@@ -210,6 +210,32 @@ void CGameScriptInterface::SetSaveGameMarkerPos(const CVector* pos)
     CallMethod<0x88F960, CGameScriptInterface*, const CVector*>(this, pos);
 }
 
+void CGameScriptInterface::SetGuildSealRecallLocation(const CVector* pos, float angle_xy)
+{
+    CallMethod<0x88F980, CGameScriptInterface*, const CVector*, float>(this, pos, angle_xy);
+}
+
+CVector* CGameScriptInterface::GetGuildSealRecallPos(CVector* result)
+{
+    return CallMethodAndReturn<CVector*, 0x88F9B0, CGameScriptInterface*, CVector*>(this, result);
+}
+
+float CGameScriptInterface::GetGuildSealRecallAngleXY()
+{
+    return CallMethodAndReturn<float, 0x88F9E0, CGameScriptInterface*>(this);
+}
+
+void CGameScriptInterface::TeleportAllFollowersToHeroPosition()
+{
+    CallMethod<0x8A7A70, CGameScriptInterface*>(this);
+}
+
+// graphic index by name, 0 when there is no such graphic
+int CGameScriptInterface::GetMiniMapGraphic(const CCharString* name)
+{
+    return CallMethodAndReturn<int, 0x6E77F0, CGameScriptInterface*, const CCharString*>(this, name);
+}
+
 void CGameScriptInterface::ResetToFrontEnd()
 {
     CallMethod<0x88F970, CGameScriptInterface*>(this);

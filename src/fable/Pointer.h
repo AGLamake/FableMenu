@@ -8,5 +8,7 @@ public:
 
 	CIntelligentPointer(CThing*);
 
+	void Set(CThing* thing);
+
 	CThing* operator *();
 };

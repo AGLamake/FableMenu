@@ -64,6 +64,11 @@ public:
 	void EnableDangerMusic(bool enable);
 	bool IsDangerMusicEnabled();
 	void SetSaveGameMarkerPos(const CVector* pos);
+	void SetGuildSealRecallLocation(const CVector* pos, float angle_xy);
+	CVector* GetGuildSealRecallPos(CVector* result);
+	float GetGuildSealRecallAngleXY();
+	void TeleportAllFollowersToHeroPosition();
+	int GetMiniMapGraphic(const CCharString* name);
 	void ResetToFrontEnd();
 	void CameraCircleAroundPos(const CVector* spos, const CVector* dolly, float time_for_360);
 	void CameraMoveToPosAndLookAtPos(const CVector* from_pos, const CVector* to_pos, float no_seconds_movement);

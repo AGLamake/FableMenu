@@ -1,0 +1,187 @@
+#include "Travel.h"
+
+#include "menu/MenuCommon.h"
+#include "../gui/log.h"
+#include <atomic>
+
+namespace Travel {
+namespace {
+
+constexpr const char *markerObject = "MARKER_BASIC";
+constexpr const char *markerGraphic = "HUD_ORB_RED_SMALL";
+
+std::atomic<int> pending{0};
+std::atomic<int> openedTeleporters{-1};
+std::atomic<int> totalTeleporters{0};
+std::atomic<bool> hasPreviousRecall{false};
+std::atomic<bool> hasMarker{false};
+std::atomic<bool> markerFailed{false};
+
+CVector previousRecall;
+float previousRecallAngle = 0.0f;
+
+// game weak pointer: reads back null once the thing is gone
+CIntelligentPointer *marker = nullptr;
+
+CThing *Hero() {
+  CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
+  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
+  return plr ? plr->GetCharacterThing() : nullptr;
+}
+
+CThing *MarkerThing() { return marker ? **marker : nullptr; }
+
+// same filter the game's thing search uses: live, active and in a map
+bool IsSearchable(const CThing *thing) {
+  const unsigned char flags = reinterpret_cast<const unsigned char *>(thing)[0x91];
+  return (flags & 4) && (flags & 8) && !(flags & 1) && !(flags & 0x20);
+}
+
+void OpenTeleporters(CWorld *wrld) {
+  CThingSearchTools *search = wrld->GetThingSearchTools();
+  auto *list = search ? reinterpret_cast<FableList *>(search->PeekClassList()) : nullptr;
+  if (!list || !list->head)
+    return;
+
+  int opened = 0, total = 0;
+  FableList::Node *head = list->head;
+  FableList::Node *node = head->next;
+  for (int count = 0; node && node != head && count < 100000; ++count, node = node->next) {
+    CThing *thing = node->value;
+    if (!thing || !IsSearchable(thing) || !thing->HasTC(TCI_TELEPORTER))
+      continue;
+    auto *teleporter = reinterpret_cast<CTCTeleporter *>(thing->GetTC(TCI_TELEPORTER));
+    if (!teleporter)
+      continue;
+    ++total;
+    if (!teleporter->m_bActive) {
+      teleporter->SetAsActive(true);
+      ++opened;
+    }
+  }
+  totalTeleporters.store(total);
+  openedTeleporters.store(opened);
+  LogInfo("Teleporters: %d opened, %d total", opened, total);
+}
+
+void RemoveMarker() {
+  if (CThing *thing = MarkerThing()) {
+    CHUD *hud = GetHud();
+    if (hud && hud->GetMiniMap())
+      hud->GetMiniMap()->RemoveMarker(thing);
+    thing->Kill(false);
+  }
+  if (marker)
+    marker->Set(nullptr);
+}
+
+bool PlaceMarker(CGameScriptInterface *script, CThing *hero) {
+  RemoveMarker();
+
+  CHUD *hud = GetHud();
+  CMiniMap *miniMap = hud ? hud->GetMiniMap() : nullptr;
+  CCharString graphicName((char *)markerGraphic);
+  const int graphic = script->GetMiniMapGraphic(&graphicName);
+  const int id = CThing::GetThingID((char *)markerObject);
+  if (!miniMap || graphic <= 0 || id <= 0) {
+    LogWarning("Map marker unavailable (graphic %d, object %d)", graphic, id);
+    return false;
+  }
+
+  CVector pos = *hero->GetPosition();
+  CThing *thing = CreateThing(id, &pos, 0, 0, 0, (char *)"obj");
+  if (!thing)
+    return false;
+  miniMap->AddMarker(thing, graphic);
+  if (!marker)
+    marker = new CIntelligentPointer(thing);
+  else
+    marker->Set(thing);
+  return true;
+}
+
+void Run(Action action, CWorld *wrld) {
+  CGameScriptInterface *script = wrld->GetScriptInterface();
+  CThing *hero = Hero();
+  if (!script || !hero)
+    return;
+
+  switch (action) {
+  case Action::OpenTeleporters:
+    OpenTeleporters(wrld);
+    break;
+  case Action::SetRecallHere:
+    if (!hasPreviousRecall.load()) {
+      script->GetGuildSealRecallPos(&previousRecall);
+      previousRecallAngle = script->GetGuildSealRecallAngleXY();
+      hasPreviousRecall.store(true);
+    }
+    script->SetGuildSealRecallLocation(hero->GetPosition(),
+                                       script->GetGuildSealRecallAngleXY());
+    break;
+  case Action::RestoreRecall:
+    if (hasPreviousRecall.load()) {
+      script->SetGuildSealRecallLocation(&previousRecall, previousRecallAngle);
+      hasPreviousRecall.store(false);
+    }
+    break;
+  case Action::GatherFollowers:
+    script->TeleportAllFollowersToHeroPosition();
+    break;
+  case Action::PlaceMarker:
+    markerFailed.store(!PlaceMarker(script, hero));
+    break;
+  case Action::RemoveMarker:
+    RemoveMarker();
+    break;
+  case Action::GoToMarker:
+    if (CThing *thing = MarkerThing())
+      *hero->GetPosition() = *thing->GetPosition();
+    break;
+  default:
+    break;
+  }
+}
+
+} // namespace
+
+bool Request(Action action) {
+  int expected = 0;
+  return pending.compare_exchange_strong(expected, static_cast<int>(action));
+}
+
+bool Busy() { return pending.load() != 0; }
+int OpenedTeleporters() { return openedTeleporters.load(); }
+int TotalTeleporters() { return totalTeleporters.load(); }
+bool HasPreviousRecall() { return hasPreviousRecall.load(); }
+bool HasMarker() { return hasMarker.load(); }
+bool MarkerFailed() { return markerFailed.load(); }
+
+void Update(CWorld *wrld) {
+  if (!wrld || wrld->isLoadSave()) {
+    // the old world goes away, nothing of it is ours to restore
+    if (marker)
+      marker->Set(nullptr);
+    hasMarker.store(false);
+    hasPreviousRecall.store(false);
+    openedTeleporters.store(-1);
+    pending.store(0);
+    return;
+  }
+  if (wrld->isLoadRegion()) {
+    // the marker belongs to the region being left, don't let it into the save
+    RemoveMarker();
+    hasMarker.store(false);
+    pending.store(0);
+    return;
+  }
+
+  const Action action = static_cast<Action>(pending.load());
+  if (action != Action::None) {
+    Run(action, wrld);
+    pending.store(0);
+  }
+  hasMarker.store(MarkerThing() != nullptr);
+}
+
+} // namespace Travel

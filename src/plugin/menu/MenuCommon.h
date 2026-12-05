@@ -27,6 +27,7 @@
 #include "../CharacterAppearance.h"
 #include "../ItemModels.h"
 #include "../GiveAllItems.h"
+#include "../Travel.h"
 #include "../../core.h"
 #include "../../minhook/include/MinHook.h"
 #include "../../gui/log.h"

@@ -1015,6 +1015,7 @@ static CThing *FindAppearanceThing(CThing *target) {
 void HookWorldUpdate() {
   if (!InGame()) {
     UpdateRememberedToggles(nullptr);
+    Travel::Update(nullptr);
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
     HeroTattoos::Update(nullptr, true);
     UpdateSheathedItems(nullptr);
@@ -1025,6 +1026,7 @@ void HookWorldUpdate() {
 
   CWorld *wrld = CMainGameComponent::Get()->GetWorld();
   UpdateRememberedToggles(wrld);
+  Travel::Update(wrld);
   if (wrld) {
     CBulletTimeManager *time = wrld->GetBulletTime();
     if (wrld->isLoadRegion()) {

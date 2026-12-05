@@ -1,5 +1,78 @@
 #include "MenuCommon.h"
 
+static void DrawTravel(CWorld *wrld) {
+  const bool busy = Travel::Busy();
+  if (busy)
+    ImGui::BeginDisabled();
+
+  if (ConfirmButton(
+          GetLang().ReadString("World", "travel_open_teleporters", "Open All Cullis Gates").c_str(),
+          GetLang().ReadString("World", "travel_open_teleporters_confirm",
+              "Every Cullis Gate becomes active and stays so in the save. Travelling ahead of the story can break quests. Continue?").c_str(),
+          {-FLT_MIN, 0}))
+    Travel::Request(Travel::Action::OpenTeleporters);
+  if (Travel::OpenedTeleporters() >= 0)
+    ImGui::Text("%s %d / %d",
+                GetLang().ReadString("World", "travel_teleporters_opened",
+                    "Opened now / active:").c_str(),
+                Travel::OpenedTeleporters(), Travel::TotalTeleporters());
+
+  if (ImGui::Button(GetLang().ReadString("World", "travel_gather_followers",
+                        "Gather Followers").c_str(), {-FLT_MIN, 0}))
+    Travel::Request(Travel::Action::GatherFollowers);
+
+  ImGui::Separator();
+  ImGui::TextUnformatted(
+      GetLang().ReadString("World", "travel_recall", "Guild Seal Return Point").c_str());
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("World", "travel_recall_help",
+      "Where the Guild teleporter sends the hero back after travelling with the Guild Seal. The next use of the seal overwrites it.").c_str());
+  if (CGameScriptInterface *script = wrld->GetScriptInterface()) {
+    CVector recall;
+    script->GetGuildSealRecallPos(&recall);
+    if (recall.X == 0.0f && recall.Y == 0.0f && recall.Z == 0.0f)
+      ImGui::TextUnformatted(
+          GetLang().ReadString("World", "travel_recall_none", "Not set").c_str());
+    else
+      ImGui::Text("%.1f, %.1f, %.1f", recall.X, recall.Y, recall.Z);
+  }
+  if (ImGui::Button(GetLang().ReadString("World", "travel_recall_here",
+                        "Set To Hero Position").c_str()))
+    Travel::Request(Travel::Action::SetRecallHere);
+  ImGui::SameLine();
+  ImGui::BeginDisabled(!Travel::HasPreviousRecall());
+  if (ImGui::Button(GetLang().ReadString("World", "travel_recall_restore",
+                        "Restore Previous").c_str()))
+    Travel::Request(Travel::Action::RestoreRecall);
+  ImGui::EndDisabled();
+
+  ImGui::Separator();
+  ImGui::TextUnformatted(
+      GetLang().ReadString("World", "travel_marker", "Map Marker").c_str());
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("World", "travel_marker_help",
+      "Marks the hero's position on the minimap. The marker lasts until you remove it or leave the region.").c_str());
+  if (ImGui::Button(GetLang().ReadString("World", "travel_marker_place",
+                        "Place Here").c_str()))
+    Travel::Request(Travel::Action::PlaceMarker);
+  ImGui::SameLine();
+  ImGui::BeginDisabled(!Travel::HasMarker());
+  if (ImGui::Button(GetLang().ReadString("World", "travel_marker_go",
+                        "Teleport To Marker").c_str()))
+    Travel::Request(Travel::Action::GoToMarker);
+  ImGui::SameLine();
+  if (ImGui::Button(GetLang().ReadString("World", "travel_marker_remove",
+                        "Remove").c_str()))
+    Travel::Request(Travel::Action::RemoveMarker);
+  ImGui::EndDisabled();
+  if (Travel::MarkerFailed())
+    ImGui::TextUnformatted(GetLang().ReadString("World", "travel_marker_failed",
+        "Could not place the marker here.").c_str());
+
+  if (busy)
+    ImGui::EndDisabled();
+}
+
 void FableMenu::DrawWorldTab() {
   CWorld *wrld = CMainGameComponent::Get()->GetWorld();
   if (wrld) {
@@ -207,6 +280,9 @@ void FableMenu::DrawWorldTab() {
       map->ReloadCurrentRegion();
     }
   }
+  if (wrld && ImGui::CollapsingHeader(
+                  GetLang().ReadString("World", "world_travel", "Travel").c_str()))
+    DrawTravel(wrld);
   if (ImGui::CollapsingHeader(
           GetLang()
               .ReadString("World", "world_particles", "Particles")

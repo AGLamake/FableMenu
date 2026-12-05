@@ -13,3 +13,9 @@ CThing* CIntelligentPointer::operator*()
 {
 	return CallMethodAndReturn<CThing*, 0xA01B50, CIntelligentPointer*>(this);
 }
+
+
+void CIntelligentPointer::Set(CThing* thing)
+{
+	CallMethod<0xA01B90, CIntelligentPointer*, CThing*>(this, thing);
+}
