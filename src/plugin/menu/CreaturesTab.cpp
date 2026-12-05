@@ -618,6 +618,51 @@ void FableMenu::DrawCreaturesTab()
             {-FLT_MIN, 0})) {
       village->ClearCrimes();
     }
+
+    CThing *villageThing = ((CTCBase *)village)->m_pParentThing;
+    CGameScriptInterface *script =
+        CMainGameComponent::Get()->GetWorld()->GetScriptInterface();
+    if (villageThing && script) {
+      ImGui::Separator();
+      static int villageAttitude = VILLAGE_ATTITUDE_NEUTRAL;
+      const std::string attitudeNames[] = {
+          GetLang().ReadString("Village", "village_attitude_neutral", "Neutral"),
+          GetLang().ReadString("Village", "village_attitude_hostile", "Hostile"),
+          GetLang().ReadString("Village", "village_attitude_friendly", "Friendly")};
+      ImGui::SetNextItemWidth(12 * ImGui::GetFontSize());
+      if (ImGui::BeginCombo(GetLang()
+                                .ReadString("Village", "village_attitude",
+                                            "Village Attitude")
+                                .c_str(),
+                            attitudeNames[villageAttitude].c_str())) {
+        for (int n = 0; n < IM_ARRAYSIZE(attitudeNames); n++) {
+          if (ImGui::Selectable(attitudeNames[n].c_str(), villageAttitude == n))
+            villageAttitude = n;
+        }
+        ImGui::EndCombo();
+      }
+      ImGui::SameLine();
+      const std::string villageWarning = GetLang().ReadString(
+          "Confirm", "confirm_village",
+          "This changes the whole village and stays in your savegame. "
+          "Continue?");
+      if (ConfirmButton(GetLang()
+                            .ReadString("Village", "village_attitude_apply",
+                                        "Apply##attitude")
+                            .c_str(),
+                        villageWarning.c_str()))
+        script->SetVillageAttitude(villageThing,
+                                   (EScriptVillageAttitude)villageAttitude);
+      ImGui::SameLine();
+      ShowHelpMarker(GetLang().ReadString("Village", "village_attitude_help",
+          "Sets how the nearest village treats the hero; a hostile village attacks the hero. Repopulate brings villagers back to the region.").c_str());
+      if (ConfirmButton(GetLang()
+                            .ReadString("Village", "village_repopulate",
+                                        "Repopulate Village")
+                            .c_str(),
+                        villageWarning.c_str(), {-FLT_MIN, 0}))
+        script->RepopulateVillage(villageThing);
+    }
     if (ImGui::Button(
             GetLang()
                 .ReadString("Village", "village_limbo", "Village Limbo")

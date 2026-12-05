@@ -135,6 +135,43 @@ void CGameScriptInterface::EntitySetAsKillable(CThing* thing, bool killable)
     CallMethod<0x88EB30, CGameScriptInterface*, const CScriptThing*, bool, bool>(this, &scriptThing, killable, false);
 }
 
+float CGameScriptInterface::EntityGetOpinionOfPlayer(CThing* thing, EOpinion opinion)
+{
+    CScriptThing scriptThing(thing);
+    return CallMethodAndReturn<float, 0x8909F0, CGameScriptInterface*, const CScriptThing*, EOpinion>(this, &scriptThing, opinion);
+}
+
+EOpinionAttitudeType CGameScriptInterface::EntityGetOpinionAttitudeToPlayer(CThing* thing)
+{
+    CScriptThing scriptThing(thing);
+    return CallMethodAndReturn<EOpinionAttitudeType, 0x890990, CGameScriptInterface*, const CScriptThing*>(this, &scriptThing);
+}
+
+void CGameScriptInterface::EntityGetOpinionAttitudeToPlayerAsString(CThing* thing, CCharString* result)
+{
+    CScriptThing scriptThing(thing);
+    CallMethod<0x8909C0, CGameScriptInterface*, const CScriptThing*, CCharString*>(this, &scriptThing, result);
+}
+
+void CGameScriptInterface::EntityPostOpinionDeedToRecipient(CThing* doer, EOpinionDeedType deed, CThing* recipient)
+{
+    CScriptThing scriptDoer(doer);
+    CScriptThing scriptRecipient(recipient);
+    CallMethod<0x89C670, CGameScriptInterface*, const CScriptThing*, EOpinionDeedType, const CScriptThing*>(this, &scriptDoer, deed, &scriptRecipient);
+}
+
+void CGameScriptInterface::SetVillageAttitude(CThing* village, EScriptVillageAttitude attitude)
+{
+    CScriptThing scriptThing(village);
+    CallMethod<0x89FE20, CGameScriptInterface*, const CScriptThing*, EScriptVillageAttitude>(this, &scriptThing, attitude);
+}
+
+void CGameScriptInterface::RepopulateVillage(CThing* village)
+{
+    CScriptThing scriptThing(village);
+    CallMethod<0x8A1C50, CGameScriptInterface*, const CScriptThing*>(this, &scriptThing);
+}
+
 void CGameScriptInterface::SetGuildMasterMessages(bool state)
 {
     CallMethod<0x88E200, CGameScriptInterface*, bool>(this, state);

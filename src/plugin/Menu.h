@@ -123,6 +123,7 @@ public:
 	void	 DrawCreatureData(const char* creatureName, CreatureDataWindow& window);
 	void	 TakeActionItem(CThing* creature, char* objectName);
 	void	 DrawPhysicsCollapse(CThing* creature);
+	void	 DrawOpinionCollapse(CThing* creature);
 
 	void	 DrawSettings();
 	void	 DrawCreatureList();

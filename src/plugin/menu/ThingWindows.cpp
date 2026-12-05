@@ -1,5 +1,139 @@
 #include "MenuCommon.h"
 
+// game values; ETCInterfaceType in Base.h is off by two around here
+static const ETCInterfaceType TC_CREATURE_OPINION_OF_HERO = (ETCInterfaceType)79;
+
+struct OpinionDeed {
+  EOpinionDeedType type;
+  const char *key;
+  const char *name;
+};
+
+// no crimes here: they bring guards and fines
+static const OpinionDeed opinionDeeds[] = {
+    {OPINION_DEED_TYPE_RECEIVE_GIFT_FRIENDLY, "deed_gift_friendly", "Friendly Gift"},
+    {OPINION_DEED_TYPE_RECEIVE_GIFT_ROMANTIC, "deed_gift_romantic", "Romantic Gift"},
+    {OPINION_DEED_TYPE_RECEIVE_GIFT_OFFENSIVE, "deed_gift_offensive", "Offensive Gift"},
+    {OPINION_DEED_TYPE_SCRIPT_ACTION_NICE_SMALL, "deed_nice_small", "Small Kindness"},
+    {OPINION_DEED_TYPE_SCRIPT_ACTION_NICE_LARGE, "deed_nice_large", "Big Kindness"},
+    {OPINION_DEED_TYPE_SCRIPT_ACTION_ANNOYING_SMALL, "deed_annoying_small", "Small Annoyance"},
+    {OPINION_DEED_TYPE_SCRIPT_ACTION_ANNOYING_LARGE, "deed_annoying_large", "Big Annoyance"},
+    {OPINION_DEED_TYPE_EXPRESSION_THANKS, "deed_thanks", "Thanks"},
+    {OPINION_DEED_TYPE_EXPRESSION_APOLOGY_NO_CRIME, "deed_apology", "Apology"},
+    {OPINION_DEED_TYPE_EXPRESSION_FLIRT, "deed_flirt", "Flirt"},
+    {OPINION_DEED_TYPE_EXPRESSION_HEROIC_STANCE, "deed_heroic_stance", "Heroic Stance"},
+    {OPINION_DEED_TYPE_EXPRESSION_SNEER, "deed_sneer", "Sneer"},
+    {OPINION_DEED_TYPE_EXPRESSION_MIDDLE_FINGER, "deed_middle_finger", "Middle Finger"},
+    {OPINION_DEED_TYPE_EXPRESSION_THREATEN_SMALL, "deed_threaten_small", "Threaten"},
+    {OPINION_DEED_TYPE_EXPRESSION_THREATEN_LARGE, "deed_threaten_large", "Threaten Hard"},
+};
+
+static const char *const attitudeKeys[OPINION_ATTITUDE_TYPE_LAST][2] = {
+    {"att_none", "None"},
+    {"att_respect", "Respect"},
+    {"att_awe", "Awe"},
+    {"att_disdain", "Disdain"},
+    {"att_fear", "Fear"},
+    {"att_friendliness", "Friendliness"},
+    {"att_worship", "Worship"},
+    {"att_ridiculous", "Ridicule"},
+    {"att_offensive", "Offended"},
+    {"att_agreeable", "Agreeable"},
+    {"att_ugly", "Finds Ugly"},
+    {"att_attracted", "Attracted"},
+    {"att_love", "Love"},
+    {"att_wife_love", "Wife: Love"},
+    {"att_wife_like", "Wife: Like"},
+    {"att_wife_neutral", "Wife: Neutral"},
+    {"att_wife_dislike", "Wife: Dislike"},
+    {"att_wife_hate", "Wife: Hate"},
+};
+
+void FableMenu::DrawOpinionCollapse(CThing *creature) {
+  CGameScriptInterface *script =
+      CMainGameComponent::Get()->GetWorld()->GetScriptInterface();
+  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
+  if (!script || !hero || creature == hero)
+    return;
+
+  if (!creature->HasTC(TC_CREATURE_OPINION_OF_HERO)) {
+    ImGui::TextWrapped(GetLang()
+                           .ReadString("Opinion", "op_no_opinion",
+                                       "This creature has no opinion of the hero.")
+                           .c_str());
+    return;
+  }
+
+  int attitude = script->EntityGetOpinionAttitudeToPlayer(creature);
+  if (attitude < 0 || attitude >= OPINION_ATTITUDE_TYPE_LAST)
+    attitude = OPINION_ATTITUDE_TYPE_NONE;
+  ImGui::Text("%s: %s",
+              GetLang().ReadString("Opinion", "op_attitude", "Attitude").c_str(),
+              GetLang()
+                  .ReadString("Opinion", attitudeKeys[attitude][0],
+                              attitudeKeys[attitude][1])
+                  .c_str());
+  if (DeveloperMode()) {
+    // the game shares these strings from a static table, nothing to free
+    CCharString attitudeName;
+    script->EntityGetOpinionAttitudeToPlayerAsString(creature, &attitudeName);
+    if (attitudeName.unk) {
+      ImGui::SameLine();
+      ImGui::TextDisabled("(%s)", attitudeName.GetStringData());
+    }
+  }
+
+  static const char *const opinionKeys[OPINION_LAST][2] = {
+      {"op_morality", "Morality"},
+      {"op_renown", "Renown"},
+      {"op_scariness", "Scariness"},
+      {"op_agreeableness", "Agreeableness"},
+      {"op_attractiveness", "Attractiveness"},
+  };
+  for (int i = 0; i < OPINION_LAST; i++) {
+    ImGui::Text("%s: %.2f",
+                GetLang()
+                    .ReadString("Opinion", opinionKeys[i][0], opinionKeys[i][1])
+                    .c_str(),
+                script->EntityGetOpinionOfPlayer(creature, (EOpinion)i));
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Opinion", "op_values_help",
+      "How this character sees the hero. The game turns these values into the attitude above.").c_str());
+
+  ImGui::Separator();
+  static int deedIndex = 0;
+  ImGui::PushItemWidth(-FLT_MIN);
+  if (ImGui::BeginCombo(
+          "##deed", GetLang()
+                        .ReadString("Opinion", opinionDeeds[deedIndex].key,
+                                    opinionDeeds[deedIndex].name)
+                        .c_str())) {
+    for (int n = 0; n < IM_ARRAYSIZE(opinionDeeds); n++) {
+      bool isSelected = deedIndex == n;
+      if (ImGui::Selectable(GetLang()
+                                .ReadString("Opinion", opinionDeeds[n].key,
+                                            opinionDeeds[n].name)
+                                .c_str(),
+                            isSelected))
+        deedIndex = n;
+      if (isSelected)
+        ImGui::SetItemDefaultFocus();
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::PopItemWidth();
+  if (ImGui::Button(GetLang()
+                        .ReadString("Opinion", "op_do_deed", "Do Deed")
+                        .c_str()))
+    script->EntityPostOpinionDeedToRecipient(hero, opinionDeeds[deedIndex].type,
+                                             creature);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Opinion", "op_deed_help",
+      "The hero does the chosen deed to this character as if it really happened, and their opinion changes the way the game decides.").c_str());
+}
+
 void FableMenu::DrawAppearanceCollapse(CThing *thing) {
   static int alpha = 255;
   ImGui::SliderInt(
@@ -598,6 +732,12 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
       ShowHelpMarker(GetLang().ReadString("CrtData", "cd_limbo_help",
           "Show and Hide change the creature's limbo state; they do not finish its current action. Finish Current Action also clears its queued actions. Either can disrupt scripted behavior.").c_str());
       ImGui::Separator();
+      if (ImGui::CollapsingHeader(
+              GetLang()
+                  .ReadString("Opinion", "op_text", "Opinion of the Hero")
+                  .c_str())) {
+        DrawOpinionCollapse(creature);
+      }
       if (ImGui::CollapsingHeader(
               GetLang()
                   .ReadString("CrtData", "cd_behavior", "Behavior")
