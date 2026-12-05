@@ -21,6 +21,7 @@
 #include "../fable/Thing.h"
 #include "../fable/DeadCreature.h"
 #include "GameTime.h"
+#include "GiveAllItems.h"
 #include "../core.h"
 #include "../minhook/include/MinHook.h"
 #include "../gui/log.h"
@@ -36,6 +37,116 @@
 
 using namespace Memory::VP;
 static std::atomic<bool> hideSheathedWeapons{false};
+static std::atomic<int> givePotionState{0};
+static std::atomic<int> givePotionGroups{0};
+static std::atomic<int> giveItemResults[IM_ARRAYSIZE(giveItems)]{};
+static std::atomic<bool> giveItemCancel{false};
+static std::atomic<bool> giveItemDryRun{true};
+static std::atomic<bool> giveExpandSlots{false};
+static std::atomic<CThing *> givePotionHero{nullptr};
+
+static const char *giveAbilityNames[] = {
+    "OBJECT_ABILITY_FORCE_PUSH_DUMMY",
+    "OBJECT_ABILITY_TIME_SPELL_DUMMY",
+    "OBJECT_ABILITY_ENFLAME_SPELL_DUMMY",
+    "OBJECT_ABILITY_PHYSICAL_SHIELD_SPELL_DUMMY",
+    "OBJECT_ABILITY_TURNCOAT_SPELL_DUMMY",
+    "OBJECT_ABILITY_DRAIN_LIFE_SPELL_DUMMY",
+    "OBJECT_ABILITY_RAISE_DEAD_SPELL_DUMMY",
+    "OBJECT_ABILITY_BERSERK_DUMMY",
+    "OBJECT_ABILITY_DOUBLE_STRIKE_DUMMY",
+    "OBJECT_ABILITY_SUMMON_SPELL_DUMMY",
+    "OBJECT_ABILITY_LIGHTNING_SPELL_DUMMY",
+    "OBJECT_ABILITY_BATTLE_CHARGE_DUMMY",
+    "OBJECT_ABILITY_ASSASSIN_RUSH_DUMMY",
+    "OBJECT_ABILITY_HEAL_LIFE_SPELL_DUMMY",
+    "OBJECT_ABILITY_GHOST_SWORD_SPELL_DUMMY",
+    "OBJECT_ABILITY_FIREBALL_SPELL_DUMMY",
+    "OBJECT_ABILITY_MULTI_ARROW_DUMMY",
+    "OBJECT_ABILITY_DIVINE_WRATH_SPELL_DUMMY",
+    "OBJECT_ABILITY_UNHOLY_POWER_SPELL_DUMMY",
+};
+
+struct GiveStyleCard { const char *model; const char *card; };
+static const GiveStyleCard giveStyleCards[] = {
+    {"OBJECT_HERO_HAIR", "OBJECT_HAIRCUT_CARD_01"},
+    {"OBJECT_HERO_HAIR_SHORT_01", "OBJECT_HAIRCUT_CARD_SHORT"},
+    {"OBJECT_HERO_HAIR_PONYTAIL_01", "OBJECT_HAIRCUT_CARD_PONYTAIL"},
+    {"OBJECT_HERO_HAIR_YOUNG_01", "OBJECT_HAIRCUT_CARD_06"},
+    {"OBJECT_HERO_HAIR_MOHAWK_01", "OBJECT_HAIRCUT_CARD_07"},
+    {"OBJECT_HERO_HAIR_PLATS_01", "OBJECT_HAIRCUT_CARD_08"},
+    {"OBJECT_HERO_HAIR_BASIN_01", "OBJECT_HAIRCUT_CARD_MOP"},
+    {"OBJECT_HERO_HAIR_BUZZ_01", "OBJECT_HAIRCUT_CARD_SHAVED"},
+    {"OBJECT_HERO_NO_HAIR_01", "OBJECT_HAIRCUT_CARD_BALD"},
+    {"OBJECT_HERO_BEARD_01", "OBJECT_BEARD_CARD_01"},
+    {"OBJECT_HERO_BEARD_02", "OBJECT_BEARD_CARD_02"},
+    {"OBJECT_HERO_BEARD_03", "OBJECT_BEARD_CARD_03"},
+    {"OBJECT_HERO_BEARD_MUTTON_01", "OBJECT_BEARD_CARD_04"},
+    {"OBJECT_HERO_BEARD_LONG_01", "OBJECT_BEARD_CARD_05"},
+    {"OBJECT_HERO_BEARD_CHIN_01", "OBJECT_BEARD_CARD_06"},
+    {"OBJECT_HERO_BEARD_STRIP_01", "OBJECT_BEARD_CARD_07"},
+    {"OBJECT_HERO_BEARD_TRAMP_01", "OBJECT_BEARD_CARD_08"},
+    {"OBJECT_HERO_BEARD_WATSON_01", "OBJECT_BEARD_CARD_09"},
+    {"OBJECT_HERO_NO_BEARD_OR_TASH", "OBJECT_BEARD_CARD_CLEAN_SHAVEN"},
+    {"OBJECT_HERO_TASHTRADER_01", "OBJECT_TASH_CARD_02"},
+    {"OBJECT_HERO_TASHKHG_01", "OBJECT_TASH_CARD_03"},
+    {"OBJECT_HERO_TASHSHERIFF_01", "OBJECT_TASH_CARD_04"},
+    {"OBJECT_HERO_TASHCHINESE_01", "OBJECT_TASH_CARD_05"},
+    {"OBJECT_HERO_TASHSMALL_01", "OBJECT_TASH_CARD_06"},
+    {"OBJECT_HERO_TASHSMITH_01", "OBJECT_TASH_CARD_01"},
+};
+
+static bool MatchesGiveGroup(int index, int group) {
+  return group == 25 || giveItems[index].group == group;
+}
+
+static bool HasInventoryCategory(CTCInventoryBase *inventory, int category) {
+  __try {
+    auto *base = reinterpret_cast<unsigned char *>(inventory);
+    auto *first = *reinterpret_cast<unsigned char **>(base + 0x20);
+    auto *last = *reinterpret_cast<unsigned char **>(base + 0x24);
+    uintptr_t begin = reinterpret_cast<uintptr_t>(first);
+    uintptr_t end = reinterpret_cast<uintptr_t>(last);
+    if (!begin || end < begin || end - begin > 256u * 0x2cu || (end - begin) % 0x2c)
+      return false;
+    for (uintptr_t cursor = begin; cursor < end; cursor += 0x2c) {
+      if (*reinterpret_cast<int *>(cursor + 0x1c) != category) continue;
+      auto *definition = *reinterpret_cast<unsigned char **>(cursor + 0x14);
+      return definition != nullptr;
+    }
+    return false;
+  } __except (EXCEPTION_EXECUTE_HANDLER) {
+    return false;
+  }
+  return false;
+}
+// Temporary test only: the game recreates category sizes when loading a save.
+static bool ExpandInventoryCategoryForTest(CTCInventoryBase *inventory, int category) {
+  const unsigned char expected[] = {0x55, 0x8b, 0xec, 0x83, 0xec, 0x14, 0x33, 0xc0};
+  __try {
+    if (!inventory || memcmp(reinterpret_cast<const void *>(0x5C2AA9), expected, sizeof(expected)) != 0)
+      return false;
+    auto *base = reinterpret_cast<unsigned char *>(inventory);
+    uintptr_t begin = reinterpret_cast<uintptr_t>(*reinterpret_cast<unsigned char **>(base + 0x20));
+    uintptr_t end = reinterpret_cast<uintptr_t>(*reinterpret_cast<unsigned char **>(base + 0x24));
+    if (!begin || end < begin || end - begin > 256u * 0x2cu || (end - begin) % 0x2c)
+      return false;
+    for (uintptr_t cursor = begin; cursor < end; cursor += 0x2c) {
+      if (*reinterpret_cast<int *>(cursor + 0x1c) != category) continue;
+      if (!*reinterpret_cast<void **>(cursor + 0x14)) return false;
+      auto *items = reinterpret_cast<unsigned char *>(cursor + 8);
+      uintptr_t first = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items));
+      uintptr_t last = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items + 4));
+      if (last < first || (last - first) % 0x14 || (last - first) / 0x14 > 4096) return false;
+      if ((last - first) / 0x14 < 200)
+        CallMethod<0x5C2AA9, void *, int>(items, 200);
+      first = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items));
+      last = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items + 4));
+      return first && last >= first && (last - first) / 0x14 >= 200;
+    }
+  } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+  return false;
+}
 static std::atomic<CThing *> sheathedItems[2]{};
 using DrawIsDrawableFn = bool(__thiscall *)(CThing *);
 static DrawIsDrawableFn originalDrawIsDrawable = nullptr;
@@ -663,6 +774,129 @@ void FableMenu::DrawHeroTab() {
     CTCHaste *haste = (CTCHaste *)t->GetTC(TCI_HASTE);
     CTCPhysicsStandard *physics = (CTCPhysicsStandard *)t->GetTC(TCI_PHYSICS);
     CTCCarrying *carrying = (CTCCarrying *)t->GetTC(TCI_CARRYING);
+    if (ImGui::CollapsingHeader(GetLang().ReadString("GiveAll", "title", "Give items").c_str())) {
+      ImGui::TextWrapped("%s", GetLang().ReadString("GiveAll", "description",
+          "Select a category or give everything. Inventory capacity is limited by the game.").c_str());
+      const std::string categories[] = {
+          GetLang().ReadString("GiveAll", "category_food", "Food and potions"),
+          GetLang().ReadString("GiveAll", "category_melee", "Melee weapons"),
+          GetLang().ReadString("GiveAll", "category_ranged", "Ranged weapons"),
+          GetLang().ReadString("GiveAll", "category_feet", "Footwear"),
+          GetLang().ReadString("GiveAll", "category_hands", "Gloves"),
+          GetLang().ReadString("GiveAll", "category_head", "Headwear"),
+          GetLang().ReadString("GiveAll", "category_legs", "Legwear"),
+          GetLang().ReadString("GiveAll", "category_body", "Torso clothing"),
+          GetLang().ReadString("GiveAll", "category_tools", "Tools and gifts"),
+          GetLang().ReadString("GiveAll", "category_designs", "Books and designs"),
+          GetLang().ReadString("GiveAll", "category_rare_melee", "Rare melee weapons"),
+          GetLang().ReadString("GiveAll", "category_rare_ranged", "Rare ranged weapons"),
+          GetLang().ReadString("GiveAll", "category_rare_clothes", "Rare clothing"),
+          GetLang().ReadString("GiveAll", "category_rare_designs", "Rare designs"),
+          GetLang().ReadString("GiveAll", "category_extra_food", "Other food and potions"),
+          GetLang().ReadString("GiveAll", "category_extra_ranged", "Repeating crossbows"),
+          GetLang().ReadString("GiveAll", "category_hobbe_melee", "Hobbe melee weapons"),
+          GetLang().ReadString("GiveAll", "category_hobbe_ranged", "Hobbe ranged weapons"),
+          GetLang().ReadString("GiveAll", "category_other_tools", "Other items"),
+          GetLang().ReadString("GiveAll", "category_other_books", "Other books"),
+          GetLang().ReadString("GiveAll", "category_other_melee", "Other melee weapons"),
+          GetLang().ReadString("GiveAll", "category_other_ranged", "Other ranged weapons"),
+
+          GetLang().ReadString("GiveAll", "category_augments", "Augmentations"),
+          GetLang().ReadString("GiveAll", "category_all", "All categories"),
+          GetLang().ReadString("GiveAll", "category_extra_general", "Other food"),
+
+          GetLang().ReadString("GiveAll", "category_no_inventory", "Hair and beard styles"),
+          GetLang().ReadString("GiveAll", "category_abilities", "Abilities"),
+          GetLang().ReadString("GiveAll", "category_expressions", "Expressions")};
+
+      const int categoryGroups[] = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,29,30,31};
+      static_assert(IM_ARRAYSIZE(categories) == IM_ARRAYSIZE(categoryGroups), "Give item groups must match labels");
+      static int selectedGroup = 0;
+      static bool dryRun = false;
+      static bool expandSlots = true;
+      int state = givePotionState.load();
+      if (state == 1 || state == 2) ImGui::BeginDisabled();
+      ImGui::Checkbox(GetLang().ReadString("GiveAll", "check_only", "Check compatibility without adding").c_str(), &dryRun);
+      ImGui::Checkbox(GetLang().ReadString("GiveAll", "expand_test", "Temporarily expand inventory slots (test only)").c_str(), &expandSlots);
+      if (expandSlots) ImGui::TextWrapped("%s", GetLang().ReadString("GiveAll", "expand_warning", "Test save only. Do not save: expanded slots may be lost on reload.").c_str());
+      if (ImGui::BeginCombo("##give_category", categories[selectedGroup].c_str())) {
+        for (int i = 0; i < IM_ARRAYSIZE(categories); ++i) {
+          if (ImGui::Selectable(categories[i].c_str(), i == selectedGroup)) selectedGroup = i;
+        }
+        ImGui::EndCombo();
+      }
+      if (state == 1 || state == 2) ImGui::EndDisabled();
+      const int group = categoryGroups[selectedGroup];
+      int total = 0, added = 0, failed = 0, existing = 0, compatible = 0, skipped = 0, learned = 0, styles = 0;
+      const bool showResult = state != 0 && givePotionGroups.load() == group;
+      ImGui::BeginChild("##give_items", ImVec2(0, 220), true);
+      for (int i = 0; i < IM_ARRAYSIZE(giveItems); ++i) {
+        if (!MatchesGiveGroup(i, group)) continue;
+        ++total;
+        int result = showResult ? giveItemResults[i].load() : 0;
+        if (result == 1) ++added;
+        if (result == 2 || result == 7) ++failed;
+        if (result == 4) ++existing;
+        if (result == 3) ++compatible;
+        if (result == 5 || result == 6) ++skipped;
+        if (result == 8) ++learned;
+        if (result == 9) ++styles;
+        auto id = object_original_to_id.find(giveItems[i].name);
+        auto item = id == object_original_to_id.end() ? object_dir.end() : object_dir.find(id->second);
+        const char *display = item == object_dir.end() ? giveItems[i].name : item->second.translate.c_str();
+        if (result) {
+          const std::string status = result == 1
+              ? GetLang().ReadString("GiveAll", "added", "Added")
+              : result == 3 ? GetLang().ReadString("GiveAll", "compatible", "Category available")
+              : result == 4 ? GetLang().ReadString("GiveAll", "existing", "Already present or limit reached")
+              : result == 5 ? GetLang().ReadString("GiveAll", "special", "Not tested: special definition")
+              : result == 6 ? GetLang().ReadString("GiveAll", "known_crash", "Not tested: known crash risk")
+              : result == 7 ? GetLang().ReadString("GiveAll", "full", "No free slot or item limit reached")
+              : result == 8 ? GetLang().ReadString("GiveAll", "learn_requested", "Learning requested")
+              : result == 9 ? GetLang().ReadString("GiveAll", "style_available", "Style card available")
+                            : GetLang().ReadString("GiveAll", "failed", "Not added");
+          ImGui::BulletText("%s: %s", display, status.c_str());
+        } else ImGui::BulletText("%s", display);
+      }
+      ImGui::EndChild();
+      ImGui::Text("%s: %d / %d; %s: %d", GetLang().ReadString("GiveAll", "added", "Added").c_str(),
+                  added, total, GetLang().ReadString("GiveAll", "failed", "Not added").c_str(), failed);
+      if (styles) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "style_available", "Style card available").c_str(), styles);
+      if (learned) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "learn_requested", "Learning requested").c_str(), learned);
+      if (existing) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "existing", "Already present or limit reached").c_str(), existing);
+      if (compatible) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "compatible", "Category available").c_str(), compatible);
+      if (skipped) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "skipped", "Not tested").c_str(), skipped);
+      if (state == 1 || state == 2) {
+        ImGui::TextUnformatted(GetLang().ReadString("GiveAll", "in_progress", "Giving items...").c_str());
+        if (ImGui::Button(GetLang().ReadString("GiveAll", "stop", "Stop").c_str())) giveItemCancel.store(true);
+      } else {
+        if (ImGui::Button(GetLang().ReadString("GiveAll", "button", "Give selected category").c_str()))
+          ImGui::OpenPopup("##give_confirm");
+      }
+      if (ImGui::BeginPopupModal("##give_confirm", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        const std::string confirmText = dryRun
+            ? GetLang().ReadString("GiveAll", "confirm_check", "Check categories without adding items?")
+            : GetLang().ReadString("GiveAll", "confirm", "Add the listed items and learn selected abilities and expressions?");
+        ImGui::TextWrapped("%s", confirmText.c_str());
+        if (ImGui::Button(GetLang().ReadString("GiveAll", "yes", "Give").c_str())) {
+          for (auto &result : giveItemResults) result.store(0);
+          giveItemCancel.store(false);
+          givePotionHero.store(t);
+          givePotionGroups.store(group);
+          giveItemDryRun.store(dryRun);
+          giveExpandSlots.store(expandSlots);
+          givePotionState.store(1);
+          ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button(GetLang().ReadString("GiveAll", "cancel", "Cancel").c_str()))
+          ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+      }
+      if (state == 4)
+        ImGui::TextUnformatted(GetLang().ReadString("GiveAll", "unavailable",
+            "Stopped: hero, inventory or world unavailable, or cancelled.").c_str());
+    }
     if (stats) {
       if (ImGui::CollapsingHeader(
               GetLang().ReadString("Data", "data_text", "Data").c_str())) {
@@ -4717,6 +4951,8 @@ void FableMenu::KeyBind(int *var, const char *bindName, const char *name) {
 void HookWorldUpdate() {
   if (!InGame()) {
     UpdateSheathedItems(nullptr);
+    if (givePotionState.load() == 1 || givePotionState.load() == 2)
+      givePotionState.store(4);
     return;
   }
 
@@ -4744,6 +4980,127 @@ void HookWorldUpdate() {
 
     CPlayer *plr =
         CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+    if (givePotionState.load() == 1 || givePotionState.load() == 2) {
+      static int giveIndex = 0;
+      if (givePotionState.load() == 1) {
+        giveIndex = 0;
+        givePotionState.store(2);
+      }
+      CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
+      CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+      const int group = givePotionGroups.load();
+      while (giveIndex < IM_ARRAYSIZE(giveItems) && !MatchesGiveGroup(giveIndex, group))
+        ++giveIndex;
+      if (giveIndex >= IM_ARRAYSIZE(giveItems)) {
+        givePotionState.store(3);
+      } else {
+      const int itemGroup = giveIndex < IM_ARRAYSIZE(giveItems) ? giveItems[giveIndex].group : 0;
+      if (!hero || hero != givePotionHero.load() || !defs || wrld->isLoadRegion() ||
+          wrld->isLoadSave() || giveItemCancel.load()) {
+        givePotionState.store(4);
+      } else if (itemGroup >= 29 && itemGroup <= 31) {
+        bool learned = false;
+        bool styleAvailable = false;
+        const char *itemName = giveItems[giveIndex].name;
+        if (!giveItemDryRun.load() && itemGroup == 29) {
+          auto *inventory = (CTCInventoryBase *)hero->GetTC(TCI_INVENTORY);
+          const unsigned char expectedCount[] = {0x55, 0x8b, 0xec, 0x51, 0x51, 0x53, 0x56, 0x33, 0xf6, 0x39, 0x75, 0x08};
+          for (const auto &style : giveStyleCards) {
+            if (strcmp(itemName, style.model) != 0) continue;
+            if (inventory && memcmp(reinterpret_cast<const void *>(0x5BDF08), expectedCount, sizeof(expectedCount)) == 0) {
+              CCharString card(const_cast<char *>(style.card));
+              int id = defs->GetDefGlobalIndexFromName(&card);
+              if (id > 0) {
+                styleAvailable = CallMethodAndReturn<int, 0x5BDF08, CTCInventoryBase *, int>(inventory, id) > 0;
+                const unsigned char expectedAdd[] = {0x55, 0x8b, 0xec, 0x53, 0x8b, 0x5d, 0x08, 0x56, 0x8b, 0xf1, 0x8b, 0xcb};
+                const unsigned char expectedCategory[] = {0xe8, 0xfb, 0xfc, 0xff, 0xff, 0x84, 0xc0, 0x74, 0x09};
+                if (!styleAvailable && memcmp(reinterpret_cast<const void *>(0x5BF32D), expectedAdd, sizeof(expectedAdd)) == 0 &&
+                    memcmp(reinterpret_cast<const void *>(0x5D97B0), expectedCategory, sizeof(expectedCategory)) == 0) {
+                  int category = FASTCallAndReturn<int, 0x5D97B0, int>(id);
+                  bool ready = category >= 0 && HasInventoryCategory(inventory, category);
+                  if (ready && giveExpandSlots.load()) ready = ExpandInventoryCategoryForTest(inventory, category);
+                  if (ready) styleAvailable = CallMethodAndReturn<bool, 0x5BF32D, CTCInventoryBase *, int, int, bool, bool, int, bool>(inventory, id, 1, false, false, -1, true);
+                }
+              }
+            }
+            break;
+          }
+        } else if (!giveItemDryRun.load() && itemGroup == 30) {
+          for (int i = 0; i < IM_ARRAYSIZE(giveAbilityNames); ++i) {
+            if (strcmp(itemName, giveAbilityNames[i]) == 0) {
+              hero->LearnAbility(static_cast<EHeroAbility>(i + 1), true, -1, true);
+              learned = true;
+              break;
+            }
+          }
+        } else if (!giveItemDryRun.load() && itemGroup == 31) {
+          for (const char *expression : expressionNames) {
+            std::string definition = std::string("OBJECT_") + expression + "_DUMMY";
+            if (definition == itemName) {
+              CCharString name(const_cast<char *>(expression));
+              hero->LearnExpression(&name, -1, true);
+              learned = true;
+              break;
+            }
+          }
+        }
+        giveItemResults[giveIndex].store(styleAvailable ? 9 : learned ? 8 : 5);
+        LogInfo("Giving item %s: %s", itemName,
+                styleAvailable ? "style card available" : learned ? "learning requested" : "not tested: special definition");
+        ++giveIndex;
+      } else {
+      ETCInterfaceType inventoryType = itemGroup == 2 || itemGroup == 3 || itemGroup == 11 || itemGroup == 12 || itemGroup == 16 || itemGroup == 17 || itemGroup == 18 || itemGroup == 21 || itemGroup == 22 || itemGroup == 28 ? TCI_INVENTORY_WEAPONS
+          : (itemGroup >= 4 && itemGroup <= 8) || itemGroup == 13 ? TCI_INVENTORY_CLOTHING : TCI_INVENTORY;
+      auto *inventory = hero ? (CTCInventoryBase *)hero->GetTC(inventoryType) : nullptr;
+      const unsigned char expected[] = {0x55, 0x8b, 0xec, 0x53, 0x8b, 0x5d,
+                                        0x08, 0x56, 0x8b, 0xf1, 0x8b, 0xcb};
+      const unsigned char expectedCategory[] = {0xe8, 0xfb, 0xfc, 0xff, 0xff, 0x84, 0xc0, 0x74, 0x09};
+      const unsigned char expectedCount[] = {0x55, 0x8b, 0xec, 0x51, 0x51, 0x53, 0x56, 0x33, 0xf6, 0x39, 0x75, 0x08};
+      const unsigned char expectedSpecial[] = {0x51, 0xe8, 0xba, 0xfb, 0xff, 0xff, 0x84, 0xc0, 0x74, 0x32};
+      if (!hero || hero != givePotionHero.load() || !defs || !inventory ||
+          wrld->isLoadRegion() || wrld->isLoadSave() || giveItemCancel.load() ||
+          memcmp(reinterpret_cast<const void *>(0x5BF32D), expected, sizeof(expected)) != 0 ||
+          memcmp(reinterpret_cast<const void *>(0x5D97B0), expectedCategory, sizeof(expectedCategory)) != 0 ||
+          memcmp(reinterpret_cast<const void *>(0x5BDF08), expectedCount, sizeof(expectedCount)) != 0 ||
+          memcmp(reinterpret_cast<const void *>(0x5D98F0), expectedSpecial, sizeof(expectedSpecial)) != 0) {
+        givePotionState.store(4);
+      } else {
+        if (giveIndex < IM_ARRAYSIZE(giveItems)) {
+          CCharString name((char *)giveItems[giveIndex].name);
+          int id = defs->GetDefGlobalIndexFromName(&name);
+          LogInfo("Giving item %s (id %d)", giveItems[giveIndex].name, id);
+          int category = id > 0 ? FASTCallAndReturn<int, 0x5D97B0, int>(id) : -1;
+          bool special = id > 0 && FASTCallAndReturn<bool, 0x5D98F0, int>(id);
+          bool compatible = !special && category >= 0 && HasInventoryCategory(inventory, category);
+          if (!compatible && !special && category >= 0) {
+            for (auto type : {TCI_INVENTORY, TCI_INVENTORY_AUGMENT, TCI_INVENTORY_WEAPONS, TCI_INVENTORY_CLOTHING, TCI_INVENTORY_QUESTS}) {
+              auto *candidate = (CTCInventoryBase *)hero->GetTC(type);
+              if (candidate && HasInventoryCategory(candidate, category)) {
+                inventory = candidate;
+                compatible = true;
+                break;
+              }
+            }
+          }
+          bool dryRun = giveItemDryRun.load();
+          if (compatible && !dryRun && giveExpandSlots.load()) {
+            compatible = ExpandInventoryCategoryForTest(inventory, category);
+            if (!compatible) LogInfo("Giving item %s: inventory expansion unavailable", giveItems[giveIndex].name);
+          }
+          bool added = compatible && !dryRun && CallMethodAndReturn<bool, 0x5BF32D, CTCInventoryBase *, int, int, bool, bool, int, bool>(
+                                      inventory, id, 1, false, false, -1, true);
+          int previousCount = compatible && !dryRun && !added
+              ? CallMethodAndReturn<int, 0x5BDF08, CTCInventoryBase *, int>(inventory, id) : 0;
+          int result = dryRun && compatible ? 3 : added ? 1 : previousCount > 0 ? 4 : compatible && !dryRun ? 7 : 2;
+          LogInfo("Giving item %s: %s (category %d, existing %d, compatible %d)", giveItems[giveIndex].name,
+                  result == 3 ? "category available" : added ? "added" : "failed", category, previousCount, compatible ? 1 : 0);
+          giveItemResults[giveIndex].store(result);
+          ++giveIndex;
+        } else givePotionState.store(3);
+      }
+      }
+      }
+    }
     if (plr) {
       CThing *t = plr->GetCharacterThing();
       UpdateSheathedItems(wrld->isLoadRegion() || wrld->isLoadSave() ? nullptr
@@ -4778,6 +5135,8 @@ void HookWorldUpdate() {
     }
   } else {
     UpdateSheathedItems(nullptr);
+    if (givePotionState.load() == 1 || givePotionState.load() == 2)
+      givePotionState.store(4);
   }
 }
 
