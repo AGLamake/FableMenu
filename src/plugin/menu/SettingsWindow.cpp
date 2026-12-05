@@ -126,6 +126,20 @@ void FableMenu::DrawSettings() {
                         "game is loaded. Options of a single creature or "
                         "object are not kept.")
             .c_str());
+    if (ImGui::Checkbox(GetLang()
+                            .ReadString("MenuMain", "stn_developer_mode",
+                                        "Developer Mode")
+                            .c_str(),
+                        &SettingsMgr->bDeveloperMode))
+      SettingsMgr->SaveDeveloperMode();
+    ImGui::SameLine();
+    ShowHelpMarker(
+        GetLang()
+            .ReadString("MenuMain", "stn_developer_mode_help",
+                        "Shows debug items: the Player tab, player and "
+                        "creature modes, and manual input of internal names. "
+                        "They can break saves or crash the game.")
+            .c_str());
     break;
   case INI: {
     ImGui::TextWrapped(

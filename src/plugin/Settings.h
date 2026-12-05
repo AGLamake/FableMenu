@@ -29,6 +29,8 @@ public:
 	bool bDetailedLog = false;
 	// keeps the chosen menu toggles between launches, see RememberedToggles.h
 	bool bRememberToggles = false;
+	// shows the Player tab, mode lists and manual name inputs
+	bool bDeveloperMode = false;
 	
 
 	// free camera keys
@@ -53,6 +55,7 @@ public:
 	void SaveSettings();
 	void SaveLanguage();
 	void SaveRememberToggles();
+	void SaveDeveloperMode();
 	void ResetKeys();
 
 };

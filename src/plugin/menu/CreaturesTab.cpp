@@ -451,9 +451,14 @@ void FableMenu::DrawCreaturesTab()
     size_t creatureNumber = creatureList ? creatureList->size() : 0;
     creatureDataWindows.resize(creatureNumber);
 
-    if (ImGui::Button(
+    if (ConfirmButton(
             GetLang()
                 .ReadString("CreatureFilter", "filter_kill_all", "Kill All")
+                .c_str(),
+            GetLang()
+                .ReadString("Confirm", "confirm_kill",
+                            "Killing characters can break quests and your "
+                            "savegame. Continue?")
                 .c_str())) {
       for (auto creature : *creatureList) {
         if (!IsDeadOrBody(creature))

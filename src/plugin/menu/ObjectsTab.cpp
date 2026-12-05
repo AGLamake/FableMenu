@@ -106,10 +106,15 @@ void FableMenu::DrawObjectsTab() {
       }
     }
     ImGui::SameLine();
-    if (ImGui::Button(GetLang()
+    const std::string houseWarning = GetLang().ReadString(
+        "Confirm", "confirm_house",
+        "Changing who owns or lives in buildings can break your savegame. "
+        "Continue?");
+    if (ConfirmButton(GetLang()
                           .ReadString("Objects", "obj_evict_residents",
                                       "Evict All Residents")
-                          .c_str())) {
+                          .c_str(),
+                      houseWarning.c_str())) {
       for (auto building : regionBuildings) {
         CTCBuyableHouse *buyable =
             (CTCBuyableHouse *)building->GetTC(TCI_BUYABLE_HOUSE);
@@ -120,10 +125,11 @@ void FableMenu::DrawObjectsTab() {
       }
     }
     ImGui::SameLine();
-    if (ImGui::Button(
+    if (ConfirmButton(
             GetLang()
                 .ReadString("Objects", "obj_own_buildings", "Own All Buildings")
-                .c_str())) {
+                .c_str(),
+            houseWarning.c_str())) {
       for (auto building : regionBuildings) {
         if (building->HasTC(TCI_BUYABLE_HOUSE)) {
           CTCBuyableHouse *buyable =

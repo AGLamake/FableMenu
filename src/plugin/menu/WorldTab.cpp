@@ -1,7 +1,6 @@
 #include "MenuCommon.h"
 
 void FableMenu::DrawWorldTab() {
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
   CWorld *wrld = CMainGameComponent::Get()->GetWorld();
   if (wrld) {
     ImGui::Separator();
@@ -13,21 +12,6 @@ void FableMenu::DrawWorldTab() {
             GetLang().ReadString("World", "world_minimap", "Minimap").c_str(),
             minimap))
       RememberToggle(RT_MINIMAP, *minimap);
-    if (plr) {
-      bool &enemies = *(bool *)((int)plr + 0x21B);
-      ImGui::Checkbox(
-          GetLang().ReadString("World", "world_kill_mode", "Kill Mode").c_str(),
-          &enemies);
-    }
-    if (ImGui::Checkbox(
-            GetLang()
-                .ReadString("World", "world_enemy_god_mode", "Enemy God Mode")
-                .c_str(),
-            &NGlobalConsole::EnemyGodMode))
-      RememberToggle(RT_ENEMY_GOD_MODE, NGlobalConsole::EnemyGodMode);
-    ImGui::SameLine();
-    ShowHelpMarker(GetLang().ReadString("World", "world_enemy_god_help",
-        "Makes enemies invulnerable. This can prevent combat or quest objectives from being completed.").c_str());
     if (ImGui::Checkbox(
             GetLang()
                 .ReadString("World", "world_land_fishing", "Land Fishing")
@@ -137,6 +121,9 @@ void FableMenu::DrawWorldTab() {
     static char hspName[256] = {};
     static bool manualInput = false;
 
+    if (!DeveloperMode())
+      manualInput = false;
+
     bool &quest_regions = *(bool *)(0x1375741);
     if (ImGui::Checkbox(
             GetLang()
@@ -192,11 +179,12 @@ void FableMenu::DrawWorldTab() {
     } else {
       ImGui::InputText("##hspname", hspName, sizeof(hspName));
     }
-    ImGui::Checkbox(
-        GetLang()
-            .ReadString("World", "world_manual_input", "Manual Input")
-            .c_str(),
-        &manualInput);
+    if (DeveloperMode())
+      ImGui::Checkbox(
+          GetLang()
+              .ReadString("World", "world_manual_input", "Manual Input")
+              .c_str(),
+          &manualInput);
     if (ImGui::Button(
             GetLang().ReadString("World", "world_teleport", "Teleport").c_str(),
             {-FLT_MIN, 0})) {

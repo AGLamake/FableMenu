@@ -67,6 +67,7 @@ eSettingsManager::eSettingsManager()
 		if (!(component >= 0.0f && component <= 1.0f)) component = 0.0f;
 
 	bRememberToggles = user.ReadBoolean("MenuSettings", "bRememberToggles", false);
+	bDeveloperMode = user.ReadBoolean("MenuSettings", "bDeveloperMode", false);
 
 	if (fMenuScale < 1.0f)
 		fMenuScale = 1.0f;
@@ -131,6 +132,12 @@ void eSettingsManager::SaveRememberToggles()
 {
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteBoolean("MenuSettings", "bRememberToggles", bRememberToggles);
+}
+
+void eSettingsManager::SaveDeveloperMode()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteBoolean("MenuSettings", "bDeveloperMode", bDeveloperMode);
 }
 
 std::vector<eLanguageInfo> FindLanguages()

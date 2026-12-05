@@ -182,6 +182,11 @@ CLang &GetLang();
 
 void ShowHelpMarker(const char *desc);
 void ShowWarnMarker(const char *desc);
+// returns true only after the player answers Yes in the popup
+bool ConfirmButton(const char *label, const char *question,
+                   const ImVec2 &size = ImVec2(0, 0));
+// developer items: Player tab, mode lists, manual name inputs
+bool DeveloperMode();
 bool PassFilterNoCase(const ImGuiTextFilter &filter, const char *text);
 
 struct Translation {

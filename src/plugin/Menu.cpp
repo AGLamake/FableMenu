@@ -468,6 +468,43 @@ void ShowWarnMarker(const char *desc) {
   }
 }
 
+bool ConfirmButton(const char *label, const char *question, const ImVec2 &size) {
+  bool confirmed = false;
+  const std::string title =
+      GetLang().ReadString("Confirm", "confirm_title", "Are you sure?") +
+      "###confirm";
+
+  ImGui::PushID(label);
+  if (ImGui::Button(label, size))
+    ImGui::OpenPopup(title.c_str());
+
+  ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),
+                          ImGuiCond_Appearing, {0.5f, 0.5f});
+  if (ImGui::BeginPopupModal(title.c_str(), nullptr,
+                             ImGuiWindowFlags_AlwaysAutoResize)) {
+    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
+    ImGui::TextUnformatted(question);
+    ImGui::PopTextWrapPos();
+    ImGui::Separator();
+    if (ImGui::Button(
+            GetLang().ReadString("Confirm", "confirm_yes", "Yes").c_str(),
+            {8 * ImGui::GetFontSize(), 0})) {
+      confirmed = true;
+      ImGui::CloseCurrentPopup();
+    }
+    ImGui::SameLine();
+    if (ImGui::Button(
+            GetLang().ReadString("Confirm", "confirm_cancel", "Cancel").c_str(),
+            {8 * ImGui::GetFontSize(), 0}))
+      ImGui::CloseCurrentPopup();
+    ImGui::EndPopup();
+  }
+  ImGui::PopID();
+  return confirmed;
+}
+
+bool DeveloperMode() { return SettingsMgr->bDeveloperMode; }
+
 static std::string ToLowerUTF8(const char *text) {
   int len = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0);
   if (len <= 1)
@@ -789,6 +826,12 @@ void FableMenu::Draw() {
           ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem(
+                GetLang().ReadString("Tabs", "tab_cheats", "Cheats").c_str())) {
+          DrawCheatsTab();
+          ImGui::EndTabItem();
+        }
+        if (DeveloperMode() &&
+            ImGui::BeginTabItem(
                 GetLang().ReadString("Tabs", "tab_player", "Player").c_str())) {
           DrawPlayerTab();
           ImGui::EndTabItem();

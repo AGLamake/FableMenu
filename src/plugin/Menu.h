@@ -91,6 +91,7 @@ public:
 	void	 Process();
 
 	void	 DrawHeroTab();
+	void	 DrawCheatsTab();
 	void	 DrawPlayerTab();
 	void	 DrawCreaturesTab();
 	void	 DrawAppearanceCollapse(CThing* creature);

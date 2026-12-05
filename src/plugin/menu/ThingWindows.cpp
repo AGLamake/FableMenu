@@ -128,6 +128,9 @@ void DrawAnimationCollapse(CThing *thing) {
   static int numLoops;
   static int animPriority;
 
+  if (!DeveloperMode())
+    useInput = false;
+
   ImGui::Separator();
   ImGui::Text(
       GetLang().ReadString("Animation", "anim_text", "Animations").c_str());
@@ -160,12 +163,14 @@ void DrawAnimationCollapse(CThing *thing) {
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Animation", "anim_options_help",
       "Select an animation or enter its internal name. Looping repeats it; movement and physics options control how it plays. Priority affects action ordering. An unsuitable animation may interrupt behavior.").c_str());
-  ImGui::Checkbox(
-      GetLang()
-          .ReadString("Animation", "anim_manual_input", "Manual Input##anim")
-          .c_str(),
-      &useInput);
-  ImGui::SameLine();
+  if (DeveloperMode()) {
+    ImGui::Checkbox(
+        GetLang()
+            .ReadString("Animation", "anim_manual_input", "Manual Input##anim")
+            .c_str(),
+        &useInput);
+    ImGui::SameLine();
+  }
   ImGui::Checkbox(
       GetLang().ReadString("Animation", "anim_looping", "Looping").c_str(),
       &looping);
@@ -353,13 +358,19 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
           GetLang().ReadString("ObjData", "od_object", "Object").c_str());
       ImGui::Separator();
 
-      if (ImGui::Button(
-              GetLang().ReadString("ObjData", "od_show", "Show").c_str())) {
+      const std::string limboWarning = GetLang().ReadString(
+          "Confirm", "confirm_limbo",
+          "Showing or hiding it can break scripted scenes and your savegame. "
+          "Continue?");
+      if (ConfirmButton(
+              GetLang().ReadString("ObjData", "od_show", "Show").c_str(),
+              limboWarning.c_str())) {
         object->SetInLimbo(0);
       }
       ImGui::SameLine();
-      if (ImGui::Button(
-              GetLang().ReadString("ObjData", "od_hide", "Hide").c_str())) {
+      if (ConfirmButton(
+              GetLang().ReadString("ObjData", "od_hide", "Hide").c_str(),
+              limboWarning.c_str())) {
         object->SetInLimbo(1);
       }
       if (object->HasTC(TCI_STOCK_ITEM) ||
@@ -440,24 +451,31 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
             isUsed ? GetLang().ReadString("ObjData", "od_is_yes", "Yes").c_str()
                    : GetLang().ReadString("ObjData", "od_is_no", "No").c_str());
 
-        if (ImGui::Button(
+        const std::string houseWarning = GetLang().ReadString(
+            "Confirm", "confirm_house",
+            "Changing who owns or lives in buildings can break your savegame. "
+            "Continue?");
+        if (ConfirmButton(
                 GetLang()
                     .ReadString("ObjData", "od_remove_owner", "Remove Owner")
-                    .c_str())) {
+                    .c_str(),
+                houseWarning.c_str())) {
           buyableHouse->Evict();
         }
         ImGui::SameLine();
-        if (ImGui::Button(
+        if (ConfirmButton(
                 GetLang()
                     .ReadString("ObjData", "od_set_rented", "Set Rented")
-                    .c_str())) {
+                    .c_str(),
+                houseWarning.c_str())) {
           buyableHouse->SetRented(1);
         }
         ImGui::SameLine();
-        if (ImGui::Button(GetLang()
+        if (ConfirmButton(GetLang()
                               .ReadString("ObjData", "od_set_owned",
                                           "Set Owned By Player")
-                              .c_str())) {
+                              .c_str(),
+                          houseWarning.c_str())) {
           CThing *playerCharacter = CMainGameComponent::Get()
                                         ->GetPlayerManager()
                                         ->GetMainPlayer()
@@ -512,8 +530,13 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         if (creature->m_fHealth > creature->m_fMaxHealth)
           creature->m_fMaxHealth = creature->m_fHealth;
       }
-      if (ImGui::Button(
-              GetLang().ReadString("CrtData", "cd_kill", "Kill").c_str())) {
+      if (ConfirmButton(
+              GetLang().ReadString("CrtData", "cd_kill", "Kill").c_str(),
+              GetLang()
+                  .ReadString("Confirm", "confirm_kill",
+                              "Killing characters can break quests and your "
+                              "savegame. Continue?")
+                  .c_str())) {
         creature->Kill(true);
         *isOpen = false;
       }
@@ -556,13 +579,19 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                       .ReadString("Actions", "act_finish_action", "Limbo")
                       .c_str());
       ImGui::Separator();
-      if (ImGui::Button(
-              GetLang().ReadString("CrtData", "cd_show", "Show").c_str())) {
+      const std::string limboWarning = GetLang().ReadString(
+          "Confirm", "confirm_limbo",
+          "Showing or hiding it can break scripted scenes and your savegame. "
+          "Continue?");
+      if (ConfirmButton(
+              GetLang().ReadString("CrtData", "cd_show", "Show").c_str(),
+              limboWarning.c_str())) {
         creature->SetInLimbo(0);
       }
       ImGui::SameLine();
-      if (ImGui::Button(
-              GetLang().ReadString("CrtData", "cd_hide", "Hide").c_str())) {
+      if (ConfirmButton(
+              GetLang().ReadString("CrtData", "cd_hide", "Hide").c_str(),
+              limboWarning.c_str())) {
         creature->SetInLimbo(1);
       }
       ImGui::SameLine();
@@ -780,7 +809,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                   .c_str())) {
         DrawPhysicsCollapse(creature);
       }
-      if (ImGui::CollapsingHeader(
+      if (DeveloperMode() &&
+          ImGui::CollapsingHeader(
               GetLang().ReadString("CrtData", "cd_modes", "Modes").c_str())) {
         static int creatureModeID = 0;
         CTCCreatureModeManager *modeManager =

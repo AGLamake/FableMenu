@@ -455,6 +455,9 @@
     <ClCompile Include="plugin\menu\CameraTab.cpp">
       <Filter>Header Files\plugin\menu</Filter>
     </ClCompile>
+    <ClCompile Include="plugin\menu\CheatsTab.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\menu\CreaturesTab.cpp">
       <Filter>Header Files\plugin\menu</Filter>
     </ClCompile>

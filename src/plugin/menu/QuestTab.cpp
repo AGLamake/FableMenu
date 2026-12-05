@@ -5,6 +5,9 @@ void FableMenu::DrawQuestTab() {
     return;
 
   CQuestManager *q = CQuestManager::Get();
+  const std::string questWarning =
+      GetLang().ReadString("Confirm", "confirm_quest",
+                           "Changing quests can break your savegame. Continue?");
 
   ImGui::TextWrapped(
       GetLang()
@@ -22,6 +25,8 @@ void FableMenu::DrawQuestTab() {
     ImGui::Text(
         GetLang().ReadString("Quest", "quest_name", "Quest Name").c_str());
     static bool writeName = false;
+    if (!DeveloperMode())
+      writeName = false;
 
     ImGui::PushItemWidth(-FLT_MIN);
 
@@ -53,22 +58,24 @@ void FableMenu::DrawQuestTab() {
     } else {
       ImGui::InputText("##quest", scriptName, sizeof(scriptName));
     }
-    ImGui::Checkbox(
-        GetLang()
-            .ReadString("Quest", "quest_manual_input", "Manual Input")
-            .c_str(),
-        &writeName);
-    ImGui::SameLine();
-    ShowHelpMarker(GetLang().ReadString("Quest", "quest_manual_help",
-        "Manual input expects the quest's internal script name, not its displayed title. Activating or deactivating quests can break progress; use a backup save.").c_str());
+    if (DeveloperMode()) {
+      ImGui::Checkbox(
+          GetLang()
+              .ReadString("Quest", "quest_manual_input", "Manual Input")
+              .c_str(),
+          &writeName);
+      ImGui::SameLine();
+      ShowHelpMarker(GetLang().ReadString("Quest", "quest_manual_help",
+          "Manual input expects the quest's internal script name, not its displayed title. Activating or deactivating quests can break progress; use a backup save.").c_str());
+    }
 
     ImGui::PopItemWidth();
 
     if (strlen(scriptName) > 0) {
-      if (ImGui::Button(GetLang()
+      if (ConfirmButton(GetLang()
                             .ReadString("Quest", "quest_activate", "Activate")
                             .c_str(),
-                        {-FLT_MIN, 0})) {
+                        questWarning.c_str(), {-FLT_MIN, 0})) {
         CCharString str(scriptName);
         if (q->IsQuestActive(&str)) {
           Notifications->SetNotificationTime(2500);
@@ -98,11 +105,11 @@ void FableMenu::DrawQuestTab() {
           }
         }
       }
-      if (ImGui::Button(
+      if (ConfirmButton(
               GetLang()
                   .ReadString("Quest", "quest_deactivate", "Deactivate")
                   .c_str(),
-              {-FLT_MIN, 0})) {
+              questWarning.c_str(), {-FLT_MIN, 0})) {
         CCharString str(scriptName);
         if (!q->IsQuestActive(&str)) {
           Notifications->SetNotificationTime(2500);
@@ -200,18 +207,20 @@ void FableMenu::DrawQuestTab() {
         }
         ImGui::SameLine();
         ImGui::PushID(i);
-        if (ImGui::Button(
+        if (ConfirmButton(
                 GetLang()
                     .ReadString("Tweaks", "quest_btn_deactivate", "Deactivate")
-                    .c_str())) {
+                    .c_str(),
+                questWarning.c_str())) {
           q->DeactivateQuest(&quest_name, 0);
         }
         if (cardThing) {
           ImGui::SameLine();
-          if (ImGui::Button(
+          if (ConfirmButton(
                   GetLang()
                       .ReadString("Tweaks", "quest_btn_complete", "Complete")
-                      .c_str())) {
+                      .c_str(),
+                  questWarning.c_str())) {
             CTCQuestCard *card =
                 (CTCQuestCard *)cardThing->GetTC(TCI_QUEST_CARD);
             q->SetQuestAsCompleted(&quest_name, 0, 0, 0);
@@ -229,10 +238,10 @@ void FableMenu::DrawQuestTab() {
     std::vector<std::string> activeQuestNames;
     const bool capturedActiveQuests = q->GetActiveQuestNames(activeQuestNames);
     if ((!capturedActiveQuests || !activeQuestNames.empty()) &&
-        ImGui::Button(GetLang()
+        ConfirmButton(GetLang()
                           .ReadString("Tweaks", "quest_deactivate_all", "Deactivate All")
                           .c_str(),
-                      {-FLT_MIN, 0})) {
+                      questWarning.c_str(), {-FLT_MIN, 0})) {
       if (capturedActiveQuests && !activeQuestNames.empty()) {
         for (const auto &name : activeQuestNames) {
           if (std::find(disabledQuestNames.begin(), disabledQuestNames.end(), name) ==

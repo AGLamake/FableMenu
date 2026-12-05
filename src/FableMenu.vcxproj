@@ -295,6 +295,7 @@
     <ClCompile Include="plugin\FreeCamera.cpp" />
     <ClCompile Include="plugin\Menu.cpp" />
     <ClCompile Include="plugin\menu\CameraTab.cpp" />
+    <ClCompile Include="plugin\menu\CheatsTab.cpp" />
     <ClCompile Include="plugin\menu\CreaturesTab.cpp" />
     <ClCompile Include="plugin\menu\HeroTab.cpp" />
     <ClCompile Include="plugin\menu\ListWindows.cpp" />
