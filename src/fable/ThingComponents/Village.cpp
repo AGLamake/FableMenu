@@ -25,3 +25,85 @@ void CTCVillage::SetVillageLimbo(bool limbo)
 {
 	CallMethod<0x65C36E, CTCVillage*, bool>(this, limbo);
 }
+
+// Offsets below are taken from the retail exe, they don't match the PDB.
+int CTCVillage::GetGuardRespawnCount()
+{
+	return *(int*)((int)this + 0xA4);
+}
+
+void CTCVillage::SetGuardRespawnCount(int count)
+{
+	*(int*)((int)this + 0xA4) = count;
+}
+
+// Returns CVillagePeopleDef of the village with an extra reference, see ReleaseDef.
+static int AcquirePeopleDef(CTCVillage* village)
+{
+	int thing = *(int*)((int)village + 4);
+	if (!thing)
+		return 0;
+	int def = *(int*)(thing + 0x70);
+	if (!def)
+		return 0;
+
+	int peopleDef = 0;
+	if (!CallMethodAndReturn<bool, 0x512FE0, int, int*>(def, &peopleDef))
+		return 0;
+	return peopleDef;
+}
+
+static void ReleaseDef(int def)
+{
+	if (def && --*(int*)(def + 4) == 0)
+		(*(void(__thiscall**)(int))(*(int*)def + 4))(def);
+}
+
+static int GetRespawnTiers(int peopleDef)
+{
+	int* types = *(int**)(peopleDef + 0xA8);
+	int* typesEnd = *(int**)(peopleDef + 0xAC);
+	int* quantities = *(int**)(peopleDef + 0xB4);
+	int* quantitiesEnd = *(int**)(peopleDef + 0xB8);
+	if (!types || !quantities || typesEnd < types)
+		return 0;
+	int tiers = typesEnd - types;
+	// the game ignores the list when the two vectors differ in size
+	if (quantitiesEnd - quantities != tiers || tiers > 8)
+		return 0;
+	return tiers;
+}
+
+bool CTCVillage::GetGuardRespawns(CGuardRespawns* result)
+{
+	result->tiers = 0;
+	int def = AcquirePeopleDef(this);
+	if (!def)
+		return false;
+
+	int tiers = GetRespawnTiers(def);
+	int* types = *(int**)(def + 0xA8);
+	int* quantities = *(int**)(def + 0xB4);
+	for (int i = 0; i < tiers; i++)
+	{
+		result->types[i] = types[i];
+		result->quantities[i] = quantities[i];
+	}
+	result->tiers = tiers;
+	ReleaseDef(def);
+	return tiers > 0;
+}
+
+// Changes the shared def, so every village built from it is affected until the game restarts.
+bool CTCVillage::SetGuardRespawnQuantity(int tier, int quantity)
+{
+	int def = AcquirePeopleDef(this);
+	if (!def)
+		return false;
+
+	bool changed = tier >= 0 && tier < GetRespawnTiers(def);
+	if (changed)
+		(*(int**)(def + 0xB4))[tier] = quantity;
+	ReleaseDef(def);
+	return changed;
+}

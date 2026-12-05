@@ -21,6 +21,7 @@
 #include "../fable/Thing.h"
 #include "../fable/DeadCreature.h"
 #include "GameTime.h"
+#include "GuardRespawn.h"
 #include "BodyModels.h"
 #include "CharacterAppearance.h"
 #include "GiveAllItems.h"
@@ -185,6 +186,49 @@ static bool InstallSheathedVisibilityHook() {
   if (MH_EnableHook(target) != MH_OK) {
     MH_RemoveHook(target);
     originalDrawIsDrawable = nullptr;
+    return false;
+  }
+  return true;
+}
+
+static std::atomic<bool> stopLastGuardTier{false};
+using CanBeRecreatedFn = bool(__thiscall *)(void *);
+static CanBeRecreatedFn originalCanBeRecreated = nullptr;
+
+static bool IsGuardOnLastTier(void *dummy) {
+  __try {
+    // the flag makes CTCDummyVillager take its type from the guard respawn list
+    if (!*reinterpret_cast<bool *>(reinterpret_cast<char *>(dummy) + 0x49))
+      return false;
+    CThing *thing = *reinterpret_cast<CThing **>(reinterpret_cast<char *>(dummy) + 4);
+    auto *member = (CTCVillageMember *)thing->GetTC(TCI_VILLAGE_MEMBER);
+    CTCVillage *village = member ? member->GetPVillage() : nullptr;
+    CGuardRespawns respawns;
+    if (!village || !village->GetGuardRespawns(&respawns))
+      return false;
+    return IsLastGuardTier(respawns.quantities, respawns.tiers,
+                           village->GetGuardRespawnCount());
+  } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
+
+static bool __fastcall CanBeRecreatedHook(void *dummy, void *) {
+  bool result = originalCanBeRecreated(dummy);
+  if (result && stopLastGuardTier.load(std::memory_order_relaxed) &&
+      IsGuardOnLastTier(dummy))
+    return false;
+  return result;
+}
+
+static bool InstallGuardRespawnHook() {
+  if (originalCanBeRecreated)
+    return true;
+  void *target = reinterpret_cast<void *>(0x72F9E0);
+  if (MH_CreateHook(target, reinterpret_cast<void *>(&CanBeRecreatedHook),
+                    reinterpret_cast<void **>(&originalCanBeRecreated)) != MH_OK)
+    return false;
+  if (MH_EnableHook(target) != MH_OK) {
+    MH_RemoveHook(target);
+    originalCanBeRecreated = nullptr;
     return false;
   }
   return true;
@@ -1826,6 +1870,107 @@ void FableMenu::DrawPlayerTab() {
   }
 }
 
+static void DrawGuardRespawns(CTCVillage *village) {
+  static int nameTypes[8] = {};
+  static std::string names[8];
+
+  ImGui::Separator();
+  ImGui::TextUnformatted(GetLang()
+                             .ReadString("Village", "village_guard_respawn",
+                                         "Guard reinforcements")
+                             .c_str());
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang()
+                     .ReadString("Village", "village_guard_respawn_help",
+                                 "Killed guards come back as the next guard "
+                                 "type of the list once the village has "
+                                 "spawned the given number of the previous "
+                                 "ones. The last type has no limit.")
+                     .c_str());
+
+  CGuardRespawns respawns;
+  if (!village->GetGuardRespawns(&respawns)) {
+    ImGui::TextDisabled("%s", GetLang()
+                                  .ReadString("Village", "village_guard_none",
+                                              "No guard reinforcements")
+                                  .c_str());
+    return;
+  }
+
+  int count = village->GetGuardRespawnCount();
+  int tier = GuardTierFromCount(respawns.quantities, respawns.tiers, count);
+  ImGui::Text("%s: %d", GetLang()
+                            .ReadString("Village", "village_guard_spawned",
+                                        "Guards spawned")
+                            .c_str(),
+              count);
+
+  if (respawns.tiers > 1) {
+    int level = tier + 1;
+    if (ImGui::SliderInt(GetLang()
+                             .ReadString("Village", "village_guard_level",
+                                         "Guard level")
+                             .c_str(),
+                         &level, 1, respawns.tiers))
+      village->SetGuardRespawnCount(GuardCountForTier(
+          respawns.quantities, respawns.tiers, level - 1));
+  }
+
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  for (int i = 0; i < respawns.tiers; i++) {
+    if (names[i].empty() || nameTypes[i] != respawns.types[i]) {
+      names[i].clear();
+      if (defs) {
+        CDefString defName;
+        CCharString text;
+        defs->GetDefNameFromGlobalIndex(&defName, respawns.types[i]);
+        CDefString::GetString(&text, defName.tablePos);
+        if (text.GetStringData())
+          names[i] = text.GetStringData();
+      }
+      nameTypes[i] = respawns.types[i];
+    }
+
+    ImGui::PushID(i);
+    if (i + 1 < respawns.tiers) {
+      int quantity = respawns.quantities[i];
+      char label[128];
+      snprintf(label, sizeof(label), "%d. %s", i + 1, names[i].c_str());
+      if (ImGui::InputInt(label, &quantity)) {
+        quantity = (std::min)((std::max)(quantity, 1), 10000);
+        village->SetGuardRespawnQuantity(i, quantity);
+      }
+    } else {
+      ImGui::Text("%d. %s (%s)", i + 1, names[i].c_str(),
+                  GetLang()
+                      .ReadString("Village", "village_guard_endless",
+                                  "no limit")
+                      .c_str());
+    }
+    ImGui::PopID();
+  }
+
+  bool stop = stopLastGuardTier.load(std::memory_order_relaxed);
+  if (ImGui::Checkbox(GetLang()
+                          .ReadString("Village", "village_guard_stop_last",
+                                      "No reinforcements on the last level")
+                          .c_str(),
+                      &stop)) {
+    if (stop && !InstallGuardRespawnHook()) {
+      LogError("Unable to hook guard respawn");
+      stop = false;
+    }
+    stopLastGuardTier.store(stop, std::memory_order_relaxed);
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang()
+                     .ReadString("Village", "village_guard_stop_last_help",
+                                 "Guards killed after the village reaches the "
+                                 "last level stay dead. Works in every "
+                                 "village while enabled.")
+                     .c_str());
+}
+
 void FableMenu::DrawCreaturesTab()
 {
     CMainGameComponent* mgc = CMainGameComponent::Get();
@@ -2348,6 +2493,7 @@ void FableMenu::DrawCreaturesTab()
             {-FLT_MIN, 0})) {
       village->SetVillageLimbo(1);
     }
+    DrawGuardRespawns(village);
   }
 }
 
