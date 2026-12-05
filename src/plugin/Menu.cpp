@@ -744,6 +744,66 @@ FableMenu::FableMenu() { sprintf(szFactionName, szFactions[0]); }
 
 void FableMenu::OnActivate() { m_bIsActive ^= 1; }
 
+void FableMenu::OnHotkey(int key) {
+  if (m_bPressingKey || (m_bIsActive && ImGui::GetIO().WantTextInput))
+    return;
+  for (int i = 0; i < HK_COUNT; i++) {
+    if (SettingsMgr->iHotkeys[i] == key)
+      m_nPendingHotkeys |= 1u << i;
+  }
+}
+
+static void NotifyHotkeyToggle(const std::string &name, bool on) {
+  Notifications->SetNotificationTime(1500);
+  Notifications->PushNotification(
+      "%s: %s", name.c_str(),
+      on ? GetLang().ReadString("Hotkeys", "hotkey_on", "On").c_str()
+         : GetLang().ReadString("Hotkeys", "hotkey_off", "Off").c_str());
+}
+
+void FableMenu::ProcessHotkeys(CWorld *wrld) {
+  const unsigned pending = m_nPendingHotkeys.exchange(0);
+  if (!pending || !wrld)
+    return;
+
+  if (pending & (1u << HK_HERO_GOD_MODE)) {
+    NGlobalConsole::HeroGodMode = !NGlobalConsole::HeroGodMode;
+    RememberToggle(RT_HERO_GOD_MODE, NGlobalConsole::HeroGodMode);
+    NotifyHotkeyToggle(
+        GetLang().ReadString("Misc", "misc_hero_god", "Hero God Mode"),
+        NGlobalConsole::HeroGodMode);
+  }
+  if (pending & (1u << HK_INFINITE_WILL)) {
+    m_bInfiniteWill = !m_bInfiniteWill;
+    RememberToggle(RT_INFINITE_WILL, m_bInfiniteWill);
+    NotifyHotkeyToggle(
+        GetLang().ReadString("Misc", "misc_inf_will", "Infinite Will"),
+        m_bInfiniteWill);
+  }
+  if (pending & (1u << HK_SLOWMOTION)) {
+    if (CBulletTimeManager *time = wrld->GetBulletTime()) {
+      time->m_bActive = !time->m_bActive;
+      ms_bSlowmotion = time->m_bActive;
+      NotifyHotkeyToggle(
+          GetLang().ReadString("Misc", "misc_slowmotion", "Slowmotion"),
+          ms_bSlowmotion);
+    }
+  }
+  if (pending & (1u << HK_TELEPORT_TO_CAMERA)) {
+    CPlayer *plr =
+        CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+    CThing *t = plr ? plr->GetCharacterThing() : nullptr;
+    if (t && TheCamera)
+      *t->GetPosition() = TheCamera->pos;
+  }
+  if (pending & (1u << HK_TOGGLE_HUD)) {
+    if (CHUD *hud = GetHud()) {
+      hud->m_bDisplay = !hud->m_bDisplay;
+      RememberToggle(RT_DISPLAY_HUD, hud->m_bDisplay);
+    }
+  }
+}
+
 void FableMenu::ShowStartupHint() {
   Notifications->SetNotificationTime(5500);
   Notifications->PushNotification(
@@ -1159,6 +1219,7 @@ void HookRegularUpdate() {
     disabledQuestNames.clear();
     disabledQuestOwner = nullptr;
 #endif
+    GetMenu().ProcessHotkeys(nullptr);
     return;
   }
 
@@ -1177,6 +1238,9 @@ void HookRegularUpdate() {
       FableMenu::ms_bDisableCreateParticle = false;
     }
   }
+
+  const bool loading = !wrld || wrld->isLoadSave() || wrld->isLoadRegion();
+  GetMenu().ProcessHotkeys(loading ? nullptr : wrld);
 }
 
 void FableMenu::TakeActionItem(CThing *creature, char *objectName) {

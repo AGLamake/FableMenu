@@ -1,6 +1,7 @@
 #pragma once
 #include "..\Fable.h"
 #include <vector>
+#include <atomic>
 #include "../helper/eKeyboardMan.h"
 #include <map>
 
@@ -76,6 +77,7 @@ public:
 
 
 	int* m_pCurrentVarToChange = nullptr;
+	std::atomic<unsigned> m_nPendingHotkeys{0};
 
 	float  m_fFreeCamSpeed = 300.0f;
 
@@ -85,6 +87,9 @@ public:
 	FableMenu();
 
 	void	 OnActivate();
+	void	 OnHotkey(int key);
+	// applies hotkeys pressed since the last update; without a world they are dropped
+	void	 ProcessHotkeys(CWorld* wrld);
 
 	void	 Draw();
 	void	 ShowStartupHint();
@@ -127,6 +132,7 @@ public:
 	void	 DrawKeyBind(const char* name, int* var);
 	void	 KeyBind(int* var, const char* bindName, const char* name);
 	void	 GameKeyBind(int* var, const char* bindName, const char* name, EGameAction action);
+	void	 HotkeyBind(int* var, const char* bindName, const char* name);
 
 	static bool m_bCustomCameraPos;
 	static bool ms_bFreeCam;

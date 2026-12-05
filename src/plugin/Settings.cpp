@@ -6,6 +6,14 @@
 
 eSettingsManager* SettingsMgr = new eSettingsManager;
 
+static const char* const hotkeyNames[HK_COUNT] = {
+	"iHotkeyHeroGodMode",
+	"iHotkeyInfiniteWill",
+	"iHotkeySlowMotion",
+	"iHotkeyTeleportToCamera",
+	"iHotkeyToggleHUD",
+};
+
 static bool LanguageExists(const std::string& code)
 {
 	return code == "en" || CIniReader((char*)GetLangIniName(code).c_str()).Exists();
@@ -56,6 +64,13 @@ eSettingsManager::eSettingsManager()
 	if (iHeroJumpKey == 0xFF)
 		iHeroJumpKey = ini.ReadInteger("Settings", "iHeroJumpKey", 0);
 
+	for (int i = 0; i < HK_COUNT; i++)
+	{
+		iHotkeys[i] = ini.ReadInteger("Hotkeys", (char*)hotkeyNames[i], 0);
+		if (iHotkeys[i] < 0 || iHotkeys[i] >= 0xFF || IsHotkeyConflict(iHotkeys[i], &iHotkeys[i]))
+			iHotkeys[i] = 0;
+	}
+
 	fMenuScale = user.ReadFloat("MenuSettings", "fMenuScale", 1.0f);
 	iMenuColor = user.ReadInteger("MenuSettings", "iMenuColor", 0);
 	if (iMenuColor < 0 || iMenuColor > 4)
@@ -101,6 +116,8 @@ void eSettingsManager::SaveSettings()
 	ini.WriteInteger("Settings", "iDefaultXRes", iDefaultX);
 	ini.WriteInteger("Settings", "iDefaultYRes", iDefaultY);
 	ini.WriteBoolean("Settings", "bDetailedLog", bDetailedLog);
+	for (int i = 0; i < HK_COUNT; i++)
+		ini.WriteInteger("Hotkeys", (char*)hotkeyNames[i], iHotkeys[i]);
 
 	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
 	user.WriteInteger("MenuSettings", "iMenuColor", iMenuColor);
@@ -173,4 +190,26 @@ void eSettingsManager::ResetKeys()
 	iFreeCameraKeyRight = 102;
 	iFreeCameraKeyUp = 103;
 	iFreeCameraKeyDown = 97;
+	for (int& key : iHotkeys)
+		key = 0;
+}
+
+bool eSettingsManager::IsHotkeyConflict(int key, const int* var) const
+{
+	if (!key)
+		return false;
+
+	for (const int& hotkey : iHotkeys)
+		if (&hotkey != var && hotkey == key)
+			return true;
+	if (var < iHotkeys || var >= iHotkeys + HK_COUNT)
+		return false;
+
+	const int* others[] = { &iMenuOpenKey, &iFreeCameraKeyForward, &iFreeCameraKeyBack,
+		&iFreeCameraKeyLeft, &iFreeCameraKeyRight, &iFreeCameraKeyUp, &iFreeCameraKeyDown,
+		&iHeroJumpKey };
+	for (const int* other : others)
+		if (*other == key)
+			return true;
+	return false;
 }

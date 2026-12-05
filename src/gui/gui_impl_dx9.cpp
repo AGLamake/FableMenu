@@ -207,6 +207,8 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 	case WM_KEYDOWN:
 		if (wParam == SettingsMgr->iMenuOpenKey)
 			GetMenu().OnActivate();
+		else if (!(lParam & (1 << 30)))
+			GetMenu().OnHotkey((int)wParam);
 		break;
 	case WM_SETCURSOR:
 		// the game and the menu both draw their own cursor

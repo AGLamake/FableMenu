@@ -253,12 +253,45 @@ void FableMenu::DrawSettings() {
                 GetLang().ReadString("Keys", "keys_jump", "Jump").c_str(),
                 "jump_action", GAME_ACTION_JUMP);
     ImGui::Separator();
+    ImGui::LabelText(
+        "##", GetLang().ReadString("Keys", "keys_hotkeys", "Hotkeys").c_str());
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Keys", "keys_hotkeys_help",
+        "Work while playing, with the menu open or closed. Not assigned by default; a key already used by the menu, the free camera, jump or another hotkey can't be chosen.").c_str());
+    ImGui::Separator();
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_HERO_GOD_MODE],
+               GetLang().ReadString("Misc", "misc_hero_god", "Hero God Mode").c_str(),
+               "hk_god");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_INFINITE_WILL],
+               GetLang().ReadString("Misc", "misc_inf_will", "Infinite Will").c_str(),
+               "hk_will");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_SLOWMOTION],
+               GetLang().ReadString("Misc", "misc_slowmotion", "Slowmotion").c_str(),
+               "hk_slowmo");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_TELEPORT_TO_CAMERA],
+               GetLang()
+                   .ReadString("Camera", "cam_teleport_player",
+                               "Teleport Player To Camera Location")
+                   .c_str(),
+               "hk_teleport");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_TOGGLE_HUD],
+               GetLang().ReadString("Keys", "keys_toggle_hud", "Show/Hide HUD").c_str(),
+               "hk_hud");
+    ImGui::Separator();
 
     if (m_bPressingKey) {
       eVKKeyCode result = eKeyboardMan::GetLastKey();
 
       if (result >= VK_BACKSPACE && result < VK_KEY_NONE) {
-        *m_pCurrentVarToChange = result;
+        if (SettingsMgr->IsHotkeyConflict(result, m_pCurrentVarToChange)) {
+          Notifications->SetNotificationTime(2500);
+          Notifications->PushNotification(
+              GetLang()
+                  .ReadString("Keys", "keys_in_use", "%s is already in use!")
+                  .c_str(),
+              eKeyboardMan::KeyToString(result));
+        } else
+          *m_pCurrentVarToChange = result;
         m_bPressingKey = false;
       }
     }
@@ -344,4 +377,27 @@ void FableMenu::GameKeyBind(int *var, const char *bindName, const char *name,
 void FableMenu::KeyBind(int *var, const char *bindName, const char *name) {
   ImGui::LabelText("", bindName);
   DrawKeyBind(name, var);
+}
+
+void FableMenu::HotkeyBind(int *var, const char *bindName, const char *name) {
+  ImGui::LabelText("", bindName);
+  ImGui::SameLine();
+
+  char butName[256];
+  snprintf(butName, sizeof(butName), "%s##key%s",
+           *var ? eKeyboardMan::KeyToString(*var)
+                : GetLang().ReadString("Keys", "keys_not_set", "Not set").c_str(),
+           name);
+  if (ImGui::Button(butName)) {
+    m_bPressingKey = true;
+    m_pCurrentVarToChange = var;
+  }
+  if (*var) {
+    ImGui::SameLine();
+    ImGui::PushID(name);
+    if (ImGui::Button(
+            GetLang().ReadString("Keys", "keys_clear", "Clear").c_str()))
+      *var = 0;
+    ImGui::PopID();
+  }
 }

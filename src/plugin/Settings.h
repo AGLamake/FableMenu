@@ -8,6 +8,16 @@ struct eLanguageInfo {
 	std::string name;
 };
 
+// menu hotkeys, 0 means not assigned
+enum eHotkey {
+	HK_HERO_GOD_MODE,
+	HK_INFINITE_WILL,
+	HK_SLOWMOTION,
+	HK_TELEPORT_TO_CAMERA,
+	HK_TOGGLE_HUD,
+	HK_COUNT
+};
+
 struct eMouseSettings {
 	float sens;
 	bool invert_y;
@@ -44,6 +54,8 @@ public:
 	// game action keys
 	int iHeroJumpKey;
 
+	int iHotkeys[HK_COUNT] = {};
+
 
 	eMouseSettings mouse;
 	float fMenuScale;
@@ -57,6 +69,8 @@ public:
 	void SaveRememberToggles();
 	void SaveDeveloperMode();
 	void ResetKeys();
+	// a hotkey can't share its key with the menu, the free camera, jump or another hotkey
+	bool IsHotkeyConflict(int key, const int* var) const;
 
 };
 
