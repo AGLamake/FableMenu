@@ -111,6 +111,7 @@ public:
 		int factionID = 0;
 		int selectedCarrySlot = 0;
 		int selectedWeaponID = 0;
+		int customModelId = 0;
 	};
 
 	void	 DrawCreatureData(const char* creatureName, CreatureDataWindow& window);

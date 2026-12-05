@@ -782,6 +782,8 @@ static void DrawCharacterModels(CThing *thing, bool hero) {
   const auto source = CharacterAppearance::BodyModel(thing);
   const auto models = FableBody::CompatibleModels(hero, source);
   if (!models.begin) {
+    if (!hero)
+      return;
     ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", "ap_model_unavailable",
         "No compatible body models for this character. Eyes are separate.").c_str());
     return;
@@ -789,6 +791,7 @@ static void DrawCharacterModels(CThing *thing, bool hero) {
 
   const auto preview = CharacterAppearance::PreviewModel(thing);
   const auto label = GetLang().ReadString("Appearance", "ap_model", "Body ModelID");
+  ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
   if (ImGui::BeginCombo(label.c_str(), std::to_string(preview ? preview : source).c_str())) {
     for (auto model = models.begin; model != models.end; ++model) {
       const auto option = std::to_string(*model);
@@ -798,14 +801,79 @@ static void DrawCharacterModels(CThing *thing, bool hero) {
     ImGui::EndCombo();
   }
   ImGui::SameLine();
+  ImGui::EndDisabled();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_model_help",
       "Select the original ModelID to restore it. Loading resets previews. Eyes, clothes and hairstyles may use separate meshes. Clothes can clip through a different body, and hair built into the mesh stays visible.").c_str());
+}
+
+static void DrawCustomNpcModel(CThing *thing, int &model) {
+  using CharacterAppearance::ModelResult;
+  const auto source = CharacterAppearance::BodyModel(thing);
+  if (!source) {
+    ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", "ap_custom_model_unavailable",
+        "Body replacement is unavailable for this NPC's rendering mode.").c_str());
+    return;
+  }
+
+  const auto preview = CharacterAppearance::PreviewModel(thing);
+  const auto status = CharacterAppearance::LastModelResult(thing);
+  const bool busy = CharacterAppearance::RequestBusy();
+  ImGui::Text(GetLang().ReadString("Appearance", "ap_custom_model_ids",
+      "Original ModelID: %u. Current: %u.").c_str(), source, preview ? preview : source);
+  ImGui::TextUnformatted(GetLang().ReadString("Appearance", "ap_custom_model",
+      "Custom ModelID").c_str());
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_custom_model_help",
+      "Enter a skinned mesh ID from the loaded model bank. The game checks the main mesh's bones. Loading or restoring the original ends the preview.").c_str());
+  ImGui::SetNextItemWidth(-FLT_MIN);
+  ImGui::InputInt("##CustomNpcModel", &model, 0);
+  ImGui::BeginDisabled(model <= 0 || busy);
+  if (ImGui::Button(GetLang().ReadString("Appearance", "ap_custom_model_apply",
+          "Preview##NpcModel").c_str()))
+    CharacterAppearance::RequestModel(thing, static_cast<unsigned int>(model), false, true);
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ImGui::BeginDisabled(!preview || busy);
+  if (ImGui::Button(GetLang().ReadString("Appearance", "ap_custom_model_reset",
+          "Restore original##NpcModel").c_str()))
+    CharacterAppearance::RequestModel(thing, 0, false);
+  ImGui::EndDisabled();
+
+  const char *key = nullptr;
+  const char *message = nullptr;
+  switch (status) {
+  case ModelResult::Pending:
+    key = "ap_custom_model_pending";
+    message = "Checking model compatibility...";
+    break;
+  case ModelResult::Missing:
+    key = "ap_custom_model_missing";
+    message = "This ModelID is missing from the loaded model bank.";
+    break;
+  case ModelResult::NotAnimated:
+    key = "ap_custom_model_not_animated";
+    message = "A skinned body mesh is required.";
+    break;
+  case ModelResult::Incompatible:
+    key = "ap_custom_model_incompatible";
+    message = "Bone names or hierarchy differ from the original mesh.";
+    break;
+  case ModelResult::Unavailable:
+    key = "ap_custom_model_failed";
+    message = "The game could not load the mesh or the NPC is unavailable.";
+    break;
+  default:
+    break;
+  }
+  if (message)
+    ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", key, message).c_str());
 }
 
 static void DrawHeroHair(CThing *hero) {
   if (!hero->GetTC(TCI_HERO_ATTACHABLE_APPEARANCE_MODIFIERS))
     return;
   const auto label = GetLang().ReadString("Appearance", "ap_hair", "Change hairstyle");
+  ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
   if (ImGui::BeginCombo(label.c_str(), label.c_str(), ImGuiComboFlags_NoPreview)) {
     for (const auto &style : giveStyleCards) {
       if (!style.hairKey)
@@ -817,6 +885,7 @@ static void DrawHeroHair(CThing *hero) {
     ImGui::EndCombo();
   }
   ImGui::SameLine();
+  ImGui::EndDisabled();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hair_help",
       "The haircut applies immediately and is kept when you save. Bald removes hair that the game adds as a hairstyle.").c_str());
 }
@@ -3630,6 +3699,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                   .ReadString("Appearance", "ap_text", "Appearance")
                   .c_str())) {
         DrawCharacterModels(creature, false);
+        DrawCustomNpcModel(creature, window.customModelId);
         DrawAppearanceCollapse(creature);
       }
       ImGui::End();

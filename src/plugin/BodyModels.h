@@ -42,4 +42,25 @@ static constexpr bool CanReplace(bool hero, unsigned int source, unsigned int ta
   return source != target && CompatibleModels(hero, source).Contains(target);
 }
 
+// Only the first two fields of the retail 60-byte bone record identify its slot.
+struct SkeletonBone {
+  unsigned int name;
+  int parent;
+  unsigned char pose[52];
+};
+static_assert(sizeof(SkeletonBone) == 60, "Unexpected bone layout");
+
+inline bool MatchingSkeletons(const SkeletonBone *first, unsigned int firstCount,
+                              const SkeletonBone *second, unsigned int secondCount) {
+  if (!first || !second || !firstCount || firstCount != secondCount || firstCount > 1024)
+    return false;
+  for (unsigned int i = 0; i < firstCount; ++i) {
+    const int parent = first[i].parent;
+    if (parent < -1 || parent >= static_cast<int>(i) ||
+        first[i].name != second[i].name || parent != second[i].parent)
+      return false;
+  }
+  return true;
+}
+
 } // namespace FableBody

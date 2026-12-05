@@ -30,6 +30,8 @@ struct Request {
   unsigned int model = 0;
   bool hero = false;
   const char *hair = nullptr;
+  bool custom = false;
+  unsigned int attempts = 0;
 };
 
 struct Preview {
@@ -41,6 +43,8 @@ struct Preview {
 
 std::mutex stateMutex;
 Request pending;
+Target lastModelTarget;
+ModelResult lastModelResult = ModelResult::None;
 std::unordered_map<uint64_t, Preview> previews;
 
 using DrawMesh = bool(__thiscall *)(void *, CTCGraphicAppearance *, void *);
@@ -127,6 +131,77 @@ bool InstallBodyHook() {
   return false;
 }
 
+// The engine's GetMesh returns a CCountedPointer. Use its assignment routine
+// with an empty pointer to release the reference in the same allocator.
+struct LoadedMesh {
+  unsigned char *data = nullptr;
+  void *owner = nullptr;
+
+  ~LoadedMesh() {
+    if (owner) {
+      const LoadedMesh empty;
+      CallMethod<0xa2acc0, LoadedMesh *, const LoadedMesh *>(this, &empty);
+    }
+  }
+
+  bool Load(void *info) {
+    // Use LOD 0 only. With no blocking flags, the engine queues a missing LOD.
+    constexpr unsigned int exactLod = 0x10;
+    return CallMethodAndReturn<bool, 0xa25e70, void *, LoadedMesh *, unsigned int, unsigned int>(
+        info, this, 0, exactLod) && data;
+  }
+};
+
+ModelResult ValidateNpcModel(unsigned int source, unsigned int replacement) {
+  if (!Memory::MemEquals(0x70c0d0, {0xa1, 0xa0, 0x86, 0x3b, 0x01, 0x8b, 0x48, 0x24}) ||
+      !Memory::MemEquals(0x9cc210, {0x8b, 0x41, 0x5c, 0x85, 0xc0, 0x8b, 0x44, 0x24, 0x04}) ||
+      !Memory::MemEquals(0xa25e70, {0x53, 0x55, 0x8b, 0x6c, 0x24, 0x10, 0x83, 0xfd, 0x03}) ||
+      !Memory::MemEquals(0xa2acc0, {0x8b, 0x44, 0x24, 0x04, 0x53, 0x8b, 0x18, 0x56}))
+    return ModelResult::Unavailable;
+
+  // CAnimateThing::GetMeshBank uses this bank for creature animation.
+  auto *display = *reinterpret_cast<unsigned char **>(0x13b86a0);
+  auto *engine = display ? Field<unsigned char *>(display, 0x24) : nullptr;
+  auto *bank = engine ? Field<unsigned char *>(engine, 0x3c) : nullptr;
+  if (!bank)
+    return ModelResult::Unavailable;
+
+  const auto entries = Field<void **>(bank, 0x380);
+  const auto end = Field<void **>(bank, 0x384);
+  if (!entries || !end || end < entries)
+    return ModelResult::Unavailable;
+  const auto count = static_cast<unsigned int>(end - entries);
+  if (!replacement || replacement >= count || !entries[replacement])
+    return ModelResult::Missing;
+  if (!source || source >= count || !entries[source])
+    return ModelResult::Unavailable;
+
+  constexpr unsigned int skinnedMesh = 5;
+  for (const auto id : {source, replacement}) {
+    if (CallMethodAndReturn<unsigned int, 0x9cc210, void *, unsigned int>(bank, id) != skinnedMesh)
+      return ModelResult::NotAnimated;
+  }
+
+  if (!Field<unsigned int>(entries[source], 0x50) ||
+      !Field<unsigned int>(entries[replacement], 0x50))
+    return ModelResult::Unavailable;
+
+  LoadedMesh original;
+  LoadedMesh candidate;
+  const bool originalReady = original.Load(entries[source]);
+  const bool candidateReady = candidate.Load(entries[replacement]);
+  if (!originalReady || !candidateReady)
+    return ModelResult::Pending;
+
+  // The retail mesh layout stores the bone count and its 60-byte records here.
+  const auto first = Field<const FableBody::SkeletonBone *>(original.data, 0x9c);
+  const auto second = Field<const FableBody::SkeletonBone *>(candidate.data, 0x9c);
+  const auto firstCount = Field<unsigned int>(original.data, 0x98);
+  const auto secondCount = Field<unsigned int>(candidate.data, 0x98);
+  return FableBody::MatchingSkeletons(first, firstCount, second, secondCount)
+      ? ModelResult::Applied : ModelResult::Incompatible;
+}
+
 bool ApplyHair(CThing *hero, const char *definition) {
   auto *modifiers = hero->GetTC(TCI_HERO_ATTACHABLE_APPEARANCE_MODIFIERS);
   auto *defs = CGameDefinitionManager::GetDefinitionManager();
@@ -160,12 +235,26 @@ unsigned int PreviewModel(CThing *thing) {
       ? it->second.desired : 0;
 }
 
-bool RequestModel(CThing *thing, unsigned int model, bool hero) {
+bool RequestBusy() {
+  std::lock_guard<std::mutex> lock(stateMutex);
+  return pending.target.thing != nullptr;
+}
+
+ModelResult LastModelResult(CThing *thing) {
+  const auto target = Identify(thing);
+  std::lock_guard<std::mutex> lock(stateMutex);
+  return target.thing == lastModelTarget.thing && target.uid == lastModelTarget.uid
+      ? lastModelResult : ModelResult::None;
+}
+
+bool RequestModel(CThing *thing, unsigned int model, bool hero, bool custom) {
   const auto target = Identify(thing);
   std::lock_guard<std::mutex> lock(stateMutex);
   if (!target.uid || pending.target.thing)
     return false;
-  pending = {target, model, hero, nullptr};
+  pending = {target, model, hero, nullptr, custom};
+  lastModelTarget = target;
+  lastModelResult = ModelResult::Pending;
   return true;
 }
 
@@ -183,7 +272,10 @@ void Update(CThing *hero, bool loading, CThing *(*findNpc)(CThing *)) {
   {
     std::lock_guard<std::mutex> lock(stateMutex);
     request = pending;
-    pending = {};
+    if (!hero || loading) {
+      pending = {};
+      lastModelResult = ModelResult::None;
+    }
     if (!hero)
       previews.clear();
     if (loading) {
@@ -194,26 +286,59 @@ void Update(CThing *hero, bool loading, CThing *(*findNpc)(CThing *)) {
   if (!hero || loading || !request.target.thing)
     return;
 
-  CThing *thing = request.hero
-      ? hero : findNpc(request.target.thing);
+  const auto finishRequest = [&request](ModelResult result) {
+    std::lock_guard<std::mutex> lock(stateMutex);
+    pending = {};
+    if (!request.hair)
+      lastModelResult = result;
+  };
+
+  CThing *thing = request.hero ? hero : findNpc(request.target.thing);
   if (thing != request.target.thing || Identify(thing).uid != request.target.uid ||
-      !IsLive(thing))
+      !IsLive(thing)) {
+    finishRequest(ModelResult::Unavailable);
     return;
+  }
 
   if (request.hair) {
     if (!ApplyHair(thing, request.hair))
       LogWarning("Unable to apply hero hairstyle %s", request.hair);
+    finishRequest(ModelResult::None);
     return;
   }
 
   auto *appearance = AnimatedAppearance(thing);
-  if (!appearance || (!request.hero && thing == hero))
+  if (!appearance || (!request.hero && thing == hero)) {
+    finishRequest(ModelResult::Unavailable);
     return;
+  }
   const auto source = Field<unsigned int>(appearance, 0x44);
-  if (request.model && (!FableBody::CanReplace(request.hero, source, request.model) ||
-                        !InstallBodyHook())) {
-    LogWarning("Unable to preview body model %u for %u", request.model, source);
-    return;
+  if (request.model == source)
+    request.model = 0;
+  if (request.model) {
+    auto result = ModelResult::Applied;
+    if (request.custom && !request.hero)
+      result = ValidateNpcModel(source, request.model);
+    else if (!FableBody::CanReplace(request.hero, source, request.model))
+      result = ModelResult::Incompatible;
+    if (result == ModelResult::Pending) {
+      // The game processes its bank loading queue between world updates.
+      constexpr unsigned int maxLoadUpdates = 180;
+      if (++request.attempts < maxLoadUpdates) {
+        std::lock_guard<std::mutex> lock(stateMutex);
+        pending.attempts = request.attempts;
+        return;
+      }
+      result = ModelResult::Unavailable;
+    }
+    if (result != ModelResult::Applied || !InstallBodyHook()) {
+      if (result == ModelResult::Applied)
+        result = ModelResult::Unavailable;
+      finishRequest(result);
+      LogWarning("Unable to preview body model %u for %u (result %d)",
+                 request.model, source, static_cast<int>(result));
+      return;
+    }
   }
   {
     std::lock_guard<std::mutex> lock(stateMutex);
@@ -226,6 +351,7 @@ void Update(CThing *hero, bool loading, CThing *(*findNpc)(CThing *)) {
     }
   }
   CallMethod<0x4bf9e0, CTCGraphicAppearance *, unsigned int>(appearance, refreshGraphics | clearPrimitives);
+  finishRequest(request.model ? ModelResult::Applied : ModelResult::None);
 }
 
 } // namespace CharacterAppearance
