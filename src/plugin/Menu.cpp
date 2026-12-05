@@ -22,6 +22,7 @@
 #include "../fable/DeadCreature.h"
 #include "GameTime.h"
 #include "GuardRespawn.h"
+#include "RememberedToggles.h"
 #include "BodyModels.h"
 #include "CharacterAppearance.h"
 #include "GiveAllItems.h"
@@ -233,6 +234,205 @@ static bool InstallGuardRespawnHook() {
     return false;
   }
   return true;
+}
+
+static bool slotsLimit = false;
+static bool fishingAnywhere = false;
+static bool disableRegionBounds = false;
+static bool creatureDecay = true;
+
+static void SetSlotsLimitDisabled(bool disabled) {
+  slotsLimit = disabled;
+  if (disabled)
+    Nop(0x766D88, 2);
+  else
+    Patch(0x766D88, {0x7D, 0x38});
+}
+
+static void SetLandFishing(bool enabled) {
+  fishingAnywhere = enabled;
+  Patch(0x7F0210, {(unsigned char)((BYTE)enabled + 0x74)});
+}
+
+static void SetRegionBoundsDisabled(bool disabled) {
+  disableRegionBounds = disabled;
+  if (disabled)
+    Patch(0x81F3F6, {0xB0, 0x01});
+  else
+    Patch(0x81F3F6, {0x8A, 0x44});
+}
+
+static void SetCreatureDecay(bool enabled) {
+  creatureDecay = enabled;
+  Patch<char>(0x8362EA + 1, enabled + 0x84);
+}
+
+static void SetHideAutoSave(bool hide) {
+  FGlobals::GDoNotCallStartAutoSaveProgress = hide;
+  // Patch SaveGameState variable reset
+  Patch(0x4A073B, {(BYTE)hide});
+}
+
+// Menu toggles kept in user.ini [Toggles] while bRememberToggles is on.
+// Toggles of a single creature or object are never kept.
+enum eRememberedToggle {
+  RT_INFINITE_HEALTH,
+  RT_INFINITE_WILL,
+  RT_HERO_GOD_MODE,
+  RT_HERO_JUMP,
+  RT_HERO_SPRINT,
+  RT_NO_SLOTS_LIMIT,
+  RT_LAND_FISHING,
+  RT_NO_REGION_BOUNDS,
+  RT_CREATURE_DECAY,
+  RT_NO_BODYGUARDS_LIMIT,
+  RT_HIDE_AUTOSAVE,
+  RT_HIDE_SHEATHED,
+  RT_STOP_LAST_GUARD_TIER,
+  RT_MINIMAP,
+  RT_DISPLAY_HUD,
+  RT_ENEMY_GOD_MODE,
+  RT_PARTICLES,
+  RT_QUEST_REGIONS,
+  RT_REGION_LOCKING,
+  RT_COUNT
+};
+
+static const char *const rememberedToggleKeys[RT_COUNT] = {
+    "bInfiniteHealth",  "bInfiniteWill",       "bHeroGodMode",
+    "bHeroJump",        "bHeroSprint",         "bNoSlotsLimit",
+    "bLandFishing",     "bNoRegionBounds",     "bCreatureDecay",
+    "bNoBodyguardsLimit", "bHideAutoSave",     "bHideSheathed",
+    "bStopLastGuardTier", "bMinimap",          "bDisplayHUD",
+    "bEnemyGodMode",    "bParticles",          "bQuestRegions",
+    "bRegionLocking"};
+
+static std::atomic<int> rememberedToggles[RT_COUNT];
+static eToggleApplyGate rememberedTogglesGate;
+
+static bool IsDisplayToggle(int id) {
+  return id == RT_MINIMAP || id == RT_DISPLAY_HUD;
+}
+
+static void LoadRememberedToggles() {
+  CIniReader user((char *)MOD_USER_INI);
+  for (int i = 0; i < RT_COUNT; i++) {
+    int value = user.ReadInteger((char *)"Toggles",
+                                 (char *)rememberedToggleKeys[i],
+                                 TOGGLE_NOT_SAVED);
+    rememberedToggles[i].store(value == 0 || value == 1 ? value
+                                                         : TOGGLE_NOT_SAVED);
+  }
+}
+
+static void EnsureRememberedTogglesLoaded() {
+  static std::atomic<bool> loaded{false};
+  if (!loaded.exchange(true))
+    LoadRememberedToggles();
+}
+
+static void RememberToggle(int id, bool value) {
+  if (!SettingsMgr->bRememberToggles)
+    return;
+  EnsureRememberedTogglesLoaded();
+  rememberedToggles[id].store(value);
+  CIniReader user((char *)MOD_USER_INI);
+  user.WriteInteger((char *)"Toggles", (char *)rememberedToggleKeys[id],
+                    value);
+}
+
+// The toggles that need the world (minimap, HUD) are only saved on a click.
+static bool GetToggle(int id, bool &value) {
+  switch (id) {
+  case RT_INFINITE_HEALTH: value = GetMenu().m_bGodMode; return true;
+  case RT_INFINITE_WILL: value = GetMenu().m_bInfiniteWill; return true;
+  case RT_HERO_GOD_MODE: value = NGlobalConsole::HeroGodMode; return true;
+  case RT_HERO_JUMP: value = NGlobalConsole::EnableHeroJump; return true;
+  case RT_HERO_SPRINT: value = NGlobalConsole::EnableHeroSprint; return true;
+  case RT_NO_SLOTS_LIMIT: value = slotsLimit; return true;
+  case RT_LAND_FISHING: value = fishingAnywhere; return true;
+  case RT_NO_REGION_BOUNDS: value = disableRegionBounds; return true;
+  case RT_CREATURE_DECAY: value = creatureDecay; return true;
+  case RT_NO_BODYGUARDS_LIMIT: value = GetMenu().m_bNoBodyGuardsLimit; return true;
+  case RT_HIDE_AUTOSAVE: value = FGlobals::GDoNotCallStartAutoSaveProgress; return true;
+  case RT_HIDE_SHEATHED: value = hideSheathedWeapons.load(); return true;
+  case RT_STOP_LAST_GUARD_TIER: value = stopLastGuardTier.load(); return true;
+  case RT_ENEMY_GOD_MODE: value = NGlobalConsole::EnemyGodMode; return true;
+  case RT_PARTICLES: value = NGlobalConsole::EnableParticles; return true;
+  case RT_QUEST_REGIONS: value = *(bool *)0x1375741; return true;
+  case RT_REGION_LOCKING: value = NGlobalConsole::GEnableRegionLockingSaveSystem; return true;
+  }
+  return false;
+}
+
+// Called when bRememberToggles gets turned on: the current state becomes the saved one.
+static void RememberCurrentToggles() {
+  for (int i = 0; i < RT_COUNT; i++) {
+    bool value;
+    if (GetToggle(i, value))
+      RememberToggle(i, value);
+  }
+}
+
+static void ApplyToggle(int id, bool value, CWorld *wrld) {
+  switch (id) {
+  case RT_INFINITE_HEALTH: GetMenu().m_bGodMode = value; break;
+  case RT_INFINITE_WILL: GetMenu().m_bInfiniteWill = value; break;
+  case RT_HERO_GOD_MODE: NGlobalConsole::HeroGodMode = value; break;
+  case RT_HERO_JUMP: NGlobalConsole::EnableHeroJump = value; break;
+  case RT_HERO_SPRINT: NGlobalConsole::EnableHeroSprint = value; break;
+  case RT_NO_SLOTS_LIMIT: SetSlotsLimitDisabled(value); break;
+  case RT_LAND_FISHING: SetLandFishing(value); break;
+  case RT_NO_REGION_BOUNDS: SetRegionBoundsDisabled(value); break;
+  case RT_CREATURE_DECAY: SetCreatureDecay(value); break;
+  case RT_NO_BODYGUARDS_LIMIT: GetMenu().m_bNoBodyGuardsLimit = value; break;
+  case RT_HIDE_AUTOSAVE: SetHideAutoSave(value); break;
+  case RT_HIDE_SHEATHED:
+    if (value && !InstallSheathedVisibilityHook()) {
+      LogError("Unable to hook sheathed weapon visibility");
+      value = false;
+    }
+    hideSheathedWeapons.store(value);
+    break;
+  case RT_STOP_LAST_GUARD_TIER:
+    if (value && !InstallGuardRespawnHook()) {
+      LogError("Unable to hook guard respawn");
+      value = false;
+    }
+    stopLastGuardTier.store(value);
+    break;
+  case RT_MINIMAP:
+    if (bool *minimap = wrld->GetMinimap())
+      *minimap = value;
+    break;
+  case RT_DISPLAY_HUD:
+    if (CHUD *hud = GetHud())
+      hud->m_bDisplay = value;
+    break;
+  case RT_ENEMY_GOD_MODE: NGlobalConsole::EnemyGodMode = value; break;
+  case RT_PARTICLES: NGlobalConsole::EnableParticles = value; break;
+  case RT_QUEST_REGIONS: *(bool *)0x1375741 = value; break;
+  case RT_REGION_LOCKING: NGlobalConsole::GEnableRegionLockingSaveSystem = value; break;
+  }
+}
+
+// Runs on every world update; applies the saved toggles once the world is
+// ready and again after each load.
+static void UpdateRememberedToggles(CWorld *wrld) {
+  bool loading = wrld && (wrld->isLoadRegion() || wrld->isLoadSave());
+  if (!rememberedTogglesGate.Update(wrld != nullptr, loading) ||
+      !SettingsMgr->bRememberToggles)
+    return;
+  EnsureRememberedTogglesLoaded();
+  int applied = 0;
+  for (int i = 0; i < RT_COUNT; i++) {
+    int saved = rememberedToggles[i].load();
+    if (!ShouldApplyToggle(saved, IsDisplayToggle(i)))
+      continue;
+    ApplyToggle(i, saved == 1, wrld);
+    applied++;
+  }
+  LogDebug("Restored %d remembered toggles", applied);
 }
 
 static void UpdateSheathedItems(CThing *hero) {
@@ -1302,11 +1502,8 @@ void FableMenu::DrawHeroTab() {
       if (ImGui::Checkbox(GetLang().ReadString("Data", "data_hide_sheathed",
                                               "Hide sheathed weapons").c_str(),
                           &hide)) {
-        if (hide && !InstallSheathedVisibilityHook()) {
-          LogError("Unable to hook sheathed weapon visibility");
-          hide = false;
-        }
-        hideSheathedWeapons.store(hide, std::memory_order_relaxed);
+        ApplyToggle(RT_HIDE_SHEATHED, hide, nullptr);
+        RememberToggle(RT_HIDE_SHEATHED, hideSheathedWeapons.load());
       }
       if (morph) {
         ImGui::SliderFloat(
@@ -1375,8 +1572,6 @@ void FableMenu::DrawHeroTab() {
               augList.push_back({key, trans.original});
             }
           }
-
-          static bool slotsLimit = false;
 
           ImGui::Text(GetLang()
                           .ReadString("Weapon", "weapon_dmg_multi",
@@ -1483,11 +1678,8 @@ void FableMenu::DrawHeroTab() {
                                               "Disable Slots Limit")
                                   .c_str(),
                               &slotsLimit)) {
-            if (slotsLimit) {
-              Nop(0x766D88, 2);
-            } else {
-              Patch(0x766D88, {0x7D, 0x38});
-            }
+            SetSlotsLimitDisabled(slotsLimit);
+            RememberToggle(RT_NO_SLOTS_LIMIT, slotsLimit);
           }
           ImGui::SameLine();
           ShowHelpMarker(GetLang().ReadString("Weapon", "weapon_slot_limit_help",
@@ -1976,11 +2168,8 @@ static void DrawGuardRespawns(CTCVillage *village) {
                                       "No reinforcements on the last level")
                           .c_str(),
                       &stop)) {
-    if (stop && !InstallGuardRespawnHook()) {
-      LogError("Unable to hook guard respawn");
-      stop = false;
-    }
-    stopLastGuardTier.store(stop, std::memory_order_relaxed);
+    ApplyToggle(RT_STOP_LAST_GUARD_TIER, stop, nullptr);
+    RememberToggle(RT_STOP_LAST_GUARD_TIER, stopLastGuardTier.load());
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang()
@@ -3965,30 +4154,32 @@ void FableMenu::DrawWorldTab() {
         GetLang().ReadString("World", "world_settings", "Settings").c_str());
     ImGui::Separator();
     bool *minimap = wrld->GetMinimap();
-    ImGui::Checkbox(
-        GetLang().ReadString("World", "world_minimap", "Minimap").c_str(),
-        minimap);
+    if (ImGui::Checkbox(
+            GetLang().ReadString("World", "world_minimap", "Minimap").c_str(),
+            minimap))
+      RememberToggle(RT_MINIMAP, *minimap);
     if (plr) {
       bool &enemies = *(bool *)((int)plr + 0x21B);
       ImGui::Checkbox(
           GetLang().ReadString("World", "world_kill_mode", "Kill Mode").c_str(),
           &enemies);
     }
-    ImGui::Checkbox(
-        GetLang()
-            .ReadString("World", "world_enemy_god_mode", "Enemy God Mode")
-            .c_str(),
-        &NGlobalConsole::EnemyGodMode);
+    if (ImGui::Checkbox(
+            GetLang()
+                .ReadString("World", "world_enemy_god_mode", "Enemy God Mode")
+                .c_str(),
+            &NGlobalConsole::EnemyGodMode))
+      RememberToggle(RT_ENEMY_GOD_MODE, NGlobalConsole::EnemyGodMode);
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("World", "world_enemy_god_help",
         "Makes enemies invulnerable. This can prevent combat or quest objectives from being completed.").c_str());
-    static bool fishingAnywhere;
     if (ImGui::Checkbox(
             GetLang()
                 .ReadString("World", "world_land_fishing", "Land Fishing")
                 .c_str(),
             &fishingAnywhere)) {
-      Patch(0x7F0210, {(unsigned char)((BYTE)fishingAnywhere + 0x74)});
+      SetLandFishing(fishingAnywhere);
+      RememberToggle(RT_LAND_FISHING, fishingAnywhere);
     }
     ImGui::Separator();
     if (WeatherControlAvailable() && ImGui::CollapsingHeader(
@@ -4092,22 +4283,19 @@ void FableMenu::DrawWorldTab() {
     static bool manualInput = false;
 
     bool &quest_regions = *(bool *)(0x1375741);
-    ImGui::Checkbox(
-        GetLang()
-            .ReadString("World", "world_quest_regions", "Quest Regions")
-            .c_str(),
-        &quest_regions);
-    static bool disableRegionBounds;
+    if (ImGui::Checkbox(
+            GetLang()
+                .ReadString("World", "world_quest_regions", "Quest Regions")
+                .c_str(),
+            &quest_regions))
+      RememberToggle(RT_QUEST_REGIONS, quest_regions);
     if (ImGui::Checkbox(GetLang()
                             .ReadString("World", "world_disable_bounds",
                                         "Disable Region Bounds")
                             .c_str(),
                         &disableRegionBounds)) {
-      if (disableRegionBounds) {
-        Patch(0x81F3F6, {0xB0, 0x01});
-      } else {
-        Patch(0x81F3F6, {0x8A, 0x44});
-      }
+      SetRegionBoundsDisabled(disableRegionBounds);
+      RememberToggle(RT_NO_REGION_BOUNDS, disableRegionBounds);
     }
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("World", "world_bounds_help",
@@ -4192,11 +4380,12 @@ void FableMenu::DrawWorldTab() {
     static bool attachParticleToCamera;
     static bool particleNameError;
 
-    ImGui::Checkbox(
-        GetLang()
-            .ReadString("World", "world_enable_particles", "Enable Particles")
-            .c_str(),
-        &NGlobalConsole::EnableParticles);
+    if (ImGui::Checkbox(
+            GetLang()
+                .ReadString("World", "world_enable_particles", "Enable Particles")
+                .c_str(),
+            &NGlobalConsole::EnableParticles))
+      RememberToggle(RT_PARTICLES, NGlobalConsole::EnableParticles);
     ImGui::InputText(
         GetLang()
             .ReadString("World", "world_particle_name", "Particle Name")
@@ -4615,22 +4804,24 @@ void FableMenu::DrawQuestTab() {
 
   if (ImGui::CollapsingHeader(
           GetLang().ReadString("Tweaks", "tweaks_text", "Tweaks").c_str())) {
-    ImGui::Checkbox(
-        GetLang()
-            .ReadString("Tweaks", "quest_no_bg_limit", "No Bodyguards Limit")
-            .c_str(),
-        &m_bNoBodyGuardsLimit);
+    if (ImGui::Checkbox(
+            GetLang()
+                .ReadString("Tweaks", "quest_no_bg_limit", "No Bodyguards Limit")
+                .c_str(),
+            &m_bNoBodyGuardsLimit))
+      RememberToggle(RT_NO_BODYGUARDS_LIMIT, m_bNoBodyGuardsLimit);
     ImGui::SameLine();
     ShowHelpMarker(
         GetLang()
             .ReadString("Tweaks", "quest_bg_help",
                         "Allows to hire all bodyguards. Default limit is 2.")
             .c_str());
-    ImGui::Checkbox(GetLang()
-                        .ReadString("Tweaks", "quest_lock_region",
-                                    "Locking Leave Quest Region")
-                        .c_str(),
-                    &NGlobalConsole::GEnableRegionLockingSaveSystem);
+    if (ImGui::Checkbox(GetLang()
+                            .ReadString("Tweaks", "quest_lock_region",
+                                        "Locking Leave Quest Region")
+                            .c_str(),
+                        &NGlobalConsole::GEnableRegionLockingSaveSystem))
+      RememberToggle(RT_REGION_LOCKING, NGlobalConsole::GEnableRegionLockingSaveSystem);
   }
 }
 
@@ -4668,26 +4859,28 @@ void FableMenu::DrawMiscTab() {
   ShowHelpMarker(GetLang().ReadString("Misc", "misc_update_objects_help",
       "Controls game object updates. Disabling them can interrupt object behavior and scripted events.").c_str());
 
-  static bool creatureDecay = 1;
   static bool enableShortMelee = 0;
   if (ImGui::Checkbox(
           GetLang()
               .ReadString("Misc", "misc_creature_decay", "Dead Creature Decay")
               .c_str(),
           &creatureDecay)) {
-    Patch<char>(0x8362EA + 1, creatureDecay + 0x84);
+    SetCreatureDecay(creatureDecay);
+    RememberToggle(RT_CREATURE_DECAY, creatureDecay);
   }
   ImGui::Separator();
   ImGui::Text(GetLang().ReadString("Misc", "misc_hero", "Hero").c_str());
   ImGui::Separator();
 
-  ImGui::Checkbox(
-      GetLang().ReadString("Misc", "misc_hero_god", "Hero God Mode").c_str(),
-      &NGlobalConsole::HeroGodMode);
-  ImGui::Checkbox(GetLang()
-                      .ReadString("Misc", "misc_hero_jump", "Enable Hero Jump")
-                      .c_str(),
-                  &NGlobalConsole::EnableHeroJump);
+  if (ImGui::Checkbox(
+          GetLang().ReadString("Misc", "misc_hero_god", "Hero God Mode").c_str(),
+          &NGlobalConsole::HeroGodMode))
+    RememberToggle(RT_HERO_GOD_MODE, NGlobalConsole::HeroGodMode);
+  if (ImGui::Checkbox(GetLang()
+                          .ReadString("Misc", "misc_hero_jump", "Enable Hero Jump")
+                          .c_str(),
+                      &NGlobalConsole::EnableHeroJump))
+    RememberToggle(RT_HERO_JUMP, NGlobalConsole::EnableHeroJump);
   char jumpDesc[256];
   sprintf(jumpDesc,
           GetLang()
@@ -4698,26 +4891,28 @@ void FableMenu::DrawMiscTab() {
           eKeyboardMan::KeyToString(SettingsMgr->iHeroJumpKey));
   ImGui::SameLine();
   ShowHelpMarker(jumpDesc);
-  ImGui::Checkbox(
-      GetLang()
-          .ReadString("Misc", "misc_hero_sprint", "Enable Hero Sprint")
-          .c_str(),
-      &NGlobalConsole::EnableHeroSprint);
+  if (ImGui::Checkbox(
+          GetLang()
+              .ReadString("Misc", "misc_hero_sprint", "Enable Hero Sprint")
+              .c_str(),
+          &NGlobalConsole::EnableHeroSprint))
+    RememberToggle(RT_HERO_SPRINT, NGlobalConsole::EnableHeroSprint);
 
   ImGui::Separator();
   ImGui::Text(GetLang().ReadString("Misc", "misc_display", "Display").c_str());
   ImGui::Separator();
 
-  ImGui::Checkbox(
-      GetLang().ReadString("Misc", "misc_display_hud", "Display HUD").c_str(),
-      &GetHud()->m_bDisplay);
+  if (ImGui::Checkbox(
+          GetLang().ReadString("Misc", "misc_display_hud", "Display HUD").c_str(),
+          &GetHud()->m_bDisplay))
+    RememberToggle(RT_DISPLAY_HUD, GetHud()->m_bDisplay);
   if (ImGui::Checkbox(GetLang()
                           .ReadString("Misc", "misc_hide_autosave",
                                       "Hide Auto Save Progress")
                           .c_str(),
                       &FGlobals::GDoNotCallStartAutoSaveProgress)) {
-    // Patch SaveGameState variable reset
-    Patch(0x4A073B, {(BYTE)FGlobals::GDoNotCallStartAutoSaveProgress});
+    SetHideAutoSave(FGlobals::GDoNotCallStartAutoSaveProgress);
+    RememberToggle(RT_HIDE_AUTOSAVE, FGlobals::GDoNotCallStartAutoSaveProgress);
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Misc", "misc_autosave_help",
@@ -4726,13 +4921,15 @@ void FableMenu::DrawMiscTab() {
   ImGui::Separator();
   ImGui::Text(GetLang().ReadString("Misc", "misc_cheats", "Cheats").c_str());
   ImGui::Separator();
-  ImGui::Checkbox(GetLang()
-                      .ReadString("Misc", "misc_inf_health", "Infinite Health")
-                      .c_str(),
-                  &m_bGodMode);
-  ImGui::Checkbox(
-      GetLang().ReadString("Misc", "misc_inf_will", "Infinite Will").c_str(),
-      &m_bInfiniteWill);
+  if (ImGui::Checkbox(GetLang()
+                          .ReadString("Misc", "misc_inf_health", "Infinite Health")
+                          .c_str(),
+                      &m_bGodMode))
+    RememberToggle(RT_INFINITE_HEALTH, m_bGodMode);
+  if (ImGui::Checkbox(
+          GetLang().ReadString("Misc", "misc_inf_will", "Infinite Will").c_str(),
+          &m_bInfiniteWill))
+    RememberToggle(RT_INFINITE_WILL, m_bInfiniteWill);
 
   ImGui::Separator();
   ImGui::Text(GetLang().ReadString("Misc", "misc_console", "Console").c_str());
@@ -4891,6 +5088,26 @@ void FableMenu::DrawSettings() {
         listOpen = false;
       ImGui::PopItemWidth();
     }
+    ImGui::Separator();
+    if (ImGui::Checkbox(GetLang()
+                            .ReadString("MenuMain", "stn_remember_toggles",
+                                        "Remember Toggles")
+                            .c_str(),
+                        &SettingsMgr->bRememberToggles)) {
+      SettingsMgr->SaveRememberToggles();
+      if (SettingsMgr->bRememberToggles)
+        RememberCurrentToggles();
+    }
+    ImGui::SameLine();
+    ShowHelpMarker(
+        GetLang()
+            .ReadString("MenuMain", "stn_remember_toggles_help",
+                        "Keeps hero cheats, game tweaks, enemy god mode, "
+                        "particles, quest region options, and a hidden HUD or "
+                        "minimap between launches. They are restored once a "
+                        "game is loaded. Options of a single creature or "
+                        "object are not kept.")
+            .c_str());
     break;
   case INI: {
     ImGui::TextWrapped(
@@ -5254,6 +5471,7 @@ static CThing *FindAppearanceNpc(CThing *target) {
 
 void HookWorldUpdate() {
   if (!InGame()) {
+    UpdateRememberedToggles(nullptr);
     CharacterAppearance::Update(nullptr, true, FindAppearanceNpc);
     UpdateSheathedItems(nullptr);
     if (givePotionState.load() == 1 || givePotionState.load() == 2)
@@ -5262,6 +5480,7 @@ void HookWorldUpdate() {
   }
 
   CWorld *wrld = CMainGameComponent::Get()->GetWorld();
+  UpdateRememberedToggles(wrld);
   if (wrld) {
     CBulletTimeManager *time = wrld->GetBulletTime();
     if (wrld->isLoadRegion()) {

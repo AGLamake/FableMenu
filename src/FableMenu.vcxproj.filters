@@ -150,6 +150,9 @@
     <ClInclude Include="plugin\GuardRespawn.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\RememberedToggles.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\CharacterAppearance.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>

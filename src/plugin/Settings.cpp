@@ -66,6 +66,8 @@ eSettingsManager::eSettingsManager()
 	for (float& component : customMenuColor)
 		if (!(component >= 0.0f && component <= 1.0f)) component = 0.0f;
 
+	bRememberToggles = user.ReadBoolean("MenuSettings", "bRememberToggles", false);
+
 	if (fMenuScale < 1.0f)
 		fMenuScale = 1.0f;
 
@@ -123,6 +125,12 @@ void eSettingsManager::SaveLanguage()
 {
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteString("Settings", "Language", (char*)language.c_str());
+}
+
+void eSettingsManager::SaveRememberToggles()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteBoolean("MenuSettings", "bRememberToggles", bRememberToggles);
 }
 
 std::vector<eLanguageInfo> FindLanguages()

@@ -27,6 +27,8 @@ public:
 	bool bUseBuiltInWindowedMode = false;
 	// writes debug messages to FableMenu.log too
 	bool bDetailedLog = false;
+	// keeps the chosen menu toggles between launches, see RememberedToggles.h
+	bool bRememberToggles = false;
 	
 
 	// free camera keys
@@ -50,6 +52,7 @@ public:
 
 	void SaveSettings();
 	void SaveLanguage();
+	void SaveRememberToggles();
 	void ResetKeys();
 
 };
