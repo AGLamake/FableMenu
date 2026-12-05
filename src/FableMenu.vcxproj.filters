@@ -171,6 +171,9 @@
     <ClInclude Include="plugin\HeroTattoos.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\HeroAbilities.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\HeroProgress.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -474,6 +477,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\HeroTattoos.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\HeroAbilities.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\HeroProgress.cpp">

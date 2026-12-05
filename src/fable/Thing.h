@@ -94,6 +94,7 @@ public:
     bool HasPrecedingAction();
     void LearnAbility(EHeroAbility ability, bool learn, int quick_access_slot, bool silent);
     void LearnExpression(CCharString* expression_name, int quick_access_slot, bool silent);
+    bool IsExpressionAvailable(CCharString* expression_name);
 };
 
 int GetThingID(char* name);

@@ -31,4 +31,5 @@ public:
 	void UpgradeAbility(EHeroAbility ability);
 	void ForceAllAbilitesToMaxLevel();
 	int GetAbilityLevel(EHeroAbility ability);
+	bool IsAbilityAvailable(EHeroAbility ability);
 };

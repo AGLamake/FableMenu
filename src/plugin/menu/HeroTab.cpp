@@ -1,5 +1,6 @@
 #include "MenuCommon.h"
 #include "../HeroTattoos.h"
+#include "../HeroAbilities.h"
 #include "../HeroProgress.h"
 
 void DrawCharacterModels(CThing *thing, bool hero) {
@@ -397,6 +398,71 @@ static void DrawHeroTattoos() {
   ImGui::EndDisabled();
 }
 
+static std::vector<std::string> EntryNames(const HeroAbilities::Entry *entries, int count) {
+  std::vector<std::string> names;
+  for (int i = 0; i < count; ++i) {
+    std::string name = entries[i].name;
+    auto id = object_original_to_id.find(entries[i].object);
+    if (id != object_original_to_id.end()) {
+      auto item = object_dir.find(id->second);
+      if (item != object_dir.end() && item->second.translate != item->second.original)
+        name = item->second.translate;
+    }
+    names.push_back(name);
+  }
+  // the game gives several insults and waves one title, so number them
+  std::vector<std::string> numbered = names;
+  for (int i = 0; i < count; ++i) {
+    int same = 0, number = 0;
+    for (int j = 0; j < count; ++j) {
+      if (names[j] != names[i])
+        continue;
+      ++same;
+      if (j <= i)
+        ++number;
+    }
+    if (same > 1)
+      numbered[i] += " " + std::to_string(number);
+  }
+  return numbered;
+}
+
+static void DrawHeroAbilityLists() {
+  const auto state = HeroAbilities::GetState();
+  if (!state.available)
+    return;
+  ImGui::BeginDisabled(state.busy);
+  if (ImGui::TreeNode(GetLang().ReadString("Exp", "exp_abilities", "Abilities").c_str())) {
+    ImGui::TextWrapped("%s", GetLang().ReadString("Exp", "exp_abilities_help",
+        "Checked abilities are learned. Unchecking removes the ability the way quests in the game take it away.").c_str());
+    const auto names = EntryNames(HeroAbilities::abilities, HeroAbilities::numAbilities);
+    for (int i = 0; i < HeroAbilities::numAbilities; ++i) {
+      bool learned = state.ability[i];
+      ImGui::PushID(i);
+      if (ImGui::Checkbox(names[i].c_str(), &learned))
+        HeroAbilities::RequestAbility(i, learned);
+      ImGui::PopID();
+    }
+    ImGui::TreePop();
+  }
+  if (ImGui::TreeNode(GetLang().ReadString("Exp", "exp_expressions", "Expressions").c_str())) {
+    ImGui::TextWrapped("%s", GetLang().ReadString("Exp", "exp_expressions_help",
+        "Checked expressions are learned. The game can't forget an expression, so they can only be added.").c_str());
+    const auto names = EntryNames(HeroAbilities::expressions, HeroAbilities::numExpressions);
+    for (int i = 0; i < HeroAbilities::numExpressions; ++i) {
+      bool learned = state.expression[i];
+      ImGui::PushID(i);
+      ImGui::BeginDisabled(learned);
+      if (ImGui::Checkbox(names[i].c_str(), &learned) && learned)
+        HeroAbilities::RequestExpression(i);
+      ImGui::EndDisabled();
+      ImGui::PopID();
+    }
+    ImGui::TreePop();
+  }
+  ImGui::EndDisabled();
+}
+
 void FableMenu::DrawHeroTab() {
   CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
   if (plr) {
@@ -699,6 +765,7 @@ void FableMenu::DrawHeroTab() {
               t->LearnExpression(&expressionName, -1, 1);
             }
           }
+          DrawHeroAbilityLists();
         }
         if (stats) {
           ImGui::Separator();

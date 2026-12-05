@@ -199,6 +199,7 @@
     <ClInclude Include="plugin\ItemModels.h" />
     <ClInclude Include="plugin\CharacterAppearance.h" />
     <ClInclude Include="plugin\HeroTattoos.h" />
+    <ClInclude Include="plugin\HeroAbilities.h" />
     <ClInclude Include="plugin\HeroProgress.h" />
     <ClInclude Include="plugin\GuardRespawn.h" />
     <ClInclude Include="plugin\RememberedToggles.h" />
@@ -317,6 +318,7 @@
     <ClCompile Include="plugin\menu\WorldTab.cpp" />
     <ClCompile Include="plugin\CharacterAppearance.cpp" />
     <ClCompile Include="plugin\HeroTattoos.cpp" />
+    <ClCompile Include="plugin\HeroAbilities.cpp" />
     <ClCompile Include="plugin\HeroProgress.cpp" />
     <ClCompile Include="plugin\Settings.cpp" />
     <ClCompile Include="utils\CsvReader.cpp" />

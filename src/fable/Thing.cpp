@@ -171,6 +171,12 @@ void CThing::LearnExpression(CCharString* expression_name, int quick_access_slot
     CallMethod<0x6AC430, CThing*, CCharString*, int, bool>(this, expression_name, quick_access_slot, silent);
 }
 
+bool CThing::IsExpressionAvailable(CCharString* expression_name)
+{
+	if (!this) return false;
+    return CallMethodAndReturn<bool, 0x6AC390, CThing*, CCharString*>(this, expression_name);
+}
+
 CWorldMap* CThing::GetWorldMap()
 {
     return CallAndReturn<CWorldMap*, 0x4C79D0>();
