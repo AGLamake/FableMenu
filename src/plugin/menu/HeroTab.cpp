@@ -3,6 +3,7 @@
 #include "../HeroAbilities.h"
 #include "../HeroProgress.h"
 #include "../HeroHands.h"
+#include "../HeroWeapons.h"
 #include "../SpellEffects.h"
 #include <unordered_map>
 
@@ -227,6 +228,57 @@ static void DrawHeroWeaponModels(CThing *hero) {
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_weapon_help",
       "Changes only how the equipped weapon looks: damage, augments and the item stay the same. Select the weapon's own model to restore it. The preview belongs to this weapon until you load a game and is not saved.").c_str());
+}
+
+static std::string SpecialWeaponName(int weapon) {
+  const auto &entry = HeroWeapons::weapons[weapon];
+  auto translated = findValue(object_dir, entry.object);
+  return isPairEmpty(translated) ? entry.name : translated.second.translate;
+}
+
+static void DrawHeroSpecialWeapons() {
+  const int current = HeroWeapons::Requested();
+  const auto label = GetLang().ReadString("Weapon", "weapon_special", "Equip NPC weapon (experimental)");
+  if (ImGui::BeginCombo(label.c_str(), current >= 0 ? SpecialWeaponName(current).c_str() : "")) {
+    for (int i = 0; i < HeroWeapons::numWeapons; ++i) {
+      const auto name = SpecialWeaponName(i) + "##SpecialWeapon" + std::to_string(i);
+      if (ImGui::Selectable(name.c_str(), i == current))
+        HeroWeapons::Request(i);
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Weapon", "weapon_special_help",
+      "Puts the weapon into the inventory if it is not there and makes it the active melee or ranged weapon, as the weapons screen does. The previous weapon stays in the inventory. Some of these weapons are hidden in the weapons screen: choose your weapon there to switch back.").c_str());
+
+  const char *key = nullptr;
+  const char *message = nullptr;
+  switch (HeroWeapons::GetStatus()) {
+  case HeroWeapons::Status::Waiting:
+    key = "weapon_special_waiting";
+    message = "Equipping...";
+    break;
+  case HeroWeapons::Status::Equipped:
+    key = "weapon_special_done";
+    message = "Equipped.";
+    break;
+  case HeroWeapons::Status::Drawn:
+    key = "weapon_special_drawn";
+    message = "Put the weapon away first.";
+    break;
+  case HeroWeapons::Status::Failed:
+    key = "weapon_special_failed";
+    message = "The game could not equip this weapon.";
+    break;
+  case HeroWeapons::Status::Unavailable:
+    key = "weapon_special_unavailable";
+    message = "Not available in this version of the game.";
+    break;
+  default:
+    break;
+  }
+  if (message)
+    ImGui::TextWrapped("%s", GetLang().ReadString("Weapon", key, message).c_str());
 }
 
 static std::string HandItemName(int item) {
@@ -1036,6 +1088,8 @@ void FableMenu::DrawHeroTab() {
               GetLang()
                   .ReadString("Weapon", "weapon_text", "Weapon")
                   .c_str())) {
+        if (DeveloperMode())
+          DrawHeroSpecialWeapons();
         CThing *thingPrimarySlot = carrying->GetThingInPrimarySlot();
 
         CTCObjectAugmentations *augObject =

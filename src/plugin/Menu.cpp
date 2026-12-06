@@ -27,6 +27,7 @@
 #include "CharacterAppearance.h"
 #include "HeroTattoos.h"
 #include "HeroHands.h"
+#include "HeroWeapons.h"
 #include "HeroAbilities.h"
 #include "HeroProgress.h"
 #include "ItemModels.h"
@@ -83,7 +84,7 @@ bool MatchesGiveGroup(int index, int group) {
   return group == 25 || giveItems[index].group == group;
 }
 
-static bool HasInventoryCategory(CTCInventoryBase *inventory, int category) {
+bool HasInventoryCategory(CTCInventoryBase *inventory, int category) {
   __try {
     auto *base = reinterpret_cast<unsigned char *>(inventory);
     auto *first = *reinterpret_cast<unsigned char **>(base + 0x20);
@@ -1045,6 +1046,7 @@ void HookWorldUpdate() {
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
     HeroTattoos::Update(nullptr, true);
     HeroHands::Update(nullptr);
+    HeroWeapons::Update(nullptr);
     HeroAbilities::Update(nullptr, true);
     HeroProgress::Update(nullptr, nullptr, true);
     UpdateSheathedItems(nullptr);
@@ -1086,6 +1088,7 @@ void HookWorldUpdate() {
     HeroTattoos::Update(plr ? plr->GetCharacterThing() : nullptr,
                         wrld->isLoadRegion() || wrld->isLoadSave());
     HeroHands::Update(wrld);
+    HeroWeapons::Update(wrld);
     HeroAbilities::Update(plr ? plr->GetCharacterThing() : nullptr,
                           wrld->isLoadRegion() || wrld->isLoadSave());
     HeroProgress::Update(plr ? plr->GetCharacterThing() : nullptr, wrld->GetScriptInterface(),

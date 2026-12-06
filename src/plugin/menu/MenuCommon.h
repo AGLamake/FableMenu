@@ -195,6 +195,8 @@ bool ConfirmButton(const char *label, const char *question,
 // developer items: Player tab, mode lists, manual name inputs
 bool DeveloperMode();
 bool PassFilterNoCase(const ImGuiTextFilter &filter, const char *text);
+// the inventory has a page for this item category
+bool HasInventoryCategory(CTCInventoryBase *inventory, int category);
 
 struct Translation {
   std::string original;
