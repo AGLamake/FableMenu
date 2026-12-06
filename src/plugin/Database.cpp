@@ -5042,7 +5042,7 @@ const char* szCreatureAnimations[] = {
     "ST_PRAY_STANDING_INTO",
     "ST_PRAY_OUTOF",
     "ST_PRAY_LOOP",
-    "ST_PRAY_INTO"
+    "ST_PRAY_INTO",
     "ST_CHANTING_LOOP",
     "ST_CHANTING_INTO",
     "ST_ARGUING_POINT_AT",

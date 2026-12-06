@@ -275,7 +275,8 @@ void Request(int item) {
 
 void RequestLook(unsigned int mesh) {
   const int carrier = CarrierIndex();
-  if (!mesh || carrier < 0 || mesh > 0xffffff)
+  // the packed choice has to stay positive
+  if (!mesh || carrier < 0 || mesh > 0x7fffff)
     return;
   wanted.store(Choice(carrier, mesh));
   SetStatus(Status::Waiting);

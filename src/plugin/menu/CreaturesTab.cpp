@@ -593,7 +593,7 @@ void FableMenu::DrawCreaturesTab()
                                                  "Enable Villager")
                                      .c_str()))) {
       CCharString defName(villagerDef);
-      village->EnableVillagerDefTypes(villagerDef, &defName);
+      village->EnableVillagerDefTypes(!disableVillager, &defName);
 
       disableVillager = !disableVillager;
     }

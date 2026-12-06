@@ -864,7 +864,7 @@ void FableMenu::DrawHeroTab() {
                 .c_str(),
             &t->m_fMaxHealth);
         ImGui::InputInt(
-            GetLang().ReadString("Data", "data_max_will", "Will").c_str(),
+            GetLang().ReadString("Data", "data_will", "Will").c_str(),
             &stats->m_nStamina, 0);
         ImGui::InputInt(
             GetLang().ReadString("Data", "data_max_will", "Max. Will").c_str(),

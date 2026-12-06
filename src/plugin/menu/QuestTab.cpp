@@ -1,5 +1,14 @@
 #include "MenuCommon.h"
 
+// the list repeats a few script names; their rows in quests.csv keep the indexes
+static bool RepeatsEarlierQuest(int index) {
+  for (int i = 0; i < index; ++i) {
+    if (strcmp(szBuiltInQuests[i], szBuiltInQuests[index]) == 0)
+      return true;
+  }
+  return false;
+}
+
 void FableMenu::DrawQuestTab() {
   if (!CQuestManager::Get())
     return;
@@ -39,6 +48,8 @@ void FableMenu::DrawQuestTab() {
 
       if (ImGui::BeginCombo("#qststatus", currentQuest.c_str())) {
         for (int n = 0; n < IM_ARRAYSIZE(szBuiltInQuests); n++) {
+          if (RepeatsEarlierQuest(n))
+            continue;
           std::string displayText = szBuiltInQuests[n];
           auto result = getById(quests_dir, n);
           if (!isPairEmpty(result)) {
@@ -163,6 +174,8 @@ void FableMenu::DrawQuestTab() {
 
     ImGui::BeginChild("#qlist", {0, -ImGui::GetFrameHeightWithSpacing()}, true);
     for (int i = 0; i < IM_ARRAYSIZE(szBuiltInQuests); i++) {
+      if (RepeatsEarlierQuest(i))
+        continue;
       CCharString quest_name((char *)szBuiltInQuests[i]);
       const char *localizedName = "NONAME_QUEST";
 

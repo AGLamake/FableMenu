@@ -708,14 +708,15 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
       }
       if (ImGui::Button(
               GetLang()
-                  .ReadString("CrtData", "cd_limbo", "Finish Current Action")
+                  .ReadString("Actions", "act_finish_action", "Finish Current Action")
+                  .append("##CreatureFinish")
                   .c_str())) {
         creature->FinishCurrentAction();
         creature->ClearQueuedActions();
       }
       ImGui::Separator();
       ImGui::Text(GetLang()
-                      .ReadString("Actions", "act_finish_action", "Limbo")
+                      .ReadString("CrtData", "cd_limbo", "Limbo")
                       .c_str());
       ImGui::Separator();
       const std::string limboWarning = GetLang().ReadString(
@@ -835,7 +836,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
 
         std::string currentDisplayA = szAttackStyleNames[attackStyleID];
         auto resultA = findValue(attack_dir, szAttackStyleNames[attackStyleID]);
-        if (!isPairEmpty(result)) {
+        if (!isPairEmpty(resultA)) {
           currentDisplayA = resultA.second.translate;
         }
 

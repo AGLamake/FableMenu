@@ -49,6 +49,9 @@ void FableMenu::DrawSettings() {
                     .c_str());
     ImGui::PushItemWidth(-FLT_MIN);
     ImGui::InputFloat("##", &SettingsMgr->fMenuScale);
+    // the same lower bound as when the settings are read
+    if (SettingsMgr->fMenuScale < 1.0f)
+      SettingsMgr->fMenuScale = 1.0f;
     ImGui::PopItemWidth();
 
     {

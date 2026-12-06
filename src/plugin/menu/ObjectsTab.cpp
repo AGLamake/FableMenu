@@ -269,8 +269,9 @@ void FableMenu::DrawObjectsTab() {
           if (*isOpen) {
             FableMenu::DrawObjectData(windowTitle, object, (bool *)isOpen);
           }
-          ++i;
         }
+        // the index follows the whole list, so a filter keeps windows on their objects
+        ++i;
       }
     }
     ImGui::EndChild();
