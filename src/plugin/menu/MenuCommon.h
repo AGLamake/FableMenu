@@ -29,6 +29,7 @@
 #include "../GiveAllItems.h"
 #include "../Travel.h"
 #include "../GameFlow.h"
+#include "../ItemIcons.h"
 #include "../WorldActions.h"
 #include "../DictionaryIndex.h"
 #include "../../core.h"

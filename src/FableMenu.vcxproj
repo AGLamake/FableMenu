@@ -192,6 +192,7 @@
     <ClInclude Include="Fable.h" />
     <ClInclude Include="plugin\FreeCamera.h" />
     <ClInclude Include="plugin\Travel.h" />
+    <ClInclude Include="plugin\ItemIcons.h" />
     <ClInclude Include="plugin\DictionaryIndex.h" />
     <ClInclude Include="plugin\WorldActions.h" />
     <ClInclude Include="plugin\GameFlow.h" />
@@ -308,6 +309,7 @@
     <ClCompile Include="plugin\Database.cpp" />
     <ClCompile Include="plugin\FreeCamera.cpp" />
     <ClCompile Include="plugin\Travel.cpp" />
+    <ClCompile Include="plugin\ItemIcons.cpp" />
     <ClCompile Include="plugin\WorldActions.cpp" />
     <ClCompile Include="plugin\GameFlow.cpp" />
     <ClCompile Include="plugin\Menu.cpp" />

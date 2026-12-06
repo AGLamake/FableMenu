@@ -9,6 +9,7 @@
 #include "../plugin/Menu.h"
 #include "../plugin/Settings.h"
 #include "../plugin/FreeCamera.h"
+#include "../plugin/ItemIcons.h"
 #include "notifications.h"
 
 bool  GUIImplementationDX9::ms_bInit = false;
@@ -307,6 +308,8 @@ void GUIImplementationDX9::ImGui_Process(LPDIRECT3DDEVICE9 pDevice)
 	ImGui::Render();
 
 	ImGui_ImplDX9_RenderDrawData(ImGui::GetDrawData());
+	// icon textures were held for this draw only
+	ItemIcons::EndFrame();
 }
 
 void GUIImplementationDX9::GUI_Process()

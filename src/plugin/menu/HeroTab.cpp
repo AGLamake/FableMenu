@@ -796,12 +796,28 @@ void FableMenu::DrawHeroTab() {
         if (result == 9) ++styles;
         rows.push_back({i, result});
       }
+      // definition index of each item, -2 until looked up
+      static std::vector<int> itemDefs(IM_ARRAYSIZE(giveItems), -2);
+      CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+      const float iconSize = ImGui::GetFrameHeight();
       ImGuiListClipper clipper;
       clipper.Begin((int)rows.size());
       while (clipper.Step()) {
         for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
           const int i = rows[row].first;
           const int result = rows[row].second;
+          if (itemDefs[i] == -2 && defs) {
+            CCharString defName((char *)giveItems[i].name);
+            itemDefs[i] = defs->GetDefGlobalIndexFromName(&defName);
+          }
+          ItemIcons::Icon icon;
+          if (ItemIcons::Get(itemDefs[i], icon))
+            ImGui::Image(icon.texture, {iconSize, iconSize}, {icon.u0, icon.v0},
+                         {icon.u1, icon.v1});
+          else
+            ImGui::Dummy({iconSize, iconSize});
+          ImGui::SameLine();
+          ImGui::AlignTextToFramePadding();
           auto id = object_original_to_id.find(giveItems[i].name);
           auto item = id == object_original_to_id.end() ? object_dir.end() : object_dir.find(id->second);
           const char *display = item == object_dir.end() ? giveItems[i].name : item->second.translate.c_str();
