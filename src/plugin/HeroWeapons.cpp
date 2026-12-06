@@ -50,7 +50,8 @@ constexpr uintptr_t addItem = 0x5BF32D;
 constexpr uintptr_t itemCount = 0x5BDF08;
 // CTCInventoryItem::GetCategory(def)
 constexpr uintptr_t itemCategory = 0x5D97B0;
-// active weapons of CTCInventoryWeapons in this build
+// active weapons of CTCInventoryWeapons in this build; the class is packed,
+// SetThingAsActiveWeapon itself reads the ranged one at +0x141
 constexpr int activeMelee = 0x134;
 constexpr int activeRanged = 0x141;
 

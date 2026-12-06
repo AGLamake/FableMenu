@@ -123,6 +123,7 @@ static bool ExpandInventoryCategoryForTest(CTCInventoryBase *inventory, int cate
       uintptr_t last = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items + 4));
       if (last < first || (last - first) % 0x14 || (last - first) / 0x14 > 4096) return false;
       if ((last - first) / 0x14 < 200)
+        // std::vector<NInventory::CItem>::resize
         CallMethod<0x5C2AA9, void *, int>(items, 200);
       first = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items));
       last = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items + 4));

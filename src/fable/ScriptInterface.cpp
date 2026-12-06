@@ -272,7 +272,8 @@ void CGameScriptInterface::TeleportAllFollowersToHeroPosition()
     CallMethod<0x8A7A70, CGameScriptInterface*>(this);
 }
 
-// graphic index by name, 0 when there is no such graphic
+// graphic index by name, 0 when there is no such graphic; the game's own
+// MiniMapAddMarker calls it the same way
 int CGameScriptInterface::GetMiniMapGraphic(const CCharString* name)
 {
     return CallMethodAndReturn<int, 0x6E77F0, CGameScriptInterface*, const CCharString*>(this, name);

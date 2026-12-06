@@ -13,7 +13,7 @@ public:
 	void SetMinimap(bool status);
 	void TeleportHeroToHSP(CCharString* hsp_name);
 	bool AutoSave(bool ignore_being_between_start_and_finish_screens);
-	void AutoSaveCheckPoint();
+	bool AutoSaveCheckPoint();
 
 	CPlayer* GetPlayer(int id);
 	CBulletTimeManager* GetBulletTime();

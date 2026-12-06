@@ -1,5 +1,6 @@
 #include "World.h"
 #include "..\core.h"
+#include "..\utils\MemoryMgr.h"
 
 int& CWorld::ms_curFrame = *(int*)0x13B89BC;
 
@@ -69,8 +70,18 @@ bool CWorld::AutoSave(bool ignore_being_between_start_and_finish_screens)
 	return CallMethodAndReturn<bool, 0x4A0AE0, CWorld*, bool>(this, ignore_being_between_start_and_finish_screens);
 }
 
-void CWorld::AutoSaveCheckPoint()
+bool CWorld::AutoSaveCheckPoint()
 {
-	if (!this) return;
-	CallMethod<0x4A0BB0, CWorld*>(this);
+	if (!this) return false;
+	// It returns the "checkpoint exists" flag at +0x140, which an earlier
+	// checkpoint leaves set. Clear it so the result is this save's own.
+	if (!Memory::MemEquals(0x4A0CBC, {0xc6, 0x85, 0x40, 0x01, 0, 0, 0x01, 0x8a, 0x85, 0x40, 0x01, 0, 0}))
+		return CallMethodAndReturn<bool, 0x4A0BB0, CWorld*>(this);
+	bool &exists = *reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x140);
+	const bool previous = exists;
+	exists = false;
+	const bool saved = CallMethodAndReturn<bool, 0x4A0BB0, CWorld*>(this);
+	if (!saved)
+		exists = previous;
+	return saved;
 }

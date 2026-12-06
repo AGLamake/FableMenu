@@ -19,6 +19,41 @@ std::atomic<int> openedBeds{-1};
 std::atomic<int> totalBeds{0};
 std::atomic<bool> skipCutscenes{false};
 
+constexpr int maxSaveWatchers = 4;
+void (*saveWatchers[maxSaveWatchers])() = {};
+using SaveStateFn = bool(__thiscall *)(CWorld *, const void *, bool);
+SaveStateFn originalSaveState = nullptr;
+
+// CWorld::SaveGameStateInternal: manual saves go through SaveHeroStateInternal
+// and autosaves through AutoSaveInternal, both end up here
+bool __fastcall SaveState(CWorld *world, void *, const void *name, bool flag) {
+  for (auto watcher : saveWatchers) {
+    if (watcher)
+      watcher();
+  }
+  return originalSaveState(world, name, flag);
+}
+
+bool InstallSaveHook() {
+  static bool failed = false;
+  if (originalSaveState)
+    return true;
+  if (failed)
+    return false;
+  auto *entry = reinterpret_cast<void *>(0x49F4C0);
+  failed = !Memory::MemEquals(0x49F4C0, {0x55, 0x8b, 0xec, 0x83, 0xe4, 0xf8, 0x81, 0xec, 0xcc, 0, 0, 0}) ||
+           MH_CreateHook(entry, reinterpret_cast<void *>(&SaveState),
+                         reinterpret_cast<void **>(&originalSaveState)) != MH_OK;
+  if (!failed && MH_EnableHook(entry) != MH_OK) {
+    MH_RemoveHook(entry);
+    originalSaveState = nullptr;
+    failed = true;
+  }
+  if (failed)
+    LogWarning("Save code does not match this Fable.exe");
+  return !failed;
+}
+
 CThing *Hero() {
   CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
   CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
@@ -71,11 +106,7 @@ void Save(CWorld *wrld, bool checkPoint) {
     lastSaveResult.store(0);
     return;
   }
-  bool saved = true;
-  if (checkPoint)
-    wrld->AutoSaveCheckPoint();
-  else
-    saved = wrld->AutoSave(false);
+  const bool saved = checkPoint ? wrld->AutoSaveCheckPoint() : wrld->AutoSave(false);
   lastSaveResult.store(saved ? 1 : 0);
   LogInfo("%s %s", checkPoint ? "Checkpoint" : "AutoSave", saved ? "written" : "failed");
 }
@@ -121,6 +152,22 @@ SaveBlock LastSaveBlock() { return static_cast<SaveBlock>(lastSaveBlock.load());
 int OpenedBeds() { return openedBeds.load(); }
 int TotalBeds() { return totalBeds.load(); }
 bool SkipCutscenes() { return skipCutscenes.load(); }
+
+bool WatchSaves(void (*beforeSave)()) {
+  if (!InstallSaveHook())
+    return false;
+  for (auto &watcher : saveWatchers) {
+    if (watcher == beforeSave)
+      return true;
+  }
+  for (auto &watcher : saveWatchers) {
+    if (!watcher) {
+      watcher = beforeSave;
+      return true;
+    }
+  }
+  return false;
+}
 void SetSkipCutscenes(bool skip) { skipCutscenes.store(skip); }
 
 void Update(CWorld *wrld) {

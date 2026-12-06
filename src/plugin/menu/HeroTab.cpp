@@ -748,11 +748,15 @@ void FableMenu::DrawHeroTab() {
       static int selectedGroup = 0;
       static int selectedSuit = 0;
       static bool dryRun = false;
-      static bool expandSlots = true;
+      static bool expandSlots = false;
       int state = givePotionState.load();
       if (state == 1 || state == 2) ImGui::BeginDisabled();
       ImGui::Checkbox(GetLang().ReadString("GiveAll", "check_only", "Check compatibility without adding").c_str(), &dryRun);
-      ImGui::Checkbox(GetLang().ReadString("GiveAll", "expand_test", "Temporarily expand inventory slots (test only)").c_str(), &expandSlots);
+      // test-only: the game sizes categories again when a save is loaded
+      if (!DeveloperMode())
+        expandSlots = false;
+      else
+        ImGui::Checkbox(GetLang().ReadString("GiveAll", "expand_test", "Temporarily expand inventory slots (test only)").c_str(), &expandSlots);
       if (expandSlots) ImGui::TextWrapped("%s", GetLang().ReadString("GiveAll", "expand_warning", "Test save only. Do not save: expanded slots may be lost on reload.").c_str());
       if (ImGui::BeginCombo("##give_category", categories[selectedGroup].c_str())) {
         for (int i = 0; i < IM_ARRAYSIZE(categories); ++i) {

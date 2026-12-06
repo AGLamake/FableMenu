@@ -1,5 +1,6 @@
 #include "Travel.h"
 
+#include "GameFlow.h"
 #include "menu/MenuCommon.h"
 #include "../gui/log.h"
 #include <atomic>
@@ -22,6 +23,9 @@ float previousRecallAngle = 0.0f;
 
 // game weak pointer: reads back null once the thing is gone
 CIntelligentPointer *marker = nullptr;
+// set while the marker is out of the world for a save
+bool restoreMarker = false;
+CVector restorePos;
 
 CThing *Hero() {
   CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
@@ -75,8 +79,22 @@ void RemoveMarker() {
     marker->Set(nullptr);
 }
 
-bool PlaceMarker(CGameScriptInterface *script, CThing *hero) {
+// The marker is a real object: keep it out of saves and put it back on the
+// next world update
+void BeforeSave() {
+  if (CThing *thing = MarkerThing()) {
+    restorePos = *thing->GetPosition();
+    restoreMarker = true;
+    RemoveMarker();
+  }
+}
+
+bool PlaceMarker(CGameScriptInterface *script, const CVector &where) {
   RemoveMarker();
+  if (!GameFlow::WatchSaves(&BeforeSave)) {
+    LogWarning("Map marker needs the save hook");
+    return false;
+  }
 
   CHUD *hud = GetHud();
   CMiniMap *miniMap = hud ? hud->GetMiniMap() : nullptr;
@@ -88,7 +106,7 @@ bool PlaceMarker(CGameScriptInterface *script, CThing *hero) {
     return false;
   }
 
-  CVector pos = *hero->GetPosition();
+  CVector pos = where;
   CThing *thing = CreateThing(id, &pos, 0, 0, 0, (char *)"obj");
   if (!thing)
     return false;
@@ -129,7 +147,7 @@ void Run(Action action, CWorld *wrld) {
     script->TeleportAllFollowersToHeroPosition();
     break;
   case Action::PlaceMarker:
-    markerFailed.store(!PlaceMarker(script, hero));
+    markerFailed.store(!PlaceMarker(script, *hero->GetPosition()));
     break;
   case Action::RemoveMarker:
     RemoveMarker();
@@ -162,6 +180,7 @@ void Update(CWorld *wrld) {
     // the old world goes away, nothing of it is ours to restore
     if (marker)
       marker->Set(nullptr);
+    restoreMarker = false;
     hasMarker.store(false);
     hasPreviousRecall.store(false);
     openedTeleporters.store(-1);
@@ -171,9 +190,17 @@ void Update(CWorld *wrld) {
   if (wrld->isLoadRegion()) {
     // the marker belongs to the region being left, don't let it into the save
     RemoveMarker();
+    restoreMarker = false;
     hasMarker.store(false);
     pending.store(0);
     return;
+  }
+
+  if (restoreMarker) {
+    restoreMarker = false;
+    CGameScriptInterface *script = wrld->GetScriptInterface();
+    if (script && !PlaceMarker(script, restorePos))
+      markerFailed.store(true);
   }
 
   const Action action = static_cast<Action>(pending.load());

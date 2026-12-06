@@ -2,6 +2,7 @@
 
 #include "menu/MenuCommon.h"
 #include "CharacterAppearance.h"
+#include "GameFlow.h"
 #include "../gui/log.h"
 #include <atomic>
 #include <cstring>
@@ -89,9 +90,7 @@ LookState lookState = LookState::None;
 std::atomic<CTCCarrying *> heroCarrying{nullptr};
 
 using PutThingFn = void(__thiscall *)(CTCCarrying *, CThing *, int, bool);
-using SaveStateFn = bool(__thiscall *)(CWorld *, const void *, bool);
 PutThingFn originalPutThing = nullptr;
-SaveStateFn originalSaveState = nullptr;
 
 void SetStatus(Status value) { status.store(static_cast<int>(value)); }
 
@@ -156,11 +155,9 @@ void __fastcall PutThing(CTCCarrying *carrying, void *, CThing *thing, int slot,
   originalPutThing(carrying, thing, slot, setUpWeapon);
 }
 
-// CWorld::SaveGameStateInternal, shared by manual saves and autosaves
-bool __fastcall SaveState(CWorld *world, void *, const void *name, bool flag) {
+void BeforeSave() {
   if (HeldThing())
     Release(HeroCarrying());
-  return originalSaveState(world, name, flag);
 }
 
 bool InstallHook(uintptr_t address, void *detour, void **original) {
@@ -176,7 +173,7 @@ bool InstallHook(uintptr_t address, void *detour, void **original) {
 
 bool InstallHooks() {
   static bool failed = false;
-  if (originalPutThing && originalSaveState)
+  if (originalPutThing && GameFlow::WatchSaves(&BeforeSave))
     return true;
   if (failed)
     return false;
@@ -185,10 +182,7 @@ bool InstallHooks() {
        !InstallHook(0x6A1F80, reinterpret_cast<void *>(&PutThing),
                     reinterpret_cast<void **>(&originalPutThing))))
     failed = true;
-  if (!failed && !originalSaveState &&
-      (!Memory::MemEquals(0x49F4C0, {0x55, 0x8b, 0xec, 0x83, 0xe4, 0xf8, 0x81, 0xec, 0xcc, 0, 0, 0}) ||
-       !InstallHook(0x49F4C0, reinterpret_cast<void *>(&SaveState),
-                    reinterpret_cast<void **>(&originalSaveState))))
+  if (!failed && !GameFlow::WatchSaves(&BeforeSave))
     failed = true;
   if (failed)
     LogWarning("Hand slot code does not match this Fable.exe, the left hand item is disabled");

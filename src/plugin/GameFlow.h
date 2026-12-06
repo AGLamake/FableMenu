@@ -38,6 +38,11 @@ int TotalBeds();
 bool SkipCutscenes();
 void SetSkipCutscenes(bool skip);
 
+// Called on the game thread right before the game writes any save, manual or
+// automatic, so temporary things can leave the world first. Returns false if
+// the save hook is not available for this Fable.exe.
+bool WatchSaves(void (*beforeSave)());
+
 void Update(CWorld *wrld);
 
 } // namespace GameFlow
