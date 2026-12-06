@@ -990,6 +990,8 @@ void FableMenu::Draw() {
   if (m_bSubmenuActive[SM_Settings])
     DrawSettings();
 
+  DrawWorldPick();
+
   if (m_bSubmenuActive[SM_Particle_List])
     DrawParticleList();
 

@@ -69,7 +69,7 @@ void FableMenu::DrawCameraTab() {
                         &m_bEditorCamera);
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString("Camera", "cam_editor_help",
-            "Hold the right mouse button to turn the camera; the cursor stays free for the menu. Shift flies faster, the mouse wheel changes the speed. Moving keys are the same.").c_str());
+            "Hold the right mouse button to turn the camera; the cursor stays free for the menu. Shift flies faster, the mouse wheel changes the speed. Moving keys are the same. With the menu open, a click on a thing in the world selects it and opens its card.").c_str());
       }
     }
 
