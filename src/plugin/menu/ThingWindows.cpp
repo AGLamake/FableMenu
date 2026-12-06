@@ -199,7 +199,8 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
                                     "Clear Highlight")
                         .c_str(),
                     {-FLT_MIN, 0})) {
-    ga->ClearHighlighted(ga);
+    if (ga)
+      ga->ClearHighlighted(ga);
   }
 
   CTCLight *light = (CTCLight *)thing->GetTC(TCI_LIGHT);
@@ -356,6 +357,8 @@ void DrawAnimationCollapse(CThing *thing) {
           {-FLT_MIN, 0})) {
     CTCScriptedControl *scriptControl =
         (CTCScriptedControl *)thing->GetTC(TCI_SCRIPTED_CONTROL);
+    if (!scriptControl)
+      return;
     CTCScriptedControl::CActionBase *animation =
         (CTCScriptedControl::CActionBase *)GameMalloc(180);
 
@@ -368,7 +371,7 @@ void DrawAnimationCollapse(CThing *thing) {
     }
 
     Notifications->SetNotificationTime(2500);
-    Notifications->PushNotification(animationName.c_str());
+    Notifications->PushNotification("%s", animationName.c_str());
     CCharString name((char *)animationName.c_str());
 
     new (animation) CActionPlayAnimation(
@@ -446,6 +449,8 @@ void FableMenu::DrawPhysicsCollapse(CThing *thing) {
       "Position and velocity use world coordinates; Forward and Up set orientation vectors. Incorrect values can move or rotate an entity unexpectedly.").c_str());
   ImGui::Separator();
   CTCPhysicsStandard *physics = (CTCPhysicsStandard *)thing->GetTC(TCI_PHYSICS);
+  if (!physics)
+    return;
   ImGui::InputFloat3(
       GetLang().ReadString("Physics", "phys_position", "Position").c_str(),
       &physics->GetPosition()->X);
@@ -874,7 +879,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           defManager->GetBrainDef(&combatName, &combatType);
 
           CTCCombat *combat = (CTCCombat *)creature->GetTC(TCI_COMBAT);
-          combat->SetCombatType(&combatType);
+          if (combat)
+            combat->SetCombatType(&combatType);
         }
 
         if (creature->HasTC(TCI_ENEMY)) {
@@ -955,6 +961,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         static int creatureModeID = 0;
         CTCCreatureModeManager *modeManager =
             (CTCCreatureModeManager *)creature->GetTC(TCI_ENTITY_MODE_MANAGER);
+        ImGui::BeginDisabled(!modeManager);
 
         std::string currentDisplay = "Unknown";
         auto result =
@@ -1013,6 +1020,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           }
           modeManager->SetupDefaultMode();
         }
+        ImGui::EndDisabled();
       }
 
       bool hasAnimationTC = creature->HasTC(TCI_ANIMATION);

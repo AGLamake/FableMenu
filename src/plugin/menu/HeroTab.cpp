@@ -945,11 +945,12 @@ void FableMenu::DrawHeroTab() {
 
             Notifications->SetNotificationTime(2500);
             Notifications->PushNotification(
-                (translate + " [" + currentTitle + "]").c_str());
+                "%s", (translate + " [" + currentTitle + "]").c_str());
 
             int titleDefIndex =
                 defManager->GetDefGlobalIndexFromName(&titleDef);
-            hero->SetTitle(titleDefIndex);
+            if (titleDefIndex > 0)
+              hero->SetTitle(titleDefIndex);
           }
         }
         if (exp) {
@@ -1142,7 +1143,7 @@ void FableMenu::DrawHeroTab() {
                   .c_str(),
               {0, -ImGui::GetFrameHeightWithSpacing() + 200}, true);
           if (numberOfSlots == 0) {
-            ImGui::LabelText("", GetLang()
+            ImGui::LabelText("", "%s", GetLang()
                                      .ReadString("Weapon", "weapon_no_slots",
                                                  "No Slots Available")
                                      .c_str());
@@ -1192,7 +1193,7 @@ void FableMenu::DrawHeroTab() {
           }
           ImGui::EndChild();
 
-          ImGui::LabelText("", GetLang()
+          ImGui::LabelText("", "%s", GetLang()
                                    .ReadString("Weapon", "weapon_aug_name",
                                                "Augmentation Name")
                                    .c_str());

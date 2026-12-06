@@ -22,7 +22,7 @@ const char* eKeyboardMan::KeyToString(int code)
 	static char utf8Buff[256] = {};
 	UINT key = MapVirtualKey(code, MAPVK_VK_TO_VSC);
 
-	int result = GetKeyNameTextW((key << 16), buff, sizeof(buff));
+	int result = GetKeyNameTextW((key << 16), buff, _countof(buff));
 
 	if (code == VK_UP)
 		return "Up";
@@ -34,9 +34,8 @@ const char* eKeyboardMan::KeyToString(int code)
 		return "Right";
 	else if (result)
 	{
-		int size = WideCharToMultiByte(CP_UTF8, 0, buff, result, NULL, 0, NULL, NULL);
-
-		WideCharToMultiByte(CP_UTF8, 0, buff, result, utf8Buff, size, NULL, NULL);
+		int size = WideCharToMultiByte(CP_UTF8, 0, buff, result, utf8Buff,
+		                               sizeof(utf8Buff) - 1, NULL, NULL);
 
 		utf8Buff[size] = '\0';
 		return utf8Buff;

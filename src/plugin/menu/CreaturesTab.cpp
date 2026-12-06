@@ -226,7 +226,7 @@ void FableMenu::DrawCreaturesTab()
                            .ReadString("Creatures", "create_paste", "Paste")
                            .c_str())) {
       std::string clip = GetClipboardText();
-      strcpy_s(creatureName, sizeof(creatureName), clip.c_str());
+      strncpy_s(creatureName, sizeof(creatureName), clip.c_str(), _TRUNCATE);
 
       CGameDefinitionManager *defManager =
           CGameDefinitionManager::GetDefinitionManager();

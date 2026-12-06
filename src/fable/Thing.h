@@ -75,7 +75,7 @@ public:
     static int GetThingID(char* name);
     ECreatureType GetCreatureType();
     static CWorldMap* GetWorldMap();
-    CDefString* GetDefName();
+    CDefString GetDefName();
     ECreatureProperty GetCreatureProperty();
     CThingSearchTools* GetThingSearchTools();
 

@@ -36,7 +36,7 @@ void FableMenu::DrawPlayerTab() {
       auto result = findValue(player_modes_dir, szPlayerModeNames[mode]);
       std::string displayText =
           result.second.translate; //  + " (" + result.second.original + ")";
-      ImGui::LabelText("", displayText.c_str());
+      ImGui::LabelText("", "%s", displayText.c_str());
 
       if (playerModes.size() > 1) {
         ImGui::SameLine();
@@ -213,8 +213,9 @@ void FableMenu::DrawPlayerTab() {
                               ? selectedPlayerDefManually
                               : (char *)playerCharacterDefs[characterID]);
 
-      if (!CGameDefinitionManager::GetDefinitionManager()
-               ->GetDefGlobalIndexFromName(&defName)) {
+      // unknown names come back as -1
+      if (CGameDefinitionManager::GetDefinitionManager()
+              ->GetDefGlobalIndexFromName(&defName) <= 0) {
         playerCharacterDefinitionError = true;
         return;
       } else {

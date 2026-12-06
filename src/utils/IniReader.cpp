@@ -23,19 +23,12 @@ CIniReader::CIniReader(char* szFileName)
 	tempPointer = strrchr(moduleName, '.');
 	*tempPointer = '\0';
 	tempPointer = strrchr(moduleName, '\\');
-	strncpy(iniName, tempPointer + 1, 255);
-	strcat(iniName, ".ini");
-	strncpy(dllPath, moduleName, (tempPointer - moduleName + 1));
-	dllPath[tempPointer - moduleName + 1] = '\0';
-	if (strcmp(szFileName, "") == 0) //if (szFileName == "")
-	{
-	strcat(dllPath, iniName);
-	} else {
-	strcat(dllPath, szFileName);
-	}
+	_snprintf_s(iniName, _TRUNCATE, "%s.ini", tempPointer + 1);
+	tempPointer[1] = '\0';
+	_snprintf_s(dllPath, _TRUNCATE, "%s%s", moduleName,
+	            strcmp(szFileName, "") == 0 ? iniName : szFileName);
 
- memset(m_szFileName, 0x00, 255);
- memcpy(m_szFileName, dllPath, strlen(dllPath));
+ strncpy_s(m_szFileName, dllPath, _TRUNCATE);
 }
 int CIniReader::ReadInteger(char* szSection, char* szKey, int iDefaultValue)
 {

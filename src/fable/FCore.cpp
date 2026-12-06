@@ -59,11 +59,16 @@ CWideString::CWideString(wchar_t* string)
 
 wchar_t* CWideString::GetWideStringData()
 {
+	if (!unk)
+		return nullptr;
 	return (wchar_t*)**(uintptr_t**)(this);
 }
 
 char* CCharString::GetStringData()
 {
+	// the game leaves the pointer empty when there is no such string
+	if (!unk)
+		return nullptr;
 	return (char*)**(uintptr_t**)(this);
 }
 

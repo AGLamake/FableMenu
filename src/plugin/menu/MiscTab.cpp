@@ -34,10 +34,12 @@ void FableMenu::DrawMiscTab() {
   ImGui::Text(GetLang().ReadString("Misc", "misc_display", "Display").c_str());
   ImGui::Separator();
 
-  if (ImGui::Checkbox(
-          GetLang().ReadString("Misc", "misc_display_hud", "Display HUD").c_str(),
-          &GetHud()->m_bDisplay))
-    RememberToggle(RT_DISPLAY_HUD, GetHud()->m_bDisplay);
+  if (CHUD *hud = GetHud()) {
+    if (ImGui::Checkbox(
+            GetLang().ReadString("Misc", "misc_display_hud", "Display HUD").c_str(),
+            &hud->m_bDisplay))
+      RememberToggle(RT_DISPLAY_HUD, hud->m_bDisplay);
+  }
   if (ImGui::Checkbox(GetLang()
                           .ReadString("Misc", "misc_hide_autosave",
                                       "Hide Auto Save Progress")

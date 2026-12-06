@@ -1,6 +1,7 @@
 #pragma once
 #include "..\Fable.h"
 #include <vector>
+#include <memory>
 #include <atomic>
 #include "../helper/eKeyboardMan.h"
 #include <map>
@@ -144,8 +145,9 @@ public:
 	static bool ms_bChangeTime;
 	static bool ms_bDisableCreateParticle;
 	static float m_fTime;
-	static std::vector<CThing*> m_vCreatedParticles;
-	static std::vector<CThing*> m_vAttachedParticles;
+	// weak pointers: a particle may be gone by the time the menu looks again
+	static std::vector<std::unique_ptr<CIntelligentPointer>> m_vCreatedParticles;
+	static std::vector<std::unique_ptr<CIntelligentPointer>> m_vAttachedParticles;
 	static bool ms_bSlowmotion;
 };
 

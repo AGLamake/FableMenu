@@ -83,9 +83,8 @@ void FableMenu::DrawCameraTab() {
                     {-FLT_MIN, 0})) {
     CPlayer *plr =
         CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-    if (plr) {
-      CThing *t = plr->GetCharacterThing();
+    CThing *t = plr ? plr->GetCharacterThing() : nullptr;
+    if (t && TheCamera)
       *t->GetPosition() = TheCamera->pos;
-    }
   }
 }

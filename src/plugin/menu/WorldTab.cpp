@@ -451,11 +451,15 @@ void FableMenu::DrawWorldTab() {
 
         CThing *particleThing =
             CTCDParticleEmitter::Create(partId, &particlePosition, false);
-        m_vCreatedParticles.push_back(particleThing);
+        if (particleThing)
+          m_vCreatedParticles.push_back(
+              std::make_unique<CIntelligentPointer>(particleThing));
 
-        if (attachType != -1) {
-          CTCDParticleEmitter *particleEmitter =
-              (CTCDParticleEmitter *)particleThing->GetTC(TCI_PARTICLE_EMITTER);
+        CTCDParticleEmitter *particleEmitter =
+            particleThing ? (CTCDParticleEmitter *)particleThing->GetTC(
+                                TCI_PARTICLE_EMITTER)
+                          : nullptr;
+        if (particleEmitter && attachType != -1) {
 
           if (attachType == 0) {
             particleEmitter->AttachToCamera(8, 0.0);
@@ -471,7 +475,8 @@ void FableMenu::DrawWorldTab() {
             }
           }
 
-          m_vAttachedParticles.push_back(particleThing);
+          m_vAttachedParticles.push_back(
+              std::make_unique<CIntelligentPointer>(particleThing));
         }
       }
     }
@@ -491,8 +496,9 @@ void FableMenu::DrawWorldTab() {
                                       "Clear Attachments")
                           .c_str(),
                       {140, 25})) {
-      for (auto attachedParticle : m_vAttachedParticles) {
-        if (attachedParticle->isThingAlive()) {
+      for (auto &particle : m_vAttachedParticles) {
+        CThing *attachedParticle = **particle;
+        if (attachedParticle && attachedParticle->isThingAlive()) {
           if (attachedParticle->HasTC(TCI_PARTICLE_EMITTER)) {
             CTCDParticleEmitter *attached =
                 (CTCDParticleEmitter *)attachedParticle->GetTC(
@@ -509,8 +515,9 @@ void FableMenu::DrawWorldTab() {
                                       "Destroy All Created Particles")
                           .c_str(),
                       {260, 25})) {
-      for (auto thing : m_vCreatedParticles) {
-        if (thing->isThingAlive()) {
+      for (auto &particle : m_vCreatedParticles) {
+        CThing *thing = **particle;
+        if (thing && thing->isThingAlive()) {
           thing->Kill(false);
         }
       }

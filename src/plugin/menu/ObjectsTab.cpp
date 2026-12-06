@@ -23,7 +23,7 @@ void FableMenu::DrawObjectsTab() {
                                       "Get Player Position")
                           .c_str(),
                       {-FLT_MIN, 0})) {
-      if (player)
+      if (player && player->GetCharacterThing())
         position = *player->GetCharacterThing()->GetPosition();
     }
 
@@ -75,8 +75,8 @@ void FableMenu::DrawObjectsTab() {
     static std::vector<char> objectDataWindowsOpen;
     std::vector<CThing*> regionBuildings = GetRegionThings(3);
     size_t buildingCount = regionBuildings.size();
-    CTCHeroStats *heroStats =
-        (CTCHeroStats *)player->GetCharacterThing()->GetTC(TCI_HERO_STATS);
+    CThing *hero = player ? player->GetCharacterThing() : nullptr;
+    CTCHeroStats *heroStats = hero ? (CTCHeroStats *)hero->GetTC(TCI_HERO_STATS) : nullptr;
     int shopsCount = 0;
     objectDataWindowsOpen.resize(buildingCount, false);
 
@@ -134,7 +134,8 @@ void FableMenu::DrawObjectsTab() {
         if (building->HasTC(TCI_BUYABLE_HOUSE)) {
           CTCBuyableHouse *buyable =
               (CTCBuyableHouse *)building->GetTC(TCI_BUYABLE_HOUSE);
-          buyable->SetOwnedByPlayer(heroStats);
+          if (buyable && heroStats)
+            buyable->SetOwnedByPlayer(heroStats);
         }
       }
     }
@@ -143,11 +144,12 @@ void FableMenu::DrawObjectsTab() {
       ImGui::BeginChild("##regionBuildingList",
                         {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
       for (CThing *object : regionBuildings) {
-        CDefString *defName = object->GetDefName();
+        const CDefString defName = object->GetDefName();
         CCharString buffer;
-        CDefString::GetString(&buffer, defName->tablePos);
-        char *charDefName = buffer.GetStringData();
-        const char *thingName = (const char *)charDefName;
+        CDefString::GetString(&buffer, defName.tablePos);
+        const char *thingName = buffer.GetStringData();
+        if (!thingName)
+          thingName = "?";
 
         std::string displayName = thingName;
         auto result = findValue(building_dir, thingName);
@@ -156,7 +158,7 @@ void FableMenu::DrawObjectsTab() {
         }
 
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
-        ImGui::LabelText("", displayName.c_str());
+        ImGui::LabelText("", "%s", displayName.c_str());
         ImGui::PopStyleColor();
         ImGui::SameLine();
         char *isOpen = &objectDataWindowsOpen[i];
@@ -230,11 +232,12 @@ void FableMenu::DrawObjectsTab() {
     if (objectCount != 0) {
       int i = 0;
       for (CThing *object : allObjects) {
-        CDefString *defName = object->GetDefName();
+        const CDefString defName = object->GetDefName();
         CCharString buffer;
-        CDefString::GetString(&buffer, defName->tablePos);
-        char *charDefName = buffer.GetStringData();
-        const char *thingName = (const char *)charDefName;
+        CDefString::GetString(&buffer, defName.tablePos);
+        const char *thingName = buffer.GetStringData();
+        if (!thingName)
+          thingName = "?";
 
         std::string displayName = thingName;
         auto result = findValue(object_dir, thingName);
@@ -246,7 +249,7 @@ void FableMenu::DrawObjectsTab() {
                 filter, (displayName + " " + thingName).c_str())) {
           ImGui::PushStyleColor(ImGuiCol_Text,
                                 ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
-          ImGui::LabelText("", displayName.c_str());
+          ImGui::LabelText("", "%s", displayName.c_str());
           ImGui::PopStyleColor();
           ImGui::SameLine();
           char *isOpen = &objectDataWindowsOpen[i];

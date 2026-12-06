@@ -470,8 +470,8 @@ bool FableMenu::m_bCustomCameraFOV = false;
 bool FableMenu::ms_bChangeTime = false;
 bool FableMenu::ms_bDisableCreateParticle = false;
 float FableMenu::m_fTime = 0.0f;
-std::vector<CThing *> FableMenu::m_vCreatedParticles;
-std::vector<CThing *> FableMenu::m_vAttachedParticles;
+std::vector<std::unique_ptr<CIntelligentPointer>> FableMenu::m_vCreatedParticles;
+std::vector<std::unique_ptr<CIntelligentPointer>> FableMenu::m_vAttachedParticles;
 bool FableMenu::ms_bSlowmotion = false;
 
 void ShowHelpMarker(const char *desc) {
@@ -1063,8 +1063,9 @@ void HookWorldUpdate() {
   if (wrld) {
     CBulletTimeManager *time = wrld->GetBulletTime();
     if (wrld->isLoadRegion()) {
-      for (CThing *thing : FableMenu::m_vAttachedParticles) {
-        if (thing->isThingAlive()) {
+      for (auto &particle : FableMenu::m_vAttachedParticles) {
+        CThing *thing = **particle;
+        if (thing && thing->isThingAlive()) {
           CTCDParticleEmitter *attached =
               (CTCDParticleEmitter *)thing->GetTC(TCI_PARTICLE_EMITTER);
           if (attached)
@@ -1241,7 +1242,7 @@ void HookWorldUpdate() {
         }
       }
 
-      if (GetMenu().m_bCustomCameraPos && GetMenu().ms_bFreeCam &&
+      if (TheCamera && GetMenu().m_bCustomCameraPos && GetMenu().ms_bFreeCam &&
           GetMenu().m_nFreeCameraMode == FREE_CAMERA_CUSTOM)
         FreeCamera::Update();
     } else {

@@ -188,11 +188,12 @@ CThingSearchTools* CThing::GetThingSearchTools()
     return CallMethodAndReturn<CThingSearchTools*, 0x686D80, CThing*>(this);
 }
 
-CDefString* CThing::GetDefName()
+CDefString CThing::GetDefName()
 {
-	if (!this) return nullptr;
     CDefString def;
-    return CallMethodAndReturn<CDefString*, 0x4C7CC0, CThing*, CDefString*>(this, &def);
+    if (this)
+        CallMethod<0x4C7CC0, CThing*, CDefString*>(this, &def);
+    return def;
 }
 
 void CThing::ClearQueuedActions()

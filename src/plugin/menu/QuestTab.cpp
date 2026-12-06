@@ -176,11 +176,15 @@ void FableMenu::DrawQuestTab() {
 
         if (!isScript) {
           CTCQuestCard *card = (CTCQuestCard *)cardThing->GetTC(TCI_QUEST_CARD);
+          if (!card)
+            continue;
 
           if (localizedQuests) {
             CWideString name;
             card->GetQuestName(&name);
-            localizedName = GetUTF8String(name.GetWideStringData());
+            // an empty name would leave the previous quest's text in the buffer
+            if (wchar_t *text = name.GetWideStringData())
+              localizedName = GetUTF8String(text);
           }
 
           if (coreQuest || optionalQuests) {
@@ -198,7 +202,7 @@ void FableMenu::DrawQuestTab() {
             continue;
           }
 
-          ImGui::LabelText("", localizedName);
+          ImGui::LabelText("", "%s", localizedName);
         } else {
           auto result = getById(quests_dir, i);
           ImGui::LabelText("", "%s", isPairEmpty(result)
