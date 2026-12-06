@@ -229,8 +229,24 @@ void FableMenu::DrawObjectsTab() {
     ImGui::PopItemWidth();
     ImGui::BeginChild("##regionObjectsList",
                       {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
-    if (objectCount != 0) {
-      int i = 0;
+    // Names come from the game, so they are read again only when the
+    // region's objects or the dictionaries change, and filtered again only
+    // when the search text changes
+    struct ObjectName {
+      std::string display;
+      std::string search;
+    };
+    static std::vector<CThing *> namedObjects;
+    static std::vector<ObjectName> names;
+    static int namesGeneration = -1;
+    static std::vector<int> shown;
+    static std::string shownFilter;
+    const bool renamed =
+        namedObjects != allObjects || namesGeneration != dictionaryGeneration;
+    if (renamed) {
+      namedObjects = allObjects;
+      namesGeneration = dictionaryGeneration;
+      names.clear();
       for (CThing *object : allObjects) {
         const CDefString defName = object->GetDefName();
         CCharString buffer;
@@ -244,35 +260,47 @@ void FableMenu::DrawObjectsTab() {
         if (!isPairEmpty(result)) {
           displayName = result.second.translate;
         }
-
-        if (PassFilterNoCase(
-                filter, (displayName + " " + thingName).c_str())) {
-          ImGui::PushStyleColor(ImGuiCol_Text,
-                                ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
-          ImGui::LabelText("", "%s", displayName.c_str());
-          ImGui::PopStyleColor();
-          ImGui::SameLine();
-          char *isOpen = &objectDataWindowsOpen[i];
-          ImGui::PushID(i);
-          if (ImGui::Button(
-                  GetLang()
-                      .ReadString("Objects", "obj_open_data", "Open Data")
-                      .c_str())) {
-            *isOpen = !(*isOpen);
-          }
-          ImGui::PopID();
-
-          char windowTitle[256];
-          snprintf(windowTitle, sizeof(windowTitle), "%s##%d",
-                   displayName.c_str(), i);
-
-          if (*isOpen) {
-            FableMenu::DrawObjectData(windowTitle, object, (bool *)isOpen);
-          }
-        }
-        // the index follows the whole list, so a filter keeps windows on their objects
-        ++i;
+        names.push_back({displayName, displayName + " " + thingName});
       }
+    }
+    if (renamed || shownFilter != filter.InputBuf) {
+      shownFilter = filter.InputBuf;
+      shown.clear();
+      for (int i = 0; i < (int)names.size(); ++i) {
+        if (PassFilterNoCase(filter, names[i].search.c_str()))
+          shown.push_back(i);
+      }
+    }
+
+    const std::string openData =
+        GetLang().ReadString("Objects", "obj_open_data", "Open Data");
+    ImGuiListClipper clipper;
+    clipper.Begin((int)shown.size());
+    while (clipper.Step()) {
+      for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+        // the index follows the whole list, so a filter keeps windows on their objects
+        const int i = shown[row];
+        ImGui::PushStyleColor(ImGuiCol_Text,
+                              ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
+        ImGui::LabelText("", "%s", names[i].display.c_str());
+        ImGui::PopStyleColor();
+        ImGui::SameLine();
+        ImGui::PushID(i);
+        if (ImGui::Button(openData.c_str()))
+          objectDataWindowsOpen[i] = !objectDataWindowsOpen[i];
+        ImGui::PopID();
+      }
+    }
+
+    // open windows stay while their row is filtered in, scrolled out or not
+    for (int i : shown) {
+      if (!objectDataWindowsOpen[i])
+        continue;
+      char windowTitle[256];
+      snprintf(windowTitle, sizeof(windowTitle), "%s##%d",
+               names[i].display.c_str(), i);
+      FableMenu::DrawObjectData(windowTitle, allObjects[i],
+                                (bool *)&objectDataWindowsOpen[i]);
     }
     ImGui::EndChild();
   }
