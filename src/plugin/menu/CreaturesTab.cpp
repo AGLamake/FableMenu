@@ -41,9 +41,13 @@ static void DrawGuardRespawns(CTCVillage *village) {
                              .ReadString("Village", "village_guard_level",
                                          "Guard level")
                              .c_str(),
-                         &level, 1, respawns.tiers))
-      village->SetGuardRespawnCount(GuardCountForTier(
-          respawns.quantities, respawns.tiers, level - 1));
+                         &level, 1, respawns.tiers)) {
+      const int count = GuardCountForTier(respawns.quantities, respawns.tiers, level - 1);
+      WorldActions::Queue([count](CWorld *) {
+        if (CTCVillage *nearest = NearestVillage())
+          nearest->SetGuardRespawnCount(count);
+      });
+    }
   }
 
   CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
@@ -68,7 +72,10 @@ static void DrawGuardRespawns(CTCVillage *village) {
       snprintf(label, sizeof(label), "%d. %s", i + 1, names[i].c_str());
       if (ImGui::InputInt(label, &quantity)) {
         quantity = (std::min)((std::max)(quantity, 1), 10000);
-        village->SetGuardRespawnQuantity(i, quantity);
+        WorldActions::Queue([i, quantity](CWorld *) {
+          if (CTCVillage *nearest = NearestVillage())
+            nearest->SetGuardRespawnQuantity(i, quantity);
+        });
       }
     } else {
       ImGui::Text("%d. %s (%s)", i + 1, names[i].c_str(),
@@ -650,9 +657,15 @@ void FableMenu::DrawCreaturesTab()
                             .ReadString("Village", "village_attitude_apply",
                                         "Apply##attitude")
                             .c_str(),
-                        villageWarning.c_str()))
-        script->SetVillageAttitude(villageThing,
-                                   (EScriptVillageAttitude)villageAttitude);
+                        villageWarning.c_str())) {
+        const auto attitude = (EScriptVillageAttitude)villageAttitude;
+        WorldActions::Queue([attitude](CWorld *wrld) {
+          CTCVillage *nearest = NearestVillage();
+          CThing *thing = nearest ? ((CTCBase *)nearest)->m_pParentThing : nullptr;
+          if (thing && wrld->GetScriptInterface())
+            wrld->GetScriptInterface()->SetVillageAttitude(thing, attitude);
+        });
+      }
       ImGui::SameLine();
       ShowHelpMarker(GetLang().ReadString("Village", "village_attitude_help",
           "Sets how the nearest village treats the hero; a hostile village attacks the hero. Repopulate brings villagers back to the region.").c_str());
@@ -661,7 +674,12 @@ void FableMenu::DrawCreaturesTab()
                                         "Repopulate Village")
                             .c_str(),
                         villageWarning.c_str(), {-FLT_MIN, 0}))
-        script->RepopulateVillage(villageThing);
+        WorldActions::Queue([](CWorld *wrld) {
+          CTCVillage *nearest = NearestVillage();
+          CThing *thing = nearest ? ((CTCBase *)nearest)->m_pParentThing : nullptr;
+          if (thing && wrld->GetScriptInterface())
+            wrld->GetScriptInterface()->RepopulateVillage(thing);
+        });
     }
     if (ImGui::Button(
             GetLang()

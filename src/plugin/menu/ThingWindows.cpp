@@ -126,9 +126,16 @@ void FableMenu::DrawOpinionCollapse(CThing *creature) {
   ImGui::PopItemWidth();
   if (ImGui::Button(GetLang()
                         .ReadString("Opinion", "op_do_deed", "Do Deed")
-                        .c_str()))
-    script->EntityPostOpinionDeedToRecipient(hero, opinionDeeds[deedIndex].type,
-                                             creature);
+                        .c_str())) {
+    const EOpinionDeedType deed = opinionDeeds[deedIndex].type;
+    WorldActions::Queue([creature, deed](CWorld *wrld) {
+      CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+      CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
+      CGameScriptInterface *script = wrld->GetScriptInterface();
+      if (hero && script && RegionThing(creature, 1))
+        script->EntityPostOpinionDeedToRecipient(hero, deed, creature);
+    });
+  }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Opinion", "op_deed_help",
       "The hero does the chosen deed to this character as if it really happened, and their opinion changes the way the game decides.").c_str());
@@ -1165,35 +1172,47 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 GetLang()
                     .ReadString("CrtData", "cd_add_thing", "Add Thing")
                     .c_str())) {
-          CGameDefinitionManager *defManager = CGameDefinitionManager::GetDefinitionManager();
-          CCharString thingName((char *)szCreatureWeapons[selectedWeaponID]);
-          int thingIndex = defManager ? defManager->GetDefGlobalIndexFromName(&thingName) : -1;
-          CThing *thing = thingIndex > 0
-              ? CreateThing(thingIndex, creature->GetPosition(), 0, 0, 0, (char *)"obj")
-              : nullptr;
+          const char *weapon = szCreatureWeapons[selectedWeaponID];
+          const char *slotName = szCarrySlots[carrySlot];
+          const bool bothHands = selectedCarrySlot == 2;
+          const int index = carrySlots[carrySlot];
+          WorldActions::Queue([creature, weapon, slotName, bothHands, index](CWorld *) {
+            if (!RegionThing(creature, 1))
+              return;
+            CTCCarrying *carry = (CTCCarrying *)creature->GetTC(TCI_CARRYING);
+            if (!carry)
+              return;
+            CGameDefinitionManager *defManager = CGameDefinitionManager::GetDefinitionManager();
+            CCharString thingName((char *)weapon);
+            int thingIndex = defManager ? defManager->GetDefGlobalIndexFromName(&thingName) : -1;
+            CThing *thing = thingIndex > 0
+                ? CreateThing(thingIndex, creature->GetPosition(), 0, 0, 0, (char *)"obj")
+                : nullptr;
 
-          if (!thing) {
-            LogWarning("Unable to create %s for a creature", szCreatureWeapons[selectedWeaponID]);
-          } else if (selectedCarrySlot != 2 && carrySlots[carrySlot] < 0) {
-            LogWarning("Carry slot %s not found", szCarrySlots[carrySlot]);
-            thing->Kill(0);
-          } else if (selectedCarrySlot != 2) {
-            int index = carrySlots[carrySlot];
-            if (!carry->IsCarrySlotFree(index)) {
-              CThing *thingInSlot = carry->GetThingInCarrySlot(index);
+            if (!thing) {
+              LogWarning("Unable to create %s for a creature", weapon);
+            } else if (!bothHands && index < 0) {
+              LogWarning("Carry slot %s not found", slotName);
+              thing->Kill(0);
+            } else if (!bothHands) {
+              if (!carry->IsCarrySlotFree(index)) {
+                CThing *thingInSlot = carry->GetThingInCarrySlot(index);
 
-              carry->RemoveThingInCarrySlot(index, true);
-              if (thingInSlot)
-                thingInSlot->Kill(0);
+                carry->RemoveThingInCarrySlot(index, true);
+                if (thingInSlot)
+                  thingInSlot->Kill(0);
+              }
+              carry->AddThingInCarrySlot(thing, index, true);
+            } else {
+              creature->ClearQueuedActions();
+              creature->FinishCurrentAction();
+              // the game frees actions with its own allocator
+              CCreatureAction_PickUpGenericBox *genericBox =
+                  (CCreatureAction_PickUpGenericBox *)GameMalloc(180);
+              new (genericBox) CCreatureAction_PickUpGenericBox(genericBox, creature, thing);
+              creature->SetCurrentAction((CTCBase *)genericBox);
             }
-            carry->AddThingInCarrySlot(thing, index, true);
-          } else {
-            creature->ClearQueuedActions();
-            creature->FinishCurrentAction();
-            CCreatureAction_PickUpGenericBox *genericBox = (CCreatureAction_PickUpGenericBox *)malloc(180);
-            new (genericBox) CCreatureAction_PickUpGenericBox(genericBox, creature, thing);
-            creature->SetCurrentAction((CTCBase *)genericBox);
-          }
+          });
         }
         ImGui::SameLine();
         if (ImGui::Button(
@@ -1201,14 +1220,18 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                     .ReadString("CrtData", "cd_remove_thing", "Remove Thing")
                     .c_str())) {
           if (selectedCarrySlot != 2 && carrySlots[carrySlot] >= 0) {
-            int index = carrySlots[carrySlot];
-            CThing *thingInSlot = carry->GetThingInCarrySlot(index);
-
-            if (!carry->IsCarrySlotFree(index)) {
+            const int index = carrySlots[carrySlot];
+            WorldActions::Queue([creature, index](CWorld *) {
+              if (!RegionThing(creature, 1))
+                return;
+              CTCCarrying *carry = (CTCCarrying *)creature->GetTC(TCI_CARRYING);
+              if (!carry || carry->IsCarrySlotFree(index))
+                return;
+              CThing *thingInSlot = carry->GetThingInCarrySlot(index);
               carry->RemoveThingInCarrySlot(index, true);
               if (thingInSlot)
                 thingInSlot->Kill(0);
-            }
+            });
           }
         }
         }

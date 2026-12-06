@@ -29,6 +29,7 @@
 #include "../GiveAllItems.h"
 #include "../Travel.h"
 #include "../GameFlow.h"
+#include "../WorldActions.h"
 #include "../../core.h"
 #include "../../minhook/include/MinHook.h"
 #include "../../gui/log.h"
@@ -267,6 +268,9 @@ struct FableList {
 };
 
 std::vector<CThing*> GetRegionThings(int type);
+// The thing if it is still in the region's list of that type, else null
+CThing *RegionThing(CThing *thing, int type);
+CTCVillage *NearestVillage();
 bool IsDeadOrBody(const CThing* thing);
 std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search);
 void LoadAllDictionaries();

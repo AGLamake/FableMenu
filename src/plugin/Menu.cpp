@@ -631,6 +631,19 @@ std::vector<CThing*> GetRegionThings(int type)
     return result;
 }
 
+CThing *RegionThing(CThing *thing, int type) {
+  if (!thing)
+    return nullptr;
+  const auto things = GetRegionThings(type);
+  return std::find(things.begin(), things.end(), thing) != things.end() ? thing : nullptr;
+}
+
+CTCVillage *NearestVillage() {
+  CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
+  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
+  return plr ? plr->GetPNearestTCVillage() : nullptr;
+}
+
 static bool IsDeadBody(const CThing* thing)
 {
     const auto* bytes = reinterpret_cast<const unsigned char*>(thing);
@@ -1050,6 +1063,7 @@ void HookWorldUpdate() {
     UpdateRememberedToggles(nullptr);
     Travel::Update(nullptr);
     GameFlow::Update(nullptr);
+    WorldActions::Update(nullptr, true);
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
     HeroTattoos::Update(nullptr, true);
     HeroHands::Update(nullptr);
@@ -1066,6 +1080,7 @@ void HookWorldUpdate() {
   UpdateRememberedToggles(wrld);
   Travel::Update(wrld);
   GameFlow::Update(wrld);
+  WorldActions::Update(wrld, !wrld || wrld->isLoadRegion() || wrld->isLoadSave());
   if (wrld) {
     CBulletTimeManager *time = wrld->GetBulletTime();
     if (wrld->isLoadRegion()) {
