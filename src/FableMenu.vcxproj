@@ -192,6 +192,7 @@
     <ClInclude Include="Fable.h" />
     <ClInclude Include="plugin\FreeCamera.h" />
     <ClInclude Include="plugin\Travel.h" />
+    <ClInclude Include="plugin\DictionaryIndex.h" />
     <ClInclude Include="plugin\WorldActions.h" />
     <ClInclude Include="plugin\GameFlow.h" />
     <ClInclude Include="plugin\Menu.h" />

@@ -593,6 +593,7 @@ std::map<std::string, Translation> player_modes_dir;
 
 std::map<std::string, std::string> object_original_to_id;
 std::map<std::string, std::string> crt_original_to_id;
+int dictionaryGeneration = 0;
 
 std::pair<std::string, Translation>
 getById(const std::map<std::string, Translation> &map, int id) {
@@ -772,6 +773,7 @@ void LoadAllDictionaries() {
     dict.dictionary.clear();
     LoadDictionary(dict);
   }
+  ++dictionaryGeneration;
 
   // The weapon picker shows names by row id, so the table must follow the list
   for (int i = 0; i < NUM_CREATURE_WEAPONS; ++i) {

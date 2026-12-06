@@ -780,6 +780,9 @@ void FableMenu::DrawHeroTab() {
       int total = 0, added = 0, failed = 0, existing = 0, compatible = 0, skipped = 0, learned = 0, styles = 0;
       const bool showResult = state != 0 && givePotionGroups.load() == group;
       ImGui::BeginChild("##give_items", ImVec2(0, 220), true);
+      // counted over the whole group, drawn only where visible
+      static std::vector<std::pair<int, int>> rows;
+      rows.clear();
       for (int i = 0; i < IM_ARRAYSIZE(giveItems); ++i) {
         if (!MatchesGiveGroup(i, group)) continue;
         ++total;
@@ -791,22 +794,31 @@ void FableMenu::DrawHeroTab() {
         if (result == 5 || result == 6) ++skipped;
         if (result == 8) ++learned;
         if (result == 9) ++styles;
-        auto id = object_original_to_id.find(giveItems[i].name);
-        auto item = id == object_original_to_id.end() ? object_dir.end() : object_dir.find(id->second);
-        const char *display = item == object_dir.end() ? giveItems[i].name : item->second.translate.c_str();
-        if (result) {
-          const std::string status = result == 1
-              ? GetLang().ReadString("GiveAll", "added", "Added")
-              : result == 3 ? GetLang().ReadString("GiveAll", "compatible", "Category available")
-              : result == 4 ? GetLang().ReadString("GiveAll", "existing", "Already present or limit reached")
-              : result == 5 ? GetLang().ReadString("GiveAll", "special", "Not tested: special definition")
-              : result == 6 ? GetLang().ReadString("GiveAll", "known_crash", "Not tested: known crash risk")
-              : result == 7 ? GetLang().ReadString("GiveAll", "full", "No free slot or item limit reached")
-              : result == 8 ? GetLang().ReadString("GiveAll", "learn_requested", "Learning requested")
-              : result == 9 ? GetLang().ReadString("GiveAll", "style_available", "Style card available")
-                            : GetLang().ReadString("GiveAll", "failed", "Not added");
-          ImGui::BulletText("%s: %s", display, status.c_str());
-        } else ImGui::BulletText("%s", display);
+        rows.push_back({i, result});
+      }
+      ImGuiListClipper clipper;
+      clipper.Begin((int)rows.size());
+      while (clipper.Step()) {
+        for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+          const int i = rows[row].first;
+          const int result = rows[row].second;
+          auto id = object_original_to_id.find(giveItems[i].name);
+          auto item = id == object_original_to_id.end() ? object_dir.end() : object_dir.find(id->second);
+          const char *display = item == object_dir.end() ? giveItems[i].name : item->second.translate.c_str();
+          if (result) {
+            const std::string status = result == 1
+                ? GetLang().ReadString("GiveAll", "added", "Added")
+                : result == 3 ? GetLang().ReadString("GiveAll", "compatible", "Category available")
+                : result == 4 ? GetLang().ReadString("GiveAll", "existing", "Already present or limit reached")
+                : result == 5 ? GetLang().ReadString("GiveAll", "special", "Not tested: special definition")
+                : result == 6 ? GetLang().ReadString("GiveAll", "known_crash", "Not tested: known crash risk")
+                : result == 7 ? GetLang().ReadString("GiveAll", "full", "No free slot or item limit reached")
+                : result == 8 ? GetLang().ReadString("GiveAll", "learn_requested", "Learning requested")
+                : result == 9 ? GetLang().ReadString("GiveAll", "style_available", "Style card available")
+                              : GetLang().ReadString("GiveAll", "failed", "Not added");
+            ImGui::BulletText("%s: %s", display, status.c_str());
+          } else ImGui::BulletText("%s", display);
+        }
       }
       ImGui::EndChild();
       ImGui::Text("%s: %d / %d; %s: %d", GetLang().ReadString("GiveAll", "added", "Added").c_str(),
@@ -1113,14 +1125,20 @@ void FableMenu::DrawHeroTab() {
           int numberOfSlots = augObject->GetNumberOfSlots();
           static int selectedAug = 0;
 
-          std::vector<std::pair<std::string, std::string>> augList;
-          for (const auto &pair : object_dir) {
-            const std::string &key = pair.first;
-            const Translation &trans = pair.second;
+          // object_dir only changes when the dictionaries reload
+          static std::vector<std::pair<std::string, std::string>> augList;
+          static int augGeneration = -1;
+          if (augGeneration != dictionaryGeneration) {
+            augGeneration = dictionaryGeneration;
+            augList.clear();
+            for (const auto &pair : object_dir) {
+              const std::string &key = pair.first;
+              const Translation &trans = pair.second;
 
-            if (key.find("AUGMENTATION") != std::string::npos ||
-                trans.original.find("AUGMENTATION") != std::string::npos) {
-              augList.push_back({key, trans.original});
+              if (key.find("AUGMENTATION") != std::string::npos ||
+                  trans.original.find("AUGMENTATION") != std::string::npos) {
+                augList.push_back({key, trans.original});
+              }
             }
           }
 

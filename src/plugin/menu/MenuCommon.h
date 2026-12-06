@@ -30,6 +30,7 @@
 #include "../Travel.h"
 #include "../GameFlow.h"
 #include "../WorldActions.h"
+#include "../DictionaryIndex.h"
 #include "../../core.h"
 #include "../../minhook/include/MinHook.h"
 #include "../../gui/log.h"
@@ -230,14 +231,14 @@ extern std::map<std::string, Translation> player_modes_dir;
 extern std::map<std::string, std::string> object_original_to_id;
 extern std::map<std::string, std::string> crt_original_to_id;
 
+// bumped by LoadAllDictionaries
+extern int dictionaryGeneration;
+
+// entry by key or by original name
 template <typename K, typename V>
 std::pair<K, V> findValue(const std::map<K, V> &map, const std::string &value) {
-  for (const auto &pair : map) {
-    if (pair.second.original == value || pair.first == value) {
-      return pair;
-    }
-  }
-  return std::pair<K, V>();
+  const auto *entry = FindEntry(map, value, dictionaryGeneration);
+  return entry ? std::pair<K, V>(*entry) : std::pair<K, V>();
 }
 
 template <typename K, typename V>

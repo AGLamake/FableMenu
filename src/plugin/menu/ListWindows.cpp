@@ -1,8 +1,65 @@
 #include "MenuCommon.h"
 
-void FableMenu::DrawCreatureList() {
-  std::string selectID = "";
+namespace {
 
+struct ListRow {
+  std::string original;
+  std::string display;
+};
+
+// Rows that pass the filter, built again only when the filter text or the
+// dictionaries change
+class FilteredRows {
+public:
+  const std::vector<ListRow> &
+  Get(const std::map<std::string, Translation> &dir,
+      const ImGuiTextFilter &filter) {
+    if (generation == dictionaryGeneration && size == dir.size() &&
+        text == filter.InputBuf)
+      return rows;
+    generation = dictionaryGeneration;
+    size = dir.size();
+    text = filter.InputBuf;
+    rows.clear();
+    for (const auto &pair : dir) {
+      const Translation &trans = pair.second;
+      std::string display = trans.translate == trans.original
+                                ? trans.original
+                                : trans.translate + " [" + trans.original + "]";
+      if (PassFilterNoCase(filter, display.c_str()))
+        rows.push_back({trans.original, std::move(display)});
+    }
+    return rows;
+  }
+
+private:
+  int generation = -1;
+  size_t size = 0;
+  std::string text;
+  std::vector<ListRow> rows;
+};
+
+// only the visible rows are drawn
+void DrawCopyList(const std::vector<ListRow> &rows) {
+  ImGuiListClipper clipper;
+  clipper.Begin((int)rows.size());
+  while (clipper.Step()) {
+    for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
+      const ListRow &row = rows[i];
+      if (ImGui::Selectable(row.display.c_str(), false)) {
+        char name[256] = {};
+        char description[512] = {};
+        snprintf(name, sizeof(name), "%s", row.original.c_str());
+        snprintf(description, sizeof(description), "%s", row.display.c_str());
+        CopyToClipboard(name, description);
+      }
+    }
+  }
+}
+
+} // namespace
+
+void FableMenu::DrawCreatureList() {
   ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, {0.5f, 0.5f});
   ImGui::SetNextWindowPos({ImGui::GetIO().DisplaySize.x / 2.0f,
                            ImGui::GetIO().DisplaySize.y / 2.0f},
@@ -26,27 +83,8 @@ void FableMenu::DrawCreatureList() {
 
   ImGui::BeginChild("##wclist", {0, -ImGui::GetFrameHeightWithSpacing()}, true);
 
-  for (auto &pair : crt_dir) {
-    const std::string key = pair.first;
-    const std::string value = pair.second.original;
-    const std::string display_text =
-        pair.second.translate == pair.second.original
-            ? pair.second.original
-            : pair.second.translate + " [" + pair.second.original + "]";
-
-    if (PassFilterNoCase(filter, display_text.c_str())) {
-      bool is_selected = (selectID == key);
-      if (ImGui::Selectable(display_text.c_str(), is_selected)) {
-        selectID = key;
-
-        char name[256] = {};
-        char description[512] = {};
-        sprintf(name, "%s", value.c_str());
-        sprintf(description, "%s", display_text.c_str());
-        CopyToClipboard(name, description);
-      }
-    }
-  }
+  static FilteredRows rows;
+  DrawCopyList(rows.Get(crt_dir, filter));
 
   ImGui::EndChild();
   ImGui::PopStyleVar();
@@ -77,28 +115,8 @@ void FableMenu::DrawObjectList() {
 
   ImGui::BeginChild("##olist", {0, -ImGui::GetFrameHeightWithSpacing()}, true);
 
-  std::string selectID = "";
-  for (auto &pair : object_dir) {
-    const std::string key = pair.first;
-    const std::string value = pair.second.original;
-    const std::string display_text =
-        pair.second.translate == pair.second.original
-            ? pair.second.original
-            : pair.second.translate + " [" + pair.second.original + "]";
-
-    if (PassFilterNoCase(filter, display_text.c_str())) {
-      bool is_selected = (selectID == key);
-      if (ImGui::Selectable(display_text.c_str(), is_selected)) {
-        selectID = key;
-
-        char name[256] = {};
-        char description[512] = {};
-        sprintf(name, "%s", value.c_str());
-        sprintf(description, "%s", display_text.c_str());
-        CopyToClipboard(name, description);
-      }
-    }
-  }
+  static FilteredRows rows;
+  DrawCopyList(rows.Get(object_dir, filter));
 
   ImGui::EndChild();
   ImGui::PopStyleVar();
@@ -131,10 +149,22 @@ void FableMenu::DrawParticleList() {
   ImGui::BeginChild("##plist", {0, -ImGui::GetFrameHeightWithSpacing()}, true);
 
   static int selectID = 0;
-  for (int n = 0; n < IM_ARRAYSIZE(szParticleList); n++) {
-    if (filter.PassFilter(szParticleList[n])) {
-      bool is_selected = (selectID == n);
-      if (ImGui::Selectable(szParticleList[n], is_selected)) {
+  static std::vector<int> shown;
+  static std::string shownFilter;
+  if (shown.empty() || shownFilter != filter.InputBuf) {
+    shownFilter = filter.InputBuf;
+    shown.clear();
+    for (int n = 0; n < IM_ARRAYSIZE(szParticleList); n++) {
+      if (filter.PassFilter(szParticleList[n]))
+        shown.push_back(n);
+    }
+  }
+  ImGuiListClipper clipper;
+  clipper.Begin((int)shown.size());
+  while (clipper.Step()) {
+    for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
+      const int n = shown[i];
+      if (ImGui::Selectable(szParticleList[n], selectID == n)) {
         selectID = n;
 
         char name[256] = {};
