@@ -10,6 +10,7 @@ eNotificationManager* Notifications = new eNotificationManager();
 
 void eNotificationManager::Init()
 {
+	std::lock_guard<std::mutex> lock(m_mutex);
 	m_bIsNotificationActive = false;
 	m_fNotifAlpha = 1.0;
 }
@@ -21,6 +22,7 @@ void eNotificationManager::Update()
 
 void eNotificationManager::UpdateAlpha()
 {
+	std::lock_guard<std::mutex> lock(m_mutex);
 	float delta = 1.0f / 60.0f;
 
 	if (GUIImplementationDX9::ms_bInit)
@@ -39,14 +41,22 @@ void eNotificationManager::UpdateAlpha()
 
 void eNotificationManager::Draw()
 {
-	if (m_bIsNotificationActive)
+	char message[sizeof(szMessageBuffer)];
+	float alpha;
 	{
-		ImGui::PushStyleVar(ImGuiStyleVar_Alpha, m_fNotifAlpha);
+		std::lock_guard<std::mutex> lock(m_mutex);
+		if (!m_bIsNotificationActive)
+			return;
+		memcpy(message, szMessageBuffer, sizeof(message));
+		alpha = m_fNotifAlpha;
+	}
+	{
+		ImGui::PushStyleVar(ImGuiStyleVar_Alpha, alpha);
 		ImGui::SetNextWindowPos(ImVec2(5, 10));
 		ImGui::SetNextWindowSize(ImVec2(ImGui::GetIO().DisplaySize.x - 15.0f, 0.0f));
 		ImGui::Begin("notif", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoInputs
 			| ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing);
-		ImGui::TextUnformatted(szMessageBuffer);
+		ImGui::TextUnformatted(message);
 		ImGui::End();
 		ImGui::PopStyleVar(1);
 	}
@@ -54,15 +64,20 @@ void eNotificationManager::Draw()
 
 void eNotificationManager::SetNotificationTime(int time)
 {
+	std::lock_guard<std::mutex> lock(m_mutex);
 	m_fNotifAlpha = time / 1000.0f;
 }
 
 void eNotificationManager::PushNotification(const char* format, ...)
 {
+	char message[sizeof(szMessageBuffer)];
 	va_list args;
 	va_start(args, format);
-	vsprintf(szMessageBuffer, format, args);
+	vsnprintf(message, sizeof(message), format, args);
 	va_end(args);
+
+	std::lock_guard<std::mutex> lock(m_mutex);
+	memcpy(szMessageBuffer, message, sizeof(message));
 	m_bIsNotificationActive = true;
 	//if (SettingsMgr->bEnableConsoleWindow)
 	//{

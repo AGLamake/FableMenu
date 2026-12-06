@@ -177,7 +177,8 @@ void GUIImplementationDX9::OnEndScene(LPDIRECT3DDEVICE9 pDevice)
 	if (!ms_bInit)
 		OnEndScene_GUIStart(pDevice);
 
-	ImGui_Process(pDevice);
+	if (ms_bInit)
+		ImGui_Process(pDevice);
 }
 
 float GUIImplementationDX9::GetDeltaTime()
@@ -206,9 +207,14 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 		GetMenu().m_bIsFocused = true;
 		break;
 	case WM_KEYDOWN:
+	// Alt and F10 come as system keys
+	case WM_SYSKEYDOWN:
+		// bit 30 is set on auto-repeat while the key is held
+		if (lParam & (1 << 30))
+			break;
 		if (wParam == SettingsMgr->iMenuOpenKey)
 			GetMenu().OnActivate();
-		else if (!(lParam & (1 << 30)))
+		else
 			GetMenu().OnHotkey((int)wParam);
 		break;
 	case WM_MOUSEWHEEL:
@@ -229,7 +235,12 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 	if (GetMenu().m_bIsActive)
 	{
 		ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam);
-		return true;
+		// keep input away from the game, window messages (close, focus, size)
+		// still go through
+		const bool input = (uMsg >= WM_KEYFIRST && uMsg <= WM_KEYLAST && uMsg != WM_SYSKEYDOWN && uMsg != WM_SYSKEYUP) ||
+		                   (uMsg >= WM_MOUSEFIRST && uMsg <= WM_MOUSELAST);
+		if (input)
+			return true;
 	}
 
 
@@ -267,7 +278,12 @@ void GUIImplementationDX9::OnEndScene_GUIStart(LPDIRECT3DDEVICE9 pDevice)
 	ZeroMemory(&params, sizeof(D3DDEVICE_CREATION_PARAMETERS));
 	pDevice->GetCreationParameters(&params);
 	ms_hWindow = params.hFocusWindow;
-	ImGui_Init(pDevice);
+	if (!ImGui_Init(pDevice))
+	{
+		LogError("Menu is disabled");
+		ms_bFailed = true;
+		return;
+	}
 	ms_bInit = true;
 }
 

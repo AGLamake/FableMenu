@@ -191,6 +191,9 @@ static bool InstallGuardRespawnHook() {
   if (originalCanBeRecreated)
     return true;
   void *target = reinterpret_cast<void *>(0x72F9E0);
+  // CTCDummyVillager::CanBeRecreated: reads the "recreate" flag at +0x48
+  if (!Memory::MemEquals(0x72F9E0, {0x51, 0x53, 0x8b, 0xd9, 0x8a, 0x43, 0x48, 0x84, 0xc0}))
+    return false;
   if (MH_CreateHook(target, reinterpret_cast<void *>(&CanBeRecreatedHook),
                     reinterpret_cast<void **>(&originalCanBeRecreated)) != MH_OK)
     return false;
@@ -843,6 +846,9 @@ void FableMenu::ShowStartupHint() {
 }
 
 void FableMenu::Draw() {
+  // waiting for a key only makes sense while the keys page is on screen
+  if (!m_bIsActive || !m_bSubmenuActive[SM_Settings])
+    m_bPressingKey = false;
 
   if (!m_bIsActive)
     return;

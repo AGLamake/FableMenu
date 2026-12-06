@@ -102,8 +102,11 @@ void eMouse::LockMouse()
 	if (GUIImplementationDX9::ms_hWindow)
 	{
 		RECT rect;
-		GetWindowRect(GUIImplementationDX9::ms_hWindow, &rect);
+		if (!GetClientRect(GUIImplementationDX9::ms_hWindow, &rect))
+			return;
 
-		SetCursorPos(rect.right / 2, rect.bottom / 2);
+		POINT center = {rect.right / 2, rect.bottom / 2};
+		ClientToScreen(GUIImplementationDX9::ms_hWindow, &center);
+		SetCursorPos(center.x, center.y);
 	}
 }

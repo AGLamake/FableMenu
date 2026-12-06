@@ -34,6 +34,9 @@ void FableMenu::DrawSettings() {
   ImGui::SameLine();
   ImGui::BeginChild("##content", {0, -ImGui::GetFrameHeightWithSpacing()});
 
+  if (settingID != KEYS)
+    m_bPressingKey = false;
+
   switch (settingID) {
   case MENU:
     ImGui::TextWrapped(
