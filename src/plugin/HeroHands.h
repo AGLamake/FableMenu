@@ -16,11 +16,25 @@ struct Item {
 extern const Item items[];
 extern const int numItems;
 
+// a mesh shown on a carried prop instead of its own
+struct Look {
+  unsigned int mesh;
+  const char *key;
+  const char *name;
+};
+
+extern const Look shields[];
+extern const int numShields;
+
 enum class Status { Off, Shown, Waiting, Failed, Unavailable };
 
 // -1 removes the item
 void Request(int item);
+// a shield or melee weapon mesh, only for looks
+void RequestLook(unsigned int mesh);
+// -1 while a look is chosen
 int Requested();
+unsigned int RequestedLook();
 Status GetStatus();
 
 void Update(CWorld *wrld);

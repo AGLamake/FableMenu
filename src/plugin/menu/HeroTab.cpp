@@ -234,19 +234,50 @@ static std::string HandItemName(int item) {
   return isPairEmpty(translated) ? HeroHands::items[item].name : translated.second.translate;
 }
 
+static std::string ShieldName(const HeroHands::Look &shield) {
+  return GetLang().ReadString("Appearance", shield.key, shield.name);
+}
+
+static std::string HandLookName(unsigned int mesh) {
+  for (int i = 0; i < HeroHands::numShields; ++i) {
+    if (HeroHands::shields[i].mesh == mesh)
+      return ShieldName(HeroHands::shields[i]);
+  }
+  for (const auto &model : FableItems::meleeModels) {
+    if (model.id == mesh)
+      return WeaponModelName(model);
+  }
+  return std::to_string(mesh);
+}
+
 static void DrawHeroHandItem() {
   const int current = HeroHands::Requested();
+  const unsigned int look = HeroHands::RequestedLook();
   const auto label = GetLang().ReadString("Appearance", "ap_hand_item", "Item in left hand (experimental)");
-  if (ImGui::BeginCombo(label.c_str(), HandItemName(current).c_str())) {
+  const auto preview = look ? HandLookName(look) : HandItemName(current);
+  if (ImGui::BeginCombo(label.c_str(), preview.c_str())) {
     for (int i = -1; i < HeroHands::numItems; ++i) {
-      if (ImGui::Selectable(HandItemName(i).c_str(), i == current))
+      if (ImGui::Selectable(HandItemName(i).c_str(), !look && i == current))
         HeroHands::Request(i);
+    }
+    ImGui::SeparatorText(GetLang().ReadString("Appearance", "ap_hand_shields", "Shields").c_str());
+    for (int i = 0; i < HeroHands::numShields; ++i) {
+      const auto &shield = HeroHands::shields[i];
+      const auto name = ShieldName(shield) + "##HandShield" + std::to_string(i);
+      if (ImGui::Selectable(name.c_str(), look == shield.mesh))
+        HeroHands::RequestLook(shield.mesh);
+    }
+    ImGui::SeparatorText(GetLang().ReadString("Appearance", "ap_hand_melee", "Melee weapons").c_str());
+    for (const auto &model : FableItems::meleeModels) {
+      const auto name = WeaponModelName(model) + "##HandMelee" + std::to_string(model.id);
+      if (ImGui::Selectable(name.c_str(), look == model.id))
+        HeroHands::RequestLook(model.id);
     }
     ImGui::EndCombo();
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hand_help",
-      "Only for looks. The item leaves the hand when you draw a weapon, pick something up, save or change region, and comes back once the hands are free. It is not saved.").c_str());
+      "Only for looks. The item leaves the hand when you draw a weapon, pick something up, save or change region, and comes back once the hands are free. It is not saved. Shields and weapons are drawn on a spade: the game sees a spade in the hand.").c_str());
 
   const char *key = nullptr;
   const char *message = nullptr;
