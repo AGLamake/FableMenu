@@ -4,6 +4,9 @@
 #include "../gui/gui_impl_dx9.h"
 #include "../plugin/Menu.h"
 #include "../plugin/Settings.h"
+#include "../plugin/FreeCamera.h"
+#include "../plugin/EditorCamera.h"
+#include "../gui/imgui/imgui.h"
 
 
 eMouse eMouse::mouse;
@@ -22,8 +25,44 @@ void eMouse::Clear()
 	gotDelta = false;
 }
 
+// The editor camera turns only while the right button is held and gives the
+// cursor back where it was when the button is released.
+static void UpdateEditorMouse()
+{
+	static EditorCamera::TurnGate gate;
+	static POINT before;
+	const bool wasTurning = gate.Turning();
+	const bool held = IsWindowFocused() && (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
+	const bool overMenu = GetMenu().m_bIsActive && ImGui::GetIO().WantCaptureMouse;
+	eMouse::mouse.Clear();
+	if (!gate.Update(held, overMenu))
+	{
+		if (wasTurning)
+			SetCursorPos(before.x, before.y);
+		return;
+	}
+	POINT point;
+	GetCursorPos(&point);
+	if (!wasTurning)
+	{
+		before = point;
+		eMouse::LockMouse();
+		return;
+	}
+	eMouse::LockMouse();
+	POINT center;
+	GetCursorPos(&center);
+	eMouse::mouse.deltaX = (point.x - center.x) * SettingsMgr->mouse.sens;
+	eMouse::mouse.deltaY = (point.y - center.y) * SettingsMgr->mouse.sens;
+}
+
 void eMouse::UpdateMouse()
 {
+	if (FreeCamera::EditorMode())
+	{
+		UpdateEditorMouse();
+		return;
+	}
 	if (!GetMenu().m_bIsActive && GetMenu().ms_bFreeCam && GetMenu().m_nFreeCameraMode == FREE_CAMERA_CUSTOM && IsWindowFocused())
 	{
 		mouse.Clear();

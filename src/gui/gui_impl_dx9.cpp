@@ -8,6 +8,7 @@
 
 #include "../plugin/Menu.h"
 #include "../plugin/Settings.h"
+#include "../plugin/FreeCamera.h"
 #include "notifications.h"
 
 bool  GUIImplementationDX9::ms_bInit = false;
@@ -209,6 +210,10 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 			GetMenu().OnActivate();
 		else if (!(lParam & (1 << 30)))
 			GetMenu().OnHotkey((int)wParam);
+		break;
+	case WM_MOUSEWHEEL:
+		if (FreeCamera::EditorMode())
+			FreeCamera::ms_nWheel += GET_WHEEL_DELTA_WPARAM(wParam);
 		break;
 	case WM_SETCURSOR:
 		// the game and the menu both draw their own cursor

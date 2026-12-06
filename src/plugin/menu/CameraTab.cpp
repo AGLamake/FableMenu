@@ -64,6 +64,13 @@ void FableMenu::DrawCameraTab() {
               .ReadString("Camera", "cam_speed", "Free Camera Speed")
               .c_str(),
           &m_fFreeCamSpeed);
+      if (DeveloperMode()) {
+        ImGui::Checkbox(GetLang().ReadString("Camera", "cam_editor", "Editor camera").c_str(),
+                        &m_bEditorCamera);
+        ImGui::SameLine();
+        ShowHelpMarker(GetLang().ReadString("Camera", "cam_editor_help",
+            "Hold the right mouse button to turn the camera; the cursor stays free for the menu. Shift flies faster, the mouse wheel changes the speed. Moving keys are the same.").c_str());
+      }
     }
 
     ImGui::Separator();
