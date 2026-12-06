@@ -200,6 +200,8 @@
     <ClInclude Include="plugin\CharacterAppearance.h" />
     <ClInclude Include="plugin\HeroTattoos.h" />
     <ClInclude Include="plugin\HeroHands.h" />
+    <ClInclude Include="plugin\EffectSwaps.h" />
+    <ClInclude Include="plugin\SpellEffects.h" />
     <ClInclude Include="plugin\HeroAbilities.h" />
     <ClInclude Include="plugin\HeroProgress.h" />
     <ClInclude Include="plugin\GuardRespawn.h" />
@@ -320,6 +322,7 @@
     <ClCompile Include="plugin\CharacterAppearance.cpp" />
     <ClCompile Include="plugin\HeroTattoos.cpp" />
     <ClCompile Include="plugin\HeroHands.cpp" />
+    <ClCompile Include="plugin\SpellEffects.cpp" />
     <ClCompile Include="plugin\HeroAbilities.cpp" />
     <ClCompile Include="plugin\HeroProgress.cpp" />
     <ClCompile Include="plugin\Settings.cpp" />

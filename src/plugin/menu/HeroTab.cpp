@@ -3,6 +3,8 @@
 #include "../HeroAbilities.h"
 #include "../HeroProgress.h"
 #include "../HeroHands.h"
+#include "../SpellEffects.h"
+#include <unordered_map>
 
 void DrawCharacterModels(CThing *thing, bool hero) {
   const auto source = CharacterAppearance::BodyModel(thing);
@@ -536,6 +538,108 @@ static void DrawHeroAbilityLists() {
     ImGui::TreePop();
   }
   ImGui::EndDisabled();
+}
+
+// emitter handle -> szParticleList index, looked up once the game has its effects
+static const std::unordered_map<int, int> &ParticleHandles() {
+  static std::unordered_map<int, int> handles;
+  static bool filled = false;
+  if (!filled) {
+    CParticleEmitterDatabase *database = CParticleEmitterDatabase::Get();
+    if (!database)
+      return handles;
+    filled = true;
+    for (int i = 0; i < NUM_PARTICLES; ++i) {
+      CCharString name(const_cast<char *>(szParticleList[i]));
+      const int handle = database->GetEmitterTemplateHandleFromName(&name);
+      if (handle > 0)
+        handles.emplace(handle, i);
+    }
+  }
+  return handles;
+}
+
+static std::string EffectName(int handle) {
+  const auto &handles = ParticleHandles();
+  const auto found = handles.find(handle);
+  if (found != handles.end())
+    return szParticleList[found->second];
+  return "#" + std::to_string(handle);
+}
+
+static void DrawSpellEffects() {
+  ImGui::SeparatorText(GetLang().ReadString("Spell", "spell_fx_text", "Ability effects (experimental)").c_str());
+  if (!SpellEffects::Install()) {
+    ImGui::TextDisabled("%s", GetLang().ReadString("Spell", "spell_fx_unavailable",
+        "Not available in this version of the game.").c_str());
+    return;
+  }
+  ImGui::TextWrapped("%s", GetLang().ReadString("Spell", "spell_fx_help",
+      "Use an ability: its effects show up in the first list. Pick one and the effect to show instead. Only the look changes, damage stays the same. Swaps last until the game is closed.").c_str());
+
+  static int source = 0;
+  const auto none = GetLang().ReadString("Spell", "spell_fx_none", "Use an ability first");
+  const auto sourceLabel = GetLang().ReadString("Spell", "spell_fx_source", "Ability effect");
+  if (ImGui::BeginCombo(sourceLabel.c_str(), source ? EffectName(source).c_str() : none.c_str())) {
+    for (int i = 0; i < SpellEffects::RecentCount(); ++i) {
+      const int effect = SpellEffects::Recent(i);
+      if (!effect)
+        continue;
+      const auto name = EffectName(effect) + "##fxsrc" + std::to_string(i);
+      if (ImGui::Selectable(name.c_str(), effect == source))
+        source = effect;
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::SameLine();
+  if (ImGui::SmallButton(GetLang().ReadString("Spell", "spell_fx_clear_list", "Clear list").c_str()))
+    SpellEffects::ClearRecent();
+
+  static ImGuiTextFilter filter;
+  static bool full = false;
+  ImGui::BeginDisabled(!source);
+  const auto targetLabel = GetLang().ReadString("Spell", "spell_fx_target", "Show instead");
+  if (ImGui::BeginCombo(targetLabel.c_str(), "")) {
+    ImGui::PushItemWidth(-FLT_MIN);
+    filter.Draw("##fxfilter");
+    ImGui::PopItemWidth();
+    for (int i = 0; i < NUM_PARTICLES; ++i) {
+      if (!PassFilterNoCase(filter, szParticleList[i]))
+        continue;
+      CParticleEmitterDatabase *database = CParticleEmitterDatabase::Get();
+      if (ImGui::Selectable(szParticleList[i]) && database) {
+        CCharString name(const_cast<char *>(szParticleList[i]));
+        const int handle = database->GetEmitterTemplateHandleFromName(&name);
+        full = handle > 0 && !SpellEffects::Swap(source, handle);
+      }
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Spell", "spell_fx_target_help",
+      "Effects already on screen keep their look; the swap shows from the next cast. Some effects do not end by themselves and stay in place until you change region.").c_str());
+  if (full)
+    ImGui::TextWrapped("%s", GetLang().ReadString("Spell", "spell_fx_full",
+        "Too many swaps: restore one first.").c_str());
+
+  for (int i = 0; i < SpellEffects::SwapSlots(); ++i) {
+    int from = 0, to = 0;
+    if (!SpellEffects::GetSwap(i, from, to))
+      continue;
+    ImGui::BulletText("%s -> %s", EffectName(from).c_str(), EffectName(to).c_str());
+    ImGui::SameLine();
+    const auto restore = GetLang().ReadString("Spell", "spell_fx_restore", "Restore") + "##fxswap" + std::to_string(i);
+    if (ImGui::SmallButton(restore.c_str())) {
+      SpellEffects::Swap(from, from);
+      full = false;
+    }
+  }
+  if (SpellEffects::SwapCount() &&
+      ImGui::Button(GetLang().ReadString("Spell", "spell_fx_restore_all", "Restore all").c_str())) {
+    SpellEffects::ClearSwaps();
+    full = false;
+  }
 }
 
 void FableMenu::DrawHeroTab() {
@@ -1196,6 +1300,8 @@ void FableMenu::DrawHeroTab() {
       ImGui::SameLine();
       ShowHelpMarker(GetLang().ReadString("Spell", "spell_keep_summon_help",
           "Killing creatures no longer changes who the Summon spell calls; the ID above stays as set. Turn off to let the game choose again.").c_str());
+      if (DeveloperMode())
+        DrawSpellEffects();
       ImGui::Separator();
     }
     if (ImGui::CollapsingHeader(
