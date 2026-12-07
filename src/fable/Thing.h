@@ -76,6 +76,8 @@ public:
     ECreatureType GetCreatureType();
     static CWorldMap* GetWorldMap();
     CDefString GetDefName();
+    int GetDefIndex() const;
+    bool HasDefinition() const;
     ECreatureProperty GetCreatureProperty();
     CThingSearchTools* GetThingSearchTools();
 

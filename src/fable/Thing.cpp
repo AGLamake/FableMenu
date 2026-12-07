@@ -196,6 +196,25 @@ CDefString CThing::GetDefName()
     return def;
 }
 
+int CThing::GetDefIndex() const
+{
+    return *reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(this) + 0x8C);
+}
+
+// the game looks the name up without checking the index and crashes on an empty entry
+bool CThing::HasDefinition() const
+{
+    const char* component = *reinterpret_cast<char**>(0x13B8A1C);
+    const char* defs = component ? *reinterpret_cast<char* const*>(component + 0x20) : nullptr;
+    if (!defs)
+        return false;
+
+    void** begin = *reinterpret_cast<void** const*>(defs + 0xA4);
+    void** end = *reinterpret_cast<void** const*>(defs + 0xA8);
+    const int index = GetDefIndex();
+    return begin && index < end - begin && begin[index];
+}
+
 void CThing::ClearQueuedActions()
 {
 	if (!this) return;

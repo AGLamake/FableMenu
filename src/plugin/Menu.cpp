@@ -622,12 +622,25 @@ std::vector<CThing*> GetRegionThings(int type)
     FableList::Node* currNode = endNode->next;
 
     int safetyCounter = 0;
+    int skipped = 0, skippedIndex = 0;
     while (currNode != endNode && currNode != nullptr && safetyCounter < 10000) {
-        if (currNode->value) {
-            result.push_back(currNode->value);
+        CThing* thing = currNode->value;
+        if (thing && thing->HasDefinition()) {
+            result.push_back(thing);
+        } else if (thing) {
+            skippedIndex = thing->GetDefIndex();
+            skipped++;
         }
         currNode = currNode->next;
         safetyCounter++;
+    }
+
+    // called every frame, so report only a change
+    static int lastSkipped = 0;
+    if (skipped && skipped != lastSkipped) {
+        LogWarning("Region list %d: %d things without a definition (index %d)",
+                   type, skipped, skippedIndex);
+        lastSkipped = skipped;
     }
     return result;
 }
