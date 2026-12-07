@@ -23,8 +23,54 @@ int GenericTrueReturn() { return 1; }
 int GenericFalseReturn() { return 0; }
 void GenericDummy() { }
 
+// The game opens its fullscreen device at its own 4:3 size and the frontend is
+// stretched onto the monitor, the mouse no longer matches the picture. Give it
+// the desktop size instead, so the frontend is drawn at the native resolution.
+static decltype(&Direct3DCreate9) originalDirect3DCreate9 = nullptr;
+using CreateDeviceFn = HRESULT(WINAPI *)(IDirect3D9 *, UINT, D3DDEVTYPE, HWND, DWORD,
+                                         D3DPRESENT_PARAMETERS *, IDirect3DDevice9 **);
+static CreateDeviceFn originalCreateDevice = nullptr;
+
+static HRESULT WINAPI CreateDeviceHook(IDirect3D9 *self, UINT adapter, D3DDEVTYPE type, HWND window,
+                                       DWORD flags, D3DPRESENT_PARAMETERS *params, IDirect3DDevice9 **device)
+{
+	FitFullscreenBackBuffer(params);
+	return originalCreateDevice(self, adapter, type, window, flags, params, device);
+}
+
+static IDirect3D9 *WINAPI Direct3DCreate9Hook(UINT sdkVersion)
+{
+	IDirect3D9 *d3d = originalDirect3DCreate9(sdkVersion);
+	// CreateDevice is slot 16 of IDirect3D9
+	if (d3d && !originalCreateDevice)
+	{
+		void **vtable = *reinterpret_cast<void ***>(d3d);
+		if (MH_CreateHook(vtable[16], reinterpret_cast<void *>(&CreateDeviceHook),
+		                  reinterpret_cast<void **>(&originalCreateDevice)) == MH_OK)
+			MH_EnableHook(vtable[16]);
+	}
+	return d3d;
+}
+
+static void InstallDeviceSizeHook()
+{
+	HMODULE d3d9 = LoadLibraryW(L"d3d9.dll");
+	const MH_STATUS init = MH_Initialize();
+	if (!d3d9 || (init != MH_OK && init != MH_ERROR_ALREADY_INITIALIZED))
+		return;
+	FARPROC create = GetProcAddress(d3d9, "Direct3DCreate9");
+	if (!create)
+		return;
+	if (MH_CreateHook(reinterpret_cast<void *>(create), reinterpret_cast<void *>(&Direct3DCreate9Hook),
+	                  reinterpret_cast<void **>(&originalDirect3DCreate9)) == MH_OK)
+		MH_EnableHook(reinterpret_cast<void *>(create));
+}
+
 void Init()
 {
+	if (SettingsMgr->bNativeFullscreen)
+		InstallDeviceSizeHook();
+
 #ifdef _DEBUG
 	AllocConsole();
 	freopen("CONIN$", "r", stdin);

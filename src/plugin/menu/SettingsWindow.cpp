@@ -168,6 +168,12 @@ void FableMenu::DrawSettings() {
                         .c_str(),
                     &SettingsMgr->bUseBuiltInWindowedMode);
     ImGui::Checkbox(
+        GetLang().ReadString("INI", "stn_ini_native", "Fullscreen at desktop resolution").c_str(),
+        &SettingsMgr->bNativeFullscreen);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("INI", "stn_ini_native_help",
+        "Fixes the stretched main menu. The resolution chosen in the game options is ignored. Restart the game.").c_str());
+    ImGui::Checkbox(
         GetLang().ReadString("INI", "stn_ini_detailed_log", "Detailed Log").c_str(),
         &SettingsMgr->bDetailedLog);
     ImGui::SameLine();
@@ -320,6 +326,12 @@ void FableMenu::DrawSettings() {
     ImGui::Checkbox(
         GetLang().ReadString("Mouse", "mouse_invert_y", "Invert Y").c_str(),
         &SettingsMgr->mouse.invert_y);
+    ImGui::Checkbox(
+        GetLang().ReadString("Mouse", "mouse_remote", "Absolute mouse (remote access)").c_str(),
+        &SettingsMgr->bRemoteMouse);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Mouse", "mouse_remote_help",
+        "For a mouse that reports a screen position instead of movement: remote access, virtual machines, tablets. Without it the mouse runs away in the game and the free camera. Press Save and restart the game.").c_str());
     break;
   default:
     break;

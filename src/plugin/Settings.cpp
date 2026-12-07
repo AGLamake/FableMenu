@@ -34,6 +34,8 @@ eSettingsManager::eSettingsManager()
 	iDefaultX = ini.ReadInteger("Settings", "iDefaultXRes", 1024);
 	iDefaultY = ini.ReadInteger("Settings", "iDefaultYRes", 768);
 	bDetailedLog = ini.ReadBoolean("Settings", "bDetailedLog", false);
+	bNativeFullscreen = ini.ReadBoolean("Settings", "bNativeFullscreen", false);
+	bRemoteMouse = ini.ReadBoolean("Settings", "bRemoteMouse", false);
 
 	iFreeCameraKeyForward = user.ReadInteger("Settings", "iFreeCameraKeyForward", 0xFF);
 	if (iFreeCameraKeyForward == 0xFF)
@@ -116,6 +118,8 @@ void eSettingsManager::SaveSettings()
 	ini.WriteInteger("Settings", "iDefaultXRes", iDefaultX);
 	ini.WriteInteger("Settings", "iDefaultYRes", iDefaultY);
 	ini.WriteBoolean("Settings", "bDetailedLog", bDetailedLog);
+	ini.WriteBoolean("Settings", "bNativeFullscreen", bNativeFullscreen);
+	ini.WriteBoolean("Settings", "bRemoteMouse", bRemoteMouse);
 	for (int i = 0; i < HK_COUNT; i++)
 		ini.WriteInteger("Hotkeys", (char*)hotkeyNames[i], iHotkeys[i]);
 

@@ -1,4 +1,6 @@
 #include "dx9hook.h"
+#include "../helper/RemoteMouse.h"
+#include "../plugin/Settings.h"
 
 DX9Hook::DX9Hook()
 {
@@ -203,8 +205,22 @@ void DX9Hook::OnEndScene(LPDIRECT3DDEVICE9 pDevice)
 	GUIImplementationDX9::OnEndScene(pDevice);
 }
 
+void FitFullscreenBackBuffer(D3DPRESENT_PARAMETERS* params)
+{
+	if (!SettingsMgr->bNativeFullscreen || !params || params->Windowed)
+		return;
+	const UINT width = GetSystemMetrics(SM_CXSCREEN);
+	const UINT height = GetSystemMetrics(SM_CYSCREEN);
+	if (params->BackBufferWidth == width && params->BackBufferHeight == height)
+		return;
+	params->BackBufferWidth = width;
+	params->BackBufferHeight = height;
+	LogInfo("Fullscreen backbuffer set to %ux%u", width, height);
+}
+
 void DX9Hook::OnBeforeReset(LPDIRECT3DDEVICE9 pDevice, D3DPRESENT_PARAMETERS* pPresentationParameters)
 {
+	FitFullscreenBackBuffer(pPresentationParameters);
 	GUIImplementationDX9::OnBeforeReset(pDevice, pPresentationParameters);
 }
 
@@ -249,6 +265,9 @@ DWORD __stdcall DX9Hook_Thread()
 	}
 
 	LogInfo("DX9Hook initialized OK");
+
+	if (SettingsMgr->bRemoteMouse)
+		RemoteMouse::Install();
 
 	return TRUE;
 }
