@@ -8,7 +8,8 @@
 namespace Travel {
 namespace {
 
-constexpr const char *markerObject = "MARKER_BASIC";
+// level markers like MARKER_BASIC are destroyed right after spawning
+constexpr const char *markerObject = "OBJECT_MARKER";
 constexpr const char *markerGraphic = "HUD_ORB_RED_SMALL";
 
 std::atomic<int> pending{0};
