@@ -89,6 +89,10 @@ static void DrawTravel(CWorld *wrld) {
   if (ImGui::Button(GetLang().ReadString("World", "travel_gather_followers",
                         "Gather Followers").c_str(), {-FLT_MIN, 0}))
     Travel::Request(Travel::Action::GatherFollowers);
+  if (Travel::Followers() >= 0)
+    ImGui::Text("%s %d",
+                GetLang().ReadString("World", "travel_followers", "Followers:").c_str(),
+                Travel::Followers());
 
   ImGui::Separator();
   ImGui::TextUnformatted(

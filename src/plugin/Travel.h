@@ -23,6 +23,8 @@ bool Busy();
 // -1 until the first run
 int OpenedTeleporters();
 int TotalTeleporters();
+// followers found by the last gathering, -1 before it
+int Followers();
 
 bool HasPreviousRecall();
 bool HasMarker();

@@ -1,5 +1,6 @@
 #pragma once
 #include "../FCore.h"
+#include <vector>
 
 class CThing;
 
@@ -10,6 +11,7 @@ public:
 	CTCFollowed* Alloc(CThing* thing);
 	void AddFollower(CThing* follower,bool is_ai_follower);
 	void RemoveFollower(CThing* follower);
+	std::vector<CThing*> GetFollowers();
 	void AddEmoteIcon(CThing* thing);
 	void RemoveEmoteIcon(CThing* thing);
 };

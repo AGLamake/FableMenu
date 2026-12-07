@@ -1,6 +1,7 @@
 #include "Travel.h"
 
 #include "GameFlow.h"
+#include "ThingTransform.h"
 #include "menu/MenuCommon.h"
 #include "../gui/log.h"
 #include <atomic>
@@ -15,6 +16,7 @@ constexpr const char *markerGraphic = "HUD_ORB_RED_SMALL";
 std::atomic<int> pending{0};
 std::atomic<int> openedTeleporters{-1};
 std::atomic<int> totalTeleporters{0};
+std::atomic<int> followers{-1};
 std::atomic<bool> hasPreviousRecall{false};
 std::atomic<bool> hasMarker{false};
 std::atomic<bool> markerFailed{false};
@@ -67,6 +69,32 @@ void OpenTeleporters(CWorld *wrld) {
   totalTeleporters.store(total);
   openedTeleporters.store(opened);
   LogInfo("Teleporters: %d opened, %d total", opened, total);
+}
+
+// the game moves only followers it finds a free spot for, the rest are put
+// right on the hero
+void GatherFollowers(CGameScriptInterface *script, CThing *hero) {
+  script->TeleportAllFollowersToHeroPosition();
+
+  int total = 0, moved = 0;
+  if (hero->HasTC(TCI_FOLLOWED)) {
+    auto *followed = reinterpret_cast<CTCFollowed *>(hero->GetTC(TCI_FOLLOWED));
+    for (CThing *follower : followed->GetFollowers()) {
+      ++total;
+      ThingTransform::State state;
+      if (!ThingTransform::Read(follower, state))
+        continue;
+      const CVector *to = hero->GetPosition();
+      const float x = state.position.X - to->X, y = state.position.Y - to->Y;
+      if (x * x + y * y <= 4.0f)
+        continue;
+      state.position = *to;
+      if (ThingTransform::Write(follower, state))
+        ++moved;
+    }
+  }
+  followers.store(total);
+  LogInfo("Followers: %d, %d of them put on the hero", total, moved);
 }
 
 void RemoveMarker() {
@@ -145,7 +173,7 @@ void Run(Action action, CWorld *wrld) {
     }
     break;
   case Action::GatherFollowers:
-    script->TeleportAllFollowersToHeroPosition();
+    GatherFollowers(script, hero);
     break;
   case Action::PlaceMarker:
     markerFailed.store(!PlaceMarker(script, *hero->GetPosition()));
@@ -172,6 +200,7 @@ bool Request(Action action) {
 bool Busy() { return pending.load() != 0; }
 int OpenedTeleporters() { return openedTeleporters.load(); }
 int TotalTeleporters() { return totalTeleporters.load(); }
+int Followers() { return followers.load(); }
 bool HasPreviousRecall() { return hasPreviousRecall.load(); }
 bool HasMarker() { return hasMarker.load(); }
 bool MarkerFailed() { return markerFailed.load(); }
@@ -185,6 +214,7 @@ void Update(CWorld *wrld) {
     hasMarker.store(false);
     hasPreviousRecall.store(false);
     openedTeleporters.store(-1);
+    followers.store(-1);
     pending.store(0);
     return;
   }
