@@ -24,8 +24,8 @@ static float round_angle(float angle)
 
 bool FreeCamera::EditorMode()
 {
-	return GetMenu().m_bEditorCamera && DeveloperMode() && GetMenu().ms_bFreeCam &&
-		GetMenu().m_nFreeCameraMode == FREE_CAMERA_CUSTOM;
+	return DeveloperMode() && GetMenu().ms_bFreeCam &&
+		GetMenu().m_nFreeCameraMode == FREE_CAMERA_EDITOR;
 }
 
 void FreeCamera::Update()

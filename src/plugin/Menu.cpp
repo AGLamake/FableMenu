@@ -1268,7 +1268,7 @@ void HookWorldUpdate() {
       }
 
       if (TheCamera && GetMenu().m_bCustomCameraPos && GetMenu().ms_bFreeCam &&
-          GetMenu().m_nFreeCameraMode == FREE_CAMERA_CUSTOM)
+          GetMenu().m_nFreeCameraMode != FREE_CAMERA_ORIGINAL)
         FreeCamera::Update();
     } else {
       UpdateSheathedItems(nullptr);

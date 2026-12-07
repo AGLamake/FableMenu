@@ -32,6 +32,8 @@ enum eMenuSubMenus {
 enum eFreeCameraType {
 	FREE_CAMERA_ORIGINAL,
 	FREE_CAMERA_CUSTOM,
+	// developer only: the editor camera, see FreeCamera::EditorMode
+	FREE_CAMERA_EDITOR,
 };
 
 enum EMovementType {
@@ -81,8 +83,6 @@ public:
 	std::atomic<unsigned> m_nPendingHotkeys{0};
 
 	float  m_fFreeCamSpeed = 300.0f;
-	// developer mode: the mouse turns the free camera only with the right button
-	bool   m_bEditorCamera = false;
 
 	CVector camPos = {};
 	CVector headPos = {};

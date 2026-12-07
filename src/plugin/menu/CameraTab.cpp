@@ -57,20 +57,22 @@ void FableMenu::DrawCameraTab() {
     ImGui::RadioButton(
         GetLang().ReadString("Camera", "cam_original", "Original").c_str(),
         &m_nFreeCameraMode, FREE_CAMERA_ORIGINAL);
-    if (m_nFreeCameraMode == FREE_CAMERA_CUSTOM) {
+    if (DeveloperMode()) {
+      ImGui::RadioButton(GetLang().ReadString("Camera", "cam_editor", "Editor camera").c_str(),
+                         &m_nFreeCameraMode, FREE_CAMERA_EDITOR);
+      ImGui::SameLine();
+      ShowHelpMarker(GetLang().ReadString("Camera", "cam_editor_help",
+          "Hold the right mouse button to turn the camera; the cursor stays free for the menu. Shift flies faster, the mouse wheel changes the speed. Moving keys are the same. With the menu open, a click on a thing in the world selects it and opens its card; its arrows and rings move and turn it (W/E switch, Ctrl+Z undoes).").c_str());
+    } else if (m_nFreeCameraMode == FREE_CAMERA_EDITOR) {
+      m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
+    }
+    if (m_nFreeCameraMode != FREE_CAMERA_ORIGINAL) {
       ImGui::Separator();
       ImGui::InputFloat(
           GetLang()
               .ReadString("Camera", "cam_speed", "Free Camera Speed")
               .c_str(),
           &m_fFreeCamSpeed);
-      if (DeveloperMode()) {
-        ImGui::Checkbox(GetLang().ReadString("Camera", "cam_editor", "Editor camera").c_str(),
-                        &m_bEditorCamera);
-        ImGui::SameLine();
-        ShowHelpMarker(GetLang().ReadString("Camera", "cam_editor_help",
-            "Hold the right mouse button to turn the camera; the cursor stays free for the menu. Shift flies faster, the mouse wheel changes the speed. Moving keys are the same. With the menu open, a click on a thing in the world selects it and opens its card; its arrows and rings move and turn it (W/E switch, Ctrl+Z undoes).").c_str());
-      }
     }
 
     ImGui::Separator();
