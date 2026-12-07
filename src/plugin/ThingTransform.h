@@ -14,6 +14,10 @@ struct State {
 bool Read(CThing *thing, State &state);
 // Whether Write can place this thing
 bool CanWrite(CThing *thing);
+// Whether Write also turns it, some things can only be moved
+bool CanRotate(CThing *thing);
+// Physics kind of the thing, for the log
+void LogPhysics(CThing *thing);
 // Puts the thing there at once, the way the game resets a thing it places:
 // no sliding from the old place. False if the physics is of a kind we do
 // not know or this Fable.exe differs

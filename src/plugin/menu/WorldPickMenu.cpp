@@ -66,7 +66,7 @@ std::string ThingName(CThing *thing, int type) {
   const char *name = buffer.GetStringData();
   if (!name)
     return "?";
-  auto result = findValue(type == 1 ? crt_dir : object_dir, name);
+  auto result = findValue(type == 1 ? crt_dir : type == 3 ? building_dir : object_dir, name);
   return isPairEmpty(result) ? name : result.second.translate;
 }
 
@@ -101,6 +101,7 @@ void Pick(const WorldPick::Camera &camera) {
   picked.thing = things[index];
   picked.type = types[index];
   picked.name = ThingName(picked.thing, picked.type);
+  ThingTransform::LogPhysics(picked.thing);
   pickedCreature = {};
   pickedCreature.creature = picked.type == 1 ? picked.thing : nullptr;
   pickedCreature.isOpen = picked.type == 1;
@@ -204,6 +205,8 @@ bool DrawGizmo(const Gizmo::View &view) {
     drag.axis = -1;
     return false;
   }
+  if (!ThingTransform::CanRotate(picked.thing))
+    gizmo.mode = Mode::Move;
   const Gizmo::Vec3 center = ToVec(state.position);
   WorldPick::Point origin;
   const float length = Gizmo::WorldLength(view, center, gizmoSize);
@@ -321,7 +324,12 @@ void DrawGizmoWindow() {
   int mode = (int)gizmo.mode;
   ImGui::RadioButton(GetLang().ReadString("Gizmo", "move", "Move (W)").c_str(), &mode, (int)Mode::Move);
   ImGui::SameLine();
+  const bool turns = ThingTransform::CanRotate(picked.thing);
+  ImGui::BeginDisabled(!turns);
   ImGui::RadioButton(GetLang().ReadString("Gizmo", "rotate", "Rotate (E)").c_str(), &mode, (int)Mode::Rotate);
+  ImGui::EndDisabled();
+  if (!turns)
+    ImGui::TextWrapped(GetLang().ReadString("Gizmo", "move_only", "This thing can be moved but not turned.").c_str());
   if (mode != (int)gizmo.mode)
     drag.axis = -1;
   gizmo.mode = (Mode)mode;
@@ -349,6 +357,7 @@ void DrawGizmoWindow() {
       ThingTransform::Write(picked.thing, state);
     }
     float heading = state.orientation.Forward.Heading() * degrees;
+    ImGui::BeginDisabled(!turns);
     if (ImGui::InputFloat(GetLang().ReadString("Gizmo", "heading", "Heading").c_str(), &heading, 0, 0, "%.1f",
                           ImGuiInputTextFlags_EnterReturnsTrue)) {
       const float turn = heading / degrees - state.orientation.Forward.Heading();
@@ -360,6 +369,7 @@ void DrawGizmoWindow() {
       Remember(before);
       ThingTransform::Write(picked.thing, state);
     }
+    ImGui::EndDisabled();
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("Gizmo", "fields_help",
         "Type a value and press Enter. Heading turns the thing around the vertical axis.").c_str());
