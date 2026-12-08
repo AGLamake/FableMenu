@@ -89,6 +89,7 @@ eSettingsManager::eSettingsManager()
 	layoutName = user.ReadString("Editor", "sLayout", "");
 	bApplyLayout = user.ReadBoolean("Editor", "bApplyLayout", true);
 	bMarkSelected = user.ReadBoolean("Editor", "bMarkSelected", false);
+	iCameraMode = user.ReadInteger("Editor", "iCameraMode", -1);
 
 	if (fMenuScale < 1.0f)
 		fMenuScale = 1.0f;
@@ -169,6 +170,13 @@ void eSettingsManager::SaveMarkSelected()
 {
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteBoolean("Editor", "bMarkSelected", bMarkSelected);
+}
+
+void eSettingsManager::SaveCameraMode(int mode)
+{
+	iCameraMode = mode;
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteInteger("Editor", "iCameraMode", mode);
 }
 
 void eSettingsManager::SaveLayout()

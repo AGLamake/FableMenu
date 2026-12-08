@@ -17,7 +17,7 @@ struct Catalog {
   ImGuiTextFilter filter;
   int generation = -1;
 };
-Catalog objects, creatures;
+Catalog objects, buildings, creatures;
 
 std::string ghostName;
 std::string ghostLabel;
@@ -267,6 +267,10 @@ void DrawBuildWindow() {
     if (ImGui::BeginTabBar("##buildtabs")) {
       if (ImGui::BeginTabItem(GetLang().ReadString("Build", "objects", "Objects").c_str())) {
         DrawCatalog(objects, object_dir, false);
+        ImGui::EndTabItem();
+      }
+      if (ImGui::BeginTabItem(GetLang().ReadString("Build", "buildings", "Buildings").c_str())) {
+        DrawCatalog(buildings, building_dir, false);
         ImGui::EndTabItem();
       }
       if (ImGui::BeginTabItem(GetLang().ReadString("Build", "creatures", "Creatures").c_str())) {

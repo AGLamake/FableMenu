@@ -1,5 +1,6 @@
 #include "MenuCommon.h"
 #include "../HeroOutfit.h"
+#include "../ModelCatalog.h"
 #include "../HeroPreview.h"
 #include "../HeroTattoos.h"
 #include "../HeroAbilities.h"
@@ -92,6 +93,70 @@ void DrawEyeModels(CThing *thing, bool hero) {
         "These eyes could not be used for this character.").c_str());
 }
 
+// Picking a static model by name instead of typing its number
+static void DrawModelCatalog(CThing *thing, int &model, bool busy) {
+  if (!ImGui::TreeNode(GetLang().ReadString("Models", "title", "Choose a model from the list").c_str()))
+    return;
+  static int category = 0;
+  static ImGuiTextFilter filter;
+  const auto label = [](int index) {
+    return GetLang().ReadString("Models", ModelCatalog::categories[index].key, ModelCatalog::categories[index].label);
+  };
+  ImGui::SetNextItemWidth(-FLT_MIN);
+  if (ImGui::BeginCombo("##modelcategory", label(category).c_str())) {
+    for (int i = 0; i < IM_ARRAYSIZE(ModelCatalog::categories); ++i) {
+      if (ImGui::Selectable(label(i).c_str(), i == category))
+        category = i;
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::TextUnformatted(GetLang().ReadString("Models", "search", "Search models").c_str());
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Models", "help",
+      "A click on a name shows that model at once. Only the look changes, and only for objects that do not move on their own.").c_str());
+  filter.Draw("##modelsearch", -FLT_MIN);
+
+  // names of the whole catalog, rebuilt when the language changes
+  static std::vector<std::string> names;
+  static int generation = -1;
+  if (generation != dictionaryGeneration) {
+    generation = dictionaryGeneration;
+    names.clear();
+    for (const auto &entry : ModelCatalog::models) {
+      auto found = findValue(object_dir, entry.object);
+      if (isPairEmpty(found))
+        found = findValue(building_dir, entry.object);
+      names.push_back(isPairEmpty(found) ? entry.object : found.second.translate);
+    }
+  }
+  std::vector<int> shown;
+  for (int i = 0; i < IM_ARRAYSIZE(ModelCatalog::models); ++i) {
+    const auto &entry = ModelCatalog::models[i];
+    if (entry.category == category && (PassFilterNoCase(filter, names[i].c_str()) ||
+                                       PassFilterNoCase(filter, entry.object)))
+      shown.push_back(i);
+  }
+
+  ImGui::BeginChild("##modellist", {0, 200}, true);
+  ImGuiListClipper clipper;
+  clipper.Begin((int)shown.size());
+  while (clipper.Step()) {
+    for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+      const auto &entry = ModelCatalog::models[shown[row]];
+      ImGui::PushID(shown[row]);
+      if (ImGui::Selectable(names[shown[row]].c_str(), model == entry.id) && !busy) {
+        model = entry.id;
+        CharacterAppearance::RequestItemModel(thing, entry.id, true);
+      }
+      if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("%s (%u)", entry.object, entry.id);
+      ImGui::PopID();
+    }
+  }
+  ImGui::EndChild();
+  ImGui::TreePop();
+}
+
 void DrawCustomModel(CThing *thing, int &model, bool item) {
   using CharacterAppearance::ModelResult;
   const auto source = item ? CharacterAppearance::ItemModel(thing)
@@ -141,6 +206,8 @@ void DrawCustomModel(CThing *thing, int &model, bool item) {
       CharacterAppearance::RequestModel(thing, 0, false);
   }
   ImGui::EndDisabled();
+  if (item && ModelCatalog::Contains(source))
+    DrawModelCatalog(thing, model, busy);
 
   const char *key = nullptr;
   const char *message = nullptr;

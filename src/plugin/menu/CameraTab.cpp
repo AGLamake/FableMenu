@@ -41,11 +41,18 @@ void FableMenu::DrawCameraTab() {
                     .ReadString("Camera", "cam_free_type", "Free Camera Type")
                     .c_str());
     ImGui::Separator();
-    ImGui::RadioButton(
-        GetLang()
-            .ReadString("Camera", "cam_custom", "Custom (Recommended)")
-            .c_str(),
-        &m_nFreeCameraMode, FREE_CAMERA_CUSTOM);
+    static bool restored = false;
+    if (!restored) {
+      restored = true;
+      if (SettingsMgr->iCameraMode >= 0)
+        m_nFreeCameraMode = SettingsMgr->iCameraMode;
+    }
+    if (ImGui::RadioButton(
+            GetLang()
+                .ReadString("Camera", "cam_custom", "Custom (Recommended)")
+                .c_str(),
+            &m_nFreeCameraMode, FREE_CAMERA_CUSTOM))
+      SettingsMgr->SaveCameraMode(m_nFreeCameraMode);
     ImGui::SameLine();
     ShowHelpMarker(
         GetLang()
@@ -54,12 +61,14 @@ void FableMenu::DrawCameraTab() {
                         "by default to move the camera. Mouse and key settings "
                         "can be changed in the Settings menu.")
             .c_str());
-    ImGui::RadioButton(
-        GetLang().ReadString("Camera", "cam_original", "Original").c_str(),
-        &m_nFreeCameraMode, FREE_CAMERA_ORIGINAL);
+    if (ImGui::RadioButton(
+            GetLang().ReadString("Camera", "cam_original", "Original").c_str(),
+            &m_nFreeCameraMode, FREE_CAMERA_ORIGINAL))
+      SettingsMgr->SaveCameraMode(m_nFreeCameraMode);
     if (DeveloperMode()) {
-      ImGui::RadioButton(GetLang().ReadString("Camera", "cam_editor", "Editor camera").c_str(),
-                         &m_nFreeCameraMode, FREE_CAMERA_EDITOR);
+      if (ImGui::RadioButton(GetLang().ReadString("Camera", "cam_editor", "Editor camera").c_str(),
+                             &m_nFreeCameraMode, FREE_CAMERA_EDITOR))
+        SettingsMgr->SaveCameraMode(m_nFreeCameraMode);
       ImGui::SameLine();
       ShowHelpMarker(GetLang().ReadString("Camera", "cam_editor_help",
           "Hold the right mouse button to turn the camera; the cursor stays free for the menu. Shift flies faster, the mouse wheel changes the speed. Moving keys are the same. With the menu open, a click on a thing in the world selects it and opens its card; its arrows and rings move and turn it (W/E switch, Ctrl+Z undoes).").c_str());

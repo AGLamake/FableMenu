@@ -83,7 +83,9 @@ void Changed(bool changed) {
 bool Spawnable(const Record &record) {
   if (!dictionaryGeneration)
     LoadAllDictionaries();
-  const auto entry = findValue(record.creature ? crt_dir : object_dir, record.def);
+  auto entry = findValue(record.creature ? crt_dir : object_dir, record.def);
+  if (!record.creature && isPairEmpty(entry))
+    entry = findValue(building_dir, record.def);
   if (isPairEmpty(entry) || entry.second.original != record.def)
     return false;
   if (entry.second.crash == "1")
