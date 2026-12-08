@@ -866,6 +866,21 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
       RememberToggle(RT_DISPLAY_HUD, hud->m_bDisplay);
     }
   }
+  const auto toggle = [&](int key, bool &value, int remember, const char *section,
+                          const char *id, const char *name) {
+    if (!(pending & (1u << key)))
+      return;
+    value = !value;
+    if (remember >= 0)
+      RememberToggle(remember, value);
+    NotifyHotkeyToggle(GetLang().ReadString(section, id, name), value);
+  };
+  toggle(HK_INFINITE_HEALTH, m_bGodMode, RT_INFINITE_HEALTH, "Misc", "misc_inf_health", "Infinite Health");
+  toggle(HK_HERO_JUMP, NGlobalConsole::EnableHeroJump, RT_HERO_JUMP, "Misc", "misc_hero_jump", "Enable Hero Jump");
+  toggle(HK_HERO_SPRINT, NGlobalConsole::EnableHeroSprint, RT_HERO_SPRINT, "Misc", "misc_hero_sprint", "Enable Hero Sprint");
+  toggle(HK_ENEMY_GOD_MODE, NGlobalConsole::EnemyGodMode, RT_ENEMY_GOD_MODE, "World", "world_enemy_god_mode", "Enemy God Mode");
+  if (CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer())
+    toggle(HK_KILL_MODE, *(bool *)((int)plr + 0x21B), -1, "World", "world_kill_mode", "Kill Mode");
   if (pending & (1u << HK_QUICK_SAVE)) {
     const bool queued = !GameFlow::Busy() && GameFlow::SaveBlocked() == GameFlow::SaveBlock::None &&
                         GameFlow::Request(GameFlow::Action::Save);

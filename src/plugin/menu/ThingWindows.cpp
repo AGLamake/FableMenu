@@ -1,6 +1,7 @@
 #include "MenuCommon.h"
 #include "../DefTable.h"
 #include "../NpcWeapons.h"
+#include "../HeroHands.h"
 #include "../MapMarks.h"
 #include "../ThingTransform.h"
 
@@ -1282,19 +1283,23 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
 
         ImGui::TextUnformatted(GetLang().ReadString("CrtData", "cd_add_weapon_choice", "Item to add").c_str());
 
-        std::string currentDisplay = szCreatureWeapons[selectedWeaponID];
-        auto result = getById(weapons_dir, selectedWeaponID);
-        if (!isPairEmpty(result)) {
-          currentDisplay = result.second.translate;
-        }
+        // weapons first, then the things the hero can hold
+        const int numWeapons = IM_ARRAYSIZE(szCreatureWeapons);
+        const auto choiceName = [numWeapons](int i) -> std::string {
+          if (i < numWeapons) {
+            auto found = getById(weapons_dir, i);
+            return isPairEmpty(found) ? szCreatureWeapons[i] : found.second.translate;
+          }
+          const HeroHands::Item &item = HeroHands::items[i - numWeapons];
+          auto found = findValue(object_dir, item.object);
+          return isPairEmpty(found) ? item.name : found.second.translate;
+        };
 
-        if (ImGui::BeginCombo("##WeaponType", currentDisplay.c_str())) {
-          for (int i = 0; i < IM_ARRAYSIZE(szCreatureWeapons); i++) {
-            std::string displayText = szCreatureWeapons[i];
-            auto result2 = getById(weapons_dir, i);
-            if (!isPairEmpty(result2)) {
-              displayText = result2.second.translate;
-            }
+        if (ImGui::BeginCombo("##WeaponType", choiceName(selectedWeaponID).c_str())) {
+          for (int i = 0; i < numWeapons + HeroHands::numItems; i++) {
+            if (i == numWeapons)
+              ImGui::SeparatorText(GetLang().ReadString("CrtData", "cd_other_things", "Other things").c_str());
+            const std::string displayText = choiceName(i) + "##thing" + std::to_string(i);
 
             bool isSelected = (selectedWeaponID == i);
 
@@ -1308,6 +1313,10 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           }
           ImGui::EndCombo();
         }
+        const bool plainThing = selectedWeaponID >= numWeapons;
+        // those only go into one of the hands
+        if (plainThing && selectedCarrySlot > 1)
+          selectedCarrySlot = 0;
         ImGui::RadioButton(
             GetLang()
                 .ReadString("CrtData", "cd_right_hand", "Right Hand")
@@ -1319,6 +1328,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 .ReadString("CrtData", "cd_left_hand", "Left Hand")
                 .c_str(),
             &selectedCarrySlot, 1);
+        ImGui::BeginDisabled(plainThing);
         ImGui::SameLine();
         ImGui::RadioButton(
             GetLang()
@@ -1328,6 +1338,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         ImGui::RadioButton(slotLabels[2].c_str(), &selectedCarrySlot, 3);
         ImGui::SameLine();
         ImGui::RadioButton(slotLabels[3].c_str(), &selectedCarrySlot, 4);
+        ImGui::EndDisabled();
         // 2 is both hands, the sheathes come after it
         const int carrySlot = selectedCarrySlot < 2 ? selectedCarrySlot : selectedCarrySlot - 1;
 
@@ -1335,7 +1346,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 GetLang()
                     .ReadString("CrtData", "cd_add_thing", "Add Thing")
                     .c_str())) {
-          const char *weapon = szCreatureWeapons[selectedWeaponID];
+          const char *weapon = plainThing ? HeroHands::items[selectedWeaponID - numWeapons].object
+                                          : szCreatureWeapons[selectedWeaponID];
           const char *slotName = szCarrySlots[carrySlot];
           const bool bothHands = selectedCarrySlot == 2;
           const int index = carrySlots[carrySlot];
@@ -1397,7 +1409,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             });
           }
         }
-        DrawCombatWeapons(creature, szCreatureWeapons[selectedWeaponID]);
+        if (!plainThing)
+          DrawCombatWeapons(creature, szCreatureWeapons[selectedWeaponID]);
         }
       }
 

@@ -52,6 +52,13 @@ const Look shields[] = {
 };
 const int numShields = sizeof(shields) / sizeof(shields[0]);
 
+// shown the same way: the objects themselves count as weapons in a hand
+const Look props[] = {
+    {8046, "ap_prop_lute", "Lute"},       // OBJECT_LUTE
+    {8047, "ap_prop_pan", "Frying Pan"},  // OBJECT_FRYING_PAN
+};
+const int numProps = sizeof(props) / sizeof(props[0]);
+
 namespace {
 
 // frames the hands have to stay free before the item comes back

@@ -1,5 +1,6 @@
 #include "MenuCommon.h"
 #include "../ContainerList.h"
+#include "../ItemIcons.h"
 
 namespace {
 
@@ -42,6 +43,17 @@ const std::string &ItemName(int def) {
   if (!isPairEmpty(translated))
     shown = translated.second.translate;
   return names.emplace(def, shown).first->second;
+}
+
+// only rows on screen load their picture
+void ItemIcon(int def) {
+  const ImVec2 size(ImGui::GetFrameHeight(), ImGui::GetFrameHeight());
+  ItemIcons::Icon icon;
+  if (ImGui::IsRectVisible(size) && ItemIcons::Get(def, icon))
+    ImGui::Image(icon.texture, size, {icon.u0, icon.v0}, {icon.u1, icon.v1});
+  else
+    ImGui::Dummy(size);
+  ImGui::SameLine();
 }
 
 bool StillThere(CThing *object) {
@@ -118,6 +130,7 @@ void DrawAddItem(CThing *object) {
     if (!PassFilterNoCase(filter, choice.search.c_str()))
       continue;
     ImGui::PushID(choice.def);
+    ItemIcon(choice.def);
     if (ImGui::Selectable(choice.label.c_str(), selected == choice.def))
       selected = choice.def;
     if (ImGui::IsItemHovered())
@@ -187,6 +200,7 @@ void DrawContainer(CThing *object) {
     if (ImGui::SmallButton(GetLang().ReadString("ObjData", "od_item_remove", "Remove").c_str()))
       RemoveItem(object, i, def);
     ImGui::SameLine();
+    ItemIcon(def);
     ImGui::TextUnformatted(ItemName(def).c_str());
     ImGui::PopID();
   }

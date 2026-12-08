@@ -44,13 +44,12 @@ bool IsSearchable(const CThing *thing) {
   return (flags & 4) && (flags & 8) && !(flags & 1) && !(flags & 0x20);
 }
 
-void OpenTeleporters(CWorld *wrld) {
+template <class Callback> void ForEachTeleporter(CWorld *wrld, Callback callback) {
   CThingSearchTools *search = wrld->GetThingSearchTools();
   auto *list = search ? reinterpret_cast<FableList *>(search->PeekClassList()) : nullptr;
   if (!list || !list->head)
     return;
 
-  int opened = 0, total = 0;
   FableList::Node *head = list->head;
   FableList::Node *node = head->next;
   for (int count = 0; node && node != head && count < 100000; ++count, node = node->next) {
@@ -58,14 +57,30 @@ void OpenTeleporters(CWorld *wrld) {
     if (!thing || !IsSearchable(thing) || !thing->HasTC(TCI_TELEPORTER))
       continue;
     auto *teleporter = reinterpret_cast<CTCTeleporter *>(thing->GetTC(TCI_TELEPORTER));
-    if (!teleporter)
-      continue;
+    if (teleporter)
+      callback(thing, teleporter);
+  }
+}
+
+// index in the portal list, -1 for a gate standing somewhere else
+int PortalAt(const CVector &pos) {
+  for (int i = 0; i < numPortals; ++i) {
+    const float x = pos.X - portals[i].x, y = pos.Y - portals[i].y;
+    if (x * x + y * y < 400.0f)
+      return i;
+  }
+  return -1;
+}
+
+void OpenTeleporters(CWorld *wrld) {
+  int opened = 0, total = 0;
+  ForEachTeleporter(wrld, [&](CThing *, CTCTeleporter *teleporter) {
     ++total;
     if (!teleporter->m_bActive) {
       teleporter->SetAsActive(true);
       ++opened;
     }
-  }
+  });
   totalTeleporters.store(total);
   openedTeleporters.store(opened);
   LogInfo("Teleporters: %d opened, %d total", opened, total);
@@ -191,6 +206,52 @@ void Run(Action action, CWorld *wrld) {
 }
 
 } // namespace
+
+// taken from the level files
+const Portal portals[] = {
+    {4642.7f, 3661.3f, "guild", "Heroes' Guild"},
+    {3098.0f, 2958.0f, "greatwood", "Greatwood"},
+    {1937.1f, 2112.7f, "bandit_camp", "Bandit Camp"},
+    {2561.2f, 2044.1f, "oakvale", "Oakvale"},
+    {2653.4f, 2219.4f, "barrow_fields", "Barrow Fields"},
+    {3953.7f, 4302.9f, "bowerstone_south", "Bowerstone South"},
+    {3055.1f, 4910.8f, "graveyard", "Lychfield Graveyard"},
+    {1791.9f, 3349.8f, "witchwood", "Witchwood"},
+    {2265.7f, 3190.8f, "knothole", "Knothole Glade"},
+    {908.7f, 4244.7f, "hook_coast", "Hook Coast"},
+    {792.0f, 7673.8f, "snowspire", "Snowspire"},
+    {911.0f, 7596.0f, "northern_wastes", "Northern Wastes"},
+    {357.3f, 6790.6f, "lost_bay", "Lost Bay"},
+};
+const int numPortals = sizeof(portals) / sizeof(portals[0]);
+
+namespace {
+std::atomic<int> portalStates[sizeof(portals) / sizeof(portals[0])];
+}
+
+// kept one above the real state so that the zeroed array means "not found"
+int PortalState(int portal) { return portalStates[portal].load() - 1; }
+
+void ScanPortals(CWorld *wrld) {
+  int found[sizeof(portals) / sizeof(portals[0])] = {};
+  ForEachTeleporter(wrld, [&](CThing *thing, CTCTeleporter *teleporter) {
+    const int portal = PortalAt(*thing->GetPosition());
+    if (portal >= 0)
+      found[portal] = teleporter->m_bActive ? 2 : 1;
+  });
+  for (int i = 0; i < numPortals; ++i)
+    portalStates[i].store(found[i]);
+}
+
+void SetPortal(CWorld *wrld, int portal, bool open) {
+  ForEachTeleporter(wrld, [&](CThing *thing, CTCTeleporter *teleporter) {
+    if (PortalAt(*thing->GetPosition()) != portal)
+      return;
+    teleporter->SetAsActive(open);
+    LogInfo("Cullis Gate %s: %s", portals[portal].name, open ? "opened" : "closed");
+  });
+  ScanPortals(wrld);
+}
 
 bool Request(Action action) {
   int expected = 0;

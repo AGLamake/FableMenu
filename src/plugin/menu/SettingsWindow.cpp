@@ -292,6 +292,21 @@ void FableMenu::DrawSettings() {
     HotkeyBind(&SettingsMgr->iHotkeys[HK_QUICK_SAVE],
                GetLang().ReadString("Hotkeys", "hotkey_quick_save", "Save to AutoSave").c_str(),
                "hk_save");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_INFINITE_HEALTH],
+               GetLang().ReadString("Misc", "misc_inf_health", "Infinite Health").c_str(),
+               "hk_health");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_HERO_JUMP],
+               GetLang().ReadString("Misc", "misc_hero_jump", "Enable Hero Jump").c_str(),
+               "hk_jump");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_HERO_SPRINT],
+               GetLang().ReadString("Misc", "misc_hero_sprint", "Enable Hero Sprint").c_str(),
+               "hk_sprint");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_ENEMY_GOD_MODE],
+               GetLang().ReadString("World", "world_enemy_god_mode", "Enemy God Mode").c_str(),
+               "hk_enemygod");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_KILL_MODE],
+               GetLang().ReadString("World", "world_kill_mode", "Kill Mode").c_str(),
+               "hk_killmode");
     ImGui::Separator();
 
     if (m_bPressingKey) {

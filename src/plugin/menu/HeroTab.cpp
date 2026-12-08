@@ -366,6 +366,10 @@ static std::string HandLookName(unsigned int mesh) {
     if (HeroHands::shields[i].mesh == mesh)
       return ShieldName(HeroHands::shields[i]);
   }
+  for (int i = 0; i < HeroHands::numProps; ++i) {
+    if (HeroHands::props[i].mesh == mesh)
+      return ShieldName(HeroHands::props[i]);
+  }
   for (const auto &model : FableItems::meleeModels) {
     if (model.id == mesh)
       return WeaponModelName(model);
@@ -382,6 +386,12 @@ static void DrawHeroHandItem() {
     for (int i = -1; i < HeroHands::numItems; ++i) {
       if (ImGui::Selectable(HandItemName(i).c_str(), !look && i == current))
         HeroHands::Request(i);
+    }
+    for (int i = 0; i < HeroHands::numProps; ++i) {
+      const auto &prop = HeroHands::props[i];
+      const auto name = ShieldName(prop) + "##HandProp" + std::to_string(i);
+      if (ImGui::Selectable(name.c_str(), look == prop.mesh))
+        HeroHands::RequestLook(prop.mesh);
     }
     ImGui::SeparatorText(GetLang().ReadString("Appearance", "ap_hand_shields", "Shields").c_str());
     for (int i = 0; i < HeroHands::numShields; ++i) {

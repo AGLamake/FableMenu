@@ -13,6 +13,11 @@ static const char* const hotkeyNames[HK_COUNT] = {
 	"iHotkeyTeleportToCamera",
 	"iHotkeyToggleHUD",
 	"iHotkeyQuickSave",
+	"iHotkeyInfiniteHealth",
+	"iHotkeyHeroJump",
+	"iHotkeyHeroSprint",
+	"iHotkeyEnemyGodMode",
+	"iHotkeyKillMode",
 };
 
 static bool LanguageExists(const std::string& code)

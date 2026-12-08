@@ -69,6 +69,28 @@ static void DrawSaveAndRest() {
     ImGui::EndDisabled();
 }
 
+static void DrawPortals() {
+  if (!ImGui::TreeNode(GetLang().ReadString("Portals", "title", "Cullis Gates one by one").c_str()))
+    return;
+  static double nextScan = 0.0;
+  if (ImGui::GetTime() >= nextScan) {
+    nextScan = ImGui::GetTime() + 1.0;
+    WorldActions::Queue([](CWorld *world) { Travel::ScanPortals(world); });
+  }
+  ShowHelpMarker(GetLang().ReadString("Portals", "help",
+      "A ticked gate is active, and stays so in the save. A greyed one was not found in the world. Travelling ahead of the story can break quests.").c_str());
+  for (int i = 0; i < Travel::numPortals; ++i) {
+    const int state = Travel::PortalState(i);
+    bool open = state > 0;
+    ImGui::BeginDisabled(state < 0);
+    const auto name = GetLang().ReadString("Portals", Travel::portals[i].key, Travel::portals[i].name);
+    if (ImGui::Checkbox((name + "##portal" + std::to_string(i)).c_str(), &open))
+      WorldActions::Queue([i, open](CWorld *world) { Travel::SetPortal(world, i, open); });
+    ImGui::EndDisabled();
+  }
+  ImGui::TreePop();
+}
+
 static void DrawTravel(CWorld *wrld) {
   const bool busy = Travel::Busy();
   if (busy)
@@ -85,6 +107,7 @@ static void DrawTravel(CWorld *wrld) {
                 GetLang().ReadString("World", "travel_teleporters_opened",
                     "Opened now / active:").c_str(),
                 Travel::OpenedTeleporters(), Travel::TotalTeleporters());
+  DrawPortals();
 
   if (ImGui::Button(GetLang().ReadString("World", "travel_gather_followers",
                         "Gather Followers").c_str(), {-FLT_MIN, 0}))
