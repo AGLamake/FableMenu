@@ -69,7 +69,7 @@ BUILDING_BS_SLUM_05,Трущобы (Бауэрстоун) 05
 BUILDING_BS_SLUM_06,Трущобы (Бауэрстоун) 06
 BUILDING_BS_SLUM_06_UNINHABITED,Нежилой дом в трущобах (Бауэрстоун) 06
 BUILDING_BS_SLUM_BLACKSMITH_01,Кузница в трущобах (Бауэрстоун) 01
-BUILDING_BS_SLUM_HOUSE_BUYABLE,Покупной дом в трущобах (Бауэрстоун)
+BUILDING_BS_SLUM_HOUSE_BUYABLE,Дом на продажу в трущобах (Бауэрстоун)
 BUILDING_MARKETSTALL_BLUE_OPEN_01,"Рыночная палатка (синяя, открытая) 01"
 BUILDING_MARKETSTALL_BLUE_CLOSED_01,"Рыночная палатка (синяя, закрытая) 01"
 BUILDING_MARKETSTALL_GREEN_OPEN_01,"Рыночная палатка (зеленая, открытая) 01"
@@ -80,10 +80,10 @@ BUILDING_MARKETSTALL_RED_OPEN_01,"Рыночная палатка (красна�
 BUILDING_MARKETSTALL_RED_CLOSED_01,"Рыночная палатка (красная, закрытая) 01"
 BUILDING_MARKETSTALL_PURPLE_STOCKED,"Рыночная палатка (фиолетовая, с товаром)"
 BUILDING_MARKETSTALL_BLUE_STOCKED,"Рыночная палатка (синяя, с товаром)"
-BUILDING_ORCHARD_FARM_FARMHOUSE,Фермерский дом (Фруктовый сад)
-BUILDING_ORCHARD_FARM_WAREHOUSE_01,Склад (Фруктовый сад) 01
+BUILDING_ORCHARD_FARM_FARMHOUSE,Фермерский дом (Яблочный Двор)
+BUILDING_ORCHARD_FARM_WAREHOUSE_01,Склад (Яблочный Двор) 01
 BUILDING_GRANNIES_COTTAGE,Домик бабули
-BUILDING_GREATWOOD_FISHING_HUT,Рыбацкая хижина (Великий лес)
+BUILDING_GREATWOOD_FISHING_HUT,Рыбацкая хижина (Чащоба)
 BUILDING_WINDMILL,Ветряная мельница
 BUILDING_TRADER_TENT_01,Палатка торговца 01
 BUILDING_TRADER_TENT_02,Палатка торговца 02
@@ -117,12 +117,12 @@ BUILDING_HAUNTED_HOUSE_OUTBUILDING,Хозпостройка у дома с пр�
 BUILDING_GRAVEYARD_HAUNTED_HOUSE,Дом с привидениями на кладбище
 BUILDING_GRAVEYARD_HAUNTED_HOUSE_CELLAR,Подвал дома с привидениями на кладбище
 BUILDING_GUILD_EXTERIOR_SHOP_TITLE_VENDOR,"Вывеска торговца (Гильдия, снаружи)"
-BUILDING_GUILD_MAZE_QUARTERS_01,Кварталы лабиринта (Гильдия) 01
-BUILDING_GUILD_SERVANTS_QUARTERS_01,Кварталы прислуги (Гильдия) 01
-BUILDING_GUILD_APPRENTICE_QUARTERS_01,Кварталы учеников (Гильдия) 01
-BUILDING_APPRENTICE_QUARTERS_PART_02,"Кварталы учеников, часть 02"
-BUILDING_APPRENTICE_QUARTERS_PART_03,"Кварталы учеников, часть 03"
-BUILDING_APPRENTICE_QUARTERS_PART_04,"Кварталы учеников, часть 04"
+BUILDING_GUILD_MAZE_QUARTERS_01,Апартаменты Мэйза (Гильдия) 01
+BUILDING_GUILD_SERVANTS_QUARTERS_01,Комнаты прислуги (Гильдия) 01
+BUILDING_GUILD_APPRENTICE_QUARTERS_01,Комнаты учеников (Гильдия) 01
+BUILDING_APPRENTICE_QUARTERS_PART_02,"Комнаты учеников, часть 02"
+BUILDING_APPRENTICE_QUARTERS_PART_03,"Комнаты учеников, часть 03"
+BUILDING_APPRENTICE_QUARTERS_PART_04,"Комнаты учеников, часть 04"
 BUILDING_GUILD_ENTRANCE_HALL_01,Зал приёмов Гильдии 01
 BUILDING_HC_ENTRANCEHALL_INT_PART_02,"Зал приёмов (Гильдия), интерьер, часть 02"
 BUILDING_HC_ENTRANCEHALL_INT_PART_03,"Зал приёмов (Гильдия), интерьер, часть 03"
@@ -159,7 +159,7 @@ BUILDING_HKC_BOATHOUSE,Лодочный сарай (Крючий берег)
 BUILDING_HKC_CHURCH,Церковь (Крючий берег)
 BUILDING_HKC_HOUSE_01,Дом (Крючий берег) 01
 BUILDING_HKC_HOUSE_02,Дом (Крючий берег) 02
-BUILDING_HKC_HOUSE_BUYABLE,Покупной дом (Крючий берег)
+BUILDING_HKC_HOUSE_BUYABLE,Дом на продажу (Крючий берег)
 BUILDING_HKC_LIGHTHOUSE,Маяк (Крючий берег)
 BUILDING_HKC_TAVERN_01,Таверна (Крючий берег) 01
 BUILDING_HKC_SHOP_GENERAL_STORE_01,Универсальная лавка (Крючий берег) 01
@@ -168,7 +168,7 @@ BUILDING_DRAGON_QUEST_DEFENCES_01,Укрепления (Задание с дра
 BUILDING_DRAGON_QUEST_DEFENCES_02,Укрепления (Задание с драконом) 02
 BUILDING_DRAGON_QUEST_DEFENCES_03,Укрепления (Задание с драконом) 03
 BUILDING_KHG_HOUSE_CHIEFS_HUT,Хижина вождя (Нотхоул Глэйд)
-BUILDING_KHG_HOUSE_BUYABLE_HUT,Покупная хижина (Нотхоул Глэйд)
+BUILDING_KHG_HOUSE_BUYABLE_HUT,Хижина на продажу (Нотхоул Глэйд)
 BUILDING_KHG_FEASTING_HALL,Пиршественный зал (Нотхоул Глэйд)
 BUILDING_KHG_HOUSE_MEDIUM_01,Средний дом (Нотхоул Глэйд) 01
 BUILDING_KHG_HOUSE_MEDIUM_02,Средний дом (Нотхоул Глэйд) 02
@@ -200,7 +200,7 @@ BUILDING_OAKVALE_HOUSE_MEDIUM_TWO_FLOORS,Средний дом в два эта�
 BUILDING_OAKVALE_TAVERN,Таверна (Оуквэйл)
 BUILDING_OV_SHOP_GENERIC_01,Универсальная лавка (Оуквэйл) 01
 BUILDING_OV_SHOP_GIFTSHOP_01,Лавка подарков (Оуквэйл) 01
-BUILDING_OAKVALE_HOUSE_MEDIUM_SINGLE_FLOOR_BUYABLE,Покупной средний дом в один этаж (Оуквэйл)
+BUILDING_OAKVALE_HOUSE_MEDIUM_SINGLE_FLOOR_BUYABLE,Средний дом в один этаж на продажу (Оуквэйл)
 BUILDING_CAVE_BASIC_ENTRANCE_01,Стандартный вход в пещеру 01
 BUILDING_BEACHHUT,Пляжная хижина
 BUILDING_TOWN_TRADERBRIDGE_01,Мост Торговца 01
@@ -243,7 +243,7 @@ BUILDING_PRISON_SOLITARY_CELL_SECTION_01,Секция карцеров 01
 BUILDING_PRISON_SOLITARY_CELL_CORRIDOR_01,Коридор карцеров 01
 BUILDING_PRISON_STAIRCASE_01,Тюремная лестница 01
 BUILDING_PRISON_STORE_ROOM_01,Тюремная кладовая 01
-BUILDING_SNOWSPIRE_HOUSE_BUYABLE,Покупной дом (Северные пустоши)
+BUILDING_SNOWSPIRE_HOUSE_BUYABLE,Дом на продажу (Северные пустоши)
 BUILDING_SNOWSPIRE_HOUSE_SMALL_01,Маленький дом (Северные пустоши) 01
 BUILDING_SNOWSPIRE_HOUSE_MEDIUM_SINGLE_FLOOR,Средний дом в один этаж (Северные пустоши)
 BUILDING_SNOWSPIRE_HOUSE_LARGE,Большой дом (Северные пустоши)
@@ -257,10 +257,10 @@ BUILDING_SNOWSPIRE_TAVERN,Таверна (Северные пустоши)
 BUILDING_SNOWSPIRE_GATEHOUSE,Крепостные ворота (Северные пустоши)
 BUILDING_SNOWSPIRE_MARKET_STALL_OPEN_01,"Рыночная палатка (открытая, Северные пустоши) 01"
 BUILDING_SNOWSPIRE_MARKET_STALL_TATTOOIST_01,Палатка татуировщика (Северные пустоши) 01
-BUILDING_WW_TRADER_STALL_WAGON_01,Фургон-лавка торговца (Западные пустоши) 01
-BUILDING_BARROWFIELDS_MARKETSTALL_01,Рыночная палатка (Курганные поля) 01
-BUILDING_BARROWFIELDS_MARKETSTALL_02,Рыночная палатка (Курганные поля) 02
-BUILDING_BARROWFIELDS_HOME_TENT,Жилая палатка (Курганные поля)
+BUILDING_WW_TRADER_STALL_WAGON_01,Фургон-лавка торговца (Ведьмин лес) 01
+BUILDING_BARROWFIELDS_MARKETSTALL_01,Рыночная палатка (Холмово поле) 01
+BUILDING_BARROWFIELDS_MARKETSTALL_02,Рыночная палатка (Холмово поле) 02
+BUILDING_BARROWFIELDS_HOME_TENT,Жилая палатка (Холмово поле)
 BUILDING_CHAPEL_GOOD,Часовня Добра
 BUILDING_BANDIT_TOWER_ARCHER_01,Башня лучника (бандиты) 01
 BUILDING_BANDIT_SCOUT_POST_01,Пост разведчика (бандиты) 01
@@ -294,35 +294,35 @@ BUILDING_LPDD_07,Затерянные палаты... 07
 BUILDING_CRYPT,Склеп
 BUILDING_HANGING_TREE_JAIL,Тюрьма у Висельного дерева
 BUILDING_HANGING_TREE_FARM_COTTAGE_01,Фермерский домик (Висельное дерево) 01
-BUILDING_CAVE_HOBBE_CHIEF_CHAMBER_01,Зал вождя хоббитов (пещера) 01
-BUILDING_CAVE_HOBBE_ENTRANCE_01,Вход в пещеру хоббитов 01
-BUILDING_CAVE_HOBBE_ENTRANCE_OUTSIDE_01,Вход в пещеру хоббитов (снаружи) 01
-BUILDING_CAVE_HOBBE_LARDER_01,Кладовая хоббитов (пещера) 01
-BUILDING_CAVE_HOBBE_STEPS_01,Ступени в пещере хоббитов 01
-BUILDING_CAVE_HOBBE_TUNNEL_01,Туннель хоббитов 01
+BUILDING_CAVE_HOBBE_CHIEF_CHAMBER_01,Зал вождя хоббов (пещера) 01
+BUILDING_CAVE_HOBBE_ENTRANCE_01,Вход в пещеру хоббов 01
+BUILDING_CAVE_HOBBE_ENTRANCE_OUTSIDE_01,Вход в пещеру хоббов (снаружи) 01
+BUILDING_CAVE_HOBBE_LARDER_01,Кладовая хоббов (пещера) 01
+BUILDING_CAVE_HOBBE_STEPS_01,Ступени в пещере хоббов 01
+BUILDING_CAVE_HOBBE_TUNNEL_01,Туннель хоббов 01
 BUILDING_CAVE_NYMPH_BRIDGE_CAVERN,Пещера с мостом нимфы
 BUILDING_CAVE_NYMPH_CHAMBER,Зал нимфы
 BUILDING_CAVE_NYMPH_MAIN_HALL_ROCK,Главный зал нимфы (скала)
 BUILDING_CAVE_NYMPH_MAIN_HALL,Главный зал нимфы
 BUILDING_CAVE_GIBBET_WOOD_ENTRANCE_01,Вход в пещеру (Висельный лес) 01
-BUILDING_HOBBE_CAVE_SECTION_01,Секция пещеры хоббитов 01
-BUILDING_HOBBECAVE_01,Пещера хоббитов 01
-BUILDING_HOBBECAVE_02,Пещера хоббитов 02
-BUILDING_HOBBECAVE_03,Пещера хоббитов 03
-BUILDING_HOBBECAVE_04,Пещера хоббитов 04
-BUILDING_HOBBE_CAVE_LARDER_01,Кладовая в пещере хоббитов 01
-BUILDING_HOBBE_CAVE_CHAMBER_01,Зал в пещере хоббитов 01
-BUILDING_HOBBE_CAVE_CAVE_01,Пещера хоббитов 01
-BUILDING_HOBBE_CAVE_FINAL_CORRIDOR,Финальный коридор (пещера хоббитов)
-BUILDING_HOBBE_CAVE_FINAL_CORRIDOR_02,Финальный коридор (пещера хоббитов) 02
-BUILDING_HOBBE_CAVE_CAVE_SMALL_01,Малая пещера хоббитов 01
-BUILDING_HOBBE_CAVE_THRONE_ROOM_02,Тронный зал (пещера хоббитов) 02
-BUILDING_HOBBE_CAVE_NYMPH_CHAMBER,Зал нимфы (пещера хоббитов)
-BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_01,Зал нимфы (пещера хоббитов) 01
-BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_02,Зал нимфы (пещера хоббитов) 02
-BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_03,Зал нимфы (пещера хоббитов) 03
-BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_04,Зал нимфы (пещера хоббитов) 04
-BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_05,Зал нимфы (пещера хоббитов) 05
-BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_06,Зал нимфы (пещера хоббитов) 06
-BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_07,Зал нимфы (пещера хоббитов) 07
+BUILDING_HOBBE_CAVE_SECTION_01,Секция пещеры хоббов 01
+BUILDING_HOBBECAVE_01,Пещера хоббов 01
+BUILDING_HOBBECAVE_02,Пещера хоббов 02
+BUILDING_HOBBECAVE_03,Пещера хоббов 03
+BUILDING_HOBBECAVE_04,Пещера хоббов 04
+BUILDING_HOBBE_CAVE_LARDER_01,Кладовая в пещере хоббов 01
+BUILDING_HOBBE_CAVE_CHAMBER_01,Зал в пещере хоббов 01
+BUILDING_HOBBE_CAVE_CAVE_01,Пещера хоббов 01
+BUILDING_HOBBE_CAVE_FINAL_CORRIDOR,Финальный коридор (пещера хоббов)
+BUILDING_HOBBE_CAVE_FINAL_CORRIDOR_02,Финальный коридор (пещера хоббов) 02
+BUILDING_HOBBE_CAVE_CAVE_SMALL_01,Малая пещера хоббов 01
+BUILDING_HOBBE_CAVE_THRONE_ROOM_02,Тронный зал (пещера хоббов) 02
+BUILDING_HOBBE_CAVE_NYMPH_CHAMBER,Зал нимфы (пещера хоббов)
+BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_01,Зал нимфы (пещера хоббов) 01
+BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_02,Зал нимфы (пещера хоббов) 02
+BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_03,Зал нимфы (пещера хоббов) 03
+BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_04,Зал нимфы (пещера хоббов) 04
+BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_05,Зал нимфы (пещера хоббов) 05
+BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_06,Зал нимфы (пещера хоббов) 06
+BUILDING_HOBBE_CAVE_NYMPH_CHAMBER_07,Зал нимфы (пещера хоббов) 07
 BUILDING_PEHM_HERO_CENTRE_01,Центр героя (Темнолесье)

@@ -127,7 +127,7 @@ CREATURE_INVISIBLE_BODGE,Ничего не появляется,Ничего н�
 CREATURE_DRAGON_BASE,СБОЙ - Шаблон дракона,СБОЙ (вылетает игра)
 CREATURE_DRAGON_01,Дракон,NPC
 CREATURE_DRAGON_01_HOVER,Дракон (зависший на хвосте),NPC
-CREATURE_DRAGON_01_FLY,Дракон (сидит и махает крыльями),NPC
+CREATURE_DRAGON_01_FLY,Дракон (сидит и машет крыльями),NPC
 CREATURE_BALVERINE_01,Оборотень,NPC
 CREATURE_BALVERINE_EASY,Оборотень Лёгкий,NPC
 CREATURE_FULLMOON_BALVERINE,Белый оборотень,NPC
@@ -203,7 +203,7 @@ CREATURE_HERO_HUMAN_BASE,СБОЙ,СБОЙ (вылетает игра)
 CREATURE_HERO,Герой Оуквэйла,NPC
 CREATURE_HERO_TRAINING,Герой Оуквэйла (гильдеец),NPC
 CREATURE_HERO_CHILD,Герой Оуквэйла (ребенок),NPC
-CREATURE_HERO_BALVERINE,Оборотень (в присиде),NPC
+CREATURE_HERO_BALVERINE,Оборотень (присевший),NPC
 CREATURE_NEW_CHICKEN_01,Курица,Без дополнительных функций
 CREATURE_NEW_CHICKEN_02,Курица,Без дополнительных функций
 CREATURE_NEW_CHICKEN_03,Курица,Без дополнительных функций
@@ -267,7 +267,7 @@ CREATURE_GRANNY,Бабушка из Розового домика,NPC
 CREATURE_WITCH,Ведьма,NPC
 CREATURE_TEEN_CAPTIVE,Джеймс (внук),NPC
 CREATURE_KHG_CHIEFS_SON,Сын старосты (младший),NPC
-CREATURE_LUNA,Девшука (в северном наряде),NPC
+CREATURE_LUNA,Девушка (в северном наряде),NPC
 CREATURE_TRADER_01,Торговец,NPC
 CREATURE_TRADER_02,Торговец (в шляпе),NPC
 CREATURE_TRADER_FRIENDLY,Торговец (с усами),NPC
@@ -453,7 +453,7 @@ CREATURE_BOWERSTONE_SLUMS_VILLAGER_FEMALE_SHOPKEEPER,Жительница Бау
 CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_BLACKSMITH,"Элвин (кузнец, Бауэрстоун)",NPC
 CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_MARKET_TRADER,"Дерек (лавочник, Бауэрстоун)",NPC
 CREATURE_BOWERSTONE_SLUMS_VILLAGER_FEMALE_TAILOR,Портной (Бауэрстоун),NPC
-CREATURE_BOWERSTONE_SLUMS_VILLAGER_FEMALE_BARBER,Скарлетт (цирюрьник),NPC
+CREATURE_BOWERSTONE_SLUMS_VILLAGER_FEMALE_BARBER,Скарлетт (цирюльник),NPC
 CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_BARMAN,"Мюррэй (трактирщик, Бауэрстоун)",NPC
 CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_WAREHOUSE_WORKER,Житель Бауэрстоуна,NPC
 CREATURE_BOWERSTONE_SLUMS_VILLAGER_MALE_UNEMPLOYED,Житель Бауэрстоуна,NPC
@@ -622,8 +622,8 @@ ROCK_TROLLS_02,Семейство: каменные тролли 2,СБОЙ (н�
 ICE_TROLLS_01,Семейство: ледяные тролли 1,СБОЙ (не существо: семейство генерации)
 ICE_TROLLS_02,Семейство: ледяные тролли 2,СБОЙ (не существо: семейство генерации)
 ICE_TROLLS_FIRST_ENC_01,Семейство: ледяные тролли (первая встреча) 1,СБОЙ (не существо: семейство генерации)
-SCREAMERS_01,Семейство: крикуны 1,СБОЙ (не существо: семейство генерации)
-SCREAMERS_02,Семейство: крикуны 2,СБОЙ (не существо: семейство генерации)
+SCREAMERS_01,Семейство: баньши 1,СБОЙ (не существо: семейство генерации)
+SCREAMERS_02,Семейство: баньши 2,СБОЙ (не существо: семейство генерации)
 MINIONS_01,Семейство: миньоны 1,СБОЙ (не существо: семейство генерации)
 MINIONS_02,Семейство: миньоны 2,СБОЙ (не существо: семейство генерации)
 FROSTY_BALVERINES_01,Семейство: ледяные оборотни 1,СБОЙ (не существо: семейство генерации)
@@ -681,7 +681,7 @@ END_BATTLE_UNDEAD_SWORD_FAMILY,"Семейство: финальная битв�
 END_BATTLE_UNDEAD_AXE_FAMILY,"Семейство: финальная битва, нежить с топорами",СБОЙ (не существо: семейство генерации)
 END_BATTLE_UNDEAD_LIEUTENANT_SWORD_FAMILY,"Семейство: финальная битва, нежить-лейтенанты с мечами",СБОЙ (не существо: семейство генерации)
 END_BATTLE_UNDEAD_LIEUTENANT_AXE_FAMILY,"Семейство: финальная битва, нежить-лейтенанты с топорами",СБОЙ (не существо: семейство генерации)
-END_BATTLE_SCREAMER_FAMILY,"Семейство: финальная битва, крикуны",СБОЙ (не существо: семейство генерации)
+END_BATTLE_SCREAMER_FAMILY,"Семейство: финальная битва, баньши",СБОЙ (не существо: семейство генерации)
 JACK_BATTLE_PHASE_1_MINIONS_FAMILY,"Семейство: битва с Джеком, фаза 1, миньоны",СБОЙ (не существо: семейство генерации)
 JACK_BATTLE_PHASE_2_MINIONS_FAMILY,"Семейство: битва с Джеком, фаза 2, миньоны",СБОЙ (не существо: семейство генерации)
 KING_SCORPION_SUMMON_FAMILY,Семейство: призыв Короля скорпионов,СБОЙ (не существо: семейство генерации)

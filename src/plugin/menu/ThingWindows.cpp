@@ -906,6 +906,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           defManager->GetOpinionPersonalitDef(brainIndex, brawlik);
 
           creature->SetNewBrain(brawlik[0]);
+          LogInfo("Brain %s set, the creature now has %s", szBrainNames[brainID],
+                  DefName(CreatureBrainDef(creature)).c_str());
         }
         ImGui::EndDisabled();
 
@@ -1176,15 +1178,14 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 ? GetLang().ReadString("CrtData", "cd_is_yes", "Yes").c_str()
                 : GetLang().ReadString("CrtData", "cd_is_no", "No").c_str());
 
-        // bows and crossbows are kept in the second sheathe, like the hero's
         static const char *szCarrySlots[] = {"CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND",
                                              "CARRY_SLOT_PRIMARY_SHEATHE",
                                              "CARRY_SLOT_SECONDARY_SHEATHE"};
         const std::string slotLabels[] = {
             GetLang().ReadString("CrtData", "cd_right_hand", "Right Hand"),
             GetLang().ReadString("CrtData", "cd_left_hand", "Left Hand"),
-            GetLang().ReadString("CrtData", "cd_melee_sheathe", "Melee Weapon (sheathed)"),
-            GetLang().ReadString("CrtData", "cd_ranged_sheathe", "Ranged Weapon (sheathed)")};
+            GetLang().ReadString("CrtData", "cd_sheathe_first", "On the back (1)"),
+            GetLang().ReadString("CrtData", "cd_sheathe_second", "On the back (2)")};
         CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
         static int carrySlots[4] = {-1, -1, -1, -1};
         if (defs && carrySlots[3] < 0) {

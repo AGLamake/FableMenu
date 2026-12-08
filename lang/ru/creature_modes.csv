@@ -17,13 +17,13 @@ MODE_SCARED,Испуганный
 MODE_OUTRAGED,Возмущённый
 MODE_CREEPING,Подкрадывание
 MODE_CHEERING,Ликование
-MODE_HECKLING,Освистывание/Высмеивание
+MODE_HECKLING,Освистывает
 MODE_SAD,Грустный
-MODE_ATTRACTED,Привлечённый/Очарованный
+MODE_ATTRACTED,Очарованный
 MODE_HERO_IMITATION,Подражание герою
 MODE_CURIOUS,Любопытный
 MODE_BULLY,Задира
-MODE_STRAFE,Стрейф (боковое движение)
+MODE_STRAFE,Движение боком
 MODE_HOVER,Зависание
 MODE_CONVERSATION,Разговор
 MODE_STAND_IN_ALL_DIRECTIONS,Стоять (во все стороны)
@@ -52,7 +52,7 @@ MODE_JACK_OF_BLADES_FLASH,Джек-из-Тени: Вспышка
 MODE_JACK_OF_BLADES_SCREAM,Джек-из-Тени: Крик
 MODE_JACK_OF_BLADES_VULNERABLE,Джек-из-Тени: Уязвимость
 MODE_JACK_OF_BLADES_DEATH,Джек-из-Тени: Смерть
-MODE_THUNDER_LIGHTNING_STORM,Гром: Грозовая буря
+MODE_THUNDER_LIGHTNING_STORM,Громобой: Гроза
 MODE_SCORPION_KING_VULNERABLE,Король скорпионов: Уязвимость
 MODE_SCORPION_KING_EXHAUSTED,Король скорпионов: Истощение
 MODE_CREATURE_IS_PROJECTILE,Существо как снаряд
@@ -61,23 +61,23 @@ MODE_GUILDMASTER_CONCENTRATE,Наставник: Концентрация
 MODE_GUILDMASTER_POWERUP_HEAL,Наставник: Усиление лечения
 MODE_GUILDMASTER_POWERUP_SHIELD,Наставник: Усиление щита
 MODE_GUILDMASTER_POWERUP_SPEED,Наставник: Усиление скорости
-MODE_BRIAR_ROSE_CONCENTRATE,Брайер Роуз: Концентрация
-MODE_BRIAR_ROSE_INVULNERABLE,Брайер Роуз: Неуязвимость
-MODE_BRIAR_ROSE_INTANGIBLE,Брайер Роуз: Нематериальность
+MODE_BRIAR_ROSE_CONCENTRATE,Браэр Роуз: Концентрация
+MODE_BRIAR_ROSE_INVULNERABLE,Браэр Роуз: Неуязвимость
+MODE_BRIAR_ROSE_INTANGIBLE,Браэр Роуз: Нематериальность
 MODE_EXPLOSIVE_FORCE_PUSHED,Отброшенный взрывной силой
 MODE_DAZED,Оглушённый
-MODE_SCREAMER_AGGRESSIVE,Крикун: Агрессивный
-MODE_DRAINED,Опустошённый/Высосанный
+MODE_SCREAMER_AGGRESSIVE,Баньши: Агрессия
+MODE_DRAINED,Обессиленный
 MODE_ROLL,Перекат
 MODE_DRAGON_HOVER,Дракон: Зависание
 MODE_DRAGON_SWOOP,Дракон: Пикирование
 MODE_DRAGON_DEFAULT,Дракон: Обычный режим
 MODE_DRAGON_REAR_UP,Дракон: Встаёт на дыбы
 MODE_DRAGON_FIRE_BEAM,Дракон: Огненный луч
-MODE_DRAGON_STRAFE,Дракон: Стрейф
-MODE_DRAGON_STRAFE_BURNINATE,Дракон: Стрейф с поджогом
+MODE_DRAGON_STRAFE,Дракон: Облёт боком
+MODE_DRAGON_STRAFE_BURNINATE,Дракон: Облёт с огнём
 MODE_DRAGON_LANDED,Дракон: Приземлился
-MODE_DRAGON_GET_HIT,Дракон: Попадание
+MODE_DRAGON_GET_HIT,Дракон: Получает удар
 MODE_DRAGON_FLYING,Дракон: Полёт
 MODE_INTANGIBLE,Нематериальный
 MODE_DRAGON_HOVER_NAPALM_GROUND,Дракон: Зависание с напалмом по земле
@@ -87,10 +87,10 @@ MODE_DRAGON_HOVER_CHARGE_UP_NAPALM_GROUND,Дракон: Зарядка напа�
 MODE_CAGED,В клетке
 MODE_SCRIPTED,Скриптовый режим
 MODE_BASIC,Базовый режим
-MODE_SUMMONER_SUMMON,Призыватель: Призыв
-MODE_SUMMONER_LIGHTNING_ORB,Призыватель: Сфера молнии
+MODE_SUMMONER_SUMMON,Призывающий: Призыв
+MODE_SUMMONER_LIGHTNING_ORB,Призывающий: Шар молний
 MODE_CHARGE_FORCE_PUSH,Зарядка Силового Толчка
-MODE_SUMMONER_DIE,Призыватель: Смерть
+MODE_SUMMONER_DIE,Призывающий: Смерть
 MODE_ICE_TROLL_ICICLE_ASSAULT,Ледяной тролль: Атака сосульками
-MODE_SCREAMER_SUPER_ATTACK,Крикун: Супер-атака
+MODE_SCREAMER_SUPER_ATTACK,Баньши: Мощная атака
 MODE_HIT_BY_EPIC_SPELL,Попадание эпического заклинания
