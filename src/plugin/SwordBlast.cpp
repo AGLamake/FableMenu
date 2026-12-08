@@ -7,6 +7,8 @@
 namespace SwordBlast {
 
 const Blast blasts[] = {
+    // what Jack's own sword and Thunder's are set to
+    {"GENERIC_MELEE_STRIKE_EXPLOSION", "jack", "As Jack's sword"},
     {"THING_EXPLOSION_BOMB", "bomb", "Bomb"},
     {"THING_EXPLOSION_BARREL", "barrel", "Barrel"},
     {"THING_EXPLOSION_JACK_DRAGON_BITE", "dragon", "Jack's dragon bite"},
