@@ -1,0 +1,176 @@
+#include "MenuCommon.h"
+#include "../BuildGhost.h"
+#include "../BuildList.h"
+
+bool buildWindowOpen = false;
+
+namespace {
+
+constexpr float degrees = 57.2957795f;
+
+struct Catalog {
+  std::vector<BuildList::Item> items;
+  std::vector<int> shown;
+  std::string shownFilter;
+  ImGuiTextFilter filter;
+  int generation = -1;
+};
+Catalog objects, creatures;
+
+std::string ghostName;
+std::string ghostLabel;
+// how the game turned the preview when it was created
+RHSet ghostOrientation;
+float distance = 6.0f;
+float heading = 0.0f;
+bool failed = false;
+
+ThingTransform::State GhostState() {
+  const CVector forward = TheCamera->GetMatrix().forward;
+  const CVector camera = TheCamera->pos;
+  const Gizmo::Vec3 at =
+      BuildList::InFront({camera.X, camera.Y, camera.Z}, {forward.X, forward.Y, forward.Z}, distance);
+  const CVector &f = ghostOrientation.Forward, &u = ghostOrientation.Up;
+  const Gizmo::Vec3 turnedForward = Gizmo::Rotate({f.X, f.Y, f.Z}, {0, 0, 1}, heading / degrees);
+  const Gizmo::Vec3 turnedUp = Gizmo::Rotate({u.X, u.Y, u.Z}, {0, 0, 1}, heading / degrees);
+
+  ThingTransform::State state;
+  state.position = CVector(at.x, at.y, at.z);
+  state.orientation.Forward = CVector(turnedForward.x, turnedForward.y, turnedForward.z);
+  state.orientation.Up = CVector(turnedUp.x, turnedUp.y, turnedUp.z);
+  return state;
+}
+
+void Choose(const BuildList::Item &item, bool creature) {
+  const CVector forward = TheCamera->GetMatrix().forward;
+  const CVector camera = TheCamera->pos;
+  const Gizmo::Vec3 at =
+      BuildList::InFront({camera.X, camera.Y, camera.Z}, {forward.X, forward.Y, forward.Z}, distance);
+  failed = !BuildGhost::Start(item.name, creature, CVector(at.x, at.y, at.z));
+  ghostName = item.name;
+  ghostLabel = item.label;
+  ThingTransform::State state;
+  if (!failed && ThingTransform::Read(BuildGhost::Thing(), state))
+    ghostOrientation = state.orientation;
+  else {
+    ghostOrientation.Forward = CVector(0, 1, 0);
+    ghostOrientation.Up = CVector(0, 0, 1);
+  }
+}
+
+void Place() {
+  const bool creature = BuildGhost::IsCreature();
+  ThingTransform::State state = GhostState();
+  CThing *ghost = BuildGhost::Thing();
+  if (ghost && !ThingTransform::CanWrite(ghost))
+    state.position = *ghost->GetPosition();
+  if (CThing *thing = BuildGhost::Place(state))
+    SelectThing(thing, creature ? 1 : 5);
+  else
+    failed = true;
+}
+
+void DrawCatalog(Catalog &catalog, const std::map<std::string, Translation> &dir, bool creature) {
+  const bool reload = catalog.generation != dictionaryGeneration;
+  if (reload) {
+    catalog.items = BuildList::Make(dir);
+    catalog.generation = dictionaryGeneration;
+  }
+  ImGui::Text(GetLang().ReadString("Build", "search", "Search").c_str());
+  ImGui::PushItemWidth(-FLT_MIN);
+  catalog.filter.Draw("##buildsearch");
+  ImGui::PopItemWidth();
+  if (reload || catalog.shownFilter != catalog.filter.InputBuf) {
+    catalog.shownFilter = catalog.filter.InputBuf;
+    catalog.shown.clear();
+    for (int i = 0; i < (int)catalog.items.size(); ++i)
+      if (PassFilterNoCase(catalog.filter, catalog.items[i].search.c_str()))
+        catalog.shown.push_back(i);
+  }
+
+  ImGui::BeginChild("##buildlist", {0, 240}, true);
+  ImGuiListClipper clipper;
+  clipper.Begin((int)catalog.shown.size());
+  while (clipper.Step()) {
+    for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+      const BuildList::Item &item = catalog.items[catalog.shown[row]];
+      ImGui::PushID(catalog.shown[row]);
+      const bool selected = BuildGhost::Thing() && ghostName == item.name;
+      if (ImGui::Selectable(item.label.c_str(), selected))
+        Choose(item, creature);
+      if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("%s%s%s", item.name.c_str(), item.note.empty() ? "" : "\n", item.note.c_str());
+      ImGui::PopID();
+    }
+  }
+  ImGui::EndChild();
+}
+
+void DrawGhostControls() {
+  CThing *ghost = BuildGhost::Thing();
+  if (!ghost) {
+    if (failed)
+      ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
+                         GetLang().ReadString("Build", "failed", "The game did not create it.").c_str());
+    else
+      ImGui::TextWrapped(GetLang().ReadString("Build", "choose",
+                                              "Choose from the list to see it in front of the camera.").c_str());
+    return;
+  }
+  ImGui::TextUnformatted(ghostLabel.c_str());
+  ImGui::PushItemWidth(180);
+  ImGui::SliderFloat(GetLang().ReadString("Build", "distance", "Distance").c_str(), &distance, 1.0f, 40.0f, "%.1f");
+  ImGui::BeginDisabled(!ThingTransform::CanRotate(ghost));
+  ImGui::SliderFloat(GetLang().ReadString("Build", "turn", "Turn").c_str(), &heading, -180.0f, 180.0f, "%.0f");
+  ImGui::EndDisabled();
+  ImGui::PopItemWidth();
+  if (!ThingTransform::CanWrite(ghost))
+    ImGui::TextWrapped(GetLang().ReadString("Build", "stays",
+                                            "This one does not follow the camera, it appears where it was chosen.").c_str());
+
+  const bool keys = !ImGui::GetIO().WantTextInput;
+  if (ImGui::Button(GetLang().ReadString("Build", "place", "Place (Enter)").c_str()) ||
+      (keys && ImGui::IsKeyPressed(ImGuiKey_Enter, false))) {
+    Place();
+    return;
+  }
+  ImGui::SameLine();
+  if (ImGui::Button(GetLang().ReadString("Build", "cancel", "Cancel (Esc)").c_str()) ||
+      (keys && ImGui::IsKeyPressed(ImGuiKey_Escape, false)))
+    BuildGhost::Cancel();
+}
+
+} // namespace
+
+void DrawBuildWindow() {
+  if (!buildWindowOpen || !TheCamera)
+    return;
+  CMainGameComponent *game = CMainGameComponent::Get();
+  CWorld *world = game ? game->GetWorld() : nullptr;
+  if (!world || world->isLoadRegion() || world->isLoadSave())
+    return;
+
+  // the preview follows the camera even with the window folded
+  CThing *ghost = BuildGhost::Thing();
+  if (ghost && ThingTransform::CanWrite(ghost))
+    ThingTransform::Write(ghost, GhostState());
+
+  ImGui::SetNextWindowSize(ImVec2(360, 0), ImGuiCond_FirstUseEver);
+  const std::string title = GetLang().ReadString("Build", "title", "Building") + "##build";
+  if (ImGui::Begin(title.c_str(), &buildWindowOpen)) {
+    if (ImGui::BeginTabBar("##buildtabs")) {
+      if (ImGui::BeginTabItem(GetLang().ReadString("Build", "objects", "Objects").c_str())) {
+        DrawCatalog(objects, object_dir, false);
+        ImGui::EndTabItem();
+      }
+      if (ImGui::BeginTabItem(GetLang().ReadString("Build", "creatures", "Creatures").c_str())) {
+        DrawCatalog(creatures, crt_dir, true);
+        ImGui::EndTabItem();
+      }
+      ImGui::EndTabBar();
+    }
+    ImGui::Separator();
+    DrawGhostControls();
+  }
+  ImGui::End();
+}

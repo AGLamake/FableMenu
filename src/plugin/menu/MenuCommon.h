@@ -277,6 +277,12 @@ bool IsDeadOrBody(const CThing* thing);
 std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search);
 void LoadAllDictionaries();
 
+// The building window of the editor camera
+extern bool buildWindowOpen;
+void DrawBuildWindow();
+// Takes the thing as if it was clicked in the world
+void SelectThing(CThing *thing, int type);
+
 void DrawCharacterModels(CThing *thing, bool hero);
 void DrawEyeModels(CThing *thing, bool hero);
 void DrawCustomModel(CThing *thing, int &model, bool item);

@@ -194,6 +194,8 @@
     <ClInclude Include="plugin\FreeCamera.h" />
     <ClInclude Include="plugin\Travel.h" />
     <ClInclude Include="plugin\Gizmo.h" />
+    <ClInclude Include="plugin\BuildGhost.h" />
+    <ClInclude Include="plugin\BuildList.h" />
     <ClInclude Include="plugin\ThingTransform.h" />
     <ClInclude Include="plugin\WorldPick.h" />
     <ClInclude Include="plugin\ItemIcons.h" />
@@ -315,6 +317,8 @@
     <ClCompile Include="plugin\FreeCamera.cpp" />
     <ClCompile Include="plugin\Travel.cpp" />
     <ClCompile Include="plugin\ThingTransform.cpp" />
+    <ClCompile Include="plugin\BuildGhost.cpp" />
+    <ClCompile Include="plugin\menu\BuildWindow.cpp" />
     <ClCompile Include="plugin\WorldPick.cpp" />
     <ClCompile Include="plugin\menu\WorldPickMenu.cpp" />
     <ClCompile Include="plugin\ItemIcons.cpp" />

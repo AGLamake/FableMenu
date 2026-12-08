@@ -63,6 +63,12 @@ void FableMenu::DrawCameraTab() {
       ImGui::SameLine();
       ShowHelpMarker(GetLang().ReadString("Camera", "cam_editor_help",
           "Hold the right mouse button to turn the camera; the cursor stays free for the menu. Shift flies faster, the mouse wheel changes the speed. Moving keys are the same. With the menu open, a click on a thing in the world selects it and opens its card; its arrows and rings move and turn it (W/E switch, Ctrl+Z undoes).").c_str());
+      if (m_nFreeCameraMode == FREE_CAMERA_EDITOR) {
+        ImGui::Checkbox(GetLang().ReadString("Build", "open", "Building window").c_str(), &buildWindowOpen);
+        ImGui::SameLine();
+        ShowHelpMarker(GetLang().ReadString("Build", "open_help",
+            "Search objects and creatures, see the chosen one in front of the camera and place it. Placed things may stay in your savegame; keep a spare save.").c_str());
+      }
     } else if (m_nFreeCameraMode == FREE_CAMERA_EDITOR) {
       m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
     }

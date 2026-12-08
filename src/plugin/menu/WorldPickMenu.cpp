@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../BuildGhost.h"
 #include "../Gizmo.h"
 #include "../ThingTransform.h"
 #include "../WorldPick.h"
@@ -80,6 +81,17 @@ bool ToMenu(const WorldPick::Camera &camera, CThing *thing, WorldPick::Point &ou
   return true;
 }
 
+void Select(CThing *thing, int type) {
+  picked.thing = thing;
+  picked.type = type;
+  picked.name = ThingName(picked.thing, picked.type);
+  ThingTransform::LogPhysics(picked.thing);
+  pickedCreature = {};
+  pickedCreature.creature = picked.type == 1 ? picked.thing : nullptr;
+  pickedCreature.isOpen = picked.type == 1;
+  pickedObjectOpen = picked.type != 1;
+}
+
 void Pick(const WorldPick::Camera &camera) {
   std::vector<CThing *> things;
   std::vector<int> types;
@@ -96,16 +108,8 @@ void Pick(const WorldPick::Camera &camera) {
   }
   const ImVec2 mouse = ImGui::GetIO().MousePos;
   const int index = WorldPick::Nearest(points, {mouse.x, mouse.y}, pickRadius);
-  if (index < 0)
-    return;
-  picked.thing = things[index];
-  picked.type = types[index];
-  picked.name = ThingName(picked.thing, picked.type);
-  ThingTransform::LogPhysics(picked.thing);
-  pickedCreature = {};
-  pickedCreature.creature = picked.type == 1 ? picked.thing : nullptr;
-  pickedCreature.isOpen = picked.type == 1;
-  pickedObjectOpen = picked.type != 1;
+  if (index >= 0)
+    Select(things[index], types[index]);
 }
 
 void Remember(const ThingTransform::State &state) {
@@ -124,6 +128,44 @@ void UndoLast() {
       return;
     }
   }
+}
+
+// The hero and whatever someone holds or wears stay
+bool CanDelete(CThing *thing) {
+  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  if (!defs || thing == hero)
+    return false;
+  std::vector<CThing *> holders = GetRegionThings(1);
+  if (hero)
+    holders.push_back(hero);
+  for (const char *slot : {"CARRY_SLOT_PRIMARY_SHEATHE", "CARRY_SLOT_SECONDARY_SHEATHE",
+                           "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND"}) {
+    CCharString name((char *)slot);
+    const int index = defs->GetDefGlobalIndexFromName(&name);
+    if (index < 0)
+      continue;
+    for (CThing *holder : holders) {
+      CTCCarrying *carrying = (CTCCarrying *)holder->GetTC(TCI_CARRYING);
+      if (carrying && carrying->GetThingInCarrySlot(index) == thing)
+        return false;
+    }
+  }
+  return true;
+}
+
+void DeletePicked() {
+  if (!CanDelete(picked.thing))
+    return;
+  LogInfo("Deleting %s", picked.name.c_str());
+  // not Kill(true), that one would record the thing as dead for good
+  picked.thing->Kill(false);
+  history.erase(std::remove_if(history.begin(), history.end(),
+                               [](const Undo &undo) { return undo.thing == picked.thing; }),
+                history.end());
+  picked = {};
+  drag.axis = -1;
 }
 
 // World axes, or the thing's own: right, forward, up
@@ -316,6 +358,18 @@ void DrawGizmoWindow() {
     return;
   }
   ImGui::TextUnformatted(picked.name.c_str());
+  const bool deletable = CanDelete(picked.thing);
+  ImGui::BeginDisabled(!deletable);
+  const bool remove = ImGui::Button(GetLang().ReadString("Gizmo", "delete", "Delete (Del)").c_str());
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Gizmo", "delete_help",
+      "Removes the selected thing; this cannot be undone. The hero and held items cannot be removed. Things of the map come back when you return to the region; removing quest characters or items may break quests.").c_str());
+  if (remove) {
+    DeletePicked();
+    ImGui::End();
+    return;
+  }
   if (!ThingTransform::CanWrite(picked.thing)) {
     ImGui::TextWrapped(GetLang().ReadString("Gizmo", "cannot_move", "This thing cannot be moved here.").c_str());
     ImGui::End();
@@ -393,6 +447,10 @@ void HandleKeys() {
   }
   if (io.KeyCtrl || drag.axis >= 0)
     return;
+  if (ImGui::IsKeyPressed(ImGuiKey_Delete, false)) {
+    DeletePicked();
+    return;
+  }
   if (ImGui::IsKeyPressed(ImGuiKey_W, false))
     gizmo.mode = Mode::Move;
   else if (ImGui::IsKeyPressed(ImGuiKey_E, false))
@@ -400,6 +458,14 @@ void HandleKeys() {
 }
 
 } // namespace
+
+void SelectThing(CThing *thing, int type) {
+  // a building from the object list is in its own list
+  for (int other : pickTypes)
+    if (RegionThing(thing, other))
+      type = other;
+  Select(thing, type);
+}
 
 // Editor camera only: a click in the world (not on a menu window) takes the
 // thing nearest to the cursor and opens its card; arrows and rings on it
@@ -412,13 +478,22 @@ void FableMenu::DrawWorldPick() {
     drag.axis = -1;
     return;
   }
+  DrawBuildWindow();
+  // while something is being placed, clicks and arrows are off
+  if (BuildGhost::Thing()) {
+    picked = {};
+    drag.axis = -1;
+    return;
+  }
   WorldPick::Camera camera;
   if (!WorldPick::ReadCamera(camera))
     return;
 
   bool onGizmo = false;
-  if (picked.thing) {
+  // Del may leave nothing picked
+  if (picked.thing)
     HandleKeys();
+  if (picked.thing) {
     const ImVec2 display = ImGui::GetIO().DisplaySize;
     onGizmo = DrawGizmo({camera, display.x, display.y});
   } else {

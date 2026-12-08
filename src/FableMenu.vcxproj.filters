@@ -75,6 +75,12 @@
     <ClInclude Include="plugin\Gizmo.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\BuildGhost.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\BuildList.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\ThingTransform.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -437,10 +443,16 @@
     <ClCompile Include="plugin\ThingTransform.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
+    <ClCompile Include="plugin\BuildGhost.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\WorldPick.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\menu\WorldPickMenu.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\BuildWindow.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ItemIcons.cpp">
