@@ -27,6 +27,7 @@
 #include "CharacterAppearance.h"
 #include "HeroTattoos.h"
 #include "HeroHands.h"
+#include "NpcWeapons.h"
 #include "HeroWeapons.h"
 #include "HeroAbilities.h"
 #include "HeroProgress.h"
@@ -1090,6 +1091,7 @@ void HookWorldUpdate() {
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
     HeroTattoos::Update(nullptr, true);
     HeroHands::Update(nullptr);
+    NpcWeapons::Update(nullptr);
     HeroWeapons::Update(nullptr);
     HeroAbilities::Update(nullptr, true);
     HeroProgress::Update(nullptr, nullptr, true);
@@ -1143,6 +1145,7 @@ void HookWorldUpdate() {
     HeroTattoos::Update(plr ? plr->GetCharacterThing() : nullptr,
                         wrld->isLoadRegion() || wrld->isLoadSave());
     HeroHands::Update(wrld);
+    NpcWeapons::Update(wrld);
     HeroWeapons::Update(wrld);
     HeroAbilities::Update(plr ? plr->GetCharacterThing() : nullptr,
                           wrld->isLoadRegion() || wrld->isLoadSave());

@@ -1,5 +1,6 @@
 #include "MenuCommon.h"
 #include "../DefTable.h"
+#include "../NpcWeapons.h"
 
 // game values; ETCInterfaceType in Base.h is off by two around here
 static const ETCInterfaceType TC_CREATURE_OPINION_OF_HERO = (ETCInterfaceType)79;
@@ -659,6 +660,45 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
       ImGui::End();
     }
   }
+}
+
+// The weapons this one draws in a fight instead of those of its kind
+static void DrawCombatWeapons(CThing *creature, const char *selected) {
+  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  if (!NpcWeapons::Available() || !defs || !plr || creature == plr->GetCharacterThing())
+    return;
+  const bool ranged = WeaponChoice::IsRanged(selected);
+  const WeaponChoice::Own own = NpcWeapons::Own(creature);
+  const WeaponChoice::Choice choice = NpcWeapons::Get(creature);
+  const bool usable = !WeaponChoice::IsShield(selected) && (ranged ? own.ranged : own.melee) > 0;
+
+  ImGui::BeginDisabled(!usable);
+  if (ImGui::Button(GetLang().ReadString("CrtData", "cd_fight_with", "Fight with this weapon").c_str())) {
+    WorldActions::Queue([creature, selected, ranged](CWorld *) {
+      CGameDefinitionManager *manager = CGameDefinitionManager::GetDefinitionManager();
+      if (!manager || !RegionThing(creature, 1))
+        return;
+      CCharString name((char *)selected);
+      const int weapon = manager->GetDefGlobalIndexFromName(&name);
+      if (NpcWeapons::Set(creature, ranged, weapon))
+        LogInfo("A creature now fights with %s", selected);
+    });
+  }
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ImGui::BeginDisabled(!choice.melee && !choice.ranged);
+  if (ImGui::Button(GetLang().ReadString("CrtData", "cd_fight_own", "Own weapons").c_str()))
+    NpcWeapons::Reset(creature);
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("CrtData", "cd_fight_help",
+      "A creature draws the weapons of its kind, whatever you put on its back. This makes this one draw the selected weapon instead, from the next time it unsheathes. A melee or ranged weapon can only replace one its kind has. Lost when the area is loaded again.").c_str());
+
+  if (choice.melee)
+    ImGui::TextUnformatted(GetLang().ReadString("CrtData", "cd_fight_melee_set", "Melee weapon replaced").c_str());
+  if (choice.ranged)
+    ImGui::TextUnformatted(GetLang().ReadString("CrtData", "cd_fight_ranged_set", "Ranged weapon replaced").c_str());
 }
 
 // CThingAICreature keeps its CAIBrain at +0x1a8, the brain its definition at +0x90
@@ -1337,6 +1377,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             });
           }
         }
+        DrawCombatWeapons(creature, szCreatureWeapons[selectedWeaponID]);
         }
       }
 

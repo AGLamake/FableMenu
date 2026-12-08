@@ -214,6 +214,8 @@
     <ClInclude Include="plugin\CharacterAppearance.h" />
     <ClInclude Include="plugin\HeroTattoos.h" />
     <ClInclude Include="plugin\HeroHands.h" />
+    <ClInclude Include="plugin\NpcWeapons.h" />
+    <ClInclude Include="plugin\WeaponChoiceList.h" />
     <ClInclude Include="plugin\HeroWeapons.h" />
     <ClInclude Include="plugin\EffectSwaps.h" />
     <ClInclude Include="plugin\SpellEffects.h" />
@@ -351,6 +353,7 @@
     <ClCompile Include="plugin\CharacterAppearance.cpp" />
     <ClCompile Include="plugin\HeroTattoos.cpp" />
     <ClCompile Include="plugin\HeroHands.cpp" />
+    <ClCompile Include="plugin\NpcWeapons.cpp" />
     <ClCompile Include="plugin\HeroWeapons.cpp" />
     <ClCompile Include="plugin\SpellEffects.cpp" />
     <ClCompile Include="plugin\HeroAbilities.cpp" />
