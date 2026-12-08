@@ -1,5 +1,26 @@
 #include "MenuCommon.h"
 
+// the game can't raise NPCs, so spawn the same one where the body lies
+static void ReplaceDeadCreature(CThing *body) {
+  WorldActions::Queue([body](CWorld *wrld) {
+    const auto bodies = GetRegionDeadCreatures(wrld->GetThingSearchTools());
+    if (std::find(bodies.begin(), bodies.end(), body) == bodies.end())
+      return;
+    CDefString defName;
+    CallMethod<0x4C7CC0, CThing *, CDefString *>(body, &defName);
+    CCharString buffer;
+    CDefString::GetString(&buffer, defName.tablePos);
+    char *name = buffer.unk ? buffer.GetStringData() : nullptr;
+    const int id = name ? GetThingID(name) : 0;
+    CVector position = *body->GetPosition();
+    CThing *creature = id > 0 ? CreateCreature(id, &position, 0) : nullptr;
+    if (creature)
+      body->Kill(false);
+    else
+      LogWarning("Unable to replace a dead creature (id %d)", id);
+  });
+}
+
 static void DrawGuardRespawns(CTCVillage *village) {
   static int nameTypes[8] = {};
   static std::string names[8];
@@ -336,7 +357,8 @@ void FableMenu::DrawCreaturesTab()
     static int filteredType = -1;
 
     CThingSearchTools* search = mgc->GetWorld()->GetThingSearchTools();
-    for (CThing* body : GetRegionDeadCreatures(search)) {
+    const std::vector<CThing *> bodies = GetRegionDeadCreatures(search);
+    for (CThing* body : bodies) {
       if (std::find(regionCreatures.begin(), regionCreatures.end(), body) == regionCreatures.end())
         regionCreatures.push_back(body);
     }
@@ -524,6 +546,28 @@ void FableMenu::DrawCreaturesTab()
         }
         if (dead) {
           window.isOpen = false;
+          if (std::find(bodies.begin(), bodies.end(), creature) != bodies.end()) {
+            ImGui::SameLine();
+            ImGui::PushID(i);
+            const bool crashes =
+                !isPairEmpty(trnslate) && trnslate.second.crash == "1";
+            ImGui::BeginDisabled(crashes);
+            if (ConfirmButton(
+                    GetLang()
+                        .ReadString("CreatureFilter", "filter_replace_dead",
+                                    "Replace With Living")
+                        .c_str(),
+                    GetLang()
+                        .ReadString(
+                            "Confirm", "confirm_replace_dead",
+                            "The body is removed and a new creature of the same "
+                            "kind appears. Its quests, home and marriage do not "
+                            "come back. Continue?")
+                        .c_str()))
+              ReplaceDeadCreature(creature);
+            ImGui::EndDisabled();
+            ImGui::PopID();
+          }
           ++i;
           continue;
         }
