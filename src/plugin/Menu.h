@@ -1,21 +1,23 @@
 #pragma once
 #include "..\Fable.h"
 #include <vector>
+#include <memory>
+#include <atomic>
 #include "../helper/eKeyboardMan.h"
 #include <map>
 
-#define FABLEMENU_VERSION "0.7.0 (FRC)"
+#define FABLEMENU_VERSION "0.8.0 (FRC)"
 #define NUM_FACTIONS 30
 #define NUM_BRAIN_NAMES 113
 #define NUM_CREATURES 700
 #define NUM_OBJECTS 2822
 #define NUM_PARTICLES 1165
-#define NUM_CREATURE_ANIMATIONS 231
-#define NUM_BUILTIN_QUESTS 187
+#define NUM_CREATURE_ANIMATIONS 232
+#define NUM_BUILTIN_QUESTS 189
 #define NUM_EXPRESSION_NAMES 38
 #define NUM_PLAYER_MODE_NAMES 48
 #define NUM_CREATURE_MODE_NAMES 96
-#define NUM_CREATURE_WEAPONS 85
+#define NUM_CREATURE_WEAPONS 144
 #define NUM_ATTACK_STYLE_NAMES 89
 #define NUM_HOLY_SITES 95
 
@@ -30,6 +32,8 @@ enum eMenuSubMenus {
 enum eFreeCameraType {
 	FREE_CAMERA_ORIGINAL,
 	FREE_CAMERA_CUSTOM,
+	// developer only: the editor camera, see FreeCamera::EditorMode
+	FREE_CAMERA_EDITOR,
 };
 
 enum EMovementType {
@@ -76,6 +80,7 @@ public:
 
 
 	int* m_pCurrentVarToChange = nullptr;
+	std::atomic<unsigned> m_nPendingHotkeys{0};
 
 	float  m_fFreeCamSpeed = 300.0f;
 
@@ -85,12 +90,16 @@ public:
 	FableMenu();
 
 	void	 OnActivate();
+	void	 OnHotkey(int key);
+	// applies hotkeys pressed since the last update; without a world they are dropped
+	void	 ProcessHotkeys(CWorld* wrld);
 
 	void	 Draw();
 	void	 ShowStartupHint();
 	void	 Process();
 
 	void	 DrawHeroTab();
+	void	 DrawCheatsTab();
 	void	 DrawPlayerTab();
 	void	 DrawCreaturesTab();
 	void	 DrawAppearanceCollapse(CThing* creature);
@@ -102,18 +111,32 @@ public:
 	void	 DrawWorldTab();
 	void	 DrawQuestTab();
 	void	 DrawMiscTab();
+	void	 DrawWorldPick();
+	void	 DrawNavWalls();
+	bool	 m_bShowNavWalls = false;
 
 	struct CreatureDataWindow {
 		CThing* creature = nullptr;
 		bool isOpen = false;
-		int brainID = 0;
-		int attackStyleID = 0;
-		int factionID = 0;
+		// -1 while the creature's value is not one of the listed ones
+		int brainID = -1;
+		int attackStyleID = -1;
+		int factionID = -1;
+		// what the creature had last frame, the lists follow it
+		const void* brainDef = nullptr;
+		const void* combatDef = nullptr;
+		const void* faction = nullptr;
+		std::string brainName;
+		std::string combatName;
+		int selectedCarrySlot = 0;
+		int selectedWeaponID = 0;
+		int customModelId = 0;
 	};
 
 	void	 DrawCreatureData(const char* creatureName, CreatureDataWindow& window);
 	void	 TakeActionItem(CThing* creature, char* objectName);
 	void	 DrawPhysicsCollapse(CThing* creature);
+	void	 DrawOpinionCollapse(CThing* creature);
 
 	void	 DrawSettings();
 	void	 DrawCreatureList();
@@ -123,6 +146,7 @@ public:
 	void	 DrawKeyBind(const char* name, int* var);
 	void	 KeyBind(int* var, const char* bindName, const char* name);
 	void	 GameKeyBind(int* var, const char* bindName, const char* name, EGameAction action);
+	void	 HotkeyBind(int* var, const char* bindName, const char* name);
 
 	static bool m_bCustomCameraPos;
 	static bool ms_bFreeCam;
@@ -131,8 +155,9 @@ public:
 	static bool ms_bChangeTime;
 	static bool ms_bDisableCreateParticle;
 	static float m_fTime;
-	static std::vector<CThing*> m_vCreatedParticles;
-	static std::vector<CThing*> m_vAttachedParticles;
+	// weak pointers: a particle may be gone by the time the menu looks again
+	static std::vector<std::unique_ptr<CIntelligentPointer>> m_vCreatedParticles;
+	static std::vector<std::unique_ptr<CIntelligentPointer>> m_vAttachedParticles;
 	static bool ms_bSlowmotion;
 };
 

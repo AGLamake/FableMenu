@@ -1,0 +1,20 @@
+#pragma once
+#include <Windows.h>
+
+// Remote desktop clients move the cursor to absolute positions. DirectInput
+// turns that into huge moves and putting the cursor back in the middle makes the
+// camera run away, so the movement is taken from the Windows cursor instead.
+namespace RemoteMouse {
+
+// Cursor movement since the previous call on the same tracker
+struct Tracker {
+	POINT last = {};
+	bool valid = false;
+
+	void Take(long &x, long &y);
+};
+
+// Replaces the game's DirectInput mouse movement
+void Install();
+
+}

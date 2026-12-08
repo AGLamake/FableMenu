@@ -2768,30 +2768,30 @@ OBJECT_HERO_STICK,Палка,Оружие
 OBJECT_BANDIT_SWORD_SMALL,Короткий меч,Оружие
 OBJECT_HERO_SWORD_FIRST,Длинный меч,Оружие
 OBJECT_WARRIOR_SWORD,Большой меч,Оружие
-OBJECT_BANDIT_WEAPON_01,Кривая сабля (Бандит),Оружие
+OBJECT_BANDIT_WEAPON_01,Сабля бандита,Оружие
 OBJECT_BANDIT_WEAPON_02,Охотничий нож,Оружие
 OBJECT_BANDIT_SWORD_LONG,Длинный меч,Оружие
-OBJECT_BANDIT_SWORD_LIEUTENANT_01,Кривая сабля (Бандит-Лейтенант 1),Оружие
-OBJECT_BANDIT_SWORD_LIEUTENANT_02,Кривая сабля (Бандит-Лейтенант 2),Оружие
-OBJECT_BANDITKING_SWORD_01,Кривая сабля (как у Два-Ножа 1),Оружие
-OBJECT_BANDITKING_SWORD_02,Кривая сабля (как у Два-Ножа 2),Оружие
-OBJECT_BANDITKING_HAMMER_01,Кривая сабля (молот как у Два-Ножа 1),Оружие
-OBJECT_BANDITKING_HAMMER_02,Кривая сабля (молот как у Два-Ножа 2),Оружие
-OBJECT_AXE_VILLAGER_01,Кривая сабля (крестьянский топор 1),Оружие
-OBJECT_AXE_VILLAGER_02,Кривая сабля (крестьянский топор 2),Оружие
+OBJECT_BANDIT_SWORD_LIEUTENANT_01,Сабля бандита-лейтенанта 1,Оружие
+OBJECT_BANDIT_SWORD_LIEUTENANT_02,Сабля бандита-лейтенанта 2,Оружие
+OBJECT_BANDITKING_SWORD_01,Сабля (как у Два-Ножа 1),Оружие
+OBJECT_BANDITKING_SWORD_02,Сабля (как у Два-Ножа 2),Оружие
+OBJECT_BANDITKING_HAMMER_01,Молот (как у Два-Ножа 1),Оружие
+OBJECT_BANDITKING_HAMMER_02,Молот (как у Два-Ножа 2),Оружие
+OBJECT_AXE_VILLAGER_01,Крестьянский топор 1,Оружие
+OBJECT_AXE_VILLAGER_02,Крестьянский топор 2,Оружие
 OBJECT_CLUB_GUARD_03,Дубинка Оркона,Оружие
-OBJECT_UNDEAD_AXE_01,Кривая сабля (секира как у нежити),Оружие
-OBJECT_UNDEAD_SWORD_01,Кривая сабля (как у нежити),Оружие
-OBJECT_UNDEAD_AXE_LIEUTENANT_01,Кривая сабля (секира как у нежити-лейтенанта),Оружие
-OBJECT_UNDEAD_AXE_LIEUTENANT_PROP_01,Кривая сабля (топор как у нежити),Оружие
-OBJECT_UNDEAD_SWORD_LIEUTENANT_01,Кривая сабля (меч как у нежити-лейтенанта),Оружие
-OBJECT_UNDEAD_SWORD_GENERAL_01,Кривая сабля (меч как у нежити-генерала),Оружие
-OBJECT_UNDEAD_SWORD_ICE_HORDE_01,Кривая сабля (булава как у умерлов),Оружие
-OBJECT_ICE_HORDE_WEAPON_PROP_01,Кривая сабля (топор как у умерлов),Оружие
-OBJECT_NOSTRO_SWORD_01,Кривая сабля (Меч Ностро),Оружие
-OBJECT_NOSTRO_SHIELD_01,Кривая сабля (Щит Ностро),Оружие
+OBJECT_UNDEAD_AXE_01,Секира нежити,Оружие
+OBJECT_UNDEAD_SWORD_01,Меч нежити,Оружие
+OBJECT_UNDEAD_AXE_LIEUTENANT_01,Секира нежити-лейтенанта,Оружие
+OBJECT_UNDEAD_AXE_LIEUTENANT_PROP_01,Топор нежити,Оружие
+OBJECT_UNDEAD_SWORD_LIEUTENANT_01,Меч нежити-лейтенанта,Оружие
+OBJECT_UNDEAD_SWORD_GENERAL_01,Меч нежити-генерала,Оружие
+OBJECT_UNDEAD_SWORD_ICE_HORDE_01,Булава умерлов,Оружие
+OBJECT_ICE_HORDE_WEAPON_PROP_01,Топор умерлов,Оружие
+OBJECT_NOSTRO_SWORD_01,Меч Ностро,Оружие
+OBJECT_NOSTRO_SHIELD_01,Щит Ностро,Оружие
 OBJECT_NEW_GUARD_WEAPON_01,Железный меч (как у стражников),Оружие
-OBJECT_NEW_GUARD_WEAPON_WEAKER_01,Кривая сабля (как у стражников),Оружие
+OBJECT_NEW_GUARD_WEAPON_WEAKER_01,Меч стражника (слабый),Оружие
 OBJECT_HOBBE_WEAPON_AXE,Оружие хоббов (секира),Оружие
 OBJECT_HOBBE_WEAPON_AXE_BASIC,Оружие хоббов (секира),Оружие
 OBJECT_HOBBE_WEAPON_HAMMER,Оружие хоббов (молот),Оружие
@@ -2802,12 +2802,12 @@ OBJECT_HOBBE_WEAPON_STAFF,Оружие хоббов (посох),Оружие
 OBJECT_HOBBE_WEAPON_STAFF_BASIC,Оружие хоббов (посох),Оружие
 OBJECT_HOBBE_WEAPON_STAFF_RANGED,Оружие хоббов (посох),Оружие
 OBJECT_HOBBE_WEAPON_STAFF_RANGED_BASIC,Оружие хоббов (посох),Оружие
-OBJECT_RIVAL_HERO_SCYTHE_WEAPON,Кривая сабля (коса Жнеца),Оружие
-OBJECT_RIVAL_HERO_WHISPER_STAFF,Кривая сабля (палка Уиспер),Оружие
-OBJECT_RIVAL_HERO_MAZE_STAFF_01,Кривая сабля (палка Мэйза),Оружие
-OBJECT_RIVAL_HERO_THUNDER_SWORD,Кривая сабля (меч Громобоя урон 200),Оружие
-OBJECT_RIVAL_HERO_THUNDER_SWORD_V2,Кривая сабля (меч Громобоя урон 400),Оружие
-OBJECT_RIVAL_HERO_THUNDER_SHIELD,Кривая сабля (щит Громобоя),Оружие
+OBJECT_RIVAL_HERO_SCYTHE_WEAPON,Коса Жнеца,Оружие
+OBJECT_RIVAL_HERO_WHISPER_STAFF,Посох Уиспер,Оружие
+OBJECT_RIVAL_HERO_MAZE_STAFF_01,Посох Мэйза,Оружие
+OBJECT_RIVAL_HERO_THUNDER_SWORD,Меч Громобоя (урон 200),Оружие
+OBJECT_RIVAL_HERO_THUNDER_SWORD_V2,Меч Громобоя (урон 400),Оружие
+OBJECT_RIVAL_HERO_THUNDER_SHIELD,Щит Громобоя,Оружие
 OBJECT_BRIAR_ROSE_SWORD,Стальная катана (меч Браэр Роуз урон 530),Оружие
 OBJECT_BRIAR_ROSE_IMPOSTER_SWORD,Стальная катана (меч Браэр Роуз урон 300),Оружие
 OBJECT_LUTE,Сковородка (лютня),Оружие

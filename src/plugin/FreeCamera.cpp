@@ -6,6 +6,10 @@
 #include <Windows.h>
 #include "Settings.h"
 #include "Menu.h"
+#include "EditorCamera.h"
+#include "menu/MenuCommon.h"
+
+std::atomic<int> FreeCamera::ms_nWheel{0};
 
 static float round_angle(float angle)
 {
@@ -16,6 +20,12 @@ static float round_angle(float angle)
 			angle = angle + 1.0;
 	}
 	return angle;
+}
+
+bool FreeCamera::EditorMode()
+{
+	return DeveloperMode() && GetMenu().ms_bFreeCam &&
+		GetMenu().m_nFreeCameraMode == FREE_CAMERA_EDITOR;
 }
 
 void FreeCamera::Update()
@@ -64,19 +74,32 @@ void FreeCamera::UpdateMovement()
 	CVector up = matrix.up;
 
 	float delta = GUIImplementationDX9::GetDeltaTime();
+	float speed = GetMenu().m_fFreeCamSpeed;
+
+	if (EditorMode())
+	{
+		const bool menuOpen = GetMenu().m_bIsActive;
+		const int wheel = ms_nWheel.exchange(0);
+		// the wheel scrolls the menu when the cursor is over it
+		if (wheel && !(menuOpen && ImGui::GetIO().WantCaptureMouse))
+			GetMenu().m_fFreeCamSpeed = speed = EditorCamera::WheelSpeed(speed, wheel);
+		if (menuOpen && ImGui::GetIO().WantTextInput)
+			return;
+		speed = EditorCamera::MoveSpeed(speed, (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
+	}
 
 	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyForward))
-		GetMenu().camPos += fwd * GetMenu().m_fFreeCamSpeed * delta * 1;
+		GetMenu().camPos += fwd * speed * delta * 1;
 	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyBack))
-		GetMenu().camPos += fwd * GetMenu().m_fFreeCamSpeed * delta * -1;
+		GetMenu().camPos += fwd * speed * delta * -1;
 
 	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyLeft))
-		GetMenu().camPos += strafe * GetMenu().m_fFreeCamSpeed * delta * -1;
+		GetMenu().camPos += strafe * speed * delta * -1;
 	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyRight))
-		GetMenu().camPos += strafe * GetMenu().m_fFreeCamSpeed * delta * 1;
+		GetMenu().camPos += strafe * speed * delta * 1;
 
 	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyUp))
-		GetMenu().camPos += up * GetMenu().m_fFreeCamSpeed * delta * 1;
+		GetMenu().camPos += up * speed * delta * 1;
 	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyDown))
-		GetMenu().camPos += up * GetMenu().m_fFreeCamSpeed * delta * -1;
+		GetMenu().camPos += up * speed * delta * -1;
 }

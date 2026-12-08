@@ -11,6 +11,11 @@ void CTCEnemy::SetFaction(CCharString* str)
 	CallMethod<0x76C810, CTCEnemy*, CCharString*>(this, str);
 }
 
+const void* CTCEnemy::GetFaction()
+{
+	return *(const void**)((char*)this + 0x18);
+}
+
 void CTCEnemy::AddAlly(CThing* creature)
 {
 	CallMethod<0x76D270, CTCEnemy*, CThing*>(this, creature);

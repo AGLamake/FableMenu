@@ -15,3 +15,8 @@ int CTCInventoryAbilities::GetAbilityLevel(EHeroAbility ability)
 {
 	return CallMethodAndReturn<int, 0x5EDE93, CTCInventoryAbilities*, EHeroAbility>(this, ability);
 }
+
+bool CTCInventoryAbilities::IsAbilityAvailable(EHeroAbility ability)
+{
+	return CallMethodAndReturn<bool, 0x5EDF08, CTCInventoryAbilities*, EHeroAbility>(this, ability);
+}

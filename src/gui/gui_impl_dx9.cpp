@@ -8,6 +8,8 @@
 
 #include "../plugin/Menu.h"
 #include "../plugin/Settings.h"
+#include "../plugin/FreeCamera.h"
+#include "../plugin/ItemIcons.h"
 #include "notifications.h"
 
 bool  GUIImplementationDX9::ms_bInit = false;
@@ -15,6 +17,8 @@ bool  GUIImplementationDX9::ms_bFailed = false;
 bool  GUIImplementationDX9::ms_bShouldReloadFonts = false;
 HWND  GUIImplementationDX9::ms_hWindow = 0;
 WNDPROC GUIImplementationDX9::ms_pWndProc = 0;
+bool  GUIImplementationDX9::ms_bWindowed = false;
+bool  GUIImplementationDX9::ms_bCursorClipped = false;
 
 
 void GUIImplementationDX9::Shutdown()
@@ -49,6 +53,9 @@ bool GUIImplementationDX9::ImGui_Init(LPDIRECT3DDEVICE9 pDevice)
 		return false;
 	}
 	
+	// the windowed patch is applied once at startup, so read the setting only here
+	ms_bWindowed = SettingsMgr->bUseBuiltInWindowedMode;
+
 	ms_pWndProc = (WNDPROC)SetWindowLongPtr(ms_hWindow, GWLP_WNDPROC, (LONG_PTR)WndProc);
 	
 	if (!ms_pWndProc)
@@ -130,12 +137,19 @@ void GUIImplementationDX9::ApplyMenuColor()
         initialized = true;
     }
 
+    float customHue = 0.0f, customSaturation = 0.0f, customValue = 0.0f;
+    if (SettingsMgr->iMenuColor == 4)
+        ImGui::ColorConvertRGBtoHSV(SettingsMgr->customMenuColor[0], SettingsMgr->customMenuColor[1],
+                                    SettingsMgr->customMenuColor[2], customHue, customSaturation, customValue);
+
     for (int i = 0; i < IM_ARRAYSIZE(accentColors); i++) {
         ImVec4& color = colors[accentColors[i]];
-        float hue = baseHue[i] + hues[SettingsMgr->iMenuColor];
-        if (hue >= 1.0f)
-            hue -= 1.0f;
-        ImGui::ColorConvertHSVtoRGB(hue, saturation[i], value[i],
+        float hue = SettingsMgr->iMenuColor == 4 ? customHue : baseHue[i] + hues[SettingsMgr->iMenuColor];
+        if (hue >= 1.0f) hue -= 1.0f;
+        float sat = SettingsMgr->iMenuColor == 4 ? customSaturation : saturation[i];
+        float val = SettingsMgr->iMenuColor == 4 ? customValue * value[i] / 0.78f : value[i];
+        if (val > 1.0f) val = 1.0f;
+        ImGui::ColorConvertHSVtoRGB(hue, sat, val,
                                     color.x, color.y, color.z);
     }
 }
@@ -164,7 +178,8 @@ void GUIImplementationDX9::OnEndScene(LPDIRECT3DDEVICE9 pDevice)
 	if (!ms_bInit)
 		OnEndScene_GUIStart(pDevice);
 
-	ImGui_Process(pDevice);
+	if (ms_bInit)
+		ImGui_Process(pDevice);
 }
 
 float GUIImplementationDX9::GetDeltaTime()
@@ -187,13 +202,33 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 	{
 	case WM_KILLFOCUS:
 		GetMenu().m_bIsFocused = false;
+		UpdateCursorClip(false);
 		break;
 	case WM_SETFOCUS:
 		GetMenu().m_bIsFocused = true;
 		break;
 	case WM_KEYDOWN:
+	// Alt and F10 come as system keys
+	case WM_SYSKEYDOWN:
+		// bit 30 is set on auto-repeat while the key is held
+		if (lParam & (1 << 30))
+			break;
 		if (wParam == SettingsMgr->iMenuOpenKey)
 			GetMenu().OnActivate();
+		else
+			GetMenu().OnHotkey((int)wParam);
+		break;
+	case WM_MOUSEWHEEL:
+		if (FreeCamera::EditorMode())
+			FreeCamera::ms_nWheel += GET_WHEEL_DELTA_WPARAM(wParam);
+		break;
+	case WM_SETCURSOR:
+		// the game and the menu both draw their own cursor
+		if (ms_bWindowed && LOWORD(lParam) == HTCLIENT)
+		{
+			SetCursor(nullptr);
+			return TRUE;
+		}
 		break;
 	default:
 		break;
@@ -201,11 +236,38 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 	if (GetMenu().m_bIsActive)
 	{
 		ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam);
-		return true;
+		// keep input away from the game, window messages (close, focus, size)
+		// still go through
+		const bool input = (uMsg >= WM_KEYFIRST && uMsg <= WM_KEYLAST && uMsg != WM_SYSKEYDOWN && uMsg != WM_SYSKEYUP) ||
+		                   (uMsg >= WM_MOUSEFIRST && uMsg <= WM_MOUSELAST);
+		if (input)
+			return true;
 	}
 
 
 	return CallWindowProc(ms_pWndProc, hWnd, uMsg, wParam, lParam);
+}
+
+void GUIImplementationDX9::UpdateCursorClip(bool clip)
+{
+	if (clip)
+	{
+		RECT rect;
+		if (!GetClientRect(ms_hWindow, &rect))
+			return;
+		MapWindowPoints(ms_hWindow, nullptr, (LPPOINT)&rect, 2);
+
+		RECT current;
+		if (ms_bCursorClipped && GetClipCursor(&current) && EqualRect(&current, &rect))
+			return;
+
+		ms_bCursorClipped = ClipCursor(&rect) != FALSE;
+	}
+	else if (ms_bCursorClipped)
+	{
+		ClipCursor(nullptr);
+		ms_bCursorClipped = false;
+	}
 }
 
 void GUIImplementationDX9::OnEndScene_GUIStart(LPDIRECT3DDEVICE9 pDevice)
@@ -217,7 +279,12 @@ void GUIImplementationDX9::OnEndScene_GUIStart(LPDIRECT3DDEVICE9 pDevice)
 	ZeroMemory(&params, sizeof(D3DDEVICE_CREATION_PARAMETERS));
 	pDevice->GetCreationParameters(&params);
 	ms_hWindow = params.hFocusWindow;
-	ImGui_Init(pDevice);
+	if (!ImGui_Init(pDevice))
+	{
+		LogError("Menu is disabled");
+		ms_bFailed = true;
+		return;
+	}
 	ms_bInit = true;
 }
 
@@ -241,11 +308,17 @@ void GUIImplementationDX9::ImGui_Process(LPDIRECT3DDEVICE9 pDevice)
 	ImGui::Render();
 
 	ImGui_ImplDX9_RenderDrawData(ImGui::GetDrawData());
+	// icon textures were held for this draw only
+	ItemIcons::EndFrame();
 }
 
 void GUIImplementationDX9::GUI_Process()
 {
 	ImGui::GetIO().MouseDrawCursor = false;
+
+	// keep the cursor inside the window while playing, so a click can't land on the desktop
+	if (ms_bWindowed)
+		UpdateCursorClip(!GetMenu().m_bIsActive && GetForegroundWindow() == ms_hWindow && !IsIconic(ms_hWindow));
 
 	static bool ms_bFirstDraw = true;
 

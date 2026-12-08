@@ -38,6 +38,8 @@
 #include "ThingComponents/HeroReceiveItems.h"
 #include "ThingComponents/Look.h"
 #include "ThingComponents/Chest.h"
+#include "ThingComponents/Teleporter.h"
+#include "ThingComponents/Bed.h"
 
 #include "Creature.h"
 
@@ -73,13 +75,19 @@ public:
     static int GetThingID(char* name);
     ECreatureType GetCreatureType();
     static CWorldMap* GetWorldMap();
-    CDefString* GetDefName();
+    CDefString GetDefName();
+    int GetDefIndex() const;
+    bool HasDefinition() const;
     ECreatureProperty GetCreatureProperty();
     CThingSearchTools* GetThingSearchTools();
 
     void LockAllDoors(bool lock, bool avoid_hero);
     void Kill(bool perform);
     bool CanBeKilled() const;
+    // creatures only; false if this Fable.exe differs
+    static bool CanSetExperienceOrbs();
+    bool LeavesExperienceOrbs() const;
+    void SetLeavesExperienceOrbs(bool leave);
     bool isThingAlive();
     void SetInLimbo(bool on);
     bool IsChild();
@@ -92,6 +100,7 @@ public:
     bool HasPrecedingAction();
     void LearnAbility(EHeroAbility ability, bool learn, int quick_access_slot, bool silent);
     void LearnExpression(CCharString* expression_name, int quick_access_slot, bool silent);
+    bool IsExpressionAvailable(CCharString* expression_name);
 };
 
 int GetThingID(char* name);

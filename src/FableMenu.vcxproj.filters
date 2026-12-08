@@ -22,6 +22,9 @@
     <Filter Include="Header Files\plugin">
       <UniqueIdentifier>{3afdb301-6a3d-4fad-a4d0-7deaced6094d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\plugin\menu">
+      <UniqueIdentifier>{c2b5e7a4-1f63-4d8e-9a2b-6e4f0d3c8a71}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Header Files\minhook">
       <UniqueIdentifier>{65c64884-a8ab-4f66-b12c-b1e2bc50cca4}</UniqueIdentifier>
     </Filter>
@@ -64,6 +67,48 @@
       <Filter>Header Files\helper</Filter>
     </ClInclude>
     <ClInclude Include="plugin\FreeCamera.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\Travel.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\Gizmo.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\BuildGhost.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ContainerList.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\BuildList.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\HeroPreview.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\Placement.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\PlacementList.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ThingTransform.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\WorldPick.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ItemIcons.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\DictionaryIndex.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\WorldActions.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\GameFlow.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
     <ClInclude Include="helper\eMouse.h">
@@ -144,8 +189,56 @@
     <ClInclude Include="gui\imgui\imstb_truetype.h">
       <Filter>Header Files\gui\imgui</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\BodyModels.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\DefTable.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\GuardRespawn.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ItemModels.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\RememberedToggles.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\CharacterAppearance.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\HeroTattoos.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\HeroHands.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\NpcWeapons.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\WeaponChoiceList.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\HeroWeapons.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\EffectSwaps.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\SpellEffects.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\HeroAbilities.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\HeroProgress.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\Menu.h">
       <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\menu\MenuCommon.h">
+      <Filter>Header Files\plugin\menu</Filter>
     </ClInclude>
     <ClInclude Include="plugin\Settings.h">
       <Filter>Header Files\plugin</Filter>
@@ -270,6 +363,9 @@
     <ClInclude Include="fable\ThingComponents\Enemy.h">
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClInclude>
+    <ClInclude Include="fable\ThingComponents\CreatureNavigation.h">
+      <Filter>Header Files\fable\ThingComponents</Filter>
+    </ClInclude>
     <ClInclude Include="fable\ThingComponents\Followed.h">
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClInclude>
@@ -336,6 +432,12 @@
     <ClInclude Include="fable\ThingComponents\Chest.h">
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClInclude>
+    <ClInclude Include="fable\ThingComponents\Teleporter.h">
+      <Filter>Header Files\fable\ThingComponents</Filter>
+    </ClInclude>
+    <ClInclude Include="fable\ThingComponents\Bed.h">
+      <Filter>Header Files\fable\ThingComponents</Filter>
+    </ClInclude>
     <ClInclude Include="utils\CsvReader.h">
       <Filter>Header Files\utils</Filter>
     </ClInclude>
@@ -357,6 +459,45 @@
       <Filter>Header Files\helper</Filter>
     </ClCompile>
     <ClCompile Include="plugin\FreeCamera.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\Travel.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ThingTransform.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\BuildGhost.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\HeroPreview.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\Placement.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\WorldPick.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\NavWalls.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\WorldPickMenu.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\ContainerSection.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\BuildWindow.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ItemIcons.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\WorldActions.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\GameFlow.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="helper\eMouse.cpp">
@@ -425,8 +566,68 @@
     <ClCompile Include="gui\imgui\imgui_widgets.cpp">
       <Filter>Header Files\gui\imgui</Filter>
     </ClCompile>
+    <ClCompile Include="plugin\CharacterAppearance.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\HeroTattoos.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\HeroHands.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\NpcWeapons.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\HeroWeapons.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\SpellEffects.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\HeroAbilities.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\HeroProgress.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\Menu.cpp">
       <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\CameraTab.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\CheatsTab.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\CreaturesTab.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\HeroTab.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\ListWindows.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\MiscTab.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\ObjectsTab.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\PlayerTab.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\QuestTab.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\SettingsWindow.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\ThingWindows.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\WorldTab.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
     </ClCompile>
     <ClCompile Include="plugin\Settings.cpp">
       <Filter>Header Files\plugin</Filter>
@@ -542,6 +743,9 @@
     <ClCompile Include="fable\ThingComponents\Enemy.cpp">
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClCompile>
+    <ClCompile Include="fable\ThingComponents\CreatureNavigation.cpp">
+      <Filter>Header Files\fable\ThingComponents</Filter>
+    </ClCompile>
     <ClCompile Include="fable\ThingComponents\Followed.cpp">
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClCompile>
@@ -606,6 +810,9 @@
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClCompile>
     <ClCompile Include="fable\ThingComponents\Chest.cpp">
+      <Filter>Header Files\fable\ThingComponents</Filter>
+    </ClCompile>
+    <ClCompile Include="fable\ThingComponents\Teleporter.cpp">
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClCompile>
     <ClCompile Include="fable\ScriptInterface.cpp">

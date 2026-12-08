@@ -1,5 +1,6 @@
 #include "Thing.h"
 #include "..\core.h"
+#include "..\utils\MemoryMgr.h"
 
 CThingManager* CThing::GetCurrentThingManager()
 {
@@ -23,10 +24,13 @@ CTCBase* CThing::GetTC(ETCInterfaceType id)
 	if (!this) return nullptr;
     if (!HasTC(id)) return nullptr;
 
+    // Components are a sorted vector of {id, component} pairs at +0x44 (first) and +0x48 (last).
+    // Offsets are in bytes: this + 72 on a CThing* used to read 72 * sizeof(CThing) away.
     int v29 = id;
-    int v5 = CallMethodAndReturn<int, 0x40F020, int, int*>((int)((int)this + 68), &v29);
-    if (v5 == *(int*)(this + 72) || *(int*)v5 > id)
-        v5 = *(int*)(this + 72);
+    int v5 = CallMethodAndReturn<int, 0x40F020, int, int*>((int)this + 68, &v29);
+    int last = *(int*)((char*)this + 72);
+    if (!v5 || v5 == last || *(int*)v5 != id)
+        return nullptr;
     return *(CTCBase**)(v5 + 4);
 }
 
@@ -114,6 +118,25 @@ bool CThing::CanBeKilled() const
     return (flags & (damageable | killable)) == (damageable | killable);
 }
 
+// The creature's death code tests this bit before scattering the orbs
+bool CThing::CanSetExperienceOrbs()
+{
+    static const bool matches = Memory::MemEquals(0x6642E7, { 0xF6, 0x86, 0x5C, 0x01, 0x00, 0x00, 0x20 });
+    return matches;
+}
+
+bool CThing::LeavesExperienceOrbs() const
+{
+    return (reinterpret_cast<const unsigned char*>(this)[0x15C] & 0x20) != 0;
+}
+
+void CThing::SetLeavesExperienceOrbs(bool leave)
+{
+    if (!this || !CanSetExperienceOrbs()) return;
+    unsigned char& flags = reinterpret_cast<unsigned char*>(this)[0x15C];
+    flags = leave ? flags | 0x20 : flags & ~0x20;
+}
+
 bool CThing::isThingAlive()
 {
 	if (!this) return false;
@@ -168,6 +191,12 @@ void CThing::LearnExpression(CCharString* expression_name, int quick_access_slot
     CallMethod<0x6AC430, CThing*, CCharString*, int, bool>(this, expression_name, quick_access_slot, silent);
 }
 
+bool CThing::IsExpressionAvailable(CCharString* expression_name)
+{
+	if (!this) return false;
+    return CallMethodAndReturn<bool, 0x6AC390, CThing*, CCharString*>(this, expression_name);
+}
+
 CWorldMap* CThing::GetWorldMap()
 {
     return CallAndReturn<CWorldMap*, 0x4C79D0>();
@@ -179,11 +208,31 @@ CThingSearchTools* CThing::GetThingSearchTools()
     return CallMethodAndReturn<CThingSearchTools*, 0x686D80, CThing*>(this);
 }
 
-CDefString* CThing::GetDefName()
+CDefString CThing::GetDefName()
 {
-	if (!this) return nullptr;
     CDefString def;
-    return CallMethodAndReturn<CDefString*, 0x4C7CC0, CThing*, CDefString*>(this, &def);
+    if (this)
+        CallMethod<0x4C7CC0, CThing*, CDefString*>(this, &def);
+    return def;
+}
+
+int CThing::GetDefIndex() const
+{
+    return *reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(this) + 0x8C);
+}
+
+// the game looks the name up without checking the index and crashes on an empty entry
+bool CThing::HasDefinition() const
+{
+    const char* component = *reinterpret_cast<char**>(0x13B8A1C);
+    const char* defs = component ? *reinterpret_cast<char* const*>(component + 0x20) : nullptr;
+    if (!defs)
+        return false;
+
+    void** begin = *reinterpret_cast<void** const*>(defs + 0xA4);
+    void** end = *reinterpret_cast<void** const*>(defs + 0xA8);
+    const int index = GetDefIndex();
+    return begin && index < end - begin && begin[index];
 }
 
 void CThing::ClearQueuedActions()

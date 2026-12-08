@@ -1,4 +1,6 @@
 #include "dx9hook.h"
+#include "../helper/RemoteMouse.h"
+#include "../plugin/Settings.h"
 
 DX9Hook::DX9Hook()
 {
@@ -83,9 +85,30 @@ bool DX9Hook::Initialize()
 
 	hResult = d3d9->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_NULLREF, hWnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_DISABLE_DRIVER_MANAGEMENT, &params, &device);
 
+	// wrappers such as dgVoodoo2 have no null device, a real one on a hidden window gives the same vtable
+	HWND dummyWnd = nullptr;
+	if (FAILED(hResult))
+	{
+		LogWarning("No NULLREF device (0x%X), trying HAL", hResult);
+		WNDCLASSEXW wc = { sizeof(WNDCLASSEXW) };
+		wc.lpfnWndProc = DefWindowProcW;
+		wc.hInstance = GetModuleHandleW(nullptr);
+		wc.lpszClassName = L"FableMenuDX9Probe";
+		RegisterClassExW(&wc);
+		dummyWnd = CreateWindowExW(0, wc.lpszClassName, L"", WS_OVERLAPPEDWINDOW, 0, 0, 64, 64, nullptr, nullptr, wc.hInstance, nullptr);
+		if (dummyWnd)
+		{
+			params.hDeviceWindow = dummyWnd;
+			hResult = d3d9->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, dummyWnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_DISABLE_DRIVER_MANAGEMENT, &params, &device);
+		}
+	}
+
 	if (FAILED(hResult))
 	{
 		LogError("Failed to create D3D9 device. Error code: 0x%X", hResult);
+		d3d9->Release();
+		if (dummyWnd)
+			DestroyWindow(dummyWnd);
 		return false;
 	}
 
@@ -114,6 +137,8 @@ bool DX9Hook::Initialize()
 	device->Release();
 	device = nullptr;
 	d3d9 = nullptr;
+	if (dummyWnd)
+		DestroyWindow(dummyWnd);
 
 	LogInfo("Finished");
 	return true;
@@ -180,8 +205,22 @@ void DX9Hook::OnEndScene(LPDIRECT3DDEVICE9 pDevice)
 	GUIImplementationDX9::OnEndScene(pDevice);
 }
 
+void FitFullscreenBackBuffer(D3DPRESENT_PARAMETERS* params)
+{
+	if (!SettingsMgr->bNativeFullscreen || !params || params->Windowed)
+		return;
+	const UINT width = GetSystemMetrics(SM_CXSCREEN);
+	const UINT height = GetSystemMetrics(SM_CYSCREEN);
+	if (params->BackBufferWidth == width && params->BackBufferHeight == height)
+		return;
+	params->BackBufferWidth = width;
+	params->BackBufferHeight = height;
+	LogInfo("Fullscreen backbuffer set to %ux%u", width, height);
+}
+
 void DX9Hook::OnBeforeReset(LPDIRECT3DDEVICE9 pDevice, D3DPRESENT_PARAMETERS* pPresentationParameters)
 {
+	FitFullscreenBackBuffer(pPresentationParameters);
 	GUIImplementationDX9::OnBeforeReset(pDevice, pPresentationParameters);
 }
 
@@ -226,6 +265,9 @@ DWORD __stdcall DX9Hook_Thread()
 	}
 
 	LogInfo("DX9Hook initialized OK");
+
+	if (SettingsMgr->bRemoteMouse)
+		RemoteMouse::Install();
 
 	return TRUE;
 }

@@ -1,6 +1,9 @@
 #pragma once
+#include <mutex>
 
+// Pushed from the game thread, drawn from the D3D thread
 class eNotificationManager {
+	std::mutex m_mutex;
 public:
 	char szMessageBuffer[2048] = {};
 	bool m_bIsNotificationActive;

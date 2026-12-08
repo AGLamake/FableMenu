@@ -2,7 +2,11 @@
 
 class CTCHeroMorph {
 public:
-	char pad[0x3D];
+	char pad[0x1C];
+	// tattoo card definitions, std::vector<CDefPointer<CThingBaseDef const>>
+	const void** m_pTattoosBegin;
+	const void** m_pTattoosEnd;
+	char pad2[0x19];
 	bool m_bUpdate;
 	float m_fStrength;
 	float m_fBerserk;

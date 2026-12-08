@@ -109,6 +109,9 @@ bool CGameScriptInterface::IsHeroOnQuest()
 namespace {
 class CScriptThing {
 public:
+    // filled by a game function that returns one
+    CScriptThing() {}
+
     explicit CScriptThing(CThing* thing)
     {
         CallMethod<0x4C7E50, CThing*, CScriptThing*>(thing, this);
@@ -127,12 +130,55 @@ private:
 };
 }
 
+void CGameScriptInterface::CreateExperienceOrb(const CVector& position, long experience)
+{
+    CScriptThing orb;
+    CallMethod<0x89FBB0, CGameScriptInterface*, CScriptThing*, const CVector*, long>(this, &orb, &position, experience);
+}
+
 void CGameScriptInterface::EntitySetAsKillable(CThing* thing, bool killable)
 {
     CScriptThing scriptThing(thing);
     CallMethod<0x88EAD0, CGameScriptInterface*, const CScriptThing*, bool>(this, &scriptThing, killable);
     // Immortal creatures should not give the hero experience when hit.
     CallMethod<0x88EB30, CGameScriptInterface*, const CScriptThing*, bool, bool>(this, &scriptThing, killable, false);
+}
+
+float CGameScriptInterface::EntityGetOpinionOfPlayer(CThing* thing, EOpinion opinion)
+{
+    CScriptThing scriptThing(thing);
+    return CallMethodAndReturn<float, 0x8909F0, CGameScriptInterface*, const CScriptThing*, EOpinion>(this, &scriptThing, opinion);
+}
+
+EOpinionAttitudeType CGameScriptInterface::EntityGetOpinionAttitudeToPlayer(CThing* thing)
+{
+    CScriptThing scriptThing(thing);
+    return CallMethodAndReturn<EOpinionAttitudeType, 0x890990, CGameScriptInterface*, const CScriptThing*>(this, &scriptThing);
+}
+
+void CGameScriptInterface::EntityGetOpinionAttitudeToPlayerAsString(CThing* thing, CCharString* result)
+{
+    CScriptThing scriptThing(thing);
+    CallMethod<0x8909C0, CGameScriptInterface*, const CScriptThing*, CCharString*>(this, &scriptThing, result);
+}
+
+void CGameScriptInterface::EntityPostOpinionDeedToRecipient(CThing* doer, EOpinionDeedType deed, CThing* recipient)
+{
+    CScriptThing scriptDoer(doer);
+    CScriptThing scriptRecipient(recipient);
+    CallMethod<0x89C670, CGameScriptInterface*, const CScriptThing*, EOpinionDeedType, const CScriptThing*>(this, &scriptDoer, deed, &scriptRecipient);
+}
+
+void CGameScriptInterface::SetVillageAttitude(CThing* village, EScriptVillageAttitude attitude)
+{
+    CScriptThing scriptThing(village);
+    CallMethod<0x89FE20, CGameScriptInterface*, const CScriptThing*, EScriptVillageAttitude>(this, &scriptThing, attitude);
+}
+
+void CGameScriptInterface::RepopulateVillage(CThing* village)
+{
+    CScriptThing scriptThing(village);
+    CallMethod<0x8A1C50, CGameScriptInterface*, const CScriptThing*>(this, &scriptThing);
 }
 
 void CGameScriptInterface::SetGuildMasterMessages(bool state)
@@ -210,6 +256,38 @@ void CGameScriptInterface::SetSaveGameMarkerPos(const CVector* pos)
     CallMethod<0x88F960, CGameScriptInterface*, const CVector*>(this, pos);
 }
 
+bool CGameScriptInterface::IsSavingEnabled()
+{
+    return CallMethodAndReturn<bool, 0x88F950, CGameScriptInterface*>(this);
+}
+
+void CGameScriptInterface::SetGuildSealRecallLocation(const CVector* pos, float angle_xy)
+{
+    CallMethod<0x88F980, CGameScriptInterface*, const CVector*, float>(this, pos, angle_xy);
+}
+
+CVector* CGameScriptInterface::GetGuildSealRecallPos(CVector* result)
+{
+    return CallMethodAndReturn<CVector*, 0x88F9B0, CGameScriptInterface*, CVector*>(this, result);
+}
+
+float CGameScriptInterface::GetGuildSealRecallAngleXY()
+{
+    return CallMethodAndReturn<float, 0x88F9E0, CGameScriptInterface*>(this);
+}
+
+void CGameScriptInterface::TeleportAllFollowersToHeroPosition()
+{
+    CallMethod<0x8A7A70, CGameScriptInterface*>(this);
+}
+
+// graphic index by name, 0 when there is no such graphic; the game's own
+// MiniMapAddMarker calls it the same way
+int CGameScriptInterface::GetMiniMapGraphic(const CCharString* name)
+{
+    return CallMethodAndReturn<int, 0x6E77F0, CGameScriptInterface*, const CCharString*>(this, name);
+}
+
 void CGameScriptInterface::ResetToFrontEnd()
 {
     CallMethod<0x88F970, CGameScriptInterface*>(this);
@@ -248,4 +326,24 @@ void CGameScriptInterface::CameraEarthquakeIntensityAtPos(const CVector* pos, fl
 void CGameScriptInterface::CameraShake(float intensity, float duration)
 {
     CallMethod<0x88ECE0, CGameScriptInterface*, float, float>(this, intensity, duration);
+}
+
+void CGameScriptInterface::GiveHeroRenownPoints(int points)
+{
+    CallMethod<0x8990C0, CGameScriptInterface*, int>(this, points);
+}
+
+void CGameScriptInterface::SetHeroAge(float age)
+{
+    CallMethod<0x8994E0, CGameScriptInterface*, float>(this, age);
+}
+
+void CGameScriptInterface::SetHeroAsTeenager(bool teenager)
+{
+    CallMethod<0x8995D0, CGameScriptInterface*, bool>(this, teenager);
+}
+
+void CGameScriptInterface::GiveHeroMorality(float amount)
+{
+    CallMethod<0x899EF0, CGameScriptInterface*, float>(this, amount);
 }

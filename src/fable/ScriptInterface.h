@@ -25,6 +25,67 @@ enum EMiniGameType
 	MINIGAME_ORACLE
 };
 
+enum EOpinion
+{
+	OPINION_MORALITY,
+	OPINION_RENOWN,
+	OPINION_SCARINESS,
+	OPINION_AGREEABLENESS,
+	OPINION_ATTRACTIVENESS,
+	OPINION_LAST
+};
+
+// values used by the menu, the full list is longer
+enum EOpinionDeedType
+{
+	OPINION_DEED_TYPE_NONE = 0,
+	OPINION_DEED_TYPE_EXPRESSION_HEROIC_STANCE = 12,
+	OPINION_DEED_TYPE_EXPRESSION_FLIRT = 13,
+	OPINION_DEED_TYPE_EXPRESSION_APOLOGY_NO_CRIME = 14,
+	OPINION_DEED_TYPE_EXPRESSION_SNEER = 15,
+	OPINION_DEED_TYPE_EXPRESSION_MIDDLE_FINGER = 19,
+	OPINION_DEED_TYPE_EXPRESSION_THANKS = 26,
+	OPINION_DEED_TYPE_EXPRESSION_THREATEN_SMALL = 40,
+	OPINION_DEED_TYPE_EXPRESSION_THREATEN_LARGE = 41,
+	OPINION_DEED_TYPE_SCRIPT_ACTION_ANNOYING_SMALL = 42,
+	OPINION_DEED_TYPE_SCRIPT_ACTION_ANNOYING_LARGE = 43,
+	OPINION_DEED_TYPE_SCRIPT_ACTION_NICE_SMALL = 44,
+	OPINION_DEED_TYPE_SCRIPT_ACTION_NICE_LARGE = 45,
+	OPINION_DEED_TYPE_RECEIVE_GIFT_ROMANTIC = 60,
+	OPINION_DEED_TYPE_RECEIVE_GIFT_FRIENDLY = 61,
+	OPINION_DEED_TYPE_RECEIVE_GIFT_OFFENSIVE = 62,
+};
+
+enum EOpinionAttitudeType
+{
+	OPINION_ATTITUDE_TYPE_NONE,
+	OPINION_ATTITUDE_TYPE_RESPECT,
+	OPINION_ATTITUDE_TYPE_AWE,
+	OPINION_ATTITUDE_TYPE_DISDAIN,
+	OPINION_ATTITUDE_TYPE_FEAR,
+	OPINION_ATTITUDE_TYPE_FRIENDLINESS,
+	OPINION_ATTITUDE_TYPE_WORSHIP,
+	OPINION_ATTITUDE_TYPE_RIDICULOUS,
+	OPINION_ATTITUDE_TYPE_OFFENSIVE,
+	OPINION_ATTITUDE_TYPE_AGREEABLE,
+	OPINION_ATTITUDE_TYPE_UGLY,
+	OPINION_ATTITUDE_TYPE_ATTRACTED,
+	OPINION_ATTITUDE_TYPE_LOVE,
+	OPINION_ATTITUDE_TYPE_WIFE_LOVE,
+	OPINION_ATTITUDE_TYPE_WIFE_LIKE,
+	OPINION_ATTITUDE_TYPE_WIFE_NEUTRAL,
+	OPINION_ATTITUDE_TYPE_WIFE_DISLIKE,
+	OPINION_ATTITUDE_TYPE_WIFE_HATE,
+	OPINION_ATTITUDE_TYPE_LAST
+};
+
+enum EScriptVillageAttitude
+{
+	VILLAGE_ATTITUDE_NEUTRAL,
+	VILLAGE_ATTITUDE_HOSTILE,
+	VILLAGE_ATTITUDE_FRIENDLY
+};
+
 class CGameScriptInterface {
 public:
 	void Error(CCharString* assrt, CCharString* msg, CCharString* file, const CWideString* line);
@@ -48,7 +109,17 @@ public:
 	void ConfiscateItemsOfTypeFromHero(CCharString* item_name);
 	void ReturnAllConfiscatedItemsToHero();
 	bool IsHeroOnQuest();
+	// the orb the hero collects, worth that much experience
+	void CreateExperienceOrb(const CVector& position, long experience);
 	void EntitySetAsKillable(CThing* thing, bool killable);
+	float EntityGetOpinionOfPlayer(CThing* thing, EOpinion opinion);
+	EOpinionAttitudeType EntityGetOpinionAttitudeToPlayer(CThing* thing);
+	void EntityGetOpinionAttitudeToPlayerAsString(CThing* thing, CCharString* result);
+	// the hero (doer) does the deed to the recipient
+	void EntityPostOpinionDeedToRecipient(CThing* doer, EOpinionDeedType deed, CThing* recipient);
+	// village is the thing that owns the village component
+	void SetVillageAttitude(CThing* village, EScriptVillageAttitude attitude);
+	void RepopulateVillage(CThing* village);
 	void SetGuildMasterMessages(bool state);
 	void RemoveAllAvailableQuestCardsFromGuild();
 	void RemoveAllQuestInfoElements();
@@ -64,6 +135,12 @@ public:
 	void EnableDangerMusic(bool enable);
 	bool IsDangerMusicEnabled();
 	void SetSaveGameMarkerPos(const CVector* pos);
+	bool IsSavingEnabled();
+	void SetGuildSealRecallLocation(const CVector* pos, float angle_xy);
+	CVector* GetGuildSealRecallPos(CVector* result);
+	float GetGuildSealRecallAngleXY();
+	void TeleportAllFollowersToHeroPosition();
+	int GetMiniMapGraphic(const CCharString* name);
 	void ResetToFrontEnd();
 	void CameraCircleAroundPos(const CVector* spos, const CVector* dolly, float time_for_360);
 	void CameraMoveToPosAndLookAtPos(const CVector* from_pos, const CVector* to_pos, float no_seconds_movement);
@@ -72,4 +149,8 @@ public:
 	bool IsCameraPosOnScreen(const CVector* pos);
 	void CameraEarthquakeIntensityAtPos(const CVector* pos, float intensity, float duration);
 	void CameraShake(float intensity, float duration);
+	void GiveHeroRenownPoints(int points);
+	void SetHeroAge(float age);
+	void SetHeroAsTeenager(bool teenager);
+	void GiveHeroMorality(float amount);
 };

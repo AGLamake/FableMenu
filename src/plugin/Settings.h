@@ -8,6 +8,17 @@ struct eLanguageInfo {
 	std::string name;
 };
 
+// menu hotkeys, 0 means not assigned
+enum eHotkey {
+	HK_HERO_GOD_MODE,
+	HK_INFINITE_WILL,
+	HK_SLOWMOTION,
+	HK_TELEPORT_TO_CAMERA,
+	HK_TOGGLE_HUD,
+	HK_QUICK_SAVE,
+	HK_COUNT
+};
+
 struct eMouseSettings {
 	float sens;
 	bool invert_y;
@@ -25,8 +36,22 @@ public:
 	int  iDefaultY;
 	bool bSlowMotionEffectsEverything = false;
 	bool bUseBuiltInWindowedMode = false;
+	// fullscreen at the desktop resolution, the frontend is not stretched then
+	bool bNativeFullscreen = false;
+	// mouse movement from the Windows cursor, see helper/RemoteMouse.h
+	bool bRemoteMouse = false;
 	// writes debug messages to FableMenu.log too
 	bool bDetailedLog = false;
+	// keeps the chosen menu toggles between launches, see RememberedToggles.h
+	bool bRememberToggles = false;
+	// shows the Player tab, mode lists and manual name inputs
+	bool bDeveloperMode = false;
+	// the editor's layout in FableMenu\maps and whether to put it in place
+	std::string layoutName;
+	bool bApplyLayout = true;
+	bool bMarkSelected = false;
+	// -1 until the player picks a free camera type
+	int iCameraMode = -1;
 	
 
 	// free camera keys
@@ -40,16 +65,26 @@ public:
 	// game action keys
 	int iHeroJumpKey;
 
+	int iHotkeys[HK_COUNT] = {};
+
 
 	eMouseSettings mouse;
 	float fMenuScale;
 	int iMenuColor = 0;
+	float customMenuColor[3] = { 0.78f, 0.60f, 0.21f };
 	// folder name in FableMenu\lang, "en" is the built-in English
 	std::string language;
 
 	void SaveSettings();
 	void SaveLanguage();
+	void SaveRememberToggles();
+	void SaveDeveloperMode();
+	void SaveLayout();
+	void SaveMarkSelected();
+	void SaveCameraMode(int mode);
 	void ResetKeys();
+	// a hotkey can't share its key with the menu, the free camera, jump or another hotkey
+	bool IsHotkeyConflict(int key, const int* var) const;
 
 };
 

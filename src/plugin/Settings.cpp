@@ -6,6 +6,15 @@
 
 eSettingsManager* SettingsMgr = new eSettingsManager;
 
+static const char* const hotkeyNames[HK_COUNT] = {
+	"iHotkeyHeroGodMode",
+	"iHotkeyInfiniteWill",
+	"iHotkeySlowMotion",
+	"iHotkeyTeleportToCamera",
+	"iHotkeyToggleHUD",
+	"iHotkeyQuickSave",
+};
+
 static bool LanguageExists(const std::string& code)
 {
 	return code == "en" || CIniReader((char*)GetLangIniName(code).c_str()).Exists();
@@ -26,6 +35,8 @@ eSettingsManager::eSettingsManager()
 	iDefaultX = ini.ReadInteger("Settings", "iDefaultXRes", 1024);
 	iDefaultY = ini.ReadInteger("Settings", "iDefaultYRes", 768);
 	bDetailedLog = ini.ReadBoolean("Settings", "bDetailedLog", false);
+	bNativeFullscreen = ini.ReadBoolean("Settings", "bNativeFullscreen", false);
+	bRemoteMouse = ini.ReadBoolean("Settings", "bRemoteMouse", false);
 
 	iFreeCameraKeyForward = user.ReadInteger("Settings", "iFreeCameraKeyForward", 0xFF);
 	if (iFreeCameraKeyForward == 0xFF)
@@ -56,10 +67,29 @@ eSettingsManager::eSettingsManager()
 	if (iHeroJumpKey == 0xFF)
 		iHeroJumpKey = ini.ReadInteger("Settings", "iHeroJumpKey", 0);
 
+	for (int i = 0; i < HK_COUNT; i++)
+	{
+		iHotkeys[i] = ini.ReadInteger("Hotkeys", (char*)hotkeyNames[i], 0);
+		if (iHotkeys[i] < 0 || iHotkeys[i] >= 0xFF || IsHotkeyConflict(iHotkeys[i], &iHotkeys[i]))
+			iHotkeys[i] = 0;
+	}
+
 	fMenuScale = user.ReadFloat("MenuSettings", "fMenuScale", 1.0f);
 	iMenuColor = user.ReadInteger("MenuSettings", "iMenuColor", 0);
-	if (iMenuColor < 0 || iMenuColor > 3)
+	if (iMenuColor < 0 || iMenuColor > 4)
 		iMenuColor = 0;
+	customMenuColor[0] = user.ReadFloat("MenuSettings", "fCustomColorR", 0.78f);
+	customMenuColor[1] = user.ReadFloat("MenuSettings", "fCustomColorG", 0.60f);
+	customMenuColor[2] = user.ReadFloat("MenuSettings", "fCustomColorB", 0.21f);
+	for (float& component : customMenuColor)
+		if (!(component >= 0.0f && component <= 1.0f)) component = 0.0f;
+
+	bRememberToggles = user.ReadBoolean("MenuSettings", "bRememberToggles", false);
+	bDeveloperMode = user.ReadBoolean("MenuSettings", "bDeveloperMode", false);
+	layoutName = user.ReadString("Editor", "sLayout", "");
+	bApplyLayout = user.ReadBoolean("Editor", "bApplyLayout", true);
+	bMarkSelected = user.ReadBoolean("Editor", "bMarkSelected", false);
+	iCameraMode = user.ReadInteger("Editor", "iCameraMode", -1);
 
 	if (fMenuScale < 1.0f)
 		fMenuScale = 1.0f;
@@ -93,9 +123,16 @@ void eSettingsManager::SaveSettings()
 	ini.WriteInteger("Settings", "iDefaultXRes", iDefaultX);
 	ini.WriteInteger("Settings", "iDefaultYRes", iDefaultY);
 	ini.WriteBoolean("Settings", "bDetailedLog", bDetailedLog);
+	ini.WriteBoolean("Settings", "bNativeFullscreen", bNativeFullscreen);
+	ini.WriteBoolean("Settings", "bRemoteMouse", bRemoteMouse);
+	for (int i = 0; i < HK_COUNT; i++)
+		ini.WriteInteger("Hotkeys", (char*)hotkeyNames[i], iHotkeys[i]);
 
 	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
 	user.WriteInteger("MenuSettings", "iMenuColor", iMenuColor);
+	user.WriteFloat("MenuSettings", "fCustomColorR", customMenuColor[0]);
+	user.WriteFloat("MenuSettings", "fCustomColorG", customMenuColor[1]);
+	user.WriteFloat("MenuSettings", "fCustomColorB", customMenuColor[2]);
 	user.WriteInteger("Settings", "iFreeCameraKeyForward", iFreeCameraKeyForward);
 	user.WriteInteger("Settings", "iFreeCameraKeyBack", iFreeCameraKeyBack);
 	user.WriteInteger("Settings", "iFreeCameraKeyLeft", iFreeCameraKeyLeft);
@@ -115,6 +152,38 @@ void eSettingsManager::SaveLanguage()
 {
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteString("Settings", "Language", (char*)language.c_str());
+}
+
+void eSettingsManager::SaveRememberToggles()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteBoolean("MenuSettings", "bRememberToggles", bRememberToggles);
+}
+
+void eSettingsManager::SaveDeveloperMode()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteBoolean("MenuSettings", "bDeveloperMode", bDeveloperMode);
+}
+
+void eSettingsManager::SaveMarkSelected()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteBoolean("Editor", "bMarkSelected", bMarkSelected);
+}
+
+void eSettingsManager::SaveCameraMode(int mode)
+{
+	iCameraMode = mode;
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteInteger("Editor", "iCameraMode", mode);
+}
+
+void eSettingsManager::SaveLayout()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteString("Editor", "sLayout", (char*)layoutName.c_str());
+	user.WriteBoolean("Editor", "bApplyLayout", bApplyLayout);
 }
 
 std::vector<eLanguageInfo> FindLanguages()
@@ -150,4 +219,26 @@ void eSettingsManager::ResetKeys()
 	iFreeCameraKeyRight = 102;
 	iFreeCameraKeyUp = 103;
 	iFreeCameraKeyDown = 97;
+	for (int& key : iHotkeys)
+		key = 0;
+}
+
+bool eSettingsManager::IsHotkeyConflict(int key, const int* var) const
+{
+	if (!key)
+		return false;
+
+	for (const int& hotkey : iHotkeys)
+		if (&hotkey != var && hotkey == key)
+			return true;
+	if (var < iHotkeys || var >= iHotkeys + HK_COUNT)
+		return false;
+
+	const int* others[] = { &iMenuOpenKey, &iFreeCameraKeyForward, &iFreeCameraKeyBack,
+		&iFreeCameraKeyLeft, &iFreeCameraKeyRight, &iFreeCameraKeyUp, &iFreeCameraKeyDown,
+		&iHeroJumpKey };
+	for (const int* other : others)
+		if (*other == key)
+			return true;
+	return false;
 }

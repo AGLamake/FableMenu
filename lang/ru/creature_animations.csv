@@ -2,18 +2,18 @@ ST_SNEAK,Красться
 ST_WALK,Ходьба
 ST_RUN,Бег
 ST_OPINION_,Мнение/Эмоция
-ST_SPRINT,Бег
+ST_SPRINT,Спринт
 ST_JOG,Бег трусцой
 ST_SLOW_WALK,Медленная ходьба
 ST_HEAD_TURN_H,Поворот головы (горизонтально)
 ST_HEAD_TURN_V,Поворот головы (вертикально)
 ST_BLINK,Моргание
-ST_ABILITY_FAST_SHEATHE_TO_COMBAT_POSE,Быстрое вложение оружия в боевую стойку
+ST_ABILITY_FAST_SHEATHE_TO_COMBAT_POSE,Быстро убрать оружие в боевой стойке
 ST_WALK_,Ходьба (альт.)
 ST_HOVER_,Зависание
 ST_BUILD_DIVINE_WRATH,Накопление Божественного Гнева
 ST_BUILD_UNHOLY_POWER,Накопление Нечестивой Силы
-ST_ABILITY_FAST_UNSHEATHE_TO_COMBAT_POSE,Быстрое обнажение оружия в боевую стойку
+ST_ABILITY_FAST_UNSHEATHE_TO_COMBAT_POSE,Быстро достать оружие в боевую стойку
 ST_FLY,Полет
 ST_HOMICIDAL_INTRO,Вступление (убийственное)
 ST_IDLE,Ожидание
@@ -28,7 +28,7 @@ ST_IDLE_SUBTLE,Ожидание (незаметное)
 ST_IDLE_MELEE,Ожидание (ближний бой)
 ST_STAND_UP_FROM_FLOOR,Встать с пола
 ST_SIT_ON_FLOOR,Сидеть на полу
-ST_DRAIN_LIFE_OUTOF,Выход из вампиризма
+ST_DRAIN_LIFE_OUTOF,Вампиризм: конец
 ST_CAST_DRAIN_LIFE,Применение вампиризма
 ST_CAST_DRAIN_LIFE_ADVANCE,Применение вампиризма (продвижение)
 ST_DIE,Смерть
@@ -64,10 +64,10 @@ ST_RELEASE_LOOP_DIVINE_WRATH,Цикл высвобождения Божеств�
 ST_CAST_UNHOLY_POWER,Применение Нечестивой Силы
 ST_RELEASE_UNHOLY_POWER,Высвобождение Нечестивой Силы
 ST_RELEASE_LOOP_UNHOLY_POWER,Цикл высвобождения Нечестивой Силы
-ST_FORCE_PUSH_INTO,Вход в Силовой Толчок
+ST_FORCE_PUSH_INTO,Силовой Толчок: начало
 ST_BUILDUP_PHYSICAL_SHIELD,Накопление Физического Щита
 ST_BUILDUP_ENFLAME,Накопление Огненного Круга
-ST_HEAL_INTO,Вход в лечение
+ST_HEAL_INTO,Лечение: начало
 ST_HEAL_RELEASE,Высвобождение лечения
 ST_GET_UP_FROM_FALL,Подняться после падения
 ST_FORCE_PUSH_RELEASE,Высвобождение Силового Толчка
@@ -87,56 +87,56 @@ ST_HOLDING_PLATE,Удержание тарелки
 ST_SNEAK_POSE,Поза крадущегося
 ST_SNEAK_UPRIGHT_POSE,Поза крадущегося (выпрямленный)
 ST_SNEAK_UPRIGHT,Красться выпрямившись
-ST_STRIKE_LIGHT_OUTOF,Выход из легкого удара
+ST_STRIKE_LIGHT_OUTOF,Лёгкий удар: конец
 ST_SLEEPING_IN_BED,Сон в кровати
-ST_WALK_OUT_OF,Выход из ходьбы
-ST_WALK_INTO,Вход в ходьбу
+ST_WALK_OUT_OF,Ходьба: конец
+ST_WALK_INTO,Ходьба: начало
 ST_WIPE_TABLE,Протирка стола
 ST_OPINION_FEAR_REACTION_SHRINKING_AWAY,Реакция страха (отшатывание)
-ST_OPINION_FEAR_IDLE_COWERING,Ожидание страха (съеживание)
+ST_OPINION_FEAR_IDLE_COWERING,Страх (съёжился)
 ST_OPINION_DISAPPROVAL_POINTING_AWAY_GET_OUT,Неодобрение (указание уйти)
 ST_OPINION_RIDICULE_SNIGGER,Насмешка (хихиканье)
 ST_OPINION_RIDICULE_BELLY_LAUGH,Насмешка (хохот)
 ST_OPINION_FEAR_REACTION_SURPRISED,Реакция страха (удивление)
 ST_OPINION_DISAPPROVAL_SHAKE_FIST,Неодобрение (угроза кулаком)
 ST_OPINION_DISAPPROVAL_DISMISSING_HAND_SWIPE,Неодобрение (отмахивание)
-ST_OPINION_ATTRACTED_PREENING_SELF,Привлекательность (прихорашивание)
-ST_OPINION_ATTRACTED_HANDS_CLASPED_SWAYING,Привлекательность (раскачивание со сложенными руками)
+ST_OPINION_ATTRACTED_PREENING_SELF,Влюблённость (прихорашивается)
+ST_OPINION_ATTRACTED_HANDS_CLASPED_SWAYING,"Влюблённость (раскачивается, сложив руки)"
 ST_OPINION_NEUTRAL_SHOUTING_WITH_HANDS_CUPPED,Нейтральное (крик рупором)
 ST_OPINION_DISAPPROVAL_CALLING_OVER_FOR_FIGHT,Неодобрение (вызов на бой)
 ST_OPINION_APPROVAL_WAVING_AT_DISTANCE,Одобрение (махание издалека)
 ST_OPINION_NEUTRAL_REACTION_HAND_UP_GREET,Нейтральная реакция (приветствие рукой)
 ST_OPINION_APPROVAL_REACTION_ARMS_WIDE_GREET,Одобрение (широкое приветствие)
-ST_CROUCH_TALK_TO_CHILD_OUTOF,Выход из разговора с ребенком (на корточках)
-ST_CROUCH_TALK_TO_CHILD_LOOP,Цикл разговора с ребенком (на корточках)
-ST_CROUCH_TALK_TO_CHILD_INTO,Вход в разговор с ребенком (на корточках)
+ST_CROUCH_TALK_TO_CHILD_OUTOF,Разговор с ребёнком на корточках: конец
+ST_CROUCH_TALK_TO_CHILD_LOOP,Разговор с ребёнком на корточках: повтор
+ST_CROUCH_TALK_TO_CHILD_INTO,Разговор с ребёнком на корточках: начало
 ST_SEATED_CHAIR_RAISE_HAND,Поднятие руки (сидя на стуле)
-ST_CRYING_ON_THE_SPOT_OUTOF,Выход из плача
-ST_CRYING_ON_THE_SPOT_LOOP,Цикл плача
-ST_CRYING_ON_THE_SPOT_INTO,Вход в плач
+ST_CRYING_ON_THE_SPOT_OUTOF,Плач: конец
+ST_CRYING_ON_THE_SPOT_LOOP,Плач: повтор
+ST_CRYING_ON_THE_SPOT_INTO,Плач: начало
 ST_WORK_GET_CRATE,Работа (взять ящик)
 ST_HOLDING_CRATE,Удержание ящика
 ST_WORK_PUT_CRATE,Работа (поставить ящик)
-ST_WASH_FLOOR_OUTOF,Выход из мытья пола
-ST_WASH_FLOOR_LOOP,Цикл мытья пола
-ST_WASH_FLOOR_INTO,Вход в мытье пола
-ST_BLOW_KISS_LOOP,Цикл воздушного поцелуя
+ST_WASH_FLOOR_OUTOF,Мытьё пола: конец
+ST_WASH_FLOOR_LOOP,Мытьё пола: повтор
+ST_WASH_FLOOR_INTO,Мытьё пола: начало
+ST_BLOW_KISS_LOOP,Воздушный поцелуй: повтор
 ST_PUKING,Рвота
 ST_PISSING,Мочеиспускание
-ST_DICEGAME_WATCHING_OUTOF,Выход из наблюдения за игрой в кости
+ST_DICEGAME_WATCHING_OUTOF,Наблюдает за игрой в кости: конец
 ST_DICEGAME_PLAYING,Игра в кости
 ST_DICEGAME_PLAYING_WIN,Победа в игре в кости
 ST_DICEGAME_PLAYING_LOSE,Поражение в игре в кости
 ST_DICEGAME_PLAYING_THROW,Бросок костей
 ST_DICEGAME_PICKING_DICE,Поднятие костей
-ST_DICEGAME_WATCHING_INTO,Вход в наблюдение за игрой в кости
-ST_LISTENING_TO_PLANS_LOOP,Цикл прослушивания планов
+ST_DICEGAME_WATCHING_INTO,Наблюдает за игрой в кости: начало
+ST_LISTENING_TO_PLANS_LOOP,Слушает план: повтор
 ST_LISTENING_TO_PLANS_BREAKDOWN,Прерывание прослушивания планов
-ST_MAKING_PLANS_ON_FLOOR_WITH_SWORD_OUTOF,Выход из планирования с мечом на полу
-ST_MAKING_PLANS_ON_FLOOR_WITH_SWORD_LOOP,Цикл планирования с мечом на полу
-ST_MAKING_PLANS_ON_FLOOR_WITH_SWORD_INTO,Вход в планирование с мечом на полу
-ST_LISTENING_TO_PLANS_OUTOF,Выход из прослушивания планов
-ST_LISTENING_TO_PLANS_INTO,Вход в прослушивание планов
+ST_MAKING_PLANS_ON_FLOOR_WITH_SWORD_OUTOF,Чертит план мечом на полу: конец
+ST_MAKING_PLANS_ON_FLOOR_WITH_SWORD_LOOP,Чертит план мечом на полу: повтор
+ST_MAKING_PLANS_ON_FLOOR_WITH_SWORD_INTO,Чертит план мечом на полу: начало
+ST_LISTENING_TO_PLANS_OUTOF,Слушает план: конец
+ST_LISTENING_TO_PLANS_INTO,Слушает план: начало
 ST_TRAINEE_STRIKE_DUMMY,Ученик (удар по манекену)
 ST_TRAINEE_FIRE_BOW_RELEASE,Ученик (выстрел из лука)
 ST_TRAINEE_FIRE_BOW_LOAD,Ученик (зарядка лука)
@@ -147,77 +147,77 @@ ST_SIT_ON_SEAT,Сесть на стул
 ST_STAND_UP_FROM_SEAT,Встать со стула
 ST_SIT_ON_BENCH,Сесть на скамейку
 ST_STAND_UP_FROM_BENCH,Встать со скамейки
-ST_CHICKEN_EATING_INTO,Вход в поедание цыпленка
-ST_CHICKEN_EATING_LOOP,Цикл поедания цыпленка
-ST_CHICKEN_EATING_OUTOF,Выход из поедания цыпленка
-ST_CHICKEN_COOKING_INTO,Вход в приготовление цыпленка
-ST_CHICKEN_COOKING_LOOP,Цикл приготовления цыпленка
-ST_CHICKEN_COOKING_OUTOF,Выход из приготовления цыпленка
-ST_SITTING_SING_SONG_DRUNK_INTO,Вход в пьяное пение (сидя)
-ST_SITTING_SING_SONG_DRUNK_LOOP,Цикл пьяного пения (сидя)
+ST_CHICKEN_EATING_INTO,Ест курицу: начало
+ST_CHICKEN_EATING_LOOP,Ест курицу: повтор
+ST_CHICKEN_EATING_OUTOF,Ест курицу: конец
+ST_CHICKEN_COOKING_INTO,Жарит курицу: начало
+ST_CHICKEN_COOKING_LOOP,Жарит курицу: повтор
+ST_CHICKEN_COOKING_OUTOF,Жарит курицу: конец
+ST_SITTING_SING_SONG_DRUNK_INTO,Пьяные песни сидя: начало
+ST_SITTING_SING_SONG_DRUNK_LOOP,Пьяные песни сидя: повтор
 ST_SITTING_TAKE_BOTTLE_FROM_POCKET,Достать бутылку из кармана (сидя)
-ST_SITTING_DRINKING_LOOP,Цикл питья (сидя)
+ST_SITTING_DRINKING_LOOP,Пьёт сидя: повтор
 ST_SITTING_THROW_BOTTLE_AWAY,Выбросить бутылку (сидя)
-ST_TANTRUM_OUTOF,Выход из истерики
-ST_TANTRUM_LOOP,Цикл истерики
-ST_TANTRUM_INTO,Вход в истерику
+ST_TANTRUM_OUTOF,Истерика: конец
+ST_TANTRUM_LOOP,Истерика: повтор
+ST_TANTRUM_INTO,Истерика: начало
 ST_EATING,Еда
 ST_LOOK_AROUND,Оглядывание
 ST_SURPRISE,Удивление
 ST_CLEAN_WINDOWS,Мытье окон
 ST_DISGUSTED,Отвращение
 ST_AGGRESSIVE,Агрессия
-ST_TEACH_INTO,Вход в обучение
-ST_TEACH_LOOP,Цикл обучения
-ST_TEACH_OUTOF,Выход из обучения
-ST_SAWING_OUTOF,Выход из пилки
-ST_SAWING_LOOP,Цикл пилки
-ST_SAWING_INTO,Вход в пилку
+ST_TEACH_INTO,Обучение: начало
+ST_TEACH_LOOP,Обучение: повтор
+ST_TEACH_OUTOF,Обучение: конец
+ST_SAWING_OUTOF,Пилит: конец
+ST_SAWING_LOOP,Пилит: повтор
+ST_SAWING_INTO,Пилит: начало
 ST_GET_ITEM_OUT_OF_POCKET,Достать предмет из кармана
 ST_FILL_ITEM,Наполнение предмета
 ST_LIGHT_CANDLE,Зажечь свечу
 ST_UNLIGHT_CANDLE,Потушить свечу
 ST_EMOTE,Эмоция
 ST_SURPRISED,Удивленный
-ST_SLEEP_ON_FLOOR_OUTOF,Выход из сна на полу
-ST_SLEEP_ON_FLOOR_IDLE,Ожидание сна на полу
-ST_SLEEP_ON_FLOOR_INTO,Вход в сон на полу
-ST_SAT_EATING_INTO,Вход в еду (сидя)
-ST_SAT_EATING_OUTOF,Выход из еды (сидя)
-ST_SAT_EATING_LOOP,Цикл еды (сидя)
-ST_STRIKE_LIGHT_INTO,Вход в легкий удар
+ST_SLEEP_ON_FLOOR_OUTOF,Сон на полу: конец
+ST_SLEEP_ON_FLOOR_IDLE,Сон на полу: повтор
+ST_SLEEP_ON_FLOOR_INTO,Сон на полу: начало
+ST_SAT_EATING_INTO,Ест сидя: начало
+ST_SAT_EATING_OUTOF,Ест сидя: конец
+ST_SAT_EATING_LOOP,Ест сидя: повтор
+ST_STRIKE_LIGHT_INTO,Лёгкий удар: начало
 ST_FALL_TO_GROUND,Падение на землю
 ST_MUNCH,Жевание
-ST_FEED_OUTOF,Выход из кормления
-ST_FEED_LOOP,Цикл кормления
-ST_FEED_INTO,Вход в кормление
+ST_FEED_OUTOF,Кормление: конец
+ST_FEED_LOOP,Кормление: повтор
+ST_FEED_INTO,Кормление: начало
 ST_RUN_JUMP,Прыжок с разбега
 ST_POINT,Указание
 ST_HELLO,Приветствие
-ST_PRAY_STANDING_OUTOF,Выход из молитвы стоя
-ST_PRAY_STANDING_LOOP,Цикл молитвы стоя
-ST_PRAY_STANDING_INTO,Вход в молитву стоя
-ST_PRAY_OUTOF,Выход из молитвы
-ST_PRAY_LOOP,Цикл молитвы
-ST_PRAY_INTO,Вход в молитву
-ST_CHANTING_LOOP,Цикл песнопения
-ST_CHANTING_INTO,Вход в песнопение
+ST_PRAY_STANDING_OUTOF,Молитва стоя: конец
+ST_PRAY_STANDING_LOOP,Молитва стоя: повтор
+ST_PRAY_STANDING_INTO,Молитва стоя: начало
+ST_PRAY_OUTOF,Молитва: конец
+ST_PRAY_LOOP,Молитва: повтор
+ST_PRAY_INTO,Молитва: начало
+ST_CHANTING_LOOP,Песнопение: повтор
+ST_CHANTING_INTO,Песнопение: начало
 ST_ARGUING_POINT_AT,Спор (указывание на)
 ST_ARGUING_POINT_AWAY,Спор (указывание прочь)
-ST_COME_ON,Призыв/Давай
-ST_SALUTE,Салют
+ST_COME_ON,"«Ну, давай!»"
+ST_SALUTE,Отдать честь
 ST_STRIKE_COMBO_FIREBALL,Комбо-удар с огненным шаром
 ST_STRIKE_LEFT_FIREBALL,Удар слева с огненным шаром
 ST_OPINION_DISAPPROVAL_POINT_AT,Неодобрение (указание)
 ST_OPINION_DISAPPROVAL_BOOING,Неодобрение (освистывание)
-ST_OPINION_NEUTRAL_POINTING_CALLING_FRIEND,Нейтральное (указание зову другу)
-ST_OPINION_APPROVAL_ECSTATIC_GESTURING_OUTOF,Выход из восторженного жестикулирования
-ST_OPINION_APPROVAL_ECSTATIC_GESTURING_LOOP,Цикл восторженного жестикулирования
-ST_OPINION_APPROVAL_ECSTATIC_GESTURING_INTO,Вход в восторженное жестикулирование
+ST_OPINION_NEUTRAL_POINTING_CALLING_FRIEND,Нейтральное (зовёт друга и показывает)
+ST_OPINION_APPROVAL_ECSTATIC_GESTURING_OUTOF,Восторженные жесты: конец
+ST_OPINION_APPROVAL_ECSTATIC_GESTURING_LOOP,Восторженные жесты: повтор
+ST_OPINION_APPROVAL_ECSTATIC_GESTURING_INTO,Восторженные жесты: начало
 ST_OPINION_APPROVAL_CHEERING_BOTH_ARMS_UP,Одобрение (ликование с поднятыми руками)
 ST_OPINION_APPROVAL_CLAPPING_ARMS_UP,Одобрение (аплодисменты с поднятыми руками)
 ST_OPINION_APPROVAL_CLAPPING_NORMAL,Одобрение (обычные аплодисменты)
-ST_OPINION_DISAPPROVAL_NYAH_NYAH,"Неодобрение (дразнилка ""ня-ня"")"
+ST_OPINION_DISAPPROVAL_NYAH_NYAH,Неодобрение (дразнится)
 ST_OPINION_RIDICULE_POINT_AND_LAUGH,Насмешка (указание и смех)
 ST_OPINION_DISAPPROVAL_THUMBS_DOWN,Неодобрение (большой палец вниз)
 ST_OPINION_NEUTRAL_POINT_AT,Нейтральное (указание)
@@ -227,6 +227,6 @@ ST_WAVE_SPECIAL_01,Особый взмах 01
 ST_THREATEN,Угроза
 ST_WAVE_SPECIAL_02,Особый взмах 02
 ST_BOAST,Хвастовство
-ST_PUKE_INTO,Вход в рвоту
-ST_PUKE_LOOP,Цикл рвоты
-ST_PUKE_OUTOF,Выход из рвоты
+ST_PUKE_INTO,Тошнит: начало
+ST_PUKE_LOOP,Тошнит: повтор
+ST_PUKE_OUTOF,Тошнит: конец

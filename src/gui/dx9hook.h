@@ -34,3 +34,7 @@ public:
 };
 
 DWORD WINAPI DX9Hook_Thread();
+
+// Fullscreen only: the game asks for its own 4:3 backbuffer on creating the
+// device and on every reset, the picture is then stretched onto the monitor.
+void FitFullscreenBackBuffer(D3DPRESENT_PARAMETERS* params);

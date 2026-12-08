@@ -9,6 +9,8 @@ public:
 	static bool							ms_bShouldReloadFonts;
 	static HWND							ms_hWindow;
 	static WNDPROC						ms_pWndProc;
+	static bool							ms_bWindowed;
+	static bool							ms_bCursorClipped;
 
 	static void Shutdown();
 	static bool ImGui_Init(LPDIRECT3DDEVICE9 pDevice);
@@ -26,6 +28,8 @@ public:
 	static void OnBeforeReset(LPDIRECT3DDEVICE9 pDevice, D3DPRESENT_PARAMETERS* pPresentationParameters);
 	static void OnAfterReset(LPDIRECT3DDEVICE9 pDevice, D3DPRESENT_PARAMETERS* pPresentationParameters);
 
+
+	static void UpdateCursorClip(bool clip);
 
 	static float GetDeltaTime();
 	static void  RequestFontReload();

@@ -3,7 +3,8 @@
 
 CIntelligentPointer::CIntelligentPointer(CThing* thing)
 {
-	vTable = *(int*)0x123E7E0;
+	// the game's own pointers hold the table's address here
+	vTable = 0x123E7E0;
 	Pointer = 0;
 
 	CallMethod<0xA01B90, CIntelligentPointer*, CThing*>(this, thing);
@@ -12,4 +13,10 @@ CIntelligentPointer::CIntelligentPointer(CThing* thing)
 CThing* CIntelligentPointer::operator*()
 {
 	return CallMethodAndReturn<CThing*, 0xA01B50, CIntelligentPointer*>(this);
+}
+
+
+void CIntelligentPointer::Set(CThing* thing)
+{
+	CallMethod<0xA01B90, CIntelligentPointer*, CThing*>(this, thing);
 }
