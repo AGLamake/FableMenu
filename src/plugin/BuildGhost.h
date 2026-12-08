@@ -9,6 +9,9 @@ namespace BuildGhost {
 // Removes the previous preview. False if the game cannot create the thing
 // or this Fable.exe differs
 bool Start(const std::string &name, bool creature, const CVector &position);
+// A thing to look at: not saved, a creature stands still. The caller removes
+// it; null on failure
+CThing *Throwaway(const std::string &name, bool creature, const CVector &position);
 // The preview, or null
 CThing *Thing();
 bool IsCreature();

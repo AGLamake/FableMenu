@@ -74,20 +74,27 @@ CThing *Spawn(int def, bool creature, const ThingTransform::State &state) {
 
 } // namespace
 
-bool Start(const std::string &name, bool creature, const CVector &position) {
-  Cancel();
+CThing *Throwaway(const std::string &name, bool creature, const CVector &position) {
   const int def = DefIndex(name);
   if (def <= 0)
-    return false;
-  LogDebug("Building preview %s (%d)", name.c_str(), def);
+    return nullptr;
+  LogDebug("Preview of %s (%d)", name.c_str(), def);
   CThing *thing = Create(def, creature, position);
   if (!thing)
-    return false;
+    return nullptr;
   KeepOutOfSave(thing);
   if (creature)
     Freeze(thing);
+  return thing;
+}
+
+bool Start(const std::string &name, bool creature, const CVector &position) {
+  Cancel();
+  CThing *thing = Throwaway(name, creature, position);
+  if (!thing)
+    return false;
   ghost.reset(new CIntelligentPointer(thing));
-  ghostDef = def;
+  ghostDef = DefIndex(name);
   ghostCreature = creature;
   return true;
 }

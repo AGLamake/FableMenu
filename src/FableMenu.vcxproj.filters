@@ -81,6 +81,9 @@
     <ClInclude Include="plugin\BuildList.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\HeroPreview.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\Placement.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -456,6 +459,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\BuildGhost.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\HeroPreview.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\Placement.cpp">

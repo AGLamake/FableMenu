@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <unordered_map>
 #include "BuildGhost.h"
+#include "HeroPreview.h"
 #include "PlacementList.h"
 #include "ThingTransform.h"
 #include "menu/MenuCommon.h"
@@ -100,9 +101,10 @@ bool Loaded(CWorldMap *map, const Pose &pose) {
 void Apply() {
   std::unordered_map<uint64_t, CThing *> things;
   CThing *ghost = BuildGhost::Thing();
+  CThing *preview = HeroPreview::Thing();
   for (int type : {1, 3, 5})
     for (CThing *thing : GetRegionThings(type))
-      if (thing != ghost && !IsDeadOrBody(thing))
+      if (thing != ghost && thing != preview && !IsDeadOrBody(thing))
         things[Uid(thing)] = thing;
 
   // made things already standing for a record

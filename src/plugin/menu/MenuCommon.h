@@ -286,6 +286,9 @@ void HoldGhost();
 void DrawGizmoOptions(CThing *thing);
 // False for the hero and whatever someone holds or wears
 bool CanDelete(CThing *thing);
+// "Show" checkbox of the creature spawner and list
+extern bool previewCreatures;
+void DrawCreaturePreviewToggle();
 // Takes the thing as if it was clicked in the world
 void SelectThing(CThing *thing, int type);
 

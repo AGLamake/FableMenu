@@ -1,6 +1,7 @@
 #include "MenuCommon.h"
 #include "../BuildGhost.h"
 #include "../Gizmo.h"
+#include "../HeroPreview.h"
 #include "../Placement.h"
 #include "../ThingTransform.h"
 #include "../WorldPick.h"
@@ -101,7 +102,7 @@ void Pick(const WorldPick::Camera &camera) {
   for (int type : pickTypes) {
     for (CThing *thing : GetRegionThings(type)) {
       WorldPick::Point point;
-      if (!ToMenu(camera, thing, point))
+      if (thing == HeroPreview::Thing() || !ToMenu(camera, thing, point))
         continue;
       things.push_back(thing);
       types.push_back(type);

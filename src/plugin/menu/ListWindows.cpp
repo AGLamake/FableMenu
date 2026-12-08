@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../HeroPreview.h"
 
 namespace {
 
@@ -40,7 +41,7 @@ private:
 };
 
 // only the visible rows are drawn
-void DrawCopyList(const std::vector<ListRow> &rows) {
+void DrawCopyList(const std::vector<ListRow> &rows, std::string *clicked = nullptr) {
   ImGuiListClipper clipper;
   clipper.Begin((int)rows.size());
   while (clipper.Step()) {
@@ -52,6 +53,8 @@ void DrawCopyList(const std::vector<ListRow> &rows) {
         snprintf(name, sizeof(name), "%s", row.original.c_str());
         snprintf(description, sizeof(description), "%s", row.display.c_str());
         CopyToClipboard(name, description);
+        if (clicked)
+          *clicked = row.original;
       }
     }
   }
@@ -70,6 +73,10 @@ void FableMenu::DrawCreatureList() {
                    .c_str(),
                &m_bSubmenuActive[SM_Creature_List]);
 
+  static std::string chosen;
+  DrawCreaturePreviewToggle();
+  if (previewCreatures)
+    HeroPreview::Show(chosen, true);
   static ImGuiTextFilter filter;
   ImGui::TextWrapped(GetLang()
                          .ReadString("Creatures", "crt_list_text_copy",
@@ -84,7 +91,7 @@ void FableMenu::DrawCreatureList() {
   ImGui::BeginChild("##wclist", {0, -ImGui::GetFrameHeightWithSpacing()}, true);
 
   static FilteredRows rows;
-  DrawCopyList(rows.Get(crt_dir, filter));
+  DrawCopyList(rows.Get(crt_dir, filter), &chosen);
 
   ImGui::EndChild();
   ImGui::PopStyleVar();

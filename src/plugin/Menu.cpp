@@ -41,6 +41,7 @@
 #include "menu/MenuCommon.h"
 #include "BuildGhost.h"
 #include "Placement.h"
+#include "HeroPreview.h"
 #include <algorithm>
 #include <atomic>
 #include <map>
@@ -1094,6 +1095,7 @@ void HookWorldUpdate() {
     HeroProgress::Update(nullptr, nullptr, true);
     BuildGhost::Forget();
     Placement::Update(nullptr);
+    HeroPreview::Update(nullptr, false);
     UpdateSheathedItems(nullptr);
     if (givePotionState.load() == 1 || givePotionState.load() == 2)
       givePotionState.store(4);
@@ -1110,6 +1112,7 @@ void HookWorldUpdate() {
       !buildWindowOpen || !FreeCamera::EditorMode())
     BuildGhost::Cancel();
   Placement::Update(wrld);
+  HeroPreview::Update(wrld, GetMenu().m_bIsActive);
   if (wrld) {
     CBulletTimeManager *time = wrld->GetBulletTime();
     if (wrld->isLoadRegion()) {

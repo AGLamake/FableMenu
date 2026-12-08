@@ -1,4 +1,14 @@
 #include "MenuCommon.h"
+#include "../HeroPreview.h"
+
+bool previewCreatures = false;
+
+void DrawCreaturePreviewToggle() {
+  ImGui::Checkbox(GetLang().ReadString("Preview", "show", "Show the model").c_str(), &previewCreatures);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Preview", "show_help",
+      "The chosen one stands in front of the hero while this part of the menu is open. It is only a model: it is removed and not saved.").c_str());
+}
 
 // the game can't raise NPCs, so spawn the same one where the body lies
 static void ReplaceDeadCreature(CThing *body) {
@@ -294,12 +304,21 @@ void FableMenu::DrawCreaturesTab()
                 .c_str());
       }
 
+      DrawCreaturePreviewToggle();
+      // hidden after a spawn until another creature is chosen
+      static int spawnedId = 0;
+      if (spawnedId != creatureId)
+        spawnedId = 0;
+      if (previewCreatures && !spawnedId)
+        HeroPreview::Show(getById(crt_dir, creatureId).second.original, true);
+
       if (ImGui::Button(
               GetLang()
                   .ReadString("Creatures", "creature_spawn", "Spawn Creature")
                   .c_str(),
               {-FLT_MIN, 0})) {
         LogDebug("Spawning creature %d x%d", creatureId, creatureCount);
+        spawnedId = creatureId;
         if (getById(crt_dir, creatureId).second.crash == "1")
           LogWarning("Creature %d is marked as crashing the game", creatureId);
         for (int i = 1; i <= creatureCount; i++) {

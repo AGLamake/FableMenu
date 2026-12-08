@@ -197,6 +197,7 @@
     <ClInclude Include="plugin\Gizmo.h" />
     <ClInclude Include="plugin\BuildGhost.h" />
     <ClInclude Include="plugin\BuildList.h" />
+    <ClInclude Include="plugin\HeroPreview.h" />
     <ClInclude Include="plugin\Placement.h" />
     <ClInclude Include="plugin\PlacementList.h" />
     <ClInclude Include="plugin\ThingTransform.h" />
@@ -323,6 +324,7 @@
     <ClCompile Include="plugin\Travel.cpp" />
     <ClCompile Include="plugin\ThingTransform.cpp" />
     <ClCompile Include="plugin\BuildGhost.cpp" />
+    <ClCompile Include="plugin\HeroPreview.cpp" />
     <ClCompile Include="plugin\Placement.cpp" />
     <ClCompile Include="plugin\menu\BuildWindow.cpp" />
     <ClCompile Include="plugin\WorldPick.cpp" />

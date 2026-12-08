@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../HeroPreview.h"
 #include "../HeroTattoos.h"
 #include "../HeroAbilities.h"
 #include "../HeroProgress.h"
@@ -779,6 +780,17 @@ void FableMenu::DrawHeroTab() {
       const int group = suitMode ? giveSuitGroupBase + selectedSuit : categoryGroups[selectedGroup];
       int total = 0, added = 0, failed = 0, existing = 0, compatible = 0, skipped = 0, learned = 0, styles = 0;
       const bool showResult = state != 0 && givePotionGroups.load() == group;
+      static bool previewItems = false;
+      static int previewItem = -1;
+      ImGui::Checkbox(GetLang().ReadString("Preview", "show", "Show the model").c_str(), &previewItems);
+      ImGui::SameLine();
+      ShowHelpMarker(GetLang().ReadString("Preview", "show_item_help",
+          "Click an item in the list to see it in front of the hero. It is only a model: it is removed and not saved.").c_str());
+      // giving ends the preview
+      if (!previewItems || state == 1 || state == 2)
+        previewItem = -1;
+      if (previewItem >= 0 && MatchesGiveGroup(previewItem, group))
+        HeroPreview::Show(giveItems[previewItem].name, false);
       ImGui::BeginChild("##give_items", ImVec2(0, 220), true);
       // counted over the whole group, drawn only where visible
       static std::vector<std::pair<int, int>> rows;
@@ -833,6 +845,11 @@ void FableMenu::DrawHeroTab() {
                 : result == 9 ? GetLang().ReadString("GiveAll", "style_available", "Style card available")
                               : GetLang().ReadString("GiveAll", "failed", "Not added");
             ImGui::BulletText("%s: %s", display, status.c_str());
+          } else if (previewItems) {
+            ImGui::PushID(i);
+            if (ImGui::Selectable(display, previewItem == i))
+              previewItem = previewItem == i ? -1 : i;
+            ImGui::PopID();
           } else ImGui::BulletText("%s", display);
         }
       }
