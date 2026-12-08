@@ -1,6 +1,8 @@
 #include "MenuCommon.h"
 #include "../BuildGhost.h"
 #include "../BuildList.h"
+#include "../Placement.h"
+#include "../PlacementList.h"
 
 bool buildWindowOpen = false;
 
@@ -68,10 +70,64 @@ void Place() {
     state.position = *ghost->GetPosition();
   else if (ghost && !follow)
     ThingTransform::Read(ghost, state);
-  if (CThing *thing = BuildGhost::Place(state))
+  if (CThing *thing = BuildGhost::Place(state)) {
     SelectThing(thing, creature ? 1 : 5);
-  else
+    Placement::Placed(thing, creature ? 1 : 5);
+  } else {
     failed = true;
+  }
+}
+
+void DrawLayout() {
+  if (!ImGui::CollapsingHeader(GetLang().ReadString("Build", "layout", "Layout file").c_str()))
+    return;
+  static char name[64] = {};
+  static bool named = false;
+  static int result = 0;
+  if (!named && !Placement::Name().empty()) {
+    strncpy_s(name, Placement::Name().c_str(), _TRUNCATE);
+    named = true;
+  }
+  ImGui::PushItemWidth(180);
+  ImGui::InputText(GetLang().ReadString("Build", "layout_name", "Name").c_str(), name, sizeof(name));
+  ImGui::PopItemWidth();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Build", "layout_help",
+      "Everything placed, moved and deleted with the editor is kept in FableMenu\\maps. Placed things are not written to the savegame: save the layout, or they are gone after a restart.").c_str());
+
+  const bool valid = PlacementList::ValidName(name);
+  ImGui::BeginDisabled(!valid);
+  const std::string save = GetLang().ReadString("Build", "save", "Save");
+  // writing over another layout is asked about
+  const bool other = Placement::Name() != name && Placement::Exists(name);
+  if (other ? ConfirmButton(save.c_str(), GetLang().ReadString("Build", "overwrite",
+                                                               "Replace the existing file?").c_str())
+            : ImGui::Button(save.c_str()))
+    result = Placement::Save(name) ? 1 : 2;
+  ImGui::SameLine();
+  const std::string load = GetLang().ReadString("Build", "load", "Load");
+  if (Placement::Unsaved() ? ConfirmButton(load.c_str(), GetLang().ReadString("Build", "discard",
+                                               "Unsaved changes of the layout will be lost. Continue?").c_str())
+                           : ImGui::Button(load.c_str()))
+    result = Placement::Load(name) ? 3 : 4;
+  ImGui::EndDisabled();
+
+  if (ImGui::Checkbox(GetLang().ReadString("Build", "apply", "Apply when a region loads").c_str(),
+                      &SettingsMgr->bApplyLayout))
+    SettingsMgr->SaveLayout();
+  ImGui::Text(GetLang().ReadString("Build", "entries", "Entries: %d").c_str(), Placement::Count());
+  if (Placement::Unsaved()) {
+    ImGui::SameLine();
+    ImGui::TextColored(ImVec4(1.f, 0.8f, 0.3f, 1.f), GetLang().ReadString("Build", "unsaved", "not saved").c_str());
+  }
+  if (result == 1)
+    ImGui::TextUnformatted(GetLang().ReadString("Build", "saved", "Saved.").c_str());
+  else if (result == 2)
+    ImGui::TextUnformatted(GetLang().ReadString("Build", "save_failed", "Could not write the file.").c_str());
+  else if (result == 3)
+    ImGui::TextUnformatted(GetLang().ReadString("Build", "loaded", "Loaded.").c_str());
+  else if (result == 4)
+    ImGui::TextUnformatted(GetLang().ReadString("Build", "load_failed", "No such file.").c_str());
 }
 
 void DrawCatalog(Catalog &catalog, const std::map<std::string, Translation> &dir, bool creature) {
@@ -195,6 +251,8 @@ void DrawBuildWindow() {
     }
     ImGui::Separator();
     DrawGhostControls();
+    ImGui::Separator();
+    DrawLayout();
   }
   ImGui::End();
 }

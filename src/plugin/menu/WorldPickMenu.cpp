@@ -1,6 +1,7 @@
 #include "MenuCommon.h"
 #include "../BuildGhost.h"
 #include "../Gizmo.h"
+#include "../Placement.h"
 #include "../ThingTransform.h"
 #include "../WorldPick.h"
 
@@ -126,40 +127,17 @@ void UndoLast() {
     // things that left the region are skipped
     if (RegionThing(last.thing, last.type)) {
       ThingTransform::Write(last.thing, last.state);
+      Placement::Moved(last.thing, last.type);
       return;
     }
   }
-}
-
-// The hero and whatever someone holds or wears stay
-bool CanDelete(CThing *thing) {
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-  CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
-  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
-  if (!defs || thing == hero)
-    return false;
-  std::vector<CThing *> holders = GetRegionThings(1);
-  if (hero)
-    holders.push_back(hero);
-  for (const char *slot : {"CARRY_SLOT_PRIMARY_SHEATHE", "CARRY_SLOT_SECONDARY_SHEATHE",
-                           "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND"}) {
-    CCharString name((char *)slot);
-    const int index = defs->GetDefGlobalIndexFromName(&name);
-    if (index < 0)
-      continue;
-    for (CThing *holder : holders) {
-      CTCCarrying *carrying = (CTCCarrying *)holder->GetTC(TCI_CARRYING);
-      if (carrying && carrying->GetThingInCarrySlot(index) == thing)
-        return false;
-    }
-  }
-  return true;
 }
 
 void DeletePicked() {
   if (!CanDelete(picked.thing))
     return;
   LogInfo("Deleting %s", picked.name.c_str());
+  Placement::Deleted(picked.thing);
   // not Kill(true), that one would record the thing as dead for good
   picked.thing->Kill(false);
   history.erase(std::remove_if(history.begin(), history.end(),
@@ -216,6 +194,15 @@ ImU32 AxisColour(int axis, bool active) {
 void Apply(const ThingTransform::State &state) {
   if (!ThingTransform::Write(drag.thing, state))
     drag.axis = -1;
+  else if (drag.thing == picked.thing)
+    Placement::Moved(picked.thing, picked.type);
+}
+
+// A value typed into the transform window
+void Enter(const ThingTransform::State &before, const ThingTransform::State &state) {
+  Remember(before);
+  if (ThingTransform::Write(picked.thing, state))
+    Placement::Moved(picked.thing, picked.type);
 }
 
 void UpdateDrag(WorldPick::Point mouse) {
@@ -396,10 +383,8 @@ void DrawGizmoWindow() {
   if (ThingTransform::Read(picked.thing, state)) {
     const ThingTransform::State before = state;
     if (ImGui::InputFloat3(GetLang().ReadString("Gizmo", "position", "Position").c_str(), &state.position.X, "%.2f",
-                           ImGuiInputTextFlags_EnterReturnsTrue)) {
-      Remember(before);
-      ThingTransform::Write(picked.thing, state);
-    }
+                           ImGuiInputTextFlags_EnterReturnsTrue))
+      Enter(before, state);
     float heading = state.orientation.Forward.Heading() * degrees;
     ImGui::BeginDisabled(!turns);
     if (ImGui::InputFloat(GetLang().ReadString("Gizmo", "heading", "Heading").c_str(), &heading, 0, 0, "%.1f",
@@ -410,8 +395,7 @@ void DrawGizmoWindow() {
       Gizmo::Orthonormalize(forward, up);
       state.orientation.Forward = ToCVector(forward);
       state.orientation.Up = ToCVector(up);
-      Remember(before);
-      ThingTransform::Write(picked.thing, state);
+      Enter(before, state);
     }
     ImGui::EndDisabled();
     ImGui::SameLine();
@@ -481,6 +465,31 @@ void DrawGizmoOptions(CThing *thing) {
   ImGui::PopItemWidth();
   gizmo.moveStep = (std::max)(gizmo.moveStep, 0.01f);
   gizmo.angleStep = (std::max)(gizmo.angleStep, 1.0f);
+}
+
+// The hero and whatever someone holds or wears stay
+bool CanDelete(CThing *thing) {
+  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  if (!defs || thing == hero)
+    return false;
+  std::vector<CThing *> holders = GetRegionThings(1);
+  if (hero)
+    holders.push_back(hero);
+  for (const char *slot : {"CARRY_SLOT_PRIMARY_SHEATHE", "CARRY_SLOT_SECONDARY_SHEATHE",
+                           "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND"}) {
+    CCharString name((char *)slot);
+    const int index = defs->GetDefGlobalIndexFromName(&name);
+    if (index < 0)
+      continue;
+    for (CThing *holder : holders) {
+      CTCCarrying *carrying = (CTCCarrying *)holder->GetTC(TCI_CARRYING);
+      if (carrying && carrying->GetThingInCarrySlot(index) == thing)
+        return false;
+    }
+  }
+  return true;
 }
 
 void SelectThing(CThing *thing, int type) {

@@ -45,6 +45,9 @@ public:
 	bool bRememberToggles = false;
 	// shows the Player tab, mode lists and manual name inputs
 	bool bDeveloperMode = false;
+	// the editor's layout in FableMenu\maps and whether to put it in place
+	std::string layoutName;
+	bool bApplyLayout = true;
 	
 
 	// free camera keys
@@ -72,6 +75,7 @@ public:
 	void SaveLanguage();
 	void SaveRememberToggles();
 	void SaveDeveloperMode();
+	void SaveLayout();
 	void ResetKeys();
 	// a hotkey can't share its key with the menu, the free camera, jump or another hotkey
 	bool IsHotkeyConflict(int key, const int* var) const;

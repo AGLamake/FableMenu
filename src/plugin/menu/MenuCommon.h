@@ -284,6 +284,8 @@ void DrawBuildWindow();
 void HoldGhost();
 // Move or turn, axes and snapping of the arrows
 void DrawGizmoOptions(CThing *thing);
+// False for the hero and whatever someone holds or wears
+bool CanDelete(CThing *thing);
 // Takes the thing as if it was clicked in the world
 void SelectThing(CThing *thing, int type);
 

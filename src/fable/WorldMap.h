@@ -15,6 +15,8 @@ public:
 	void ReloadCurrentRegion();
 	bool IsLoadingAnyMap();
 	bool IsMapLoaded(int index);
+	// 0 where there is no map
+	int GetMapNumberAt(const CVector* pos);
 	void LoadRegion(int index, ELoadType load_type, bool load_navigation);
 	void UnloadRegion(int index, bool save_things);
 	void SetPlayerPos(int player, CVector* pos, ELoadType load_type);

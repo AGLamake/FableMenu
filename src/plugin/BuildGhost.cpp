@@ -55,15 +55,28 @@ void Freeze(CThing *creature) {
     script->EntitySetAsKillable(creature, false);
 }
 
+int DefIndex(const std::string &name) {
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  if (!defs || !CodeMatches())
+    return 0;
+  CCharString defName((char *)name.c_str());
+  return defs->GetDefGlobalIndexFromName(&defName);
+}
+
+CThing *Spawn(int def, bool creature, const ThingTransform::State &state) {
+  CThing *thing = Create(def, creature, state.position);
+  if (thing) {
+    KeepOutOfSave(thing);
+    ThingTransform::Write(thing, state);
+  }
+  return thing;
+}
+
 } // namespace
 
 bool Start(const std::string &name, bool creature, const CVector &position) {
   Cancel();
-  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
-  if (!defs || !CodeMatches())
-    return false;
-  CCharString defName((char *)name.c_str());
-  const int def = defs->GetDefGlobalIndexFromName(&defName);
+  const int def = DefIndex(name);
   if (def <= 0)
     return false;
   LogDebug("Building preview %s (%d)", name.c_str(), def);
@@ -96,12 +109,15 @@ CThing *Place(const ThingTransform::State &state) {
   if (!Thing())
     return nullptr;
   Cancel();
-  CThing *thing = Create(ghostDef, ghostCreature, state.position);
-  if (thing)
-    ThingTransform::Write(thing, state);
+  CThing *thing = Spawn(ghostDef, ghostCreature, state);
   LogInfo("Placed thing %d at %.2f %.2f %.2f%s", ghostDef, state.position.X, state.position.Y,
           state.position.Z, thing ? "" : ": failed");
   return thing;
+}
+
+CThing *Spawn(const std::string &name, bool creature, const ThingTransform::State &state) {
+  const int def = DefIndex(name);
+  return def > 0 ? Spawn(def, creature, state) : nullptr;
 }
 
 void Forget() { ghost.reset(); }

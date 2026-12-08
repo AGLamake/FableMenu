@@ -27,6 +27,11 @@ bool CWorldMap::IsMapLoaded(int index)
 	return CallMethodAndReturn<bool, 0x4FC050, CWorldMap*, int>(this, index);
 }
 
+int CWorldMap::GetMapNumberAt(const CVector* pos)
+{
+	return CallMethodAndReturn<int, 0x4FC0C0, CWorldMap*, const CVector*>(this, pos);
+}
+
 void CWorldMap::LoadRegion(int index, ELoadType load_type, bool load_navigation)
 {
 	CallMethod<0x500540, CWorldMap*, int, ELoadType, bool>(this, index, load_type, load_navigation);

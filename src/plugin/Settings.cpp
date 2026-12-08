@@ -85,6 +85,8 @@ eSettingsManager::eSettingsManager()
 
 	bRememberToggles = user.ReadBoolean("MenuSettings", "bRememberToggles", false);
 	bDeveloperMode = user.ReadBoolean("MenuSettings", "bDeveloperMode", false);
+	layoutName = user.ReadString("Editor", "sLayout", "");
+	bApplyLayout = user.ReadBoolean("Editor", "bApplyLayout", true);
 
 	if (fMenuScale < 1.0f)
 		fMenuScale = 1.0f;
@@ -159,6 +161,13 @@ void eSettingsManager::SaveDeveloperMode()
 {
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteBoolean("MenuSettings", "bDeveloperMode", bDeveloperMode);
+}
+
+void eSettingsManager::SaveLayout()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteString("Editor", "sLayout", (char*)layoutName.c_str());
+	user.WriteBoolean("Editor", "bApplyLayout", bApplyLayout);
 }
 
 std::vector<eLanguageInfo> FindLanguages()

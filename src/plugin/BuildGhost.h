@@ -15,6 +15,8 @@ bool IsCreature();
 void Cancel();
 // Removes the preview and creates the thing in that state; null on failure
 CThing *Place(const ThingTransform::State &state);
+// A thing by name that the savegame does not keep; null on failure
+CThing *Spawn(const std::string &name, bool creature, const ThingTransform::State &state);
 // The world is gone, nothing left to remove
 void Forget();
 

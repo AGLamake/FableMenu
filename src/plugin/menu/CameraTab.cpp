@@ -67,7 +67,7 @@ void FableMenu::DrawCameraTab() {
         ImGui::Checkbox(GetLang().ReadString("Build", "open", "Building window").c_str(), &buildWindowOpen);
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString("Build", "open_help",
-            "Search objects and creatures, see the chosen one in front of the camera and place it. Placed things may stay in your savegame; keep a spare save.").c_str());
+            "Search objects and creatures, see the chosen one in front of the camera and place it. Placed things are kept in a layout file, not in the savegame.").c_str());
       }
     } else if (m_nFreeCameraMode == FREE_CAMERA_EDITOR) {
       m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
