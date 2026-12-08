@@ -213,6 +213,7 @@
     <ClInclude Include="plugin\ItemModels.h" />
     <ClInclude Include="plugin\CharacterAppearance.h" />
     <ClInclude Include="plugin\HeroTattoos.h" />
+    <ClInclude Include="helper\FormatCheck.h" />
     <ClInclude Include="plugin\HeroHands.h" />
     <ClInclude Include="plugin\NpcWeapons.h" />
     <ClInclude Include="plugin\WeaponChoiceList.h" />

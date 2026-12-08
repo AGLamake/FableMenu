@@ -27,6 +27,9 @@ float distance = 6.0f;
 float heading = 0.0f;
 bool failed = false;
 bool follow = true;
+// chosen but not created yet, since it may crash the game
+BuildList::Item risky;
+bool riskyCreature = false;
 
 ThingTransform::State GhostState() {
   const CVector forward = TheCamera->GetMatrix().forward;
@@ -155,9 +158,21 @@ void DrawCatalog(Catalog &catalog, const std::map<std::string, Translation> &dir
     for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
       const BuildList::Item &item = catalog.items[catalog.shown[row]];
       ImGui::PushID(catalog.shown[row]);
-      const bool selected = BuildGhost::Thing() && ghostName == item.name;
-      if (ImGui::Selectable(item.label.c_str(), selected))
-        Choose(item, creature);
+      const bool selected = (BuildGhost::Thing() && ghostName == item.name) || risky.name == item.name;
+      if (item.crashes)
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, 0.45f, 0.45f, 1.f));
+      if (ImGui::Selectable(item.label.c_str(), selected)) {
+        risky = {};
+        if (item.crashes) {
+          BuildGhost::Cancel();
+          risky = item;
+          riskyCreature = creature;
+        } else {
+          Choose(item, creature);
+        }
+      }
+      if (item.crashes)
+        ImGui::PopStyleColor();
       if (ImGui::IsItemHovered())
         ImGui::SetTooltip("%s%s%s", item.name.c_str(), item.note.empty() ? "" : "\n", item.note.c_str());
       ImGui::PopID();
@@ -168,6 +183,17 @@ void DrawCatalog(Catalog &catalog, const std::map<std::string, Translation> &dir
 
 void DrawGhostControls() {
   CThing *ghost = BuildGhost::Thing();
+  if (!ghost && !risky.name.empty()) {
+    ImGui::TextUnformatted(risky.label.c_str());
+    ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
+                       GetLang().ReadString("Build", "risky", "It is known to crash the game.").c_str());
+    if (ImGui::Button(GetLang().ReadString("Build", "risky_create", "Create anyway").c_str())) {
+      LogWarning("Creating %s, marked as crashing the game", risky.name.c_str());
+      Choose(risky, riskyCreature);
+      risky = {};
+    }
+    return;
+  }
   if (!ghost) {
     if (failed)
       ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),

@@ -88,13 +88,13 @@ std::vector<Choice> MakeChoices() {
     if (item.group >= 29 && item.group <= 31)
       continue;
     auto translated = findValue(object_dir, item.name);
-    if (!isPairEmpty(translated) && translated.second.crash == "1")
-      continue;
     CCharString name((char *)item.name);
     const int def = defs->GetDefGlobalIndexFromName(&name);
     if (def <= 0)
       continue;
-    const std::string label = isPairEmpty(translated) ? item.name : translated.second.translate;
+    std::string label = isPairEmpty(translated) ? item.name : translated.second.translate;
+    if (!isPairEmpty(translated) && translated.second.crash == "1")
+      label = "(!) " + label;
     choices.push_back({label, item.name, label + " " + item.name, def});
   }
   std::sort(choices.begin(), choices.end(), [](const Choice &a, const Choice &b) { return a.label < b.label; });

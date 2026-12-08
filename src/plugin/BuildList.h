@@ -12,16 +12,16 @@ struct Item {
   std::string label;
   std::string note;
   std::string search;
+  bool crashes; // known to crash the game
 };
 
-// Entries of a name list, without the ones marked as crashing the game
+// Entries of a name list
 template <typename Map> std::vector<Item> Make(const Map &dir) {
   std::vector<Item> items;
   for (const auto &entry : dir) {
     const auto &value = entry.second;
-    if (value.crash == "1")
-      continue;
-    items.push_back({value.original, value.translate, value.note, value.translate + " " + value.original});
+    items.push_back({value.original, value.translate, value.note, value.translate + " " + value.original,
+                     value.crash == "1"});
   }
   std::sort(items.begin(), items.end(), [](const Item &a, const Item &b) {
     return a.label != b.label ? a.label < b.label : a.name < b.name;

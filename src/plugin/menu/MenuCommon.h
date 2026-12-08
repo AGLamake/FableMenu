@@ -1,6 +1,7 @@
 // Shared by Menu.cpp and the tab files in this folder
 #pragma once
 #include "../Menu.h"
+#include "../../helper/FormatCheck.h"
 #include "../Settings.h"
 
 #include "../../helper/eKeyboardMan.h"
@@ -176,7 +177,11 @@ public:
                          const char *defaultValue) {
     if (!m_file)
       return defaultValue;
-    return m_file->ReadString(section, key, defaultValue);
+    std::string value = m_file->ReadString(section, key, defaultValue);
+    // empty defaults are help texts, never used as formats
+    if (*defaultValue && !FormatCheck::Same(value.c_str(), defaultValue))
+      return defaultValue;
+    return value;
   }
 
   const std::string &Code() const { return m_code; }

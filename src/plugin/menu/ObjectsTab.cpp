@@ -47,24 +47,26 @@ void FableMenu::DrawObjectsTab() {
         GetLang().ReadString("Objects", "obj_id", "Object ID").c_str(),
         &objectId);
 
-    if (objectId <= 0)
-      ImGui::TextWrapped(
-          GetLang()
-              .ReadString("Objects", "obj_invalid_id", "Invalid object ID!")
-              .c_str());
-    else if (getById(object_dir, objectId).second.crash == "1")
+    const bool crashes = objectId > 0 && getById(object_dir, objectId).second.crash == "1";
+    if (crashes)
       ImGui::TextColored(
           ImVec4(1.f, 0.3f, 0.3f, 1.f),
           GetLang()
               .ReadString("Objects", "obj_crash_warning",
-                          "This object is known to crash the game, spawning "
-                          "it is disabled.")
+                          "This object is known to crash the game!")
+              .c_str());
+    if (objectId <= 0)
+      ImGui::TextWrapped(
+          GetLang()
+              .ReadString("Objects", "obj_invalid_id", "Invalid object ID!")
               .c_str());
     else if (ImGui::Button(
                  GetLang()
                      .ReadString("Objects", "obj_create", "Create Object")
                      .c_str())) {
       LogDebug("Creating object %d", objectId);
+      if (crashes)
+        LogWarning("Object %d is marked as crashing the game", objectId);
       CreateThing(objectId, &position, 0, 0, 0, "newObj");
     }
   }

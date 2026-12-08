@@ -330,6 +330,10 @@ void FableMenu::DrawCreaturesTab()
                 creature->AddTC(&enemyTC, 0, 0);
               }
               CTCEnemy *enemy = (CTCEnemy *)creature->GetTC(TCI_ENEMY);
+              if (!enemy) {
+                LogWarning("Creature %d takes no faction", creatureId);
+                continue;
+              }
               CCharString faction(szFactionName);
               enemy->SetFaction(&faction);
 
@@ -339,13 +343,15 @@ void FableMenu::DrawCreaturesTab()
                 CTCRegionFollower *rf =
                     (CTCRegionFollower *)plr->GetCharacterThing()->GetTC(
                         TCI_REGION_FOLLOWER);
-                rf->AddFollower(*ptr);
+                if (rf)
+                  rf->AddFollower(*ptr);
 
                 CTCFollowed *pf =
                     (CTCFollowed *)plr->GetCharacterThing()->GetTC(
                         TCI_FOLLOWED);
                 enemy->AddAlly(plr->GetCharacterThing());
-                pf->AddFollower(*ptr, 1);
+                if (pf)
+                  pf->AddFollower(*ptr, 1);
 
                 CCharString brainName((char *)"BRAIN_FOLLOW_PLAYER");
                 CGameDefinitionManager *defManager =
@@ -570,21 +576,22 @@ void FableMenu::DrawCreaturesTab()
             ImGui::PushID(i);
             const bool crashes =
                 !isPairEmpty(trnslate) && trnslate.second.crash == "1";
-            ImGui::BeginDisabled(crashes);
+            std::string question = GetLang().ReadString(
+                "Confirm", "confirm_replace_dead",
+                "The body is removed and a new creature of the same "
+                "kind appears. Its quests, home and marriage do not "
+                "come back. Continue?");
+            if (crashes)
+              question = GetLang().ReadString("Creatures", "creature_crash_warning",
+                                              "This creature is known to cause crashes when spawned!") +
+                         "\n" + question;
             if (ConfirmButton(
                     GetLang()
                         .ReadString("CreatureFilter", "filter_replace_dead",
                                     "Replace With Living")
                         .c_str(),
-                    GetLang()
-                        .ReadString(
-                            "Confirm", "confirm_replace_dead",
-                            "The body is removed and a new creature of the same "
-                            "kind appears. Its quests, home and marriage do not "
-                            "come back. Continue?")
-                        .c_str()))
+                    question.c_str()))
               ReplaceDeadCreature(creature);
-            ImGui::EndDisabled();
             ImGui::PopID();
           }
           ++i;

@@ -79,12 +79,16 @@ void Changed(bool changed) {
   applied.resize(records.size(), 1);
 }
 
-// The lists know every def that is safe to create
+// Only what the lists know is created
 bool Spawnable(const Record &record) {
   if (!dictionaryGeneration)
     LoadAllDictionaries();
   const auto entry = findValue(record.creature ? crt_dir : object_dir, record.def);
-  return !isPairEmpty(entry) && entry.second.original == record.def && entry.second.crash != "1";
+  if (isPairEmpty(entry) || entry.second.original != record.def)
+    return false;
+  if (entry.second.crash == "1")
+    LogWarning("Layout: %s is marked as crashing the game", record.def.c_str());
+  return true;
 }
 
 bool Loaded(CWorldMap *map, const Pose &pose) {
@@ -160,7 +164,7 @@ void Apply() {
     if (index >= 0) {
       record.uid = uids[index];
     } else if (!Spawnable(record)) {
-      LogWarning("Layout: %s is unknown or crashes the game, skipped", record.def.c_str());
+      LogWarning("Layout: %s is unknown, skipped", record.def.c_str());
       continue;
     } else if (CThing *thing = BuildGhost::Spawn(record.def, record.creature, ToState(record.pose))) {
       record.uid = Uid(thing);
