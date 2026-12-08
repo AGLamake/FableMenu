@@ -118,9 +118,16 @@ public:
 	struct CreatureDataWindow {
 		CThing* creature = nullptr;
 		bool isOpen = false;
-		int brainID = 0;
-		int attackStyleID = 0;
-		int factionID = 0;
+		// -1 while the creature's value is not one of the listed ones
+		int brainID = -1;
+		int attackStyleID = -1;
+		int factionID = -1;
+		// what the creature had last frame, the lists follow it
+		const void* brainDef = nullptr;
+		const void* combatDef = nullptr;
+		const void* faction = nullptr;
+		std::string brainName;
+		std::string combatName;
 		int selectedCarrySlot = 0;
 		int selectedWeaponID = 0;
 		int customModelId = 0;

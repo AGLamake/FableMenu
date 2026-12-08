@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../DefTable.h"
 
 // game values; ETCInterfaceType in Base.h is off by two around here
 static const ETCInterfaceType TC_CREATURE_OPINION_OF_HERO = (ETCInterfaceType)79;
@@ -652,6 +653,59 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
   }
 }
 
+// CThingAICreature keeps its CAIBrain at +0x1a8, the brain its definition at +0x90
+static const void *CreatureBrainDef(CThing *creature) {
+  __try {
+    auto *brain = *reinterpret_cast<unsigned char **>(
+        reinterpret_cast<unsigned char *>(creature) + 0x1a8);
+    if (!brain || *reinterpret_cast<unsigned int *>(brain) != 0x12780c4)
+      return nullptr;
+    return *reinterpret_cast<void **>(brain + 0x90);
+  } __except (EXCEPTION_EXECUTE_HANDLER) {
+    return nullptr;
+  }
+}
+
+static std::string DefName(const void *def) {
+  auto *manager = reinterpret_cast<unsigned char *>(
+      CGameDefinitionManager::GetDefinitionManager());
+  if (!manager)
+    return "";
+  const DefEntry *entry = FindDefEntry(
+      *reinterpret_cast<const DefEntry ***>(manager + 0xa4),
+      *reinterpret_cast<const DefEntry ***>(manager + 0xa8), def);
+  if (!entry)
+    return "";
+  CCharString buffer;
+  CDefString::GetString(&buffer, entry->name);
+  const char *name = buffer.unk ? buffer.GetStringData() : nullptr;
+  return name ? name : "";
+}
+
+static int ListIndex(const char *const *list, int count, const std::string &name) {
+  for (int i = 0; i < count; ++i) {
+    if (name == list[i])
+      return i;
+  }
+  return -1;
+}
+
+static int FactionIndex(const void *faction) {
+  if (!faction)
+    return -1;
+  // same lookup as CTCEnemy::SetFaction
+  auto *game = *reinterpret_cast<unsigned char **>(0x13B8A1C);
+  auto *world = *reinterpret_cast<unsigned char **>(game + 0x24);
+  void *factions = *reinterpret_cast<void **>(world + 0x54);
+  for (int i = 0; i < IM_ARRAYSIZE(szFactions); ++i) {
+    CCharString name((char *)szFactions[i]);
+    if (CallMethodAndReturn<const void *, 0x6B93D0, void *, CCharString *>(
+            factions, &name) == faction)
+      return i;
+  }
+  return -1;
+}
+
 void FableMenu::DrawCreatureData(const char *windowTitle,
                                  CreatureDataWindow &window) {
   CThing *creature = window.creature;
@@ -777,8 +831,21 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         ImGui::Separator();
         int &brainID = window.brainID;
 
-        std::string currentDisplay = szBrainNames[brainID];
-        auto result = findValue(brain_dir, szBrainNames[brainID]);
+        const std::string unknown =
+            GetLang().ReadString("CrtData", "cd_unknown", "Unknown");
+
+        const void *brainDef = CreatureBrainDef(creature);
+        if (brainDef != window.brainDef) {
+          window.brainDef = brainDef;
+          window.brainName = DefName(brainDef);
+          brainID = ListIndex(szBrainNames, IM_ARRAYSIZE(szBrainNames),
+                              window.brainName);
+        }
+
+        const std::string brainName =
+            brainID < 0 ? window.brainName : szBrainNames[brainID];
+        std::string currentDisplay = brainName.empty() ? unknown : brainName;
+        auto result = findValue(brain_dir, brainName);
         if (!isPairEmpty(result)) {
           currentDisplay = result.second.translate;
         }
@@ -809,6 +876,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                         .ReadString("CrtData", "cd_brain_name", "Brain Name")
                         .c_str());
 
+        ImGui::BeginDisabled(brainID < 0);
         if (ImGui::Button(
                 GetLang()
                     .ReadString("CrtData", "cd_set_brain", "Set Brain")
@@ -830,6 +898,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
 
           creature->SetNewBrain(brawlik[0]);
         }
+        ImGui::EndDisabled();
 
         ImGui::Separator();
         ImGui::Text(
@@ -841,8 +910,20 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
 
         int &attackStyleID = window.attackStyleID;
 
-        std::string currentDisplayA = szAttackStyleNames[attackStyleID];
-        auto resultA = findValue(attack_dir, szAttackStyleNames[attackStyleID]);
+        CTCCombat *combatTC = (CTCCombat *)creature->GetTC(TCI_COMBAT);
+        const void *combatDef = combatTC ? combatTC->GetCombatTypeDef() : nullptr;
+        if (combatDef != window.combatDef) {
+          window.combatDef = combatDef;
+          window.combatName = DefName(combatDef);
+          attackStyleID = ListIndex(szAttackStyleNames,
+              IM_ARRAYSIZE(szAttackStyleNames), window.combatName);
+        }
+
+        const std::string combatTypeName = attackStyleID < 0
+            ? window.combatName : szAttackStyleNames[attackStyleID];
+        std::string currentDisplayA =
+            combatTypeName.empty() ? unknown : combatTypeName;
+        auto resultA = findValue(attack_dir, combatTypeName);
         if (!isPairEmpty(resultA)) {
           currentDisplayA = resultA.second.translate;
         }
@@ -874,6 +955,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                         .ReadString("CrtData", "cd_combat_name", "Combat Name")
                         .c_str());
 
+        ImGui::BeginDisabled(attackStyleID < 0);
         if (ImGui::Button(
                 GetLang()
                     .ReadString("CrtData", "cd_set_combat", "Set Combat")
@@ -890,6 +972,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           if (combat)
             combat->SetCombatType(&combatType);
         }
+        ImGui::EndDisabled();
 
         if (creature->HasTC(TCI_ENEMY)) {
           ImGui::Separator();
@@ -916,8 +999,16 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
 
           int &factionID = window.factionID;
 
-          std::string currentDisplay = szFactions[factionID];
-          auto result = findValue(factions_dir, szFactions[factionID]);
+          if (enemy->GetFaction() != window.faction) {
+            window.faction = enemy->GetFaction();
+            factionID = FactionIndex(window.faction);
+          }
+
+          const std::string factionDef =
+              factionID < 0 ? "" : szFactions[factionID];
+          std::string currentDisplay =
+              factionDef.empty() ? unknown : factionDef;
+          auto result = findValue(factions_dir, factionDef);
           if (!isPairEmpty(result)) {
             currentDisplay = result.second.translate;
           }
@@ -947,6 +1038,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               GetLang()
                   .ReadString("CrtData", "cd_faction_name", "Faction Name")
                   .c_str());
+          ImGui::BeginDisabled(factionID < 0);
           if (ImGui::Button(
                   GetLang()
                       .ReadString("CrtData", "cd_set_faction", "Set Faction")
@@ -955,6 +1047,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             CCharString factionName((char *)szFactions[factionID]);
             enemy->SetFaction(&factionName);
           }
+          ImGui::EndDisabled();
         }
       }
       if (ImGui::CollapsingHeader(

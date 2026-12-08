@@ -180,6 +180,9 @@
     <ClInclude Include="plugin\BodyModels.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\DefTable.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\GuardRespawn.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>

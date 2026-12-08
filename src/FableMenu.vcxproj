@@ -215,6 +215,7 @@
     <ClInclude Include="plugin\SpellEffects.h" />
     <ClInclude Include="plugin\HeroAbilities.h" />
     <ClInclude Include="plugin\HeroProgress.h" />
+    <ClInclude Include="plugin\DefTable.h" />
     <ClInclude Include="plugin\GuardRespawn.h" />
     <ClInclude Include="plugin\RememberedToggles.h" />
     <ClInclude Include="plugin\Settings.h" />
