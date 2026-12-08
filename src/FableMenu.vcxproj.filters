@@ -342,6 +342,9 @@
     <ClInclude Include="fable\ThingComponents\Enemy.h">
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClInclude>
+    <ClInclude Include="fable\ThingComponents\CreatureNavigation.h">
+      <Filter>Header Files\fable\ThingComponents</Filter>
+    </ClInclude>
     <ClInclude Include="fable\ThingComponents\Followed.h">
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClInclude>
@@ -447,6 +450,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\WorldPick.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\NavWalls.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\menu\WorldPickMenu.cpp">
@@ -702,6 +708,9 @@
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClCompile>
     <ClCompile Include="fable\ThingComponents\Enemy.cpp">
+      <Filter>Header Files\fable\ThingComponents</Filter>
+    </ClCompile>
+    <ClCompile Include="fable\ThingComponents\CreatureNavigation.cpp">
       <Filter>Header Files\fable\ThingComponents</Filter>
     </ClCompile>
     <ClCompile Include="fable\ThingComponents\Followed.cpp">

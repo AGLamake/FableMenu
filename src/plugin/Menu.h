@@ -112,6 +112,8 @@ public:
 	void	 DrawQuestTab();
 	void	 DrawMiscTab();
 	void	 DrawWorldPick();
+	void	 DrawNavWalls();
+	bool	 m_bShowNavWalls = false;
 
 	struct CreatureDataWindow {
 		CThing* creature = nullptr;

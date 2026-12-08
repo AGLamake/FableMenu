@@ -879,6 +879,9 @@ void FableMenu::Draw() {
   if (!m_bIsActive || !m_bSubmenuActive[SM_Settings])
     m_bPressingKey = false;
 
+  // stays on screen with the menu closed, to walk up to a wall
+  DrawNavWalls();
+
   if (!m_bIsActive)
     return;
 

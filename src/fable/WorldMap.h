@@ -3,6 +3,9 @@
 
 class CWorldMap {
 public:
+	// ground cells are 1x1 m
+	bool IsPosPassable(int x, int y);
+	float GetGroundZ(const CVector* pos);
 	enum ELoadType 
 	{
 		WAIT_FOR_LOAD,

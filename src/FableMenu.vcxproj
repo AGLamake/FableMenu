@@ -134,6 +134,7 @@
     <ClInclude Include="fable\ThingComponents\CreatureAI.h" />
     <ClInclude Include="fable\ThingComponents\Door.h" />
     <ClInclude Include="fable\ThingComponents\Enemy.h" />
+    <ClInclude Include="fable\ThingComponents\CreatureNavigation.h" />
     <ClInclude Include="fable\ThingComponents\Followed.h" />
     <ClInclude Include="fable\ThingComponents\GraphicAppearance.h" />
     <ClInclude Include="fable\ThingComponents\Haste.h" />
@@ -259,6 +260,7 @@
     <ClCompile Include="fable\ThingComponents\CreatureAI.cpp" />
     <ClCompile Include="fable\ThingComponents\Door.cpp" />
     <ClCompile Include="fable\ThingComponents\Enemy.cpp" />
+    <ClCompile Include="fable\ThingComponents\CreatureNavigation.cpp" />
     <ClCompile Include="fable\ThingComponents\Followed.cpp" />
     <ClCompile Include="fable\ThingComponents\GraphicAppearance.cpp" />
     <ClCompile Include="fable\ThingComponents\Haste.cpp" />
@@ -320,6 +322,7 @@
     <ClCompile Include="plugin\BuildGhost.cpp" />
     <ClCompile Include="plugin\menu\BuildWindow.cpp" />
     <ClCompile Include="plugin\WorldPick.cpp" />
+    <ClCompile Include="plugin\menu\NavWalls.cpp" />
     <ClCompile Include="plugin\menu\WorldPickMenu.cpp" />
     <ClCompile Include="plugin\ItemIcons.cpp" />
     <ClCompile Include="plugin\WorldActions.cpp" />

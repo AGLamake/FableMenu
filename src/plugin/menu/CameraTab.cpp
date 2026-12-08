@@ -72,6 +72,15 @@ void FableMenu::DrawCameraTab() {
     } else if (m_nFreeCameraMode == FREE_CAMERA_EDITOR) {
       m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
     }
+    if (DeveloperMode()) {
+      ImGui::Checkbox(GetLang().ReadString("Camera", "cam_walls", "Show invisible walls").c_str(),
+                      &m_bShowNavWalls);
+      ImGui::SameLine();
+      ShowHelpMarker(GetLang().ReadString("Camera", "cam_walls_help",
+          "Red lines mark where the hero is stopped with nothing to be seen there, 9 m around. Walls at things and drops of the ground are left out; near large objects one may be missed. The lines stay with the menu closed.").c_str());
+    } else {
+      m_bShowNavWalls = false;
+    }
     if (m_nFreeCameraMode != FREE_CAMERA_ORIGINAL) {
       ImGui::Separator();
       ImGui::InputFloat(

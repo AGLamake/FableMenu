@@ -16,6 +16,8 @@ bool Read(CThing *thing, State &state);
 bool CanWrite(CThing *thing);
 // Whether Write also turns it, some things can only be moved
 bool CanRotate(CThing *thing);
+// Sphere around the thing's physics
+bool Bounds(CThing *thing, CVector &center, float &radius);
 // Physics kind of the thing, for the log
 void LogPhysics(CThing *thing);
 // Puts the thing there at once, the way the game resets a thing it places:

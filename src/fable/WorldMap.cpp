@@ -1,6 +1,17 @@
 #include "WorldMap.h"
 #include "../core.h"
 
+bool CWorldMap::IsPosPassable(int x, int y)
+{
+	const int cell[2] = { x, y };
+	return CallMethodAndReturn<bool, 0x4FCBD0, CWorldMap*, const int*>(this, cell);
+}
+
+float CWorldMap::GetGroundZ(const CVector* pos)
+{
+	return CallMethodAndReturn<float, 0x63A300, CWorldMap*, const CVector*>(this, pos);
+}
+
 void CWorldMap::ReloadCurrentRegion()
 {
 	CallMethod<0x5025B0, CWorldMap*>(this);

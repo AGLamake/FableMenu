@@ -3,6 +3,7 @@
 #include "../fable/ThingComponents/PhysicsBase.h"
 #include "../gui/log.h"
 #include "../utils/MemoryMgr.h"
+#include "../core.h"
 
 namespace ThingTransform {
 namespace {
@@ -98,6 +99,14 @@ bool Write(CThing *thing, const State &state) {
   if (kind->turns)
     reinterpret_cast<SetRHSet>(slots[resetRHSet / 4])(physics, &state.orientation);
   reinterpret_cast<SetPosition>(slots[resetPosition / 4])(physics, &state.position);
+  return true;
+}
+
+bool Bounds(CThing *thing, CVector &center, float &radius) {
+  CTCPhysicsStandard *physics = Physics(thing);
+  if (!KnownKind(physics) || !VtablesMatch())
+    return false;
+  CallMethod<0x6AF640, CTCPhysicsStandard *, CVector *, float *>(physics, &center, &radius);
   return true;
 }
 
