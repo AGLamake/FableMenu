@@ -865,6 +865,14 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
       RememberToggle(RT_DISPLAY_HUD, hud->m_bDisplay);
     }
   }
+  if (pending & (1u << HK_QUICK_SAVE)) {
+    const bool queued = !GameFlow::Busy() && GameFlow::SaveBlocked() == GameFlow::SaveBlock::None &&
+                        GameFlow::Request(GameFlow::Action::Save);
+    Notifications->SetNotificationTime(2000);
+    Notifications->PushNotification(
+        "%s", queued ? GetLang().ReadString("Hotkeys", "hotkey_saving", "Saving to AutoSave").c_str()
+                     : GetLang().ReadString("Hotkeys", "hotkey_save_blocked", "The game can't be saved now").c_str());
+  }
 }
 
 void FableMenu::ShowStartupHint() {

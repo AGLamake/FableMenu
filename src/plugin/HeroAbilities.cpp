@@ -1,4 +1,5 @@
 #include "HeroAbilities.h"
+#include "../core.h"
 
 #include "../fable/Thing.h"
 #include "../gui/log.h"
@@ -74,11 +75,12 @@ const Entry expressions[numExpressions] = {
 
 namespace {
 
-enum class Action { None, LearnAbility, ForgetAbility, LearnExpression };
+enum class Action { None, LearnAbility, ForgetAbility, LearnExpression, SetLevel };
 
 struct Request {
   Action action = Action::None;
   int index = -1;
+  int level = 0;
 };
 
 std::mutex stateMutex;
@@ -92,7 +94,12 @@ bool CodeMatches() {
       Memory::MemEquals(0x6AC690, {0x83, 0xec, 0x0c, 0x53, 0x55, 0x56, 0x8b, 0xf1}) &&
       Memory::MemEquals(0x6AC430, {0x83, 0xec, 0x10, 0x53, 0x55, 0x56, 0x57}) &&
       Memory::MemEquals(0x6AC390, {0x51, 0x56, 0x57, 0x8b, 0xf1}) &&
-      Memory::MemEquals(0x5EDF08, {0x8b, 0x81, 0x60, 0x01, 0x00, 0x00});
+      Memory::MemEquals(0x5EDF08, {0x8b, 0x81, 0x60, 0x01, 0x00, 0x00}) &&
+      // CTCInventoryAbilities::GetAbilityLevel, its highest level and
+      // ForceAbilityLevelTo
+      Memory::MemEquals(0x5EDE93, {0x8b, 0x81, 0x60, 0x01, 0x00, 0x00, 0x8b, 0x4c}) &&
+      Memory::MemEquals(0x5EDEA3, {0x55, 0x8b, 0xec, 0x8b, 0x45, 0x08}) &&
+      Memory::MemEquals(0x5EEF84, {0x56, 0x8b, 0x74, 0x24, 0x08, 0x56, 0x8b, 0xd1});
   static bool logged = false;
   if (!matches && !logged) {
     LogWarning("Ability code does not match this Fable.exe, single abilities are disabled");
@@ -126,6 +133,14 @@ void Apply(CThing *hero, const Request &request) {
     hero->LearnExpression(ExpressionName(request.index), -1, true);
     LogInfo("Hero expression %s learned", expressions[request.index].definition);
     break;
+  case Action::SetLevel: {
+    void *inventory = hero->GetTC(TCI_HERO_ABILITIES);
+    if (inventory) {
+      CallMethod<0x5EEF84, void *, int, int>(inventory, request.index + 1, request.level);
+      LogInfo("Hero ability %s set to level %d", abilities[request.index].definition, request.level + 1);
+    }
+    break;
+  }
   default:
     break;
   }
@@ -140,17 +155,21 @@ State GetState() {
   return state;
 }
 
-static bool Queue(Action action, int index) {
+static bool Queue(Action action, int index, int level = 0) {
   std::lock_guard<std::mutex> lock(stateMutex);
   if (!shown.available || pending.action != Action::None)
     return false;
-  pending = {action, index};
+  pending = {action, index, level};
   return true;
 }
 
 bool RequestAbility(int index, bool learn) {
   return index >= 0 && index < numAbilities &&
          Queue(learn ? Action::LearnAbility : Action::ForgetAbility, index);
+}
+
+bool RequestLevel(int index, int level) {
+  return index >= 0 && index < numAbilities && level >= 0 && Queue(Action::SetLevel, index, level);
 }
 
 bool RequestExpression(int index) {
@@ -189,8 +208,13 @@ void Update(CThing *hero, bool loading) {
 
   State state;
   state.available = true;
-  for (int i = 0; i < numAbilities; ++i)
+  for (int i = 0; i < numAbilities; ++i) {
     state.ability[i] = inventory->IsAbilityAvailable(static_cast<EHeroAbility>(i + 1));
+    if (state.ability[i]) {
+      state.level[i] = CallMethodAndReturn<int, 0x5EDE93, void *, int>(inventory, i + 1);
+      state.maxLevel[i] = CallMethodAndReturn<int, 0x5EDEA3, void *, int>(inventory, i + 1);
+    }
+  }
   for (int i = 0; i < numExpressions; ++i)
     state.expression[i] = hero->IsExpressionAvailable(ExpressionName(i));
 

@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../HeroOutfit.h"
 #include "../HeroPreview.h"
 #include "../HeroTattoos.h"
 #include "../HeroAbilities.h"
@@ -564,13 +565,29 @@ static void DrawHeroAbilityLists() {
   ImGui::BeginDisabled(state.busy);
   if (ImGui::TreeNode(GetLang().ReadString("Exp", "exp_abilities", "Abilities").c_str())) {
     ImGui::TextWrapped("%s", GetLang().ReadString("Exp", "exp_abilities_help",
-        "Checked abilities are learned. Unchecking removes the ability the way quests in the game take it away.").c_str());
+        "Checked abilities are learned. Unchecking removes the ability the way quests in the game take it away. - and + change the level without spending experience.").c_str());
     const auto names = EntryNames(HeroAbilities::abilities, HeroAbilities::numAbilities);
     for (int i = 0; i < HeroAbilities::numAbilities; ++i) {
       bool learned = state.ability[i];
       ImGui::PushID(i);
       if (ImGui::Checkbox(names[i].c_str(), &learned))
         HeroAbilities::RequestAbility(i, learned);
+      // levels are counted from zero by the game
+      const int level = state.level[i], top = state.maxLevel[i];
+      if (state.ability[i] && top > 0) {
+        ImGui::SameLine(260);
+        ImGui::BeginDisabled(level <= 0);
+        if (ImGui::SmallButton("-"))
+          HeroAbilities::RequestLevel(i, level - 1);
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        ImGui::Text("%d / %d", level + 1, top + 1);
+        ImGui::SameLine();
+        ImGui::BeginDisabled(level >= top);
+        if (ImGui::SmallButton("+"))
+          HeroAbilities::RequestLevel(i, level + 1);
+        ImGui::EndDisabled();
+      }
       ImGui::PopID();
     }
     ImGui::TreePop();
@@ -872,6 +889,20 @@ void FableMenu::DrawHeroTab() {
         if (ImGui::Button(suitMode ? GetLang().ReadString("GiveAll", "suit_button", "Give selected set").c_str()
                                    : GetLang().ReadString("GiveAll", "button", "Give selected category").c_str()))
           ImGui::OpenPopup("##give_confirm");
+        if (suitMode && HeroOutfit::Available()) {
+          ImGui::SameLine();
+          if (ImGui::Button(GetLang().ReadString("GiveAll", "suit_wear", "Wear the set").c_str())) {
+            const GiveSuitSpec &suit = giveSuits[selectedSuit];
+            WorldActions::Queue([&suit](CWorld *) {
+              CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+              if (plr)
+                HeroOutfit::Wear(plr->GetCharacterThing(), suit.parts, IM_ARRAYSIZE(suit.parts));
+            });
+          }
+          ImGui::SameLine();
+          ShowHelpMarker(GetLang().ReadString("GiveAll", "suit_wear_help",
+              "Puts on the pieces of the set that are in the inventory, instead of the clothes worn now.").c_str());
+        }
       }
       if (ImGui::BeginPopupModal("##give_confirm", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
         const std::string confirmText = dryRun
@@ -948,6 +979,25 @@ void FableMenu::DrawHeroTab() {
               GetLang().ReadString("Data", "data_title", "Title").c_str());
           ImGui::Separator();
           ImGui::PushItemWidth(-FLT_MIN);
+
+          // CTCHero keeps the definition of the title at +0x14
+          static const bool titleKnown = Memory::MemEquals(0x6CA43F, {0x89, 0x56, 0x10, 0x89, 0x5E, 0x14});
+          const int heroTitle = titleKnown ? *reinterpret_cast<const int *>(reinterpret_cast<const char *>(hero) + 0x14) : 0;
+          static int shownTitle = 0;
+          CGameDefinitionManager *titleDefs = CGameDefinitionManager::GetDefinitionManager();
+          // show the hero's own title, then leave the choice to the player
+          if (heroTitle > 0 && heroTitle != shownTitle && titleDefs) {
+            shownTitle = heroTitle;
+            for (const auto &pair : object_dir) {
+              if (pair.second.original.find(defPrefix) != 0)
+                continue;
+              CCharString name((char *)pair.second.original.c_str());
+              if (titleDefs->GetDefGlobalIndexFromName(&name) == heroTitle) {
+                titleObjectID = std::stoi(pair.first);
+                break;
+              }
+            }
+          }
 
           std::string currentTitle = "Unknown";
           std::string translate = "Unknown";

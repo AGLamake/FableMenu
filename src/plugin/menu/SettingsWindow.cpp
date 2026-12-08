@@ -289,6 +289,9 @@ void FableMenu::DrawSettings() {
     HotkeyBind(&SettingsMgr->iHotkeys[HK_TOGGLE_HUD],
                GetLang().ReadString("Keys", "keys_toggle_hud", "Show/Hide HUD").c_str(),
                "hk_hud");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_QUICK_SAVE],
+               GetLang().ReadString("Hotkeys", "hotkey_quick_save", "Save to AutoSave").c_str(),
+               "hk_save");
     ImGui::Separator();
 
     if (m_bPressingKey) {
