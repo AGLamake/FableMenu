@@ -88,6 +88,7 @@ eSettingsManager::eSettingsManager()
 	bDeveloperMode = user.ReadBoolean("MenuSettings", "bDeveloperMode", false);
 	layoutName = user.ReadString("Editor", "sLayout", "");
 	bApplyLayout = user.ReadBoolean("Editor", "bApplyLayout", true);
+	bMarkSelected = user.ReadBoolean("Editor", "bMarkSelected", false);
 
 	if (fMenuScale < 1.0f)
 		fMenuScale = 1.0f;
@@ -162,6 +163,12 @@ void eSettingsManager::SaveDeveloperMode()
 {
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteBoolean("MenuSettings", "bDeveloperMode", bDeveloperMode);
+}
+
+void eSettingsManager::SaveMarkSelected()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteBoolean("Editor", "bMarkSelected", bMarkSelected);
 }
 
 void eSettingsManager::SaveLayout()

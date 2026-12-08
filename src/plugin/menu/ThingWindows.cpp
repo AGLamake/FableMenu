@@ -1,6 +1,7 @@
 #include "MenuCommon.h"
 #include "../DefTable.h"
 #include "../NpcWeapons.h"
+#include "../MapMarks.h"
 
 // game values; ETCInterfaceType in Base.h is off by two around here
 static const ETCInterfaceType TC_CREATURE_OPINION_OF_HERO = (ETCInterfaceType)79;
@@ -514,6 +515,20 @@ void FableMenu::DrawPhysicsCollapse(CThing *thing) {
       "Controls this entity's physics simulation. Disabling it can stop normal movement or interactions.").c_str());
 }
 
+static void DrawMapMark(CThing *thing) {
+  MapMarks::Seen(thing);
+  bool pinned = MapMarks::Pinned(thing);
+  if (ImGui::Checkbox(GetLang().ReadString("MapMark", "pin", "Mark on the mini-map").c_str(), &pinned))
+    MapMarks::Pin(thing, pinned);
+  ImGui::SameLine();
+  if (ImGui::Checkbox(GetLang().ReadString("MapMark", "selected", "Show all open cards").c_str(),
+                      &SettingsMgr->bMarkSelected))
+    SettingsMgr->SaveMarkSelected();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("MapMark", "help",
+      "A red dot on the mini-map. The first box keeps it after the card is closed; the second marks everything whose card is open. The marks are lost when the area is loaded again.").c_str());
+}
+
 void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                                bool *isOpen) {
   if (!object) {
@@ -591,6 +606,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
           *t->GetPosition() = *object->GetPosition();
         }
       }
+      DrawMapMark(object);
       DrawContainer(object);
       if (buyableHouse) {
         ImGui::Separator();
@@ -823,6 +839,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         creature->FinishCurrentAction();
         creature->ClearQueuedActions();
       }
+      DrawMapMark(creature);
       ImGui::Separator();
       ImGui::Text(GetLang()
                       .ReadString("CrtData", "cd_limbo", "Limbo")

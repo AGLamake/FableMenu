@@ -49,6 +49,7 @@ public:
 	// the editor's layout in FableMenu\maps and whether to put it in place
 	std::string layoutName;
 	bool bApplyLayout = true;
+	bool bMarkSelected = false;
 	
 
 	// free camera keys
@@ -77,6 +78,7 @@ public:
 	void SaveRememberToggles();
 	void SaveDeveloperMode();
 	void SaveLayout();
+	void SaveMarkSelected();
 	void ResetKeys();
 	// a hotkey can't share its key with the menu, the free camera, jump or another hotkey
 	bool IsHotkeyConflict(int key, const int* var) const;
