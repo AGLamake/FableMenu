@@ -6,7 +6,7 @@
 #include "../helper/eKeyboardMan.h"
 #include <map>
 
-#define FABLEMENU_VERSION "0.7.0 (FRC)"
+#define FABLEMENU_VERSION "0.8.0 (FRC)"
 #define NUM_FACTIONS 30
 #define NUM_BRAIN_NAMES 113
 #define NUM_CREATURES 700
