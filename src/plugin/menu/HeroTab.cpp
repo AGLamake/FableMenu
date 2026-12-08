@@ -8,6 +8,7 @@
 #include "../HeroHands.h"
 #include "../HeroWeapons.h"
 #include "../SpellEffects.h"
+#include "../SwordBlast.h"
 #include <unordered_map>
 
 void DrawCharacterModels(CThing *thing, bool hero) {
@@ -714,6 +715,77 @@ static std::string EffectName(int handle) {
   return "#" + std::to_string(handle);
 }
 
+// an effect missing from the list keeps its number
+static int EffectHandle(const std::string &name) {
+  if (name.empty())
+    return 0;
+  if (name[0] == '#')
+    return atoi(name.c_str() + 1);
+  CParticleEmitterDatabase *database = CParticleEmitterDatabase::Get();
+  CCharString text(const_cast<char *>(name.c_str()));
+  return database ? database->GetEmitterTemplateHandleFromName(&text) : 0;
+}
+
+static void SaveEffectSwaps() {
+  CIniReader user((char *)MOD_USER_INI);
+  int count = 0;
+  for (int i = 0; i < SpellEffects::SwapSlots(); ++i) {
+    int from = 0, to = 0;
+    if (!SpellEffects::GetSwap(i, from, to))
+      continue;
+    const auto number = std::to_string(count++);
+    const std::string source = EffectName(from), target = EffectName(to);
+    user.WriteString((char *)"SpellEffects", (char *)("sFrom" + number).c_str(), (char *)source.c_str());
+    user.WriteString((char *)"SpellEffects", (char *)("sTo" + number).c_str(), (char *)target.c_str());
+  }
+  user.WriteInteger((char *)"SpellEffects", (char *)"iCount", count);
+}
+
+void RestoreEffectSwaps() {
+  static bool done = false;
+  if (done || !CParticleEmitterDatabase::Get())
+    return;
+  done = true;
+  CIniReader user((char *)MOD_USER_INI);
+  const int count = user.ReadInteger((char *)"SpellEffects", (char *)"iCount", 0);
+  if (count <= 0 || count > SpellEffects::SwapSlots() || !SpellEffects::Install())
+    return;
+  for (int i = 0; i < count; ++i) {
+    const auto number = std::to_string(i);
+    const int from = EffectHandle(user.ReadString("SpellEffects", ("sFrom" + number).c_str(), ""));
+    const int to = EffectHandle(user.ReadString("SpellEffects", ("sTo" + number).c_str(), ""));
+    if (from > 0 && to > 0)
+      SpellEffects::Swap(from, to);
+  }
+}
+
+static void DrawSwordBlast() {
+  ImGui::SeparatorText(GetLang().ReadString("Blast", "title", "Sword of Aeons blast (experimental)").c_str());
+  if (!SwordBlast::Install()) {
+    ImGui::TextDisabled("%s", GetLang().ReadString("Spell", "spell_fx_unavailable",
+        "Not available in this version of the game.").c_str());
+    return;
+  }
+  const auto off = GetLang().ReadString("Blast", "off", "Off");
+  const auto name = [](int i) {
+    return GetLang().ReadString("Blast", SwordBlast::blasts[i].key, SwordBlast::blasts[i].name);
+  };
+  const int current = SwordBlast::Chosen();
+  const auto label = GetLang().ReadString("Blast", "kind", "Blast on hit");
+  if (ImGui::BeginCombo(label.c_str(), current < 0 ? off.c_str() : name(current).c_str())) {
+    if (ImGui::Selectable(off.c_str(), current < 0))
+      SwordBlast::Choose(-1);
+    for (int i = 0; i < SwordBlast::numBlasts; ++i) {
+      if (ImGui::Selectable(name(i).c_str(), current == i))
+        SwordBlast::Choose(i);
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Blast", "help",
+      "While the hero holds the Sword of Aeons, every creature hit by it explodes. The blast hurts everyone around, the hero too. Save before trying. Off again after the game is restarted.").c_str());
+}
+
 static void DrawSpellEffects() {
   ImGui::SeparatorText(GetLang().ReadString("Spell", "spell_fx_text", "Ability effects (experimental)").c_str());
   if (!SpellEffects::Install()) {
@@ -722,7 +794,7 @@ static void DrawSpellEffects() {
     return;
   }
   ImGui::TextWrapped("%s", GetLang().ReadString("Spell", "spell_fx_help",
-      "Use an ability: its effects show up in the first list. Pick one and the effect to show instead. Only the look changes, damage stays the same. Swaps last until the game is closed.").c_str());
+      "Use an ability: its effects show up in the first list. Pick one and the effect to show instead. Only the look changes, damage stays the same. Swaps are remembered after a restart.").c_str());
 
   static int source = 0;
   const auto none = GetLang().ReadString("Spell", "spell_fx_none", "Use an ability first");
@@ -758,6 +830,7 @@ static void DrawSpellEffects() {
         CCharString name(const_cast<char *>(szParticleList[i]));
         const int handle = database->GetEmitterTemplateHandleFromName(&name);
         full = handle > 0 && !SpellEffects::Swap(source, handle);
+        SaveEffectSwaps();
       }
     }
     ImGui::EndCombo();
@@ -779,12 +852,14 @@ static void DrawSpellEffects() {
     const auto restore = GetLang().ReadString("Spell", "spell_fx_restore", "Restore") + "##fxswap" + std::to_string(i);
     if (ImGui::SmallButton(restore.c_str())) {
       SpellEffects::Swap(from, from);
+      SaveEffectSwaps();
       full = false;
     }
   }
   if (SpellEffects::SwapCount() &&
       ImGui::Button(GetLang().ReadString("Spell", "spell_fx_restore_all", "Restore all").c_str())) {
     SpellEffects::ClearSwaps();
+    SaveEffectSwaps();
     full = false;
   }
 }
@@ -1537,8 +1612,10 @@ void FableMenu::DrawHeroTab() {
       ImGui::SameLine();
       ShowHelpMarker(GetLang().ReadString("Spell", "spell_keep_summon_help",
           "Killing creatures no longer changes who the Summon spell calls; the ID above stays as set. Turn off to let the game choose again.").c_str());
-      if (DeveloperMode())
+      if (DeveloperMode()) {
         DrawSpellEffects();
+        DrawSwordBlast();
+      }
       ImGui::Separator();
     }
     if (ImGui::CollapsingHeader(

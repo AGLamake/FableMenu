@@ -1171,6 +1171,7 @@ void HookWorldUpdate() {
                         wrld->isLoadRegion() || wrld->isLoadSave());
     HeroHands::Update(wrld);
     MapMarks::Update(wrld);
+    RestoreEffectSwaps();
     NpcWeapons::Update(wrld);
     HeroWeapons::Update(wrld);
     HeroAbilities::Update(plr ? plr->GetCharacterThing() : nullptr,

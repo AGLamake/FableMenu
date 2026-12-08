@@ -280,6 +280,8 @@ CThing *RegionThing(CThing *thing, int type);
 CTCVillage *NearestVillage();
 bool IsDeadOrBody(const CThing* thing);
 // chest buttons and the item list of a container object
+// brings back the spell effect swaps from user.ini, from the world update
+void RestoreEffectSwaps();
 void DrawContainer(CThing *object);
 std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search);
 void LoadAllDictionaries();

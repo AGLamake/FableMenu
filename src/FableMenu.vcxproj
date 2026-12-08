@@ -223,6 +223,7 @@
     <ClInclude Include="plugin\HeroWeapons.h" />
     <ClInclude Include="plugin\EffectSwaps.h" />
     <ClInclude Include="plugin\SpellEffects.h" />
+    <ClInclude Include="plugin\SwordBlast.h" />
     <ClInclude Include="plugin\HeroAbilities.h" />
     <ClInclude Include="plugin\HeroProgress.h" />
     <ClInclude Include="plugin\DefTable.h" />
@@ -362,6 +363,7 @@
     <ClCompile Include="plugin\NpcWeapons.cpp" />
     <ClCompile Include="plugin\HeroWeapons.cpp" />
     <ClCompile Include="plugin\SpellEffects.cpp" />
+    <ClCompile Include="plugin\SwordBlast.cpp" />
     <ClCompile Include="plugin\HeroAbilities.cpp" />
     <ClCompile Include="plugin\HeroProgress.cpp" />
     <ClCompile Include="plugin\Settings.cpp" />
