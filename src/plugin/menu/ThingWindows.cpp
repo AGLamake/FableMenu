@@ -2,6 +2,7 @@
 #include "../DefTable.h"
 #include "../NpcWeapons.h"
 #include "../MapMarks.h"
+#include "../ThingTransform.h"
 
 // game values; ETCInterfaceType in Base.h is off by two around here
 static const ETCInterfaceType TC_CREATURE_OPINION_OF_HERO = (ETCInterfaceType)79;
@@ -579,19 +580,21 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
         }
       }
       if (!buyableHouse) {
+        // some things have no physics, or one that cannot be moved
+        ImGui::BeginDisabled(!ThingTransform::CanWrite(object));
         if (ImGui::Button(GetLang()
                               .ReadString("ObjData", "od_teleport_to_player",
                                           "Teleport To Player Position")
                               .c_str())) {
-          CTCPhysicsStandard *objectPhysics =
-              (CTCPhysicsStandard *)object->GetTC(TCI_PHYSICS);
-          CThing *playerCharacter = CMainGameComponent::Get()
-                                        ->GetPlayerManager()
-                                        ->GetMainPlayer()
-                                        ->GetCharacterThing();
-          objectPhysics->SetPosition(playerCharacter->GetPosition());
-          objectPhysics->EnablePhysics(0);
+          CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+          CThing *playerCharacter = plr ? plr->GetCharacterThing() : nullptr;
+          ThingTransform::State state;
+          if (playerCharacter && ThingTransform::Read(object, state)) {
+            state.position = *playerCharacter->GetPosition();
+            ThingTransform::Write(object, state);
+          }
         }
+        ImGui::EndDisabled();
       }
       ImGui::SameLine();
       if (ImGui::Button(GetLang()
