@@ -78,6 +78,9 @@
     <ClInclude Include="plugin\BuildGhost.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\ContainerList.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\BuildList.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -474,6 +477,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\menu\WorldPickMenu.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\ContainerSection.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\menu\BuildWindow.cpp">

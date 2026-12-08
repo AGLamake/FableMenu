@@ -590,24 +590,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
           *t->GetPosition() = *object->GetPosition();
         }
       }
-      CTCChest *chest = (CTCChest *)object->GetTC(TCI_CONTAINER);
-      if (chest) {
-        ImGui::Separator();
-        ImGui::Text(
-            GetLang().ReadString("ObjData", "od_chest", "Chest").c_str());
-        ImGui::Separator();
-
-        if (ImGui::Button(
-                GetLang().ReadString("ObjData", "od_open", "Open").c_str(),
-                {-FLT_MIN, 0})) {
-          chest->Open();
-        }
-        if (ImGui::Button(
-                GetLang().ReadString("ObjData", "od_close", "Close").c_str(),
-                {-FLT_MIN, 0})) {
-          chest->Close();
-        }
-      }
+      DrawContainer(object);
       if (buyableHouse) {
         ImGui::Separator();
         ImGui::Text(

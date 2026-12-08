@@ -274,6 +274,8 @@ std::vector<CThing*> GetRegionThings(int type);
 CThing *RegionThing(CThing *thing, int type);
 CTCVillage *NearestVillage();
 bool IsDeadOrBody(const CThing* thing);
+// chest buttons and the item list of a container object
+void DrawContainer(CThing *object);
 std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search);
 void LoadAllDictionaries();
 

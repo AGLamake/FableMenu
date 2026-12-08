@@ -1,0 +1,195 @@
+#include "MenuCommon.h"
+#include "../ContainerList.h"
+
+namespace {
+
+// every container kind sits under TCI_CONTAINER, only this one is a chest
+const unsigned int chestVTable = 0x126957C;
+
+ContainerList *Items(CThing *object) {
+  auto *container = reinterpret_cast<unsigned char *>(object->GetTC(TCI_CONTAINER));
+  return container ? reinterpret_cast<ContainerList *>(container + 0xc) : nullptr;
+}
+
+// shown name of an item definition
+const std::string &ItemName(int def) {
+  static std::map<int, std::string> names;
+  static int generation = -1;
+  if (generation != dictionaryGeneration) {
+    names.clear();
+    generation = dictionaryGeneration;
+  }
+  auto found = names.find(def);
+  if (found != names.end())
+    return found->second;
+
+  std::string internal;
+  auto *manager = reinterpret_cast<unsigned char *>(CGameDefinitionManager::GetDefinitionManager());
+  if (manager && def > 0) {
+    auto *begin = *reinterpret_cast<unsigned char **>(manager + 0xa4);
+    auto *end = *reinterpret_cast<unsigned char **>(manager + 0xa8);
+    if (def < (end - begin) / 4) {
+      CDefString defName;
+      CGameDefinitionManager::GetDefinitionManager()->GetDefNameFromGlobalIndex(&defName, def);
+      CCharString buffer;
+      CDefString::GetString(&buffer, defName.tablePos);
+      if (buffer.unk)
+        internal = buffer.GetStringData();
+    }
+  }
+  std::string shown = internal.empty() ? std::to_string(def) : internal;
+  auto translated = findValue(object_dir, internal);
+  if (!isPairEmpty(translated))
+    shown = translated.second.translate;
+  return names.emplace(def, shown).first->second;
+}
+
+bool StillThere(CThing *object) {
+  return (RegionThing(object, 5) || RegionThing(object, 3)) && Items(object);
+}
+
+void AddItem(CThing *object, int def) {
+  WorldActions::Queue([object, def](CWorld *) {
+    if (!StillThere(object))
+      return;
+    CCharString scriptName((char *)"");
+    // CTCContainer::InsertItem
+    CallMethod<0x8ED1F0, CTCBase *, int, CCharString *>(object->GetTC(TCI_CONTAINER), def, &scriptName);
+  });
+}
+
+void RemoveItem(CThing *object, int index, int def) {
+  WorldActions::Queue([object, index, def](CWorld *) {
+    if (!StillThere(object))
+      return;
+    ContainerList *list = Items(object);
+    if (index >= ContainerCount(*list) || list->begin[index].def != def)
+      return;
+    // the game's own vector erase, it frees the script name
+    CallMethod<0x74FB20, ContainerList *, ContainerEntry *, ContainerEntry *>(
+        list, list->begin + index, list->begin + index + 1);
+  });
+}
+
+struct Choice {
+  std::string label;
+  std::string name; // internal
+  std::string search;
+  int def;
+};
+
+// what the hero can get from a chest: the give list without cards and abilities
+std::vector<Choice> MakeChoices() {
+  std::vector<Choice> choices;
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  if (!defs)
+    return choices;
+  for (const auto &item : giveItems) {
+    if (item.group >= 29 && item.group <= 31)
+      continue;
+    auto translated = findValue(object_dir, item.name);
+    if (!isPairEmpty(translated) && translated.second.crash == "1")
+      continue;
+    CCharString name((char *)item.name);
+    const int def = defs->GetDefGlobalIndexFromName(&name);
+    if (def <= 0)
+      continue;
+    const std::string label = isPairEmpty(translated) ? item.name : translated.second.translate;
+    choices.push_back({label, item.name, label + " " + item.name, def});
+  }
+  std::sort(choices.begin(), choices.end(), [](const Choice &a, const Choice &b) { return a.label < b.label; });
+  return choices;
+}
+
+void DrawAddItem(CThing *object) {
+  static std::vector<Choice> choices;
+  static int generation = -1;
+  static int selected = 0;
+  static ImGuiTextFilter filter;
+  if (generation != dictionaryGeneration) {
+    choices = MakeChoices();
+    generation = dictionaryGeneration;
+  }
+
+  ImGui::TextUnformatted(GetLang().ReadString("ObjData", "od_item_search", "Search item").c_str());
+  filter.Draw("##containersearch", -FLT_MIN);
+  ImGui::BeginChild("##containerchoices", {0, 160}, true);
+  for (const auto &choice : choices) {
+    if (!PassFilterNoCase(filter, choice.search.c_str()))
+      continue;
+    ImGui::PushID(choice.def);
+    if (ImGui::Selectable(choice.label.c_str(), selected == choice.def))
+      selected = choice.def;
+    if (ImGui::IsItemHovered())
+      ImGui::SetTooltip("%s", choice.name.c_str());
+    ImGui::PopID();
+  }
+  ImGui::EndChild();
+  ImGui::BeginDisabled(selected <= 0);
+  if (ImGui::Button(GetLang().ReadString("ObjData", "od_item_add", "Add Item").c_str(), {-FLT_MIN, 0}))
+    AddItem(object, selected);
+  ImGui::EndDisabled();
+}
+
+void DrawGold(CThing *object) {
+  auto *gold = object->HasTC(TCI_GOLD) ? reinterpret_cast<unsigned char *>(object->GetTC(TCI_GOLD)) : nullptr;
+  if (!gold)
+    return;
+  // CTCGold::GetGold, it picks the amount from the definition the first time
+  int amount = CallMethodAndReturn<int, 0x7CBDC0, unsigned char *>(gold);
+  if (ImGui::InputInt(GetLang().ReadString("ObjData", "od_gold", "Gold").c_str(), &amount) && amount > 0)
+    *reinterpret_cast<int *>(gold + 0xc) = amount;
+}
+
+} // namespace
+
+void DrawContainer(CThing *object) {
+  ContainerList *list = Items(object);
+  if (!list)
+    return;
+
+  auto *container = object->GetTC(TCI_CONTAINER);
+  if (*reinterpret_cast<unsigned int *>(container) == chestVTable) {
+    ImGui::Separator();
+    ImGui::Text(GetLang().ReadString("ObjData", "od_chest", "Chest").c_str());
+    ImGui::Separator();
+    CTCChest *chest = (CTCChest *)container;
+    if (ImGui::Button(GetLang().ReadString("ObjData", "od_open", "Open").c_str(), {-FLT_MIN, 0}))
+      chest->Open();
+    if (ImGui::Button(GetLang().ReadString("ObjData", "od_close", "Close").c_str(), {-FLT_MIN, 0}))
+      chest->Close();
+  }
+
+  if (!ImGui::CollapsingHeader(GetLang().ReadString("ObjData", "od_contents", "Contents").c_str()))
+    return;
+  ImGui::TextUnformatted(GetLang().ReadString("ObjData", "od_items", "Items inside").c_str());
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang()
+                     .ReadString("ObjData", "od_contents_help",
+                                 "The hero gets these when opening or searching the object; close an "
+                                 "opened chest first. Changes to some objects are lost after leaving "
+                                 "the area. Save before experimenting.")
+                     .c_str());
+
+  const int count = ContainerCount(*list);
+  if (count < 0) {
+    ImGui::TextUnformatted(GetLang().ReadString("ObjData", "od_contents_unknown", "Cannot read the list.").c_str());
+    return;
+  }
+  if (!count)
+    ImGui::TextWrapped(GetLang()
+                           .ReadString("ObjData", "od_contents_empty",
+                                       "The list is empty. The game may give random loot instead.")
+                           .c_str());
+  for (int i = 0; i < count; ++i) {
+    const int def = list->begin[i].def;
+    ImGui::PushID(i);
+    if (ImGui::SmallButton(GetLang().ReadString("ObjData", "od_item_remove", "Remove").c_str()))
+      RemoveItem(object, i, def);
+    ImGui::SameLine();
+    ImGui::TextUnformatted(ItemName(def).c_str());
+    ImGui::PopID();
+  }
+  DrawGold(object);
+  DrawAddItem(object);
+}
