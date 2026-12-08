@@ -1,4 +1,8 @@
-﻿# FableMenu (FRC)
+﻿<p align="center">
+  <img src=".github/logo.svg" alt="FableMenu" width="260">
+</p>
+
+# FableMenu (FRC)
 
 [English](README.md)
 
@@ -37,3 +41,7 @@ FableMenu — плагин для Fable: The Lost Chapters на PC. В этой 
 - [FRC](https://fablegame.info/frc) — перевод и эта версия
 
 Спасибо Jacks (Егор Сычёв), Ивану Васильевичу, Станиславу Мешкову и OdarenkoAs (Андрею Одаренко) за перевод и помощь со списками.
+
+## Тестировщики
+
+Faust Faust, Андрей Одаренко, Андрей Андреевич, Asenkor, Jacks (Егор Сычёв)

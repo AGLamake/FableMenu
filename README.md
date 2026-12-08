@@ -1,4 +1,8 @@
-﻿# FableMenu (FRC)
+﻿<p align="center">
+  <img src=".github/logo.svg" alt="FableMenu" width="260">
+</p>
+
+# FableMenu (FRC)
 
 [Русский](README.ru.md)
 
@@ -37,3 +41,7 @@ With dgVoodoo2, put `D3D9.dll` from the `MS/x86` folder of the dgVoodoo2 archive
 - [FRC](https://fablegame.info/frc_en) — translation and this version
 
 Thanks to Jacks (Egor Sychev), Ivan Vasiljevich, Stanislav Meshkov and OdarenkoAs (Andrey Odarenko) for translation and help with the lists.
+
+## Testers
+
+Faust Faust, Andrey Odarenko, Andrey Andreevich, Asenkor, Jacks (Egor Sychev)
