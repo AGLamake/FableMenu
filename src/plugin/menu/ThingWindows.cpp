@@ -50,6 +50,31 @@ static const char *const attitudeKeys[OPINION_ATTITUDE_TYPE_LAST][2] = {
     {"att_wife_hate", "Wife: Hate"},
 };
 
+// Experience of a creature: whether it leaves orbs and an orb on request
+static void DrawExperienceOrbs(CThing *creature) {
+  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CWorld *world = CMainGameComponent::Get()->GetWorld();
+  CGameScriptInterface *script = world ? world->GetScriptInterface() : nullptr;
+  if (!script || !plr || creature == plr->GetCharacterThing())
+    return;
+  if (CThing::CanSetExperienceOrbs()) {
+    bool leaves = creature->LeavesExperienceOrbs();
+    if (ImGui::Checkbox(GetLang().ReadString("CrtData", "cd_orbs", "Leaves experience orbs").c_str(), &leaves))
+      creature->SetLeavesExperienceOrbs(leaves);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("CrtData", "cd_orbs_help",
+        "Whether this one scatters experience orbs when the hero kills it. Kinds worth no experience leave none either way; the setting is lost when the creature is loaded again.").c_str());
+  }
+  static int experience = 100;
+  ImGui::PushItemWidth(120);
+  ImGui::InputInt(GetLang().ReadString("CrtData", "cd_orb_value", "Experience in the orb").c_str(), &experience, 100, 1000);
+  ImGui::PopItemWidth();
+  experience = (std::max)(1, (std::min)(experience, 1000000));
+  const CVector *position = creature->GetPosition();
+  if (position && ImGui::Button(GetLang().ReadString("CrtData", "cd_orb_create", "Create an orb here").c_str()))
+    script->CreateExperienceOrb(*position, experience);
+}
+
 void FableMenu::DrawOpinionCollapse(CThing *creature) {
   CGameScriptInterface *script =
       CMainGameComponent::Get()->GetWorld()->GetScriptInterface();
@@ -822,6 +847,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           ShowHelpMarker(GetLang().ReadString("CrtData", "cd_killable_help",
               "Changes the creature's killable flags. Other game rules may still prevent its death; killing important characters may disrupt quests.").c_str());
         }
+        DrawExperienceOrbs(creature);
         ImGui::Separator();
         ImGui::Text(
             GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());

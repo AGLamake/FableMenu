@@ -1,5 +1,6 @@
 #include "Thing.h"
 #include "..\core.h"
+#include "..\utils\MemoryMgr.h"
 
 CThingManager* CThing::GetCurrentThingManager()
 {
@@ -115,6 +116,25 @@ bool CThing::CanBeKilled() const
     constexpr unsigned char killable = 0x02;
     const auto flags = reinterpret_cast<const unsigned char*>(this)[0xBC];
     return (flags & (damageable | killable)) == (damageable | killable);
+}
+
+// The creature's death code tests this bit before scattering the orbs
+bool CThing::CanSetExperienceOrbs()
+{
+    static const bool matches = Memory::MemEquals(0x6642E7, { 0xF6, 0x86, 0x5C, 0x01, 0x00, 0x00, 0x20 });
+    return matches;
+}
+
+bool CThing::LeavesExperienceOrbs() const
+{
+    return (reinterpret_cast<const unsigned char*>(this)[0x15C] & 0x20) != 0;
+}
+
+void CThing::SetLeavesExperienceOrbs(bool leave)
+{
+    if (!this || !CanSetExperienceOrbs()) return;
+    unsigned char& flags = reinterpret_cast<unsigned char*>(this)[0x15C];
+    flags = leave ? flags | 0x20 : flags & ~0x20;
 }
 
 bool CThing::isThingAlive()

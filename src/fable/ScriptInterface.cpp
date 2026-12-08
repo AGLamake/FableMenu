@@ -109,6 +109,9 @@ bool CGameScriptInterface::IsHeroOnQuest()
 namespace {
 class CScriptThing {
 public:
+    // filled by a game function that returns one
+    CScriptThing() {}
+
     explicit CScriptThing(CThing* thing)
     {
         CallMethod<0x4C7E50, CThing*, CScriptThing*>(thing, this);
@@ -125,6 +128,12 @@ public:
 private:
     alignas(void*) unsigned char storage[12];
 };
+}
+
+void CGameScriptInterface::CreateExperienceOrb(const CVector& position, long experience)
+{
+    CScriptThing orb;
+    CallMethod<0x89FBB0, CGameScriptInterface*, CScriptThing*, const CVector*, long>(this, &orb, &position, experience);
 }
 
 void CGameScriptInterface::EntitySetAsKillable(CThing* thing, bool killable)

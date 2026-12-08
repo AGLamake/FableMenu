@@ -109,6 +109,8 @@ public:
 	void ConfiscateItemsOfTypeFromHero(CCharString* item_name);
 	void ReturnAllConfiscatedItemsToHero();
 	bool IsHeroOnQuest();
+	// the orb the hero collects, worth that much experience
+	void CreateExperienceOrb(const CVector& position, long experience);
 	void EntitySetAsKillable(CThing* thing, bool killable);
 	float EntityGetOpinionOfPlayer(CThing* thing, EOpinion opinion);
 	EOpinionAttitudeType EntityGetOpinionAttitudeToPlayer(CThing* thing);

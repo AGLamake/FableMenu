@@ -84,6 +84,10 @@ public:
     void LockAllDoors(bool lock, bool avoid_hero);
     void Kill(bool perform);
     bool CanBeKilled() const;
+    // creatures only; false if this Fable.exe differs
+    static bool CanSetExperienceOrbs();
+    bool LeavesExperienceOrbs() const;
+    void SetLeavesExperienceOrbs(bool leave);
     bool isThingAlive();
     void SetInLimbo(bool on);
     bool IsChild();
