@@ -24,6 +24,7 @@ RHSet ghostOrientation;
 float distance = 6.0f;
 float heading = 0.0f;
 bool failed = false;
+bool follow = true;
 
 ThingTransform::State GhostState() {
   const CVector forward = TheCamera->GetMatrix().forward;
@@ -46,6 +47,7 @@ void Choose(const BuildList::Item &item, bool creature) {
   const CVector camera = TheCamera->pos;
   const Gizmo::Vec3 at =
       BuildList::InFront({camera.X, camera.Y, camera.Z}, {forward.X, forward.Y, forward.Z}, distance);
+  follow = true;
   failed = !BuildGhost::Start(item.name, creature, CVector(at.x, at.y, at.z));
   ghostName = item.name;
   ghostLabel = item.label;
@@ -64,6 +66,8 @@ void Place() {
   CThing *ghost = BuildGhost::Thing();
   if (ghost && !ThingTransform::CanWrite(ghost))
     state.position = *ghost->GetPosition();
+  else if (ghost && !follow)
+    ThingTransform::Read(ghost, state);
   if (CThing *thing = BuildGhost::Place(state))
     SelectThing(thing, creature ? 1 : 5);
   else
@@ -118,13 +122,31 @@ void DrawGhostControls() {
     return;
   }
   ImGui::TextUnformatted(ghostLabel.c_str());
+  const bool moves = ThingTransform::CanWrite(ghost);
+  ImGui::BeginDisabled(!moves);
+  if (ImGui::Checkbox(GetLang().ReadString("Build", "follow", "Follow the camera").c_str(), &follow) && follow) {
+    // keep the way it was turned with the rings
+    ThingTransform::State state;
+    if (ThingTransform::CanRotate(ghost) && ThingTransform::Read(ghost, state)) {
+      ghostOrientation = state.orientation;
+      heading = 0;
+    }
+  }
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Build", "follow_help",
+      "Drag an arrow or a ring on the preview and it stays there, so you can fly around and adjust it. Tick again to bring it back in front of the camera.").c_str());
+  ImGui::BeginDisabled(!follow);
   ImGui::PushItemWidth(180);
   ImGui::SliderFloat(GetLang().ReadString("Build", "distance", "Distance").c_str(), &distance, 1.0f, 40.0f, "%.1f");
   ImGui::BeginDisabled(!ThingTransform::CanRotate(ghost));
   ImGui::SliderFloat(GetLang().ReadString("Build", "turn", "Turn").c_str(), &heading, -180.0f, 180.0f, "%.0f");
   ImGui::EndDisabled();
   ImGui::PopItemWidth();
-  if (!ThingTransform::CanWrite(ghost))
+  ImGui::EndDisabled();
+  if (moves)
+    DrawGizmoOptions(ghost);
+  else
     ImGui::TextWrapped(GetLang().ReadString("Build", "stays",
                                             "This one does not follow the camera, it appears where it was chosen.").c_str());
 
@@ -142,6 +164,8 @@ void DrawGhostControls() {
 
 } // namespace
 
+void HoldGhost() { follow = false; }
+
 void DrawBuildWindow() {
   if (!buildWindowOpen || !TheCamera)
     return;
@@ -152,7 +176,7 @@ void DrawBuildWindow() {
 
   // the preview follows the camera even with the window folded
   CThing *ghost = BuildGhost::Thing();
-  if (ghost && ThingTransform::CanWrite(ghost))
+  if (ghost && follow && ThingTransform::CanWrite(ghost))
     ThingTransform::Write(ghost, GhostState());
 
   ImGui::SetNextWindowSize(ImVec2(360, 0), ImGuiCond_FirstUseEver);

@@ -38,6 +38,7 @@ struct Settings {
 } gizmo;
 
 struct Drag {
+  CThing *thing = nullptr;
   int axis = -1;
   ThingTransform::State start;
   Gizmo::Vec3 direction;
@@ -213,7 +214,7 @@ ImU32 AxisColour(int axis, bool active) {
 }
 
 void Apply(const ThingTransform::State &state) {
-  if (!ThingTransform::Write(picked.thing, state))
+  if (!ThingTransform::Write(drag.thing, state))
     drag.axis = -1;
 }
 
@@ -239,15 +240,27 @@ void UpdateDrag(WorldPick::Point mouse) {
   Apply(state);
 }
 
-// Arrows or rings on the picked thing; true while the mouse is on a handle
+// A drag of the picked thing can be undone, a drag of the building preview
+// makes it stay where it is put
+void Grab(CThing *thing, const ThingTransform::State &state) {
+  drag.thing = thing;
+  if (thing == picked.thing)
+    Remember(state);
+  else
+    HoldGhost();
+}
+
+// Arrows or rings on the thing; true while the mouse is on a handle
 // or dragging one, so the click does not pick another thing
-bool DrawGizmo(const Gizmo::View &view) {
+bool DrawGizmo(const Gizmo::View &view, CThing *thing) {
+  if (drag.thing != thing)
+    drag.axis = -1;
   ThingTransform::State state;
-  if (!ThingTransform::CanWrite(picked.thing) || !ThingTransform::Read(picked.thing, state)) {
+  if (!ThingTransform::CanWrite(thing) || !ThingTransform::Read(thing, state)) {
     drag.axis = -1;
     return false;
   }
-  if (!ThingTransform::CanRotate(picked.thing))
+  if (!ThingTransform::CanRotate(thing))
     gizmo.mode = Mode::Move;
   const Gizmo::Vec3 center = ToVec(state.position);
   WorldPick::Point origin;
@@ -310,7 +323,7 @@ bool DrawGizmo(const Gizmo::View &view) {
       drag.origin = origin;
       drag.tip = tips[hovered];
       drag.length = length;
-      Remember(state);
+      Grab(thing, state);
     }
   } else {
     std::vector<std::pair<bool, WorldPick::Point>> rings[3];
@@ -343,7 +356,7 @@ bool DrawGizmo(const Gizmo::View &view) {
         drag.origin = origin;
         drag.ringDirection = Gizmo::RingDirection(origin, pu, pv);
         drag.turn = 0;
-        Remember(state);
+        Grab(thing, state);
       }
     }
   }
@@ -375,31 +388,8 @@ void DrawGizmoWindow() {
     ImGui::End();
     return;
   }
-  int mode = (int)gizmo.mode;
-  ImGui::RadioButton(GetLang().ReadString("Gizmo", "move", "Move (W)").c_str(), &mode, (int)Mode::Move);
-  ImGui::SameLine();
+  DrawGizmoOptions(picked.thing);
   const bool turns = ThingTransform::CanRotate(picked.thing);
-  ImGui::BeginDisabled(!turns);
-  ImGui::RadioButton(GetLang().ReadString("Gizmo", "rotate", "Rotate (E)").c_str(), &mode, (int)Mode::Rotate);
-  ImGui::EndDisabled();
-  if (!turns)
-    ImGui::TextWrapped(GetLang().ReadString("Gizmo", "move_only", "This thing can be moved but not turned.").c_str());
-  if (mode != (int)gizmo.mode)
-    drag.axis = -1;
-  gizmo.mode = (Mode)mode;
-  int local = gizmo.local ? 1 : 0;
-  ImGui::RadioButton(GetLang().ReadString("Gizmo", "world", "World").c_str(), &local, 0);
-  ImGui::SameLine();
-  ImGui::RadioButton(GetLang().ReadString("Gizmo", "local", "Local").c_str(), &local, 1);
-  gizmo.local = local != 0;
-
-  ImGui::Checkbox(GetLang().ReadString("Gizmo", "snap", "Snap").c_str(), &gizmo.snap);
-  ImGui::PushItemWidth(120);
-  ImGui::InputFloat(GetLang().ReadString("Gizmo", "move_step", "Move step").c_str(), &gizmo.moveStep, 0.1f, 1.0f, "%.2f");
-  ImGui::InputFloat(GetLang().ReadString("Gizmo", "angle_step", "Angle step").c_str(), &gizmo.angleStep, 5.0f, 15.0f, "%.0f");
-  ImGui::PopItemWidth();
-  gizmo.moveStep = (std::max)(gizmo.moveStep, 0.01f);
-  gizmo.angleStep = (std::max)(gizmo.angleStep, 1.0f);
 
   ImGui::Separator();
   ThingTransform::State state;
@@ -436,6 +426,15 @@ void DrawGizmoWindow() {
   ImGui::End();
 }
 
+void ModeKeys() {
+  if (ImGui::GetIO().WantTextInput || ImGui::GetIO().KeyCtrl || drag.axis >= 0)
+    return;
+  if (ImGui::IsKeyPressed(ImGuiKey_W, false))
+    gizmo.mode = Mode::Move;
+  else if (ImGui::IsKeyPressed(ImGuiKey_E, false))
+    gizmo.mode = Mode::Rotate;
+}
+
 void HandleKeys() {
   const ImGuiIO &io = ImGui::GetIO();
   if (io.WantTextInput)
@@ -451,13 +450,38 @@ void HandleKeys() {
     DeletePicked();
     return;
   }
-  if (ImGui::IsKeyPressed(ImGuiKey_W, false))
-    gizmo.mode = Mode::Move;
-  else if (ImGui::IsKeyPressed(ImGuiKey_E, false))
-    gizmo.mode = Mode::Rotate;
+  ModeKeys();
 }
 
 } // namespace
+
+void DrawGizmoOptions(CThing *thing) {
+  int mode = (int)gizmo.mode;
+  ImGui::RadioButton(GetLang().ReadString("Gizmo", "move", "Move (W)").c_str(), &mode, (int)Mode::Move);
+  ImGui::SameLine();
+  const bool turns = ThingTransform::CanRotate(thing);
+  ImGui::BeginDisabled(!turns);
+  ImGui::RadioButton(GetLang().ReadString("Gizmo", "rotate", "Rotate (E)").c_str(), &mode, (int)Mode::Rotate);
+  ImGui::EndDisabled();
+  if (!turns)
+    ImGui::TextWrapped(GetLang().ReadString("Gizmo", "move_only", "This thing can be moved but not turned.").c_str());
+  if (mode != (int)gizmo.mode)
+    drag.axis = -1;
+  gizmo.mode = (Mode)mode;
+  int local = gizmo.local ? 1 : 0;
+  ImGui::RadioButton(GetLang().ReadString("Gizmo", "world", "World").c_str(), &local, 0);
+  ImGui::SameLine();
+  ImGui::RadioButton(GetLang().ReadString("Gizmo", "local", "Local").c_str(), &local, 1);
+  gizmo.local = local != 0;
+
+  ImGui::Checkbox(GetLang().ReadString("Gizmo", "snap", "Snap").c_str(), &gizmo.snap);
+  ImGui::PushItemWidth(120);
+  ImGui::InputFloat(GetLang().ReadString("Gizmo", "move_step", "Move step").c_str(), &gizmo.moveStep, 0.1f, 1.0f, "%.2f");
+  ImGui::InputFloat(GetLang().ReadString("Gizmo", "angle_step", "Angle step").c_str(), &gizmo.angleStep, 5.0f, 15.0f, "%.0f");
+  ImGui::PopItemWidth();
+  gizmo.moveStep = (std::max)(gizmo.moveStep, 0.01f);
+  gizmo.angleStep = (std::max)(gizmo.angleStep, 1.0f);
+}
 
 void SelectThing(CThing *thing, int type) {
   // a building from the object list is in its own list
@@ -479,15 +503,20 @@ void FableMenu::DrawWorldPick() {
     return;
   }
   DrawBuildWindow();
-  // while something is being placed, clicks and arrows are off
-  if (BuildGhost::Thing()) {
+  // while something is being placed, the arrows are on its preview and
+  // clicks do not take other things
+  CThing *ghost = BuildGhost::Thing();
+  if (ghost)
     picked = {};
-    drag.axis = -1;
-    return;
-  }
   WorldPick::Camera camera;
   if (!WorldPick::ReadCamera(camera))
     return;
+  if (ghost) {
+    ModeKeys();
+    const ImVec2 display = ImGui::GetIO().DisplaySize;
+    DrawGizmo({camera, display.x, display.y}, ghost);
+    return;
+  }
 
   bool onGizmo = false;
   // Del may leave nothing picked
@@ -495,7 +524,7 @@ void FableMenu::DrawWorldPick() {
     HandleKeys();
   if (picked.thing) {
     const ImVec2 display = ImGui::GetIO().DisplaySize;
-    onGizmo = DrawGizmo({camera, display.x, display.y});
+    onGizmo = DrawGizmo({camera, display.x, display.y}, picked.thing);
   } else {
     drag.axis = -1;
   }

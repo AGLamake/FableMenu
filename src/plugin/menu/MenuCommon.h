@@ -280,6 +280,10 @@ void LoadAllDictionaries();
 // The building window of the editor camera
 extern bool buildWindowOpen;
 void DrawBuildWindow();
+// Stops the building preview from following the camera
+void HoldGhost();
+// Move or turn, axes and snapping of the arrows
+void DrawGizmoOptions(CThing *thing);
 // Takes the thing as if it was clicked in the world
 void SelectThing(CThing *thing, int type);
 
