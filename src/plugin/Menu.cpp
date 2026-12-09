@@ -44,6 +44,7 @@
 #include "BuildGhost.h"
 #include "Placement.h"
 #include "HeroPreview.h"
+#include "CodePatches.h"
 #include "WorldActions.h"
 #include <algorithm>
 #include <atomic>
@@ -230,29 +231,20 @@ bool disableRegionBounds = false;
 bool creatureDecay = true;
 
 void SetSlotsLimitDisabled(bool disabled) {
-  slotsLimit = disabled;
-  if (disabled)
-    Nop(0x766D88, 2);
-  else
-    Patch(0x766D88, {0x7D, 0x38});
+  slotsLimit = CodePatches::Set(CodePatches::NoSlotsLimit, disabled) && disabled;
 }
 
 void SetLandFishing(bool enabled) {
-  fishingAnywhere = enabled;
-  Patch(0x7F0210, {(unsigned char)((BYTE)enabled + 0x74)});
+  fishingAnywhere = CodePatches::Set(CodePatches::LandFishing, enabled) && enabled;
 }
 
 void SetRegionBoundsDisabled(bool disabled) {
-  disableRegionBounds = disabled;
-  if (disabled)
-    Patch(0x81F3F6, {0xB0, 0x01});
-  else
-    Patch(0x81F3F6, {0x8A, 0x44});
+  disableRegionBounds = CodePatches::Set(CodePatches::NoRegionBounds, disabled) && disabled;
 }
 
 void SetCreatureDecay(bool enabled) {
-  creatureDecay = enabled;
-  Patch<char>(0x8362EA + 1, enabled + 0x84);
+  // the patch keeps the bodies, so it is on while decay is off
+  creatureDecay = !(CodePatches::Set(CodePatches::NoCreatureDecay, !enabled) && !enabled);
 }
 
 bool keepSummonCreature = false;
@@ -262,21 +254,13 @@ void SetKeepSummonCreature(bool keep) {
   // it calls CTCSummonSpell::SetSummonCreatureGlobalDefNum, which stores that
   // creature in 0x138306C and recreates the minion as it. Skipping the call
   // (its three arguments are already pushed) keeps the minion and the ID.
-  constexpr uintptr_t turnMinionCall = 0x79C3CA;
-  if (!Memory::MemEquals(turnMinionCall, {0xE8, 0x81, 0xF2, 0xFF, 0xFF}) &&
-      !Memory::MemEquals(turnMinionCall, {0x83, 0xC4, 0x0C, 0x90, 0x90}))
-    return;
-  keepSummonCreature = keep;
-  if (keep)
-    Patch(turnMinionCall, {0x83, 0xC4, 0x0C, 0x90, 0x90});
-  else
-    Patch(turnMinionCall, {0xE8, 0x81, 0xF2, 0xFF, 0xFF});
+  keepSummonCreature = CodePatches::Set(CodePatches::KeepSummon, keep) && keep;
 }
 
 void SetHideAutoSave(bool hide) {
   FGlobals::GDoNotCallStartAutoSaveProgress = hide;
-  // Patch SaveGameState variable reset
-  Patch(0x4A073B, {(BYTE)hide});
+  // SaveGameState variable reset
+  CodePatches::Set(CodePatches::HideAutoSave, hide);
 }
 
 static const char *const rememberedToggleKeys[RT_COUNT] = {
@@ -495,6 +479,22 @@ float FableMenu::m_fTime = 0.0f;
 std::vector<std::unique_ptr<CIntelligentPointer>> FableMenu::m_vCreatedParticles;
 std::vector<std::unique_ptr<CIntelligentPointer>> FableMenu::m_vAttachedParticles;
 bool FableMenu::ms_bSlowmotion = false;
+
+PatchGuard::PatchGuard(CodePatches::Id id) : unavailable(!CodePatches::Available(id)) {
+  if (unavailable)
+    ImGui::BeginDisabled();
+}
+
+PatchGuard::~PatchGuard() {
+  if (!unavailable)
+    return;
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang()
+                     .ReadString("Patches", "patch_unavailable",
+                                 "Not available: the game code here differs from the supported Fable.exe.")
+                     .c_str());
+}
 
 void ShowHelpMarker(const char *desc) {
   ImGui::TextDisabled("(?)");
@@ -1060,40 +1060,18 @@ void FableMenu::Draw() {
 }
 
 void FableMenu::Process() {
-  if (m_bCustomCameraFOV) {
-    Nop(0xA0BEE2, 3);
-  } else {
-    // 89 41 2C
-    Patch<char>(0xA0BEE2, 0x89);
-    Patch<char>(0xA0BEE2 + 1, 0x41);
-    Patch<char>(0xA0BEE2 + 2, 0x2C);
-  }
+  CodePatches::Set(CodePatches::CameraFov, m_bCustomCameraFOV);
+  CodePatches::Set(CodePatches::FreezeTime, ms_bChangeTime);
+  CodePatches::Set(CodePatches::NoBodyguardsLimit, m_bNoBodyGuardsLimit);
 
-  if (ms_bChangeTime) {
-    Nop(0x6BBA58, 3);
-  } else {
-    // D9 56 08
-    Patch<char>(0x6BBA58, 0xD9);
-    Patch<char>(0x6BBA58 + 1, 0x56);
-    Patch<char>(0x6BBA58 + 2, 0x08);
-  }
-
-  if (m_bNoBodyGuardsLimit)
-    Patch<char>(0xE60689 + 2, 0xFF);
-  else
-    Patch<char>(0xE60689 + 2, 2);
-
-  if (m_bForceLoadRegion) {
+  // fade out and RegionLoadScreenWasFadedOut, together with the progress display
+  const bool forceLoad = CodePatches::Set(CodePatches::ForceLoadRegion, m_bForceLoadRegion) && m_bForceLoadRegion;
+  if (forceLoad) {
     *(int *)NProgressDisplay::PProgressDisplay = 0;
   } else if (!*(int *)NProgressDisplay::PProgressDisplay) {
     // on the game's own object, which makes the display and keeps it
     NProgressDisplay::InitialiseProgressDisplay(NProgressDisplay::Instance);
   }
-
-  // Disable fadeout
-  Patch(0x4A411E, {(unsigned char)(m_bForceLoadRegion ? 0x74 : 0x75)});
-  // RegionLoadScreenWasFadedOut
-  Patch(0x4A415D, {(BYTE)m_bForceLoadRegion});
 }
 
 static CThing *FindAppearanceThing(CThing *target) {

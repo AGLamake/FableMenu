@@ -23,13 +23,16 @@ void FableMenu::DrawMiscTab() {
       "Controls game object updates. Disabling them can interrupt object behavior and scripted events.").c_str());
 
   static bool enableShortMelee = 0;
-  if (ImGui::Checkbox(
-          GetLang()
-              .ReadString("Misc", "misc_creature_decay", "Dead Creature Decay")
-              .c_str(),
-          &creatureDecay)) {
-    SetCreatureDecay(creatureDecay);
-    RememberToggle(RT_CREATURE_DECAY, creatureDecay);
+  {
+    PatchGuard guard(CodePatches::NoCreatureDecay);
+    if (ImGui::Checkbox(
+            GetLang()
+                .ReadString("Misc", "misc_creature_decay", "Dead Creature Decay")
+                .c_str(),
+            &creatureDecay)) {
+      SetCreatureDecay(creatureDecay);
+      RememberToggle(RT_CREATURE_DECAY, creatureDecay);
+    }
   }
   ImGui::Separator();
   ImGui::Text(GetLang().ReadString("Misc", "misc_display", "Display").c_str());
@@ -41,13 +44,16 @@ void FableMenu::DrawMiscTab() {
             &hud->m_bDisplay))
       RememberToggle(RT_DISPLAY_HUD, hud->m_bDisplay);
   }
-  if (ImGui::Checkbox(GetLang()
-                          .ReadString("Misc", "misc_hide_autosave",
-                                      "Hide Auto Save Progress")
-                          .c_str(),
-                      &FGlobals::GDoNotCallStartAutoSaveProgress)) {
-    SetHideAutoSave(FGlobals::GDoNotCallStartAutoSaveProgress);
-    RememberToggle(RT_HIDE_AUTOSAVE, FGlobals::GDoNotCallStartAutoSaveProgress);
+  {
+    PatchGuard guard(CodePatches::HideAutoSave);
+    if (ImGui::Checkbox(GetLang()
+                            .ReadString("Misc", "misc_hide_autosave",
+                                        "Hide Auto Save Progress")
+                            .c_str(),
+                        &FGlobals::GDoNotCallStartAutoSaveProgress)) {
+      SetHideAutoSave(FGlobals::GDoNotCallStartAutoSaveProgress);
+      RememberToggle(RT_HIDE_AUTOSAVE, FGlobals::GDoNotCallStartAutoSaveProgress);
+    }
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Misc", "misc_autosave_help",

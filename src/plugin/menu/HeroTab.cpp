@@ -1496,14 +1496,17 @@ void FableMenu::DrawHeroTab() {
 
           ImGui::PopItemWidth();
 
-          if (ImGui::Checkbox(GetLang()
-                                  .ReadString("Weapon",
-                                              "weapon_disable_slot_limit",
-                                              "Disable Slots Limit")
-                                  .c_str(),
-                              &slotsLimit)) {
-            SetSlotsLimitDisabled(slotsLimit);
-            RememberToggle(RT_NO_SLOTS_LIMIT, slotsLimit);
+          {
+            PatchGuard guard(CodePatches::NoSlotsLimit);
+            if (ImGui::Checkbox(GetLang()
+                                    .ReadString("Weapon",
+                                                "weapon_disable_slot_limit",
+                                                "Disable Slots Limit")
+                                    .c_str(),
+                                &slotsLimit)) {
+              SetSlotsLimitDisabled(slotsLimit);
+              RememberToggle(RT_NO_SLOTS_LIMIT, slotsLimit);
+            }
           }
           ImGui::SameLine();
           ShowHelpMarker(GetLang().ReadString("Weapon", "weapon_slot_limit_help",
@@ -1621,13 +1624,16 @@ void FableMenu::DrawHeroTab() {
       ImGui::InputInt("##creaturesumid", &curSummonCreature);
       ImGui::PopItemWidth();
       bool keepSummon = keepSummonCreature;
-      if (ImGui::Checkbox(GetLang()
-                              .ReadString("Spell", "spell_keep_summon",
-                                          "Keep Summon Creature")
-                              .c_str(),
-                          &keepSummon)) {
-        SetKeepSummonCreature(keepSummon);
-        RememberToggle(RT_KEEP_SUMMON_CREATURE, keepSummonCreature);
+      {
+        PatchGuard guard(CodePatches::KeepSummon);
+        if (ImGui::Checkbox(GetLang()
+                                .ReadString("Spell", "spell_keep_summon",
+                                            "Keep Summon Creature")
+                                .c_str(),
+                            &keepSummon)) {
+          SetKeepSummonCreature(keepSummon);
+          RememberToggle(RT_KEEP_SUMMON_CREATURE, keepSummonCreature);
+        }
       }
       ImGui::SameLine();
       ShowHelpMarker(GetLang().ReadString("Spell", "spell_keep_summon_help",

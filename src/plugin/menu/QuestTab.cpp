@@ -311,12 +311,15 @@ void FableMenu::DrawQuestTab() {
 
   if (ImGui::CollapsingHeader(
           GetLang().ReadString("Tweaks", "tweaks_text", "Tweaks").c_str())) {
-    if (ImGui::Checkbox(
-            GetLang()
-                .ReadString("Tweaks", "quest_no_bg_limit", "No Bodyguards Limit")
-                .c_str(),
-            &m_bNoBodyGuardsLimit))
-      RememberToggle(RT_NO_BODYGUARDS_LIMIT, m_bNoBodyGuardsLimit);
+    {
+      PatchGuard guard(CodePatches::NoBodyguardsLimit);
+      if (ImGui::Checkbox(
+              GetLang()
+                  .ReadString("Tweaks", "quest_no_bg_limit", "No Bodyguards Limit")
+                  .c_str(),
+              &m_bNoBodyGuardsLimit))
+        RememberToggle(RT_NO_BODYGUARDS_LIMIT, m_bNoBodyGuardsLimit);
+    }
     ImGui::SameLine();
     ShowHelpMarker(
         GetLang()

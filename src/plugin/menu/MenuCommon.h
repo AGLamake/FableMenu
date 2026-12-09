@@ -24,6 +24,7 @@
 #include "../GameTime.h"
 #include "../GuardRespawn.h"
 #include "../RememberedToggles.h"
+#include "../CodePatches.h"
 #include "../BodyModels.h"
 #include "../CharacterAppearance.h"
 #include "../ItemModels.h"
@@ -196,6 +197,17 @@ private:
 CLang &GetLang();
 
 void ShowHelpMarker(const char *desc);
+
+// Greys out the widgets that follow while it is alive when the game code behind
+// the option is not the one expected, and says so next to them
+class PatchGuard {
+public:
+  explicit PatchGuard(CodePatches::Id id);
+  ~PatchGuard();
+
+private:
+  bool unavailable;
+};
 void ShowWarnMarker(const char *desc);
 // returns true only after the player answers Yes in the popup
 bool ConfirmButton(const char *label, const char *question,

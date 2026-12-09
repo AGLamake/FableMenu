@@ -12,9 +12,12 @@ void FableMenu::DrawCameraTab() {
         GetLang().ReadString("Camera", "cam_xyz", "X | Y | Z").c_str(),
         &camPos.X);
 
-    ImGui::Checkbox(
-        GetLang().ReadString("Camera", "cam_set_fov", "Set FOV").c_str(),
-        &m_bCustomCameraFOV);
+    {
+      PatchGuard guard(CodePatches::CameraFov);
+      ImGui::Checkbox(
+          GetLang().ReadString("Camera", "cam_set_fov", "Set FOV").c_str(),
+          &m_bCustomCameraFOV);
+    }
 
     if (m_bCustomCameraFOV)
       ImGui::InputFloat(

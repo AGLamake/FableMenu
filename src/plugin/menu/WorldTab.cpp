@@ -182,13 +182,16 @@ void FableMenu::DrawWorldTab() {
             GetLang().ReadString("World", "world_minimap", "Minimap").c_str(),
             minimap))
       RememberToggle(RT_MINIMAP, *minimap);
-    if (ImGui::Checkbox(
-            GetLang()
-                .ReadString("World", "world_land_fishing", "Land Fishing")
-                .c_str(),
-            &fishingAnywhere)) {
-      SetLandFishing(fishingAnywhere);
-      RememberToggle(RT_LAND_FISHING, fishingAnywhere);
+    {
+      PatchGuard guard(CodePatches::LandFishing);
+      if (ImGui::Checkbox(
+              GetLang()
+                  .ReadString("World", "world_land_fishing", "Land Fishing")
+                  .c_str(),
+              &fishingAnywhere)) {
+        SetLandFishing(fishingAnywhere);
+        RememberToggle(RT_LAND_FISHING, fishingAnywhere);
+      }
     }
     bool skipCutscenes = GameFlow::SkipCutscenes();
     if (ImGui::Checkbox(GetLang().ReadString("World", "world_skip_cutscenes",
@@ -250,9 +253,12 @@ void FableMenu::DrawWorldTab() {
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString("World", "world_time_step_help",
             "Controls how quickly game time advances. Freeze time stops the clock regardless of this value.").c_str());
-        ImGui::Checkbox(
-            GetLang().ReadString("World", "world_set_time", "Freeze time").c_str(),
-            &ms_bChangeTime);
+        {
+          PatchGuard guard(CodePatches::FreezeTime);
+          ImGui::Checkbox(
+              GetLang().ReadString("World", "world_set_time", "Freeze time").c_str(),
+              &ms_bChangeTime);
+        }
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString(
             "World", "world_freeze_help",
@@ -311,13 +317,16 @@ void FableMenu::DrawWorldTab() {
                 .c_str(),
             &quest_regions))
       RememberToggle(RT_QUEST_REGIONS, quest_regions);
-    if (ImGui::Checkbox(GetLang()
-                            .ReadString("World", "world_disable_bounds",
-                                        "Disable Region Bounds")
-                            .c_str(),
-                        &disableRegionBounds)) {
-      SetRegionBoundsDisabled(disableRegionBounds);
-      RememberToggle(RT_NO_REGION_BOUNDS, disableRegionBounds);
+    {
+      PatchGuard guard(CodePatches::NoRegionBounds);
+      if (ImGui::Checkbox(GetLang()
+                              .ReadString("World", "world_disable_bounds",
+                                          "Disable Region Bounds")
+                              .c_str(),
+                          &disableRegionBounds)) {
+        SetRegionBoundsDisabled(disableRegionBounds);
+        RememberToggle(RT_NO_REGION_BOUNDS, disableRegionBounds);
+      }
     }
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("World", "world_bounds_help",
