@@ -1,5 +1,6 @@
 #include "../../core.h"
 #include "Followed.h"
+#include "FollowerList.h"
 #include "../Pointer.h"
 
 CTCFollowed* CTCFollowed::Alloc(CThing* thing)
@@ -22,11 +23,7 @@ std::vector<CThing*> CTCFollowed::GetFollowers()
 	// a list of weak pointers at +0xC
 	struct Node { Node* next; Node* prev; CIntelligentPointer pointer; };
 	Node* head = *reinterpret_cast<Node**>(reinterpret_cast<char*>(this) + 0xC);
-	std::vector<CThing*> result;
-	for (Node* node = head->next; node != head; node = node->next)
-		if (CThing* thing = *node->pointer)
-			result.push_back(thing);
-	return result;
+	return CollectFollowers<CThing*>(head, [](Node* node) { return *node->pointer; });
 }
 
 void CTCFollowed::AddEmoteIcon(CThing* thing)

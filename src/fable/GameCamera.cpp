@@ -6,7 +6,15 @@ CCamera* TheCamera = nullptr;
 
 void CGameCameraManager::Update()
 {
-	CCamera* cam = (CCamera*)(*(int*)(this + 64) + 4);
+	// without the camera object the pointer is only the offset
+	const int camera = *(int*)(this + 64);
+	if (!camera)
+	{
+		TheCamera = nullptr;
+		CallMethod<0x84DC10, CGameCameraManager*>(this);
+		return;
+	}
+	CCamera* cam = (CCamera*)(camera + 4);
 	TheCamera = cam;
 
 	if (FableMenu::m_bCustomCameraPos && !FableMenu::ms_bFreeCam)
