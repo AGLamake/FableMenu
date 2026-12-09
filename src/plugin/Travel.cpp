@@ -42,7 +42,7 @@ bool IsSearchable(const CThing *thing) {
 
 template <class Callback> void ForEachTeleporter(CWorld *wrld, Callback callback) {
   CThingSearchTools *search = wrld->GetThingSearchTools();
-  auto *list = search ? reinterpret_cast<FableList *>(search->PeekClassList()) : nullptr;
+  auto *list = search ? search->PeekClassList() : nullptr;
   if (!list || !list->head)
     return;
 

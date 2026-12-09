@@ -31,9 +31,7 @@ public:
 	CScriptInfoManager_Data* data;
 	void AddScript(CScriptInfo* info, CCharString* str);
 
-	void PrintAllScripts();
 };
 
 void SetScriptStatus(CCharString* name, EScriptStatus status);
 EScriptStatus GetScriptStatus(CCharString* name);
-int GetScript(CCharString* name);

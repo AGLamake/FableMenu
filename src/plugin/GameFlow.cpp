@@ -109,7 +109,7 @@ void Save(CWorld *wrld, bool checkPoint) {
 
 void OpenBeds(CWorld *wrld) {
   CThingSearchTools *search = wrld->GetThingSearchTools();
-  auto *list = search ? reinterpret_cast<FableList *>(search->PeekClassList()) : nullptr;
+  auto *list = search ? search->PeekClassList() : nullptr;
   if (!list || !list->head)
     return;
 

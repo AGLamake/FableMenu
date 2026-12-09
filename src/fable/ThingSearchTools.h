@@ -3,8 +3,10 @@
 
 class CThing;
 
+using FableList = GameList<CThing*>;
+
 class CThingSearchTools {
 public:
-	std::list<CThing*>* PeekTypeList(int type);
-	std::list<CThing*>* PeekClassList();
+	FableList* PeekTypeList(int type);
+	FableList* PeekClassList();
 };

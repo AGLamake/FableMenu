@@ -634,7 +634,7 @@ std::vector<CThing*> GetRegionThings(int type)
     CThingSearchTools* search = world->GetThingSearchTools();
     if (!search) return result;
 
-    FableList* fableList = (FableList*)search->PeekTypeList(type);
+    FableList* fableList = search->PeekTypeList(type);
     if (!fableList || !fableList->head) return result;
 
     FableList::Node* endNode = fableList->head;
@@ -692,7 +692,7 @@ std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search)
 {
     std::vector<CThing*> result;
     if (!search) return result;
-    auto* list = reinterpret_cast<FableList*>(search->PeekClassList());
+    auto* list = search->PeekClassList();
     if (!list || !list->head) return result;
     auto* head = list->head;
     auto* node = head->next;

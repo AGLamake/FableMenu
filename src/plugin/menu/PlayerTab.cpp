@@ -25,7 +25,14 @@ void FableMenu::DrawPlayerTab() {
 
   if (ImGui::CollapsingHeader(
           GetLang().ReadString("Player", "player_modes", "Modes").c_str())) {
-    std::list<enum EPlayerMode> playerModes = plr->m_lPlayerModes;
+    // the game's own list, read in place
+    std::vector<EPlayerMode> playerModes;
+    if (auto *head = plr->m_lPlayerModes.head) {
+      auto *node = head->next;
+      for (int count = 0; node && node != head && count < 64;
+           ++count, node = node->next)
+        playerModes.push_back(node->value);
+    }
     int removeID = 0;
 
     ImGui::BeginChild("#mlist", {0, -ImGui::GetFrameHeightWithSpacing() - 200},

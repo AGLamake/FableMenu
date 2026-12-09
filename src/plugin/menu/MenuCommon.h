@@ -265,16 +265,6 @@ bool isPairEmpty(const std::pair<K, V> &pair) {
   return pair.first.empty();
 }
 
-struct FableList {
-    struct Node {
-        Node* next;
-        Node* prev;
-        CThing* value;
-    };
-    Node* head;
-    size_t size;
-};
-
 std::vector<CThing*> GetRegionThings(int type);
 // The thing if it is still in the region's list of that type, else null
 CThing *RegionThing(CThing *thing, int type);

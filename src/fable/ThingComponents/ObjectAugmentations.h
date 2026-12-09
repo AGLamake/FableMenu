@@ -12,7 +12,6 @@ public:
 	CWideString* GetAugmentationNameInSlot(CWideString* result, int slot);
 	bool HasAugmentationInSlot(int slot);
 
-	void GetAugmentations(std::vector<int>* augmentations);
 	void AddNewSlot();
 	void AttachAugmentationToSlot(int augmentation_def_index, int slot);
 	void RemoveAugmentationFromSlot(int slot);

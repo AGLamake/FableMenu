@@ -116,6 +116,18 @@ public:
 	CRGBAColour GetUINTColor();
 };
 
+// A std::list as the game stores it: pointer to the sentinel node and a count
+template <class T>
+struct GameList {
+	struct Node {
+		Node* next;
+		Node* prev;
+		T value;
+	};
+	Node* head;
+	size_t size;
+};
+
 class CWideString
 {
 public:

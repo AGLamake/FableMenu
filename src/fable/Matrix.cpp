@@ -13,14 +13,3 @@ Matrix::Matrix(CVector _up, CVector _forward)
 	right = CrossProduct(r, CVector(0, 0, 1));
 }
 
-CVector Matrix::GetRotationVector()
-{
-	CVector result;
-	return result;
-}
-
-void Matrix::RotateX(float angle)
-{
-	float sin = sinf(angle);
-	float cos = cosf(angle);
-}
