@@ -955,11 +955,21 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                         .c_str());
 
         ImGui::BeginDisabled(brainID < 0);
-        if (ImGui::Button(
-                GetLang()
-                    .ReadString("CrtData", "cd_set_brain", "Set Brain")
-                    .c_str(),
-                {-FLT_MIN, 0})) {
+        // a fighting brain reads the creature's targeting component without checking it is there
+        const std::string setBrain =
+            GetLang().ReadString("CrtData", "cd_set_brain", "Set Brain");
+        const bool noTargeting = !creature->HasTC(TCI_TARGETING);
+        const bool setBrainPressed =
+            noTargeting
+                ? ConfirmButton(
+                      setBrain.c_str(),
+                      GetLang()
+                          .ReadString("Confirm", "confirm_targeting",
+                                      "This creature cannot target anyone. A fighting brain can crash the game. Continue?")
+                          .c_str(),
+                      {-FLT_MIN, 0})
+                : ImGui::Button(setBrain.c_str(), {-FLT_MIN, 0});
+        if (setBrainPressed) {
           ImGui::Text(
               GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());
           ImGui::Separator();

@@ -90,6 +90,20 @@ bool MatchesGiveGroup(int index, int group) {
   return group == 25 || giveItems[index].group == group;
 }
 
+// A category with no definition holds 0, -1 or a stale pointer where the definition goes, and the game
+// counts a reference in it (+4) and reads a flag (+0x4c)
+static bool WritableAt(const void *address) {
+  MEMORY_BASIC_INFORMATION info;
+  if (!VirtualQuery(address, &info, sizeof(info)) || info.State != MEM_COMMIT || (info.Protect & PAGE_GUARD))
+    return false;
+  return (info.Protect & (PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) != 0;
+}
+
+static bool UsableDefinition(unsigned char *definition) {
+  return reinterpret_cast<uintptr_t>(definition) >= 0x10000 && WritableAt(definition + 4) &&
+         WritableAt(definition + 0x4c);
+}
+
 bool HasInventoryCategory(CTCInventoryBase *inventory, int category) {
   __try {
     auto *base = reinterpret_cast<unsigned char *>(inventory);
@@ -101,8 +115,7 @@ bool HasInventoryCategory(CTCInventoryBase *inventory, int category) {
       return false;
     for (uintptr_t cursor = begin; cursor < end; cursor += 0x2c) {
       if (*reinterpret_cast<int *>(cursor + 0x1c) != category) continue;
-      auto *definition = *reinterpret_cast<unsigned char **>(cursor + 0x14);
-      return definition != nullptr;
+      return UsableDefinition(*reinterpret_cast<unsigned char **>(cursor + 0x14));
     }
     return false;
   } __except (EXCEPTION_EXECUTE_HANDLER) {
@@ -123,7 +136,7 @@ static bool ExpandInventoryCategoryForTest(CTCInventoryBase *inventory, int cate
       return false;
     for (uintptr_t cursor = begin; cursor < end; cursor += 0x2c) {
       if (*reinterpret_cast<int *>(cursor + 0x1c) != category) continue;
-      if (!*reinterpret_cast<void **>(cursor + 0x14)) return false;
+      if (!UsableDefinition(*reinterpret_cast<unsigned char **>(cursor + 0x14))) return false;
       auto *items = reinterpret_cast<unsigned char *>(cursor + 8);
       uintptr_t first = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items));
       uintptr_t last = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items + 4));
