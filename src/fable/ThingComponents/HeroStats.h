@@ -73,9 +73,8 @@ public:
     int m_nNumTeleports;
     float m_fMaxChickenThrow;
     int m_nTrainingStatus;
-    std::vector<long> m_vHeroStatsExperience;
-    std::vector<long> m_vRegionTime;
-    std::vector<long> m_vNumberOfTimesUsedAbility;
+    // three std::vector<long> of the game, 12 bytes each; not read by the menu
+    char m_vectors[3 * 12];
     int m_nTotalSpentExperience;
     int m_nNumLoversAcquired;
     int m_nNumWeddings;
@@ -90,3 +89,15 @@ public:
     void ForceRenownLevelTo(int level);
     int GetMoralityMax();
 };
+
+// Offsets as in the Steam Fable.exe (checked in CTCHeroStats::SetMoney, the
+// constructor and the stats readers); the game's containers are 12 bytes
+static_assert(offsetof(CTCHeroStats, m_nMorality) == 0x28, "CTCHeroStats layout");
+static_assert(offsetof(CTCHeroStats, m_fAge) == 0x30, "CTCHeroStats layout");
+static_assert(offsetof(CTCHeroStats, m_nMoney) == 0x3C, "CTCHeroStats layout");
+static_assert(offsetof(CTCHeroStats, m_nStamina) == 0x58, "CTCHeroStats layout");
+static_assert(offsetof(CTCHeroStats, m_nRenownLevel) == 0x70, "CTCHeroStats layout");
+static_assert(offsetof(CTCHeroStats, m_nTrainingStatus) == 0x114, "CTCHeroStats layout");
+static_assert(offsetof(CTCHeroStats, m_nNumSex) == 0x154, "CTCHeroStats layout");
+static_assert(offsetof(CTCHeroStats, m_bHadScriptedSex) == 0x158, "CTCHeroStats layout");
+static_assert(offsetof(CTCHeroStats, m_bHadScriptedGaySex) == 0x159, "CTCHeroStats layout");

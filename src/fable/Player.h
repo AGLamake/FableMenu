@@ -84,4 +84,13 @@ public:
 
 	void DisableInput();
 	void EnableInput();
+
+    // "kill everything" mode, a byte after the mode list in Fable.exe
+    bool &KillMode() { return *reinterpret_cast<bool *>(reinterpret_cast<char *>(this) + 0x21B); }
 };
+
+// Offsets as in the Steam Fable.exe (CPlayer::IsTargetLocked, HasMode, SetAggressiveMode)
+static_assert(offsetof(CPlayer, m_dNumber) == 0x28, "CPlayer layout");
+static_assert(offsetof(CPlayer, m_bLocal) == 0x208, "CPlayer layout");
+static_assert(offsetof(CPlayer, m_bZTargeting) == 0x20A, "CPlayer layout");
+static_assert(offsetof(CPlayer, m_lPlayerModes) == 0x210, "CPlayer layout");

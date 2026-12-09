@@ -893,7 +893,7 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
   toggle(HK_HERO_SPRINT, NGlobalConsole::EnableHeroSprint, RT_HERO_SPRINT, "Misc", "misc_hero_sprint", "Enable Hero Sprint");
   toggle(HK_ENEMY_GOD_MODE, NGlobalConsole::EnemyGodMode, RT_ENEMY_GOD_MODE, "World", "world_enemy_god_mode", "Enemy God Mode");
   if (CPlayer *plr = Game::MainPlayer())
-    toggle(HK_KILL_MODE, *(bool *)((int)plr + 0x21B), -1, "World", "world_kill_mode", "Kill Mode");
+    toggle(HK_KILL_MODE, plr->KillMode(), -1, "World", "world_kill_mode", "Kill Mode");
   if (pending & (1u << HK_QUICK_SAVE)) {
     const bool queued = !GameFlow::Busy() && GameFlow::SaveBlocked() == GameFlow::SaveBlock::None &&
                         GameFlow::Request(GameFlow::Action::Save);
