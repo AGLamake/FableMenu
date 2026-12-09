@@ -1,11 +1,12 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 
 void FableMenu::DrawObjectsTab() {
   static CVector position = {};
   static int objectId = 0;
   static char objectName[512] = {};
   CPlayer *player =
-      CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+      Game::MainPlayer();
 
   if (ImGui::CollapsingHeader(
           GetLang()

@@ -1,4 +1,5 @@
 #include "HeroPreview.h"
+#include "../fable/GameAccess.h"
 #include <memory>
 #include "BuildGhost.h"
 #include "ThingTransform.h"
@@ -48,7 +49,7 @@ void Update(CWorld *world, bool menuOpen) {
     shownName.clear();
     return;
   }
-  CPlayer *player = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CPlayer *player = Game::MainPlayer();
   CThing *hero = player ? player->GetCharacterThing() : nullptr;
   ThingTransform::State at;
   if (!menuOpen || !hero || world->isLoadRegion() || world->isLoadSave() || GetTickCount() - askedAt > keepMs ||

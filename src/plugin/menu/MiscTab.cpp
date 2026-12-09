@@ -1,7 +1,8 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 
 void FableMenu::DrawMiscTab() {
-  CWorld *wrld = CMainGameComponent::Get()->GetWorld();
+  CWorld *wrld = Game::World();
   ImGui::Separator();
   ImGui::Text(GetLang().ReadString("Misc", "misc_game", "Game").c_str());
   ImGui::Separator();
@@ -88,9 +89,9 @@ void FableMenu::DrawMiscTab() {
     ImGui::Text("Weather Settings: 0x%X", WeatherSettings);
   }
 
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-  if (plr) {
-    CThing *t = plr->GetCharacterThing();
+  CPlayer *plr = Game::MainPlayer();
+  CThing *t = plr ? plr->GetCharacterThing() : nullptr;
+  if (wrld && t) {
     ImGui::Text("Player Stats: 0x%X", t->GetTC(TCI_HERO_STATS));
     ImGui::Text("Player Morph: 0x%X\n", t->GetTC(TCI_APPEARANCE_MORPH));
     ImGui::Text("Player Experience: 0x%X\n", t->GetTC(TCI_HERO_EXPERIENCE));

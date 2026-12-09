@@ -139,9 +139,7 @@ void Update(CWorld *wrld) {
     SetStatus(Status::Unavailable);
     return;
   }
-  CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
-  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
-  CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
+  CThing *hero = Game::Hero();
   if (!hero || !hero->isThingAlive())
     return;
   const Status result = Equip(hero, weapons[weapon]);

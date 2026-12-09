@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 #include "../BuildGhost.h"
 #include "../Gizmo.h"
 #include "../HeroPreview.h"
@@ -470,7 +471,7 @@ void DrawGizmoOptions(CThing *thing) {
 
 // The hero and whatever someone holds or wears stay
 bool CanDelete(CThing *thing) {
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CPlayer *plr = Game::MainPlayer();
   CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
   CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
   if (!defs || thing == hero)

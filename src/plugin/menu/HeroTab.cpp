@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 #include "../HeroOutfit.h"
 #include "../ModelCatalog.h"
 #include "../HeroPreview.h"
@@ -865,9 +866,9 @@ static void DrawSpellEffects() {
 }
 
 void FableMenu::DrawHeroTab() {
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-  if (plr) {
-    CThing *t = plr->GetCharacterThing();
+  CPlayer *plr = Game::MainPlayer();
+  CThing *t = plr ? plr->GetCharacterThing() : nullptr;
+  if (t) {
     CTCHeroStats *stats = (CTCHeroStats *)t->GetTC(TCI_HERO_STATS);
     CTCHeroMorph *morph = (CTCHeroMorph *)t->GetTC(TCI_APPEARANCE_MORPH);
     CTCHeroExperience *exp = (CTCHeroExperience *)t->GetTC(TCI_HERO_EXPERIENCE);
@@ -1046,9 +1047,9 @@ void FableMenu::DrawHeroTab() {
           if (ImGui::Button(GetLang().ReadString("GiveAll", "suit_wear", "Wear the set").c_str())) {
             const GiveSuitSpec &suit = giveSuits[selectedSuit];
             WorldActions::Queue([&suit](CWorld *) {
-              CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-              if (plr)
-                HeroOutfit::Wear(plr->GetCharacterThing(), suit.parts, IM_ARRAYSIZE(suit.parts));
+              CThing *hero = Game::Hero();
+              if (hero)
+                HeroOutfit::Wear(hero, suit.parts, IM_ARRAYSIZE(suit.parts));
             });
           }
           ImGui::SameLine();

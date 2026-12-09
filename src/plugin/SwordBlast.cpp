@@ -71,9 +71,7 @@ void Blow(CVector pos, int blast) {
 void __fastcall OnHit(CThing *victim, int edx, unsigned char *hit) {
   const int blast = chosen.load();
   if (blast >= 0 && victim && hit && GetTickCount() - lastBlast > 500) {
-    CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
-    CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
-    CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
+    CThing *hero = Game::Hero();
     if (hero && victim != hero && HitByHero(hit, hero) && HoldsSwordOfAeons(hero)) {
       lastBlast = GetTickCount();
       const CVector pos = *victim->GetPosition();

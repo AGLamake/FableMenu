@@ -54,11 +54,7 @@ bool InstallSaveHook() {
   return !failed;
 }
 
-CThing *Hero() {
-  CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
-  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
-  return plr ? plr->GetCharacterThing() : nullptr;
-}
+CThing *Hero() { return Game::Hero(); }
 
 bool IsActiveThing(const CThing *thing) {
   const unsigned char flags = reinterpret_cast<const unsigned char *>(thing)[0x91];

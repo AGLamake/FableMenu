@@ -1,8 +1,9 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 
 void FableMenu::DrawCheatsTab() {
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-  CWorld *wrld = CMainGameComponent::Get()->GetWorld();
+  CPlayer *plr = Game::MainPlayer();
+  CWorld *wrld = Game::World();
 
   ImGui::Separator();
   ImGui::Text(GetLang().ReadString("Misc", "misc_hero", "Hero").c_str());

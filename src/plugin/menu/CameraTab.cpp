@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 
 void FableMenu::DrawCameraTab() {
   if (TheCamera) {
@@ -108,7 +109,7 @@ void FableMenu::DrawCameraTab() {
                         .c_str(),
                     {-FLT_MIN, 0})) {
     CPlayer *plr =
-        CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+        Game::MainPlayer();
     CThing *t = plr ? plr->GetCharacterThing() : nullptr;
     if (t && TheCamera)
       *t->GetPosition() = TheCamera->pos;

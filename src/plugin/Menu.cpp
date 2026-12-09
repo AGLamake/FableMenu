@@ -1,4 +1,5 @@
 #include "Menu.h"
+#include "../fable/GameAccess.h"
 #include "Settings.h"
 
 #include "../helper/eKeyboardMan.h"
@@ -658,8 +659,7 @@ CThing *RegionThing(CThing *thing, int type) {
 }
 
 CTCVillage *NearestVillage() {
-  CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
-  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
+  CPlayer *plr = Game::MainPlayer();
   return plr ? plr->GetPNearestTCVillage() : nullptr;
 }
 
@@ -855,7 +855,7 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
   }
   if (pending & (1u << HK_TELEPORT_TO_CAMERA)) {
     CPlayer *plr =
-        CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+        Game::MainPlayer();
     CThing *t = plr ? plr->GetCharacterThing() : nullptr;
     if (t && TheCamera)
       *t->GetPosition() = TheCamera->pos;
@@ -879,7 +879,7 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
   toggle(HK_HERO_JUMP, NGlobalConsole::EnableHeroJump, RT_HERO_JUMP, "Misc", "misc_hero_jump", "Enable Hero Jump");
   toggle(HK_HERO_SPRINT, NGlobalConsole::EnableHeroSprint, RT_HERO_SPRINT, "Misc", "misc_hero_sprint", "Enable Hero Sprint");
   toggle(HK_ENEMY_GOD_MODE, NGlobalConsole::EnemyGodMode, RT_ENEMY_GOD_MODE, "World", "world_enemy_god_mode", "Enemy God Mode");
-  if (CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer())
+  if (CPlayer *plr = Game::MainPlayer())
     toggle(HK_KILL_MODE, *(bool *)((int)plr + 0x21B), -1, "World", "world_kill_mode", "Kill Mode");
   if (pending & (1u << HK_QUICK_SAVE)) {
     const bool queued = !GameFlow::Busy() && GameFlow::SaveBlocked() == GameFlow::SaveBlock::None &&
@@ -1090,7 +1090,7 @@ static CThing *FindAppearanceThing(CThing *target) {
     if (std::find(things.begin(), things.end(), target) != things.end())
       return target;
   }
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CPlayer *plr = Game::MainPlayer();
   CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
   CTCCarrying *carrying = hero ? (CTCCarrying *)hero->GetTC(TCI_CARRYING) : nullptr;
   CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
@@ -1129,7 +1129,7 @@ void HookWorldUpdate() {
     return;
   }
 
-  CWorld *wrld = CMainGameComponent::Get()->GetWorld();
+  CWorld *wrld = Game::World();
   UpdateRememberedToggles(wrld);
   Travel::Update(wrld);
   GameFlow::Update(wrld);
@@ -1163,7 +1163,7 @@ void HookWorldUpdate() {
     }
 
     CPlayer *plr =
-        CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+        Game::MainPlayer();
     CharacterAppearance::Update(plr ? plr->GetCharacterThing() : nullptr,
                                 wrld->isLoadRegion() || wrld->isLoadSave(),
                                 FindAppearanceThing);
@@ -1352,7 +1352,7 @@ void HookRegularUpdate() {
     return;
   }
 
-  CWorld *wrld = CMainGameComponent::Get()->GetWorld();
+  CWorld *wrld = Game::World();
 
   if (wrld) {
     if (wrld->isLoadSave()) {
@@ -1393,7 +1393,7 @@ void FableMenu::TakeActionItem(CThing *creature, char *objectName) {
 
 bool InGame() {
   if (CMainGameComponent::Get()) {
-    if (CMainGameComponent::Get()->GetWorld())
+    if (Game::World())
       return true;
   }
   return false;

@@ -101,11 +101,7 @@ PutThingFn originalPutThing = nullptr;
 
 void SetStatus(Status value) { status.store(static_cast<int>(value)); }
 
-CThing *Hero() {
-  CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
-  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
-  return plr ? plr->GetCharacterThing() : nullptr;
-}
+CThing *Hero() { return Game::Hero(); }
 
 CTCCarrying *HeroCarrying() {
   CThing *hero = Hero();

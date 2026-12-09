@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 
 static const char *SaveBlockText(GameFlow::SaveBlock block) {
   static std::string text;
@@ -170,7 +171,7 @@ static void DrawTravel(CWorld *wrld) {
 }
 
 void FableMenu::DrawWorldTab() {
-  CWorld *wrld = CMainGameComponent::Get()->GetWorld();
+  CWorld *wrld = Game::World();
   if (wrld) {
     ImGui::Separator();
     ImGui::Text(
@@ -367,12 +368,15 @@ void FableMenu::DrawWorldTab() {
     if (ImGui::Button(
             GetLang().ReadString("World", "world_teleport", "Teleport").c_str(),
             {-FLT_MIN, 0})) {
-      if (ms_bSlowmotion) {
-        wrld->GetBulletTime()->m_bActive = 0;
-      }
+      if (wrld) {
+        CBulletTimeManager *bulletTime = wrld->GetBulletTime();
+        if (ms_bSlowmotion && bulletTime) {
+          bulletTime->m_bActive = 0;
+        }
 
-      CCharString hsp_name(manualInput ? hspName : (char *)szHolySites[hspID]);
-      wrld->TeleportHeroToHSP(&hsp_name);
+        CCharString hsp_name(manualInput ? hspName : (char *)szHolySites[hspID]);
+        wrld->TeleportHeroToHSP(&hsp_name);
+      }
     }
     if (m_bForceLoadRegion) {
       ImGui::EndDisabled();
@@ -428,11 +432,9 @@ void FableMenu::DrawWorldTab() {
                           .ReadString("World", "world_particle_get_pos",
                                       "Get Player Position")
                           .c_str())) {
-      CThing *playerCharacter = CMainGameComponent::Get()
-                                    ->GetPlayerManager()
-                                    ->GetMainPlayer()
-                                    ->GetCharacterThing();
-      particlePosition = *playerCharacter->GetPosition();
+      CThing *playerCharacter = Game::Hero();
+      if (playerCharacter)
+        particlePosition = *playerCharacter->GetPosition();
     }
     ImGui::RadioButton(
         GetLang()
@@ -491,10 +493,7 @@ void FableMenu::DrawWorldTab() {
           if (attachType == 0) {
             particleEmitter->AttachToCamera(8, 0.0);
           } else if (attachType == 1) {
-            CThing *playerCharacter = CMainGameComponent::Get()
-                                          ->GetPlayerManager()
-                                          ->GetMainPlayer()
-                                          ->GetCharacterThing();
+            CThing *playerCharacter = Game::Hero();
             if (playerCharacter) {
               CCharString name("body");
               particleEmitter->AttachToThing(playerCharacter, 10, &name, 0,

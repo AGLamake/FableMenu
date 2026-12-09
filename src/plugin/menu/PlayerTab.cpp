@@ -1,13 +1,11 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 
 void FableMenu::DrawPlayerTab() {
-  CThing *t = CMainGameComponent::Get()
-                  ->GetPlayerManager()
-                  ->GetMainPlayer()
-                  ->GetCharacterThing();
+  CPlayer *plr = Game::MainPlayer();
+  CThing *t = plr ? plr->GetCharacterThing() : nullptr;
   if (!t)
     return;
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
 
 #ifdef _DEBUG
   ImGui::SetWindowFontScale(0.85f);
@@ -108,7 +106,7 @@ void FableMenu::DrawPlayerTab() {
           GetLang()
               .ReadString("Player", "player_actions", "Actions")
               .c_str())) {
-    DrawActionsCollapse(plr->GetCharacterThing());
+    DrawActionsCollapse(t);
   }
   if (ImGui::CollapsingHeader(
           GetLang()
@@ -196,7 +194,7 @@ void FableMenu::DrawPlayerTab() {
                                       "Get Player Position")
                           .c_str())) {
       *FGlobals::GOverridePlayerStartPos =
-          *plr->GetCharacterThing()->GetPosition();
+          *t->GetPosition();
     }
     if (ImGui::Button(
             GetLang()

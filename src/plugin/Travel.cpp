@@ -30,11 +30,7 @@ CIntelligentPointer *marker = nullptr;
 bool restoreMarker = false;
 CVector restorePos;
 
-CThing *Hero() {
-  CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
-  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
-  return plr ? plr->GetCharacterThing() : nullptr;
-}
+CThing *Hero() { return Game::Hero(); }
 
 CThing *MarkerThing() { return marker ? **marker : nullptr; }
 

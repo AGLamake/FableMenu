@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 #include "../HeroPreview.h"
 
 bool previewCreatures = false;
@@ -141,7 +142,7 @@ void FableMenu::DrawCreaturesTab()
     CMainGameComponent* mgc = CMainGameComponent::Get();
     if (!mgc || !mgc->GetWorld()) return;
 
-    CPlayer* plr = mgc->GetPlayerManager()->GetMainPlayer();
+    CPlayer* plr = Game::MainPlayer();
     CThing* playerCharacter = plr ? plr->GetCharacterThing() : nullptr;
 
     std::vector<CThing*> regionCreatures = GetRegionThings(1);
@@ -337,19 +338,19 @@ void FableMenu::DrawCreaturesTab()
               CCharString faction(szFactionName);
               enemy->SetFaction(&faction);
 
-              if (playerFollower) {
+              if (playerFollower && playerCharacter) {
                 CIntelligentPointer ptr(creature);
 
                 CTCRegionFollower *rf =
-                    (CTCRegionFollower *)plr->GetCharacterThing()->GetTC(
+                    (CTCRegionFollower *)playerCharacter->GetTC(
                         TCI_REGION_FOLLOWER);
                 if (rf)
                   rf->AddFollower(*ptr);
 
                 CTCFollowed *pf =
-                    (CTCFollowed *)plr->GetCharacterThing()->GetTC(
+                    (CTCFollowed *)playerCharacter->GetTC(
                         TCI_FOLLOWED);
-                enemy->AddAlly(plr->GetCharacterThing());
+                enemy->AddAlly(playerCharacter);
                 if (pf)
                   pf->AddFollower(*ptr, 1);
 
@@ -363,8 +364,8 @@ void FableMenu::DrawCreaturesTab()
                 defManager->GetOpinionPersonalitDef(brainIndex, result);
                 creature->SetNewBrain(result[0]);
               } else {
-                if (strcmp(szFactionName, "FACTION_HERO") == 0)
-                  enemy->AddAlly(plr->GetCharacterThing());
+                if (playerCharacter && strcmp(szFactionName, "FACTION_HERO") == 0)
+                  enemy->AddAlly(playerCharacter);
               }
             }
           }
@@ -630,10 +631,9 @@ void FableMenu::DrawCreaturesTab()
           GetLang()
               .ReadString("Village", "village_text", "Village Data")
               .c_str())) {
-    CTCVillage *village = CMainGameComponent::Get()
-                              ->GetPlayerManager()
-                              ->GetMainPlayer()
-                              ->GetPNearestTCVillage();
+    CPlayer *villagePlayer = Game::MainPlayer();
+    CTCVillage *village =
+        villagePlayer ? villagePlayer->GetPNearestTCVillage() : nullptr;
 
     static char villagerDef[256];
     static bool disableVillager = true;
@@ -697,8 +697,9 @@ void FableMenu::DrawCreaturesTab()
     }
 
     CThing *villageThing = ((CTCBase *)village)->m_pParentThing;
+    CWorld *villageWorld = Game::World();
     CGameScriptInterface *script =
-        CMainGameComponent::Get()->GetWorld()->GetScriptInterface();
+        villageWorld ? villageWorld->GetScriptInterface() : nullptr;
     if (villageThing && script) {
       ImGui::Separator();
       static int villageAttitude = VILLAGE_ATTITUDE_NEUTRAL;

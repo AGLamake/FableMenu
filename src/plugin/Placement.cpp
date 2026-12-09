@@ -1,4 +1,5 @@
 #include "Placement.h"
+#include "../fable/GameAccess.h"
 #include <algorithm>
 #include <unordered_map>
 #include "BuildGhost.h"
@@ -44,7 +45,7 @@ std::string DefName(CThing *thing) {
 }
 
 bool IsHero(CThing *thing) {
-  CPlayer *player = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CPlayer *player = Game::MainPlayer();
   return player && player->GetCharacterThing() == thing;
 }
 

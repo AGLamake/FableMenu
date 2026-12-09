@@ -20,6 +20,7 @@
 #include <iostream>
 
 #include "../../fable/Thing.h"
+#include "../../fable/GameAccess.h"
 #include "../../fable/DeadCreature.h"
 #include "../GameTime.h"
 #include "../GuardRespawn.h"

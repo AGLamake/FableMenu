@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 #include "../DefTable.h"
 #include "../NpcWeapons.h"
 #include "../HeroHands.h"
@@ -56,8 +57,8 @@ static const char *const attitudeKeys[OPINION_ATTITUDE_TYPE_LAST][2] = {
 
 // Experience of a creature: whether it leaves orbs and an orb on request
 static void DrawExperienceOrbs(CThing *creature) {
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-  CWorld *world = CMainGameComponent::Get()->GetWorld();
+  CPlayer *plr = Game::MainPlayer();
+  CWorld *world = Game::World();
   CGameScriptInterface *script = world ? world->GetScriptInterface() : nullptr;
   if (!script || !plr || creature == plr->GetCharacterThing())
     return;
@@ -80,9 +81,9 @@ static void DrawExperienceOrbs(CThing *creature) {
 }
 
 void FableMenu::DrawOpinionCollapse(CThing *creature) {
-  CGameScriptInterface *script =
-      CMainGameComponent::Get()->GetWorld()->GetScriptInterface();
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CWorld *world = Game::World();
+  CGameScriptInterface *script = world ? world->GetScriptInterface() : nullptr;
+  CPlayer *plr = Game::MainPlayer();
   CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
   if (!script || !hero || creature == hero)
     return;
@@ -159,7 +160,7 @@ void FableMenu::DrawOpinionCollapse(CThing *creature) {
                         .c_str())) {
     const EOpinionDeedType deed = opinionDeeds[deedIndex].type;
     WorldActions::Queue([creature, deed](CWorld *wrld) {
-      CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+      CPlayer *plr = Game::MainPlayer();
       CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
       CGameScriptInterface *script = wrld->GetScriptInterface();
       if (hero && script && RegionThing(creature, 1))
@@ -569,15 +570,14 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                               .ReadString("ObjData", "od_add_inventory",
                                           "Add To Inventory")
                               .c_str())) {
-          CThing *playerCharacter = CMainGameComponent::Get()
-                                        ->GetPlayerManager()
-                                        ->GetMainPlayer()
-                                        ->GetCharacterThing();
-          CCreatureAction_AddRealObjectToInventory *addToInventory =
-              (CCreatureAction_AddRealObjectToInventory *)GameMalloc(180);
-          new (addToInventory) CCreatureAction_AddRealObjectToInventory(
-              addToInventory, playerCharacter, object);
-          playerCharacter->SetCurrentAction((CTCBase *)addToInventory);
+          CThing *playerCharacter = Game::Hero();
+          if (playerCharacter) {
+            CCreatureAction_AddRealObjectToInventory *addToInventory =
+                (CCreatureAction_AddRealObjectToInventory *)GameMalloc(180);
+            new (addToInventory) CCreatureAction_AddRealObjectToInventory(
+                addToInventory, playerCharacter, object);
+            playerCharacter->SetCurrentAction((CTCBase *)addToInventory);
+          }
         }
       }
       if (!buyableHouse) {
@@ -587,7 +587,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                               .ReadString("ObjData", "od_teleport_to_player",
                                           "Teleport To Player Position")
                               .c_str())) {
-          CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+          CPlayer *plr = Game::MainPlayer();
           CThing *playerCharacter = plr ? plr->GetCharacterThing() : nullptr;
           ThingTransform::State state;
           if (playerCharacter && ThingTransform::Read(object, state)) {
@@ -603,12 +603,9 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                                         "Teleport Player to position")
                             .c_str())) {
 
-        CPlayer *plr =
-            CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-        if (plr) {
-          CThing *t = plr->GetCharacterThing();
+        CThing *t = Game::Hero();
+        if (t)
           *t->GetPosition() = *object->GetPosition();
-        }
       }
       DrawMapMark(object);
       DrawContainer(object);
@@ -652,12 +649,9 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                                           "Set Owned By Player")
                               .c_str(),
                           houseWarning.c_str())) {
-          CThing *playerCharacter = CMainGameComponent::Get()
-                                        ->GetPlayerManager()
-                                        ->GetMainPlayer()
-                                        ->GetCharacterThing();
+          CThing *playerCharacter = Game::Hero();
           CTCHeroStats *heroStats =
-              (CTCHeroStats *)playerCharacter->GetTC(TCI_HERO_STATS);
+              playerCharacter ? (CTCHeroStats *)playerCharacter->GetTC(TCI_HERO_STATS) : nullptr;
           if (heroStats)
             buyableHouse->SetOwnedByPlayer(heroStats);
         }
@@ -684,7 +678,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
 
 // The weapons this one draws in a fight instead of those of its kind
 static void DrawCombatWeapons(CThing *creature, const char *selected) {
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CPlayer *plr = Game::MainPlayer();
   CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
   if (!NpcWeapons::Available() || !defs || !plr || creature == plr->GetCharacterThing())
     return;
@@ -815,10 +809,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                             .c_str())) {
         CTCPhysicsStandard *creaturePhysics =
             (CTCPhysicsStandard *)creature->GetTC(TCI_PHYSICS);
-        CThing *playerCharacter = CMainGameComponent::Get()
-                                      ->GetPlayerManager()
-                                      ->GetMainPlayer()
-                                      ->GetCharacterThing();
+        CThing *playerCharacter = Game::Hero();
         if (creaturePhysics && playerCharacter)
           creaturePhysics->SetPosition(playerCharacter->GetPosition());
       }
@@ -828,12 +819,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                                         "Teleport Player to position")
                             .c_str())) {
 
-        CPlayer *plr =
-            CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-        if (plr) {
-          CThing *t = plr->GetCharacterThing();
+        CThing *t = Game::Hero();
+        if (t)
           *t->GetPosition() = *creature->GetPosition();
-        }
       }
       if (ImGui::Button(
               GetLang()
@@ -878,8 +866,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               GetLang()
                   .ReadString("CrtData", "cd_behavior", "Behavior")
                   .c_str())) {
+        CWorld *behaviorWorld = Game::World();
         CGameScriptInterface *script =
-            CMainGameComponent::Get()->GetWorld()->GetScriptInterface();
+            behaviorWorld ? behaviorWorld->GetScriptInterface() : nullptr;
         if (script) {
           bool canBeKilled = creature->CanBeKilled();
           if (ImGui::Checkbox(
@@ -1054,10 +1043,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           ShowHelpMarker(GetLang().ReadString("CrtData", "cd_faction_help",
               "Changes the creature's faction, which can affect its relationships and hostility. Quest scripts may depend on the original faction.").c_str());
           ImGui::Separator();
-          CThing *playerCharacter = CMainGameComponent::Get()
-                                        ->GetPlayerManager()
-                                        ->GetMainPlayer()
-                                        ->GetCharacterThing();
+          CThing *playerCharacter = Game::Hero();
           CTCEnemy *enemy = (CTCEnemy *)creature->GetTC(TCI_ENEMY);
 
           bool isEnemy = enemy->IsEnemyOf(playerCharacter);
