@@ -123,7 +123,10 @@ public:
 	wchar_t* str;
 	CWideString(wchar_t* string);
 	CWideString();
-	
+	~CWideString();
+	CWideString(const CWideString&) = delete;
+	CWideString& operator=(const CWideString&) = delete;
+
 	wchar_t* GetWideStringData();
 };
 

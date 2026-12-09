@@ -78,6 +78,13 @@ CWideString::CWideString()
 	str = nullptr;
 }
 
+CWideString::~CWideString()
+{
+	// drops the reference the game took for the string data
+	if (unk)
+		CallMethod<0x99B510, CWideString*>(this);
+}
+
 CDefString::CDefString()
 {
 	tablePos = 0;
