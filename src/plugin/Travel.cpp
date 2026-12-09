@@ -42,20 +42,14 @@ bool IsSearchable(const CThing *thing) {
 
 template <class Callback> void ForEachTeleporter(CWorld *wrld, Callback callback) {
   CThingSearchTools *search = wrld->GetThingSearchTools();
-  auto *list = search ? search->PeekClassList() : nullptr;
-  if (!list || !list->head)
-    return;
-
-  FableList::Node *head = list->head;
-  FableList::Node *node = head->next;
-  for (int count = 0; node && node != head && count < 100000; ++count, node = node->next) {
-    CThing *thing = node->value;
-    if (!thing || !IsSearchable(thing) || !thing->HasTC(TCI_TELEPORTER))
-      continue;
+  ForEachInList(search ? search->PeekClassList() : nullptr, 100000, [&](CThing *thing) {
+    if (!IsSearchable(thing) || !thing->HasTC(TCI_TELEPORTER))
+      return true;
     auto *teleporter = reinterpret_cast<CTCTeleporter *>(thing->GetTC(TCI_TELEPORTER));
     if (teleporter)
       callback(thing, teleporter);
-  }
+    return true;
+  });
 }
 
 // index in the portal list, -1 for a gate standing somewhere else

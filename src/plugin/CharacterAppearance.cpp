@@ -9,6 +9,7 @@
 #include "../minhook/include/MinHook.h"
 #include "../utils/MemoryMgr.h"
 #include <cstdint>
+#include <atomic>
 #include <mutex>
 #include <unordered_map>
 
@@ -60,6 +61,8 @@ Request pending;
 Target lastModelTarget;
 ModelResult lastModelResult = ModelResult::None;
 std::unordered_map<uint64_t, Preview> previews;
+// size of previews, read without the mutex by the draw hooks
+std::atomic<size_t> previewCount{0};
 // eye mesh per creature, keyed like previews
 std::unordered_map<uint64_t, std::pair<Target, unsigned int>> eyeModels;
 
@@ -117,6 +120,8 @@ CTCGraphicAppearance *ItemAppearance(CThing *thing, bool &animated) {
 bool DrawPreview(DrawMesh draw, void *mesh, CTCGraphicAppearance *appearance, void *drawInfo) {
   // The draw interface is the secondary base at +0xc. Its owner is at +4
   // in the complete component.
+  if (!previewCount.load(std::memory_order_relaxed))
+    return draw(mesh, appearance, drawInfo);
   auto *thing = Field<CThing *>(static_cast<unsigned char *>(mesh) - 0xc, 4);
   const auto target = Identify(thing);
   auto &bankIndex = Field<unsigned int>(appearance, 0x44);
@@ -132,6 +137,7 @@ bool DrawPreview(DrawMesh draw, void *mesh, CTCGraphicAppearance *appearance, vo
       preview.rendered = replacement;
       if (!replacement)
         previews.erase(it);
+      previewCount = previews.size();
     }
   }
 
@@ -443,6 +449,7 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
     }
     if (!hero)
       previews.clear();
+      previewCount = 0;
     if (!hero || loading)
       eyeModels.clear();
     if (loading) {
@@ -556,6 +563,7 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
       it->second.desired = request.model;
     } else if (request.model) {
       previews[request.target.uid] = Preview{request.target, source, request.model};
+      previewCount = previews.size();
     }
   }
   CallMethod<0x4bf9e0, CTCGraphicAppearance *, unsigned int>(appearance, refreshGraphics | clearPrimitives);

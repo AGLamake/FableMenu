@@ -128,6 +128,22 @@ struct GameList {
 	size_t size;
 };
 
+// Walks a game list from its sentinel, stops after limit nodes in case the list is damaged.
+// The callback gets each non-null value; a false result ends the walk.
+template <class T, class Callback>
+void ForEachInList(const GameList<T>* list, int limit, Callback callback)
+{
+	if (!list || !list->head)
+		return;
+	const typename GameList<T>::Node* head = list->head;
+	const typename GameList<T>::Node* node = head->next;
+	for (int count = 0; node && node != head && count < limit; ++count, node = node->next)
+	{
+		if (node->value && !callback(node->value))
+			return;
+	}
+}
+
 class CWideString
 {
 public:

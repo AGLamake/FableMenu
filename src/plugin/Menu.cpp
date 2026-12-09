@@ -634,24 +634,19 @@ std::vector<CThing*> GetRegionThings(int type)
     if (!search) return result;
 
     FableList* fableList = search->PeekTypeList(type);
-    if (!fableList || !fableList->head) return result;
+    if (fableList)
+        result.reserve(fableList->size);
 
-    FableList::Node* endNode = fableList->head;
-    FableList::Node* currNode = endNode->next;
-
-    int safetyCounter = 0;
     int skipped = 0, skippedIndex = 0;
-    while (currNode != endNode && currNode != nullptr && safetyCounter < 10000) {
-        CThing* thing = currNode->value;
-        if (thing && thing->HasDefinition()) {
+    ForEachInList(fableList, 10000, [&](CThing* thing) {
+        if (thing->HasDefinition()) {
             result.push_back(thing);
-        } else if (thing) {
+        } else {
             skippedIndex = thing->GetDefIndex();
             skipped++;
         }
-        currNode = currNode->next;
-        safetyCounter++;
-    }
+        return true;
+    });
 
     // called every frame, so report only a change
     static int lastSkipped = 0;
@@ -666,8 +661,16 @@ std::vector<CThing*> GetRegionThings(int type)
 CThing *RegionThing(CThing *thing, int type) {
   if (!thing)
     return nullptr;
-  const auto things = GetRegionThings(type);
-  return std::find(things.begin(), things.end(), thing) != things.end() ? thing : nullptr;
+  CWorld *world = Game::World();
+  CThingSearchTools *search = world ? world->GetThingSearchTools() : nullptr;
+  FableList *list = search ? search->PeekTypeList(type) : nullptr;
+  bool found = false;
+  // no copy of the region: this runs every frame for the picked thing
+  ForEachInList(list, 10000, [&](CThing *other) {
+    found = other == thing && other->HasDefinition();
+    return !found;
+  });
+  return found ? thing : nullptr;
 }
 
 CTCVillage *NearestVillage() {
@@ -691,14 +694,11 @@ std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search)
 {
     std::vector<CThing*> result;
     if (!search) return result;
-    auto* list = search->PeekClassList();
-    if (!list || !list->head) return result;
-    auto* head = list->head;
-    auto* node = head->next;
-    for (int count = 0; node && node != head && count < 10000; ++count, node = node->next) {
-        if (node->value && IsDeadBody(node->value))
-            result.push_back(node->value);
-    }
+    ForEachInList(search->PeekClassList(), 10000, [&](CThing* thing) {
+        if (IsDeadBody(thing))
+            result.push_back(thing);
+        return true;
+    });
     return result;
 }
 
@@ -1076,8 +1076,7 @@ void FableMenu::Process() {
 
 static CThing *FindAppearanceThing(CThing *target) {
   for (int type : {1, 3, 5}) {
-    const auto things = GetRegionThings(type);
-    if (std::find(things.begin(), things.end(), target) != things.end())
+    if (RegionThing(target, type))
       return target;
   }
   CPlayer *plr = Game::MainPlayer();
