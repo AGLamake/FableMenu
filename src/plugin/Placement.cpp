@@ -95,14 +95,9 @@ bool Spawnable(const Record &record) {
 }
 
 bool Loaded(CWorldMap *map, const Pose &pose) {
-  // GetMapNumberAt checks the bounds and gives 0 outside every map
-  static const bool matches = Memory::MemEquals(0x4FC0C0, {0x53, 0x8B, 0x5C, 0x24, 0x08, 0x56}) &&
-                              Memory::MemEquals(0x4FC050, {0x8B, 0x44, 0x24, 0x04, 0x8B, 0x49, 0x20});
-  if (!matches || !map)
+  if (!map)
     return false;
-  const CVector position(pose.position[0], pose.position[1], pose.position[2]);
-  const int number = map->GetMapNumberAt(&position);
-  return number > 0 && map->IsMapLoaded(number);
+  return ThingTransform::MapLoadedAt(CVector(pose.position[0], pose.position[1], pose.position[2]));
 }
 
 void Apply() {

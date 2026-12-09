@@ -45,6 +45,7 @@
 #include "Placement.h"
 #include "HeroPreview.h"
 #include "CodePatches.h"
+#include "ThingTransform.h"
 #include "WorldActions.h"
 #include <algorithm>
 #include <atomic>
@@ -870,8 +871,8 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
     CPlayer *plr =
         Game::MainPlayer();
     CThing *t = plr ? plr->GetCharacterThing() : nullptr;
-    if (t && TheCamera)
-      *t->GetPosition() = TheCamera->pos;
+    if (t && TheCamera && !ThingTransform::MoveTo(t, TheCamera->pos))
+      LogWarning("The hero was not moved to the camera: no map is loaded there");
   }
   if (pending & (1u << HK_TOGGLE_HUD)) {
     if (CHUD *hud = GetHud()) {
@@ -893,7 +894,8 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
   toggle(HK_HERO_SPRINT, NGlobalConsole::EnableHeroSprint, RT_HERO_SPRINT, "Misc", "misc_hero_sprint", "Enable Hero Sprint");
   toggle(HK_ENEMY_GOD_MODE, NGlobalConsole::EnemyGodMode, RT_ENEMY_GOD_MODE, "World", "world_enemy_god_mode", "Enemy God Mode");
   if (CPlayer *plr = Game::MainPlayer())
-    toggle(HK_KILL_MODE, plr->KillMode(), -1, "World", "world_kill_mode", "Kill Mode");
+    if (bool *kill = plr->KillMode())
+      toggle(HK_KILL_MODE, *kill, -1, "World", "world_kill_mode", "Kill Mode");
   if (pending & (1u << HK_QUICK_SAVE)) {
     const bool queued = !GameFlow::Busy() && GameFlow::SaveBlocked() == GameFlow::SaveBlock::None &&
                         GameFlow::Request(GameFlow::Action::Save);

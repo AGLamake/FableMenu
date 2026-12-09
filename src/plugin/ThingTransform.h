@@ -24,5 +24,10 @@ void LogPhysics(CThing *thing);
 // no sliding from the old place. False if the physics is of a kind we do
 // not know or this Fable.exe differs
 bool Write(CThing *thing, const State &state);
+// Whether the map under this point is loaded, so a thing put there has ground
+bool MapLoadedAt(const CVector &position);
+// Moves the thing, keeping its orientation, with Write. Only to a loaded map;
+// False if it was not moved
+bool MoveTo(CThing *thing, const CVector &position);
 
 } // namespace ThingTransform

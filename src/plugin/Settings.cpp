@@ -96,11 +96,24 @@ eSettingsManager::eSettingsManager()
 	bMarkSelected = user.ReadBoolean("Editor", "bMarkSelected", false);
 	iCameraMode = user.ReadInteger("Editor", "iCameraMode", -1);
 
-	if (fMenuScale < 1.0f)
+	// bad values in the ini are brought back to what the game and the menu can take
+	if (!(fMenuScale >= 1.0f))
 		fMenuScale = 1.0f;
+	else if (fMenuScale > 4.0f)
+		fMenuScale = 4.0f;
+	if (iMenuOpenKey < 1 || iMenuOpenKey >= 0xFF)
+		iMenuOpenKey = VK_OEM_3;
+	if (iOverwriteConstantFPS < 1 || iOverwriteConstantFPS > 240)
+		iOverwriteConstantFPS = 15;
+	if (iDefaultX < 320 || iDefaultX > 16384)
+		iDefaultX = 1024;
+	if (iDefaultY < 240 || iDefaultY > 16384)
+		iDefaultY = 768;
 
 
 	mouse.sens = user.ReadFloat("Mouse", "Sensitivity", 2.0f);
+	if (!(mouse.sens >= 0.0f && mouse.sens <= 10.0f))
+		mouse.sens = 2.0f;
 	mouse.invert_y = user.ReadBoolean("Mouse", "InvertY", true);
 	mouse.invert_x = user.ReadBoolean("Mouse", "InvertX", false);
 

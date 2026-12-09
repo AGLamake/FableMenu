@@ -194,7 +194,8 @@ void Run(Action action, CWorld *wrld) {
     break;
   case Action::GoToMarker:
     if (CThing *thing = MarkerThing())
-      *hero->GetPosition() = *thing->GetPosition();
+      if (!ThingTransform::MoveTo(hero, *thing->GetPosition()))
+        LogWarning("The hero was not moved to the marker");
     break;
   default:
     break;

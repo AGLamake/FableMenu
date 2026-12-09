@@ -58,10 +58,13 @@ void FableMenu::DrawCheatsTab() {
   ShowHelpMarker(GetLang().ReadString("World", "world_enemy_god_help",
       "Makes enemies invulnerable. This can prevent combat or quest objectives from being completed.").c_str());
   if (plr) {
-    bool &enemies = plr->KillMode();
+    bool *enemies = plr->KillMode();
+    ImGui::BeginDisabled(!enemies);
+    bool none = false;
     ImGui::Checkbox(
         GetLang().ReadString("World", "world_kill_mode", "Kill Mode").c_str(),
-        &enemies);
+        enemies ? enemies : &none);
+    ImGui::EndDisabled();
   }
 
   if (wrld) {

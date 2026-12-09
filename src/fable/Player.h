@@ -85,8 +85,9 @@ public:
 	void DisableInput();
 	void EnableInput();
 
-    // "kill everything" mode, a byte after the mode list in Fable.exe
-    bool &KillMode() { return *reinterpret_cast<bool *>(reinterpret_cast<char *>(this) + 0x21B); }
+    // "kill everything" mode, a byte after the mode list (0x21B); null if this
+    // Fable.exe doesn't read it there
+    bool *KillMode();
 };
 
 // Offsets as in the Steam Fable.exe (CPlayer::IsTargetLocked, HasMode, SetAggressiveMode)

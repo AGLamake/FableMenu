@@ -65,8 +65,17 @@ void FreeCamera::UpdateRotation()
 	TheCamera->PointAt(&result);
 }
 
+static bool KeyDown(int key)
+{
+	return key > 0 && (GetAsyncKeyState(key) & 0x8000) != 0;
+}
+
 void FreeCamera::UpdateMovement()
 {
+	// keys pressed in another window, or typed into a text field, are not for the camera
+	if (!IsWindowFocused() || (GetMenu().m_bIsActive && ImGui::GetIO().WantTextInput))
+		return;
+
 	Matrix matrix = TheCamera->GetMatrix();
 
 	CVector fwd = matrix.forward;
@@ -83,23 +92,21 @@ void FreeCamera::UpdateMovement()
 		// the wheel scrolls the menu when the cursor is over it
 		if (wheel && !(menuOpen && ImGui::GetIO().WantCaptureMouse))
 			GetMenu().m_fFreeCamSpeed = speed = EditorCamera::WheelSpeed(speed, wheel);
-		if (menuOpen && ImGui::GetIO().WantTextInput)
-			return;
-		speed = EditorCamera::MoveSpeed(speed, (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
+		speed = EditorCamera::MoveSpeed(speed, KeyDown(VK_SHIFT));
 	}
 
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyForward))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyForward))
 		GetMenu().camPos += fwd * speed * delta * 1;
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyBack))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyBack))
 		GetMenu().camPos += fwd * speed * delta * -1;
 
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyLeft))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyLeft))
 		GetMenu().camPos += strafe * speed * delta * -1;
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyRight))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyRight))
 		GetMenu().camPos += strafe * speed * delta * 1;
 
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyUp))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyUp))
 		GetMenu().camPos += up * speed * delta * 1;
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyDown))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyDown))
 		GetMenu().camPos += up * speed * delta * -1;
 }

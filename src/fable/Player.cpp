@@ -1,6 +1,15 @@
 #include "Player.h"
 #include "..\core.h"
 
+bool* CPlayer::KillMode()
+{
+	// the game's getter and setter of that byte
+	static const bool matches =
+		Memory::MemEquals(0x628EC0, {0x8A, 0x81, 0x1B, 0x02, 0x00, 0x00, 0xC3}) &&
+		Memory::MemEquals(0x628ED0, {0x8A, 0x44, 0x24, 0x04, 0x88, 0x81, 0x1B, 0x02, 0x00, 0x00});
+	return matches ? reinterpret_cast<bool*>(reinterpret_cast<char*>(this) + 0x21B) : nullptr;
+}
+
 CThing* CPlayer::GetCharacterThing()
 {
 	return CallMethodAndReturn<CThing*, 0x487B70, CPlayer*>(this);

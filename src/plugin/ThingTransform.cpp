@@ -3,6 +3,7 @@
 #include "../fable/ThingComponents/PhysicsBase.h"
 #include "../gui/log.h"
 #include "../utils/MemoryMgr.h"
+#include "../fable/WorldMap.h"
 #include "../core.h"
 
 namespace ThingTransform {
@@ -100,6 +101,25 @@ bool Write(CThing *thing, const State &state) {
     reinterpret_cast<SetRHSet>(slots[resetRHSet / 4])(physics, &state.orientation);
   reinterpret_cast<SetPosition>(slots[resetPosition / 4])(physics, &state.position);
   return true;
+}
+
+bool MapLoadedAt(const CVector &position) {
+  // GetMapNumberAt checks the bounds and gives 0 outside every map
+  static const bool matches = Memory::MemEquals(0x4FC0C0, {0x53, 0x8B, 0x5C, 0x24, 0x08, 0x56}) &&
+                              Memory::MemEquals(0x4FC050, {0x8B, 0x44, 0x24, 0x04, 0x8B, 0x49, 0x20});
+  CWorldMap *map = matches ? CThing::GetWorldMap() : nullptr;
+  if (!map)
+    return false;
+  const int number = map->GetMapNumberAt(&position);
+  return number > 0 && map->IsMapLoaded(number);
+}
+
+bool MoveTo(CThing *thing, const CVector &position) {
+  State state;
+  if (!thing || !Read(thing, state) || !MapLoadedAt(position))
+    return false;
+  state.position = position;
+  return Write(thing, state);
 }
 
 bool Bounds(CThing *thing, CVector &center, float &radius) {
