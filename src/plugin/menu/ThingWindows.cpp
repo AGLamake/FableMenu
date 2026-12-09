@@ -395,7 +395,9 @@ void DrawAnimationCollapse(CThing *thing) {
     if (!scriptControl)
       return;
     CTCScriptedControl::CActionBase *animation =
-        (CTCScriptedControl::CActionBase *)GameMalloc(180);
+        (CTCScriptedControl::CActionBase *)GameMalloc(GameSize::PlayAnimation);
+    if (!animation)
+      return;
 
     std::string animationName;
     if (!useInput) {
@@ -444,11 +446,12 @@ void FableMenu::DrawActionsCollapse(CThing *thing) {
           GetLang()
               .ReadString("Actions", "act_drop_carried", "Drop Carried")
               .c_str())) {
+    CCreatureAction_DropWeapon *drop =
+        (CCreatureAction_DropWeapon *)GameMalloc(GameSize::CreatureAction);
+    if (!drop)
+      return;
     // Patch to make it work for swords
     Patch<char>(0x845D86 + 1, 0x84);
-
-    CCreatureAction_DropWeapon *drop =
-        (CCreatureAction_DropWeapon *)GameMalloc(100);
     new (drop) CCreatureAction_DropWeapon(drop, thing);
 
     thing->SetCurrentAction((CTCBase *)drop);
@@ -592,7 +595,9 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
             if (!playerCharacter || (reinterpret_cast<unsigned char *>(object)[0x91] & 1))
               return;
             CCreatureAction_AddRealObjectToInventory *addToInventory =
-                (CCreatureAction_AddRealObjectToInventory *)GameMalloc(180);
+                (CCreatureAction_AddRealObjectToInventory *)GameMalloc(GameSize::CreatureAction);
+            if (!addToInventory)
+              return;
             new (addToInventory) CCreatureAction_AddRealObjectToInventory(
                 addToInventory, playerCharacter, object);
             playerCharacter->SetCurrentAction((CTCBase *)addToInventory);
@@ -1394,7 +1399,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               creature->FinishCurrentAction();
               // the game frees actions with its own allocator
               CCreatureAction_PickUpGenericBox *genericBox =
-                  (CCreatureAction_PickUpGenericBox *)GameMalloc(180);
+                  (CCreatureAction_PickUpGenericBox *)GameMalloc(GameSize::CreatureAction);
+              if (!genericBox)
+                return;
               new (genericBox) CCreatureAction_PickUpGenericBox(genericBox, creature, thing);
               creature->SetCurrentAction((CTCBase *)genericBox);
             }

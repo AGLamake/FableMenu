@@ -148,3 +148,11 @@ public:
 };
 
 CBaseClass* GameMalloc(unsigned int size);
+
+// Sizes of the game's own objects, as the game allocates them in Fable.exe: the
+// constructors write up to these offsets. A creature action is the 0xA8 bytes of
+// CCreatureActionBase and, for most, a pointer after them; the margin is free
+namespace GameSize {
+constexpr unsigned int PlayAnimation = 0x28;
+constexpr unsigned int CreatureAction = 200;
+}

@@ -1086,9 +1086,8 @@ void FableMenu::Process() {
   if (m_bForceLoadRegion) {
     *(int *)NProgressDisplay::PProgressDisplay = 0;
   } else if (!*(int *)NProgressDisplay::PProgressDisplay) {
-    CAProgressDisplay *progressDisplay = (CAProgressDisplay *)GameMalloc(179);
-    NProgressDisplay::InitialiseProgressDisplay(progressDisplay);
-    *(CAProgressDisplay **)NProgressDisplay::PProgressDisplay = progressDisplay;
+    // on the game's own object, which makes the display and keeps it
+    NProgressDisplay::InitialiseProgressDisplay(NProgressDisplay::Instance);
   }
 
   // Disable fadeout
@@ -1390,7 +1389,9 @@ void FableMenu::TakeActionItem(CThing *creature, char *objectName) {
   CThing *thing =
       CreateThing(id, creature->GetPosition(), 0, 0, 0, (char *)"thing");
   CTCBase *base = (CTCBase *)GameMalloc(sizeof(CTCBase));
-  CTCBase *action = (CTCBase *)GameMalloc(512);
+  CTCBase *action = (CTCBase *)GameMalloc(GameSize::CreatureAction);
+  if (!action)
+    return;
 
   creature->ClearQueuedActions();
   creature->FinishCurrentAction();
