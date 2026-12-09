@@ -106,6 +106,13 @@ CCharString::CCharString()
 	str = nullptr;
 }
 
+CCharString::~CCharString()
+{
+	// the game's own destructor: drops the data reference and the string counter
+	if (unk)
+		CallMethod<0x99EAE0, CCharString*>(this);
+}
+
 CBaseClass* GameMalloc(unsigned int size)
 {
 	return CallAndReturn<CBaseClass*, 0xBFEA1A, unsigned int>(size);

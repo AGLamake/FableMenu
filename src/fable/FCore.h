@@ -136,6 +136,9 @@ public:
 	char* str;
 	CCharString(char* _str);
 	CCharString();
+	~CCharString();
+	CCharString(const CCharString&) = delete;
+	CCharString& operator=(const CCharString&) = delete;
 
 	char* GetStringData();
 };
