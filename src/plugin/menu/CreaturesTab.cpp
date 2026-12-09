@@ -14,7 +14,7 @@ void DrawCreaturePreviewToggle() {
 
 // the game can't raise NPCs, so spawn the same one where the body lies
 static void ReplaceDeadCreature(CThing *body) {
-  WorldActions::Queue([body](CWorld *wrld) {
+  WorldActions::QueueOnThing(body, [](CWorld *wrld, CThing *body) {
     const auto bodies = GetRegionDeadCreatures(wrld->GetThingSearchTools());
     if (std::find(bodies.begin(), bodies.end(), body) == bodies.end())
       return;

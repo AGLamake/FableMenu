@@ -61,7 +61,7 @@ bool StillThere(CThing *object) {
 }
 
 void AddItem(CThing *object, int def) {
-  WorldActions::Queue([object, def](CWorld *) {
+  WorldActions::QueueOnThing(object, [def](CWorld *, CThing *object) {
     if (!StillThere(object))
       return;
     CCharString scriptName((char *)"");
@@ -71,7 +71,7 @@ void AddItem(CThing *object, int def) {
 }
 
 void RemoveItem(CThing *object, int index, int def) {
-  WorldActions::Queue([object, index, def](CWorld *) {
+  WorldActions::QueueOnThing(object, [index, def](CWorld *, CThing *object) {
     if (!StillThere(object))
       return;
     ContainerList *list = Items(object);

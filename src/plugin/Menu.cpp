@@ -1371,9 +1371,7 @@ void FableMenu::TakeActionItem(CThing *creature, char *objectName) {
     return;
 
   const std::string name = objectName;
-  WorldActions::Queue([creature, name, jug](CWorld *) {
-    if (!RegionThing(creature, 1))
-      return;
+  WorldActions::QueueOnThing(creature, [name, jug](CWorld *, CThing *creature) {
     const int id = CThing::GetThingID(const_cast<char *>(name.c_str()));
     if (id <= 0)
       return;

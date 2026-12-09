@@ -156,11 +156,11 @@ void FableMenu::DrawOpinionCollapse(CThing *creature) {
                         .ReadString("Opinion", "op_do_deed", "Do Deed")
                         .c_str())) {
     const EOpinionDeedType deed = opinionDeeds[deedIndex].type;
-    WorldActions::Queue([creature, deed](CWorld *wrld) {
+    WorldActions::QueueOnThing(creature, [deed](CWorld *wrld, CThing *creature) {
       CPlayer *plr = Game::MainPlayer();
       CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
       CGameScriptInterface *script = wrld->GetScriptInterface();
-      if (hero && script && RegionThing(creature, 1))
+      if (hero && script)
         script->EntityPostOpinionDeedToRecipient(hero, deed, creature);
     });
   }
@@ -516,8 +516,7 @@ void FableMenu::DrawPhysicsCollapse(CThing *thing) {
                               &state.orientation.Up.X);
   ImGui::EndDisabled();
   if (moved && writable) {
-    WorldActions::Queue([thing, state](CWorld *) {
-      // the thing may be gone by the next update
+    WorldActions::QueueOnThing(thing, [state](CWorld *, CThing *thing) {
       if (!(reinterpret_cast<unsigned char *>(thing)[0x91] & 1))
         ThingTransform::Write(thing, state);
     });
@@ -590,7 +589,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                               .ReadString("ObjData", "od_add_inventory",
                                           "Add To Inventory")
                               .c_str())) {
-          WorldActions::Queue([object](CWorld *) {
+          WorldActions::QueueOnThing(object, [](CWorld *, CThing *object) {
             CThing *playerCharacter = Game::Hero();
             if (!playerCharacter || (reinterpret_cast<unsigned char *>(object)[0x91] & 1))
               return;
@@ -709,9 +708,9 @@ static void DrawCombatWeapons(CThing *creature, const char *selected) {
 
   ImGui::BeginDisabled(!usable);
   if (ImGui::Button(GetLang().ReadString("CrtData", "cd_fight_with", "Fight with this weapon").c_str())) {
-    WorldActions::Queue([creature, selected, ranged](CWorld *) {
+    WorldActions::QueueOnThing(creature, [selected, ranged](CWorld *, CThing *creature) {
       CGameDefinitionManager *manager = CGameDefinitionManager::GetDefinitionManager();
-      if (!manager || !RegionThing(creature, 1))
+      if (!manager)
         return;
       CCharString name((char *)selected);
       const int weapon = manager->GetDefGlobalIndexFromName(&name);
@@ -1367,9 +1366,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           const char *slotName = szCarrySlots[carrySlot];
           const bool bothHands = selectedCarrySlot == 2;
           const int index = carrySlots[carrySlot];
-          WorldActions::Queue([creature, weapon, slotName, bothHands, index](CWorld *) {
-            if (!RegionThing(creature, 1))
-              return;
+          WorldActions::QueueOnThing(creature, [weapon, slotName, bothHands, index](CWorld *, CThing *creature) {
             CTCCarrying *carry = (CTCCarrying *)creature->GetTC(TCI_CARRYING);
             if (!carry)
               return;
@@ -1414,9 +1411,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                     .c_str())) {
           if (selectedCarrySlot != 2 && carrySlots[carrySlot] >= 0) {
             const int index = carrySlots[carrySlot];
-            WorldActions::Queue([creature, index](CWorld *) {
-              if (!RegionThing(creature, 1))
-                return;
+            WorldActions::QueueOnThing(creature, [index](CWorld *, CThing *creature) {
               CTCCarrying *carry = (CTCCarrying *)creature->GetTC(TCI_CARRYING);
               if (!carry || carry->IsCarrySlotFree(index))
                 return;
