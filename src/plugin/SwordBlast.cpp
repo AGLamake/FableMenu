@@ -46,7 +46,8 @@ bool HoldsSwordOfAeons(CThing *hero) {
   CallMethod<0x4C7CC0, CThing *, CDefString *>(weapon, &name);
   CCharString buffer;
   CDefString::GetString(&buffer, name.tablePos);
-  return buffer.unk && strstr(buffer.GetStringData(), "SWORD_OF_AEONS");
+  const char *text = buffer.GetStringData();
+  return text && strstr(text, "SWORD_OF_AEONS");
 }
 
 // whether the hero is one of the two things the hit points at

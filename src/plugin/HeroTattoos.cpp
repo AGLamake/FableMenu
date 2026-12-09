@@ -134,8 +134,14 @@ void ResolveCards(CGameDefinitionManager *defs) {
 // with what the definition table holds for each card. A card that isn't loaded
 // has no pointer there and can't be on the hero either.
 const void *LoadedDef(CGameDefinitionManager *defs, int index) {
-  auto *table = *reinterpret_cast<unsigned char ***>(reinterpret_cast<unsigned char *>(defs) + 0xa4);
-  return *reinterpret_cast<const void **>(table[index] + 0xc);
+  // the table is a vector: begin at 0xa4, end at 0xa8
+  auto *bytes = reinterpret_cast<unsigned char *>(defs);
+  auto *table = *reinterpret_cast<unsigned char ***>(bytes + 0xa4);
+  auto *end = *reinterpret_cast<unsigned char ***>(bytes + 0xa8);
+  if (!table || end < table || index < 0 || index >= end - table)
+    return nullptr;
+  unsigned char *entry = table[index];
+  return entry ? *reinterpret_cast<const void **>(entry + 0xc) : nullptr;
 }
 
 bool ReadWorn(CTCHeroMorph *morph, CGameDefinitionManager *defs, std::vector<int> &worn,

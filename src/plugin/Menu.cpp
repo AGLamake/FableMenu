@@ -44,6 +44,7 @@
 #include "BuildGhost.h"
 #include "Placement.h"
 #include "HeroPreview.h"
+#include "WorldActions.h"
 #include <algorithm>
 #include <atomic>
 #include <map>
@@ -1384,24 +1385,38 @@ void HookRegularUpdate() {
 }
 
 void FableMenu::TakeActionItem(CThing *creature, char *objectName) {
-  int id = CThing::GetThingID(objectName);
-  CThing *thing =
-      CreateThing(id, creature->GetPosition(), 0, 0, 0, (char *)"thing");
-  CTCBase *base = (CTCBase *)GameMalloc(sizeof(CTCBase));
-  CTCBase *action = (CTCBase *)GameMalloc(GameSize::CreatureAction);
-  if (!action)
+  if (!creature || !objectName)
+    return;
+  const bool jug = strcmp(objectName, "OBJECT_VILLAGE_TAVERN_JUG") == 0;
+  const bool crate = strcmp(objectName, "OBJECT_CRATE_SMALL_EXPLOSIVE_01_USABLE") == 0;
+  if (!jug && !crate)
     return;
 
-  creature->ClearQueuedActions();
-  creature->FinishCurrentAction();
+  const std::string name = objectName;
+  WorldActions::Queue([creature, name, jug](CWorld *) {
+    if (!RegionThing(creature, 1))
+      return;
+    const int id = CThing::GetThingID(const_cast<char *>(name.c_str()));
+    if (id <= 0)
+      return;
+    CThing *thing = CreateThing(id, creature->GetPosition(), 0, 0, 0, (char *)"thing");
+    if (!thing)
+      return;
+    CTCBase *action = (CTCBase *)GameMalloc(GameSize::CreatureAction);
+    if (!action)
+      return;
 
-  if (strcmp(objectName, "OBJECT_VILLAGE_TAVERN_JUG") == 0)
-    new (action) CCreatureAction_PickUpJugToFill(
-        (CCreatureAction_PickUpJugToFill *)action, creature, thing);
-  else if (strcmp(objectName, "OBJECT_CRATE_SMALL_EXPLOSIVE_01_USABLE") == 0)
-    new (action) CCreatureAction_PickUpGenericBox(
-        (CCreatureAction_PickUpGenericBox *)action, creature, thing);
-  creature->SetCurrentAction(action);
+    creature->ClearQueuedActions();
+    creature->FinishCurrentAction();
+
+    if (jug)
+      new (action) CCreatureAction_PickUpJugToFill(
+          (CCreatureAction_PickUpJugToFill *)action, creature, thing);
+    else
+      new (action) CCreatureAction_PickUpGenericBox(
+          (CCreatureAction_PickUpGenericBox *)action, creature, thing);
+    creature->SetCurrentAction(action);
+  });
 }
 
 bool InGame() { return Game::World() != nullptr; }
@@ -1409,27 +1424,59 @@ bool InGame() { return Game::World() != nullptr; }
 bool IsWindowFocused() { return GetMenu().m_bIsFocused; }
 
 char *GetUTF8String(wchar_t *name) {
-  static char utf8Buff[2048] = {};
-  int size = WideCharToMultiByte(CP_UTF8, 0, name, -1, NULL, 0, NULL, NULL);
+  static char utf8Buff[2048];
+  utf8Buff[0] = 0;
+  if (!name)
+    return utf8Buff;
 
-  if (size > sizeof(utf8Buff))
-    size = sizeof(utf8Buff);
-
-  WideCharToMultiByte(CP_UTF8, 0, name, -1, utf8Buff, size, NULL, NULL);
-  utf8Buff[sizeof(utf8Buff) - 1] = 0;
-
+  // cut the text, not the bytes, so a character is never split
+  int length = static_cast<int>(wcsnlen(name, sizeof(utf8Buff) - 1));
+  while (length > 0) {
+    if (IS_HIGH_SURROGATE(name[length - 1]) && name[length] != 0) {
+      --length;
+      continue;
+    }
+    const int written = WideCharToMultiByte(CP_UTF8, 0, name, length, utf8Buff,
+                                            sizeof(utf8Buff) - 1, NULL, NULL);
+    if (written > 0) {
+      utf8Buff[written] = 0;
+      return utf8Buff;
+    }
+    --length;
+  }
   return utf8Buff;
 }
 
-void CopyToClipboard(char *name, char *description) {
-  const size_t len = strlen(name) + 1;
+static bool SetClipboardText(const char *text) {
+  if (!text)
+    return false;
+  const size_t len = strlen(text) + 1;
   HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, len);
-  memcpy(GlobalLock(hMem), name, len);
+  if (!hMem)
+    return false;
+  void *data = GlobalLock(hMem);
+  if (!data) {
+    GlobalFree(hMem);
+    return false;
+  }
+  memcpy(data, text, len);
   GlobalUnlock(hMem);
-  OpenClipboard(NULL);
+  if (!OpenClipboard(NULL)) {
+    GlobalFree(hMem);
+    return false;
+  }
   EmptyClipboard();
-  SetClipboardData(CF_TEXT, hMem);
+  // the clipboard owns the memory only if this succeeds
+  const bool set = SetClipboardData(CF_TEXT, hMem) != NULL;
+  if (!set)
+    GlobalFree(hMem);
   CloseClipboard();
+  return set;
+}
+
+void CopyToClipboard(char *name, char *description) {
+  if (!SetClipboardText(name))
+    return;
   Notifications->SetNotificationTime(2500);
   Notifications->PushNotification(
       GetLang()
@@ -1438,22 +1485,7 @@ void CopyToClipboard(char *name, char *description) {
       description);
 }
 
-void CopyToClipboard(char *name) {
-  const size_t len = strlen(name) + 1;
-  HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, len);
-  memcpy(GlobalLock(hMem), name, len);
-  GlobalUnlock(hMem);
-  OpenClipboard(NULL);
-  EmptyClipboard();
-  SetClipboardData(CF_TEXT, hMem);
-  CloseClipboard();
-  Notifications->SetNotificationTime(2500);
-  Notifications->PushNotification(
-      GetLang()
-          .ReadString("Lists", "list_notification", "Copied %s to clipboard!")
-          .c_str(),
-      name);
-}
+void CopyToClipboard(char *name) { CopyToClipboard(name, name); }
 
 std::string GetClipboardText() {
   std::string result;
