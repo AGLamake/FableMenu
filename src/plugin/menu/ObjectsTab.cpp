@@ -79,8 +79,6 @@ void FableMenu::DrawObjectsTab() {
     static std::vector<char> objectDataWindowsOpen;
     std::vector<CThing*> regionBuildings = GetRegionThings(3);
     size_t buildingCount = regionBuildings.size();
-    CThing *hero = player ? player->GetCharacterThing() : nullptr;
-    CTCHeroStats *heroStats = hero ? (CTCHeroStats *)hero->GetTC(TCI_HERO_STATS) : nullptr;
     int shopsCount = 0;
     objectDataWindowsOpen.resize(buildingCount, false);
 
@@ -138,8 +136,8 @@ void FableMenu::DrawObjectsTab() {
         if (building->HasTC(TCI_BUYABLE_HOUSE)) {
           CTCBuyableHouse *buyable =
               (CTCBuyableHouse *)building->GetTC(TCI_BUYABLE_HOUSE);
-          if (buyable && heroStats)
-            buyable->SetOwnedByPlayer(heroStats);
+          if (buyable)
+            buyable->SetOwnedByPlayer(true);
         }
       }
     }

@@ -660,7 +660,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                     .ReadString("ObjData", "od_set_rented", "Set Rented")
                     .c_str(),
                 houseWarning.c_str())) {
-          buyableHouse->SetRented(1);
+          buyableHouse->SetRented(true);
         }
         ImGui::SameLine();
         if (ConfirmButton(GetLang()
@@ -668,11 +668,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                                           "Set Owned By Player")
                               .c_str(),
                           houseWarning.c_str())) {
-          CThing *playerCharacter = Game::Hero();
-          CTCHeroStats *heroStats =
-              playerCharacter ? (CTCHeroStats *)playerCharacter->GetTC(TCI_HERO_STATS) : nullptr;
-          if (heroStats)
-            buyableHouse->SetOwnedByPlayer(heroStats);
+          buyableHouse->SetOwnedByPlayer(true);
         }
       }
       ImGui::Separator();
