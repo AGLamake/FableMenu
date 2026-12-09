@@ -6,9 +6,6 @@
 #include "../MapMarks.h"
 #include "../ThingTransform.h"
 
-// game values; ETCInterfaceType in Base.h is off by two around here
-static const ETCInterfaceType TC_CREATURE_OPINION_OF_HERO = (ETCInterfaceType)79;
-
 struct OpinionDeed {
   EOpinionDeedType type;
   const char *key;
@@ -88,7 +85,7 @@ void FableMenu::DrawOpinionCollapse(CThing *creature) {
   if (!script || !hero || creature == hero)
     return;
 
-  if (!creature->HasTC(TC_CREATURE_OPINION_OF_HERO)) {
+  if (!creature->HasTC(TCI_CREATURE_OPINION_OF_HERO)) {
     ImGui::TextWrapped(GetLang()
                            .ReadString("Opinion", "op_no_opinion",
                                        "This creature has no opinion of the hero.")

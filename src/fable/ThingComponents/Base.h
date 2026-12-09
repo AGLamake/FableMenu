@@ -295,3 +295,14 @@ enum ETCInterfaceType
     TCI_GENERATED_CREATURE,
     MAX_NO_TCI_TYPES
 };
+
+// Numbers read from Fable.exe: CThing::AddTC takes a component type from slot 21 of its vtable and
+// accepts types below 0x112, CTCHeroStats returns 4, CTCCarrying 70, and so on for every component the
+// mod uses. An entry added or removed above would shift everything after it, so these fail the build first.
+static_assert(MAX_NO_TCI_TYPES == 0x112, "component count differs from the game");
+static_assert(TCI_PHYSICS == 2 && TCI_APPEARANCE_MORPH == 3 && TCI_HERO_STATS == 4, "component type");
+static_assert(TCI_INVENTORY == 17 && TCI_INVENTORY_WEAPONS == 19 && TCI_INVENTORY_ITEM == 26, "component type");
+static_assert(TCI_VILLAGE == 34 && TCI_COMBAT == 48 && TCI_CONTAINER == 60, "component type");
+static_assert(TCI_CARRYING == 70 && TCI_ENEMY == 73 && TCI_PARTICLE_EMITTER == 75, "component type");
+static_assert(TCI_GRAPHIC_APPEARANCE_NEW == 91 && TCI_HERO_ABILITIES == 111, "component type");
+static_assert(TCI_CREATURE_OPINION_OF_HERO == 79 && TCI_BUYABLE_HOUSE == 213, "component type");
