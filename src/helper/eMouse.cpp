@@ -19,11 +19,8 @@ eMouse::eMouse()
 
 void eMouse::Clear()
 {
-	x = 0;
-	y = 0;
 	deltaX = 0;
 	deltaY = 0;
-	gotDelta = false;
 }
 
 // Middle of the game window in screen coordinates
@@ -124,12 +121,12 @@ void eMouse::UpdateMouse()
 }
 
 
-int eMouse::GetDeltaX()
+float eMouse::GetDeltaX()
 {
 	return SettingsMgr->mouse.invert_x ? -mouse.deltaX : mouse.deltaX;
 }
 
-int eMouse::GetDeltaY()
+float eMouse::GetDeltaY()
 {
 	return SettingsMgr->mouse.invert_y ? mouse.deltaY : -mouse.deltaY;
 }

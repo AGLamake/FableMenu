@@ -46,7 +46,7 @@ const char* eKeyboardMan::KeyToString(int code)
 
 EInputKey eKeyboardMan::GetInputFromVKKeyCode(int code)
 {
-	for (int i = 0; i < VK_KEY_MAX; i++)
+	for (int i = 0; i < (int)_countof(gameKeyCodes); i++)
 	{
 		if (gameKeyCodes[i] == code)
 		{

@@ -2,12 +2,8 @@
 
 class eMouse {
 public:
-	int x;
-	int y;
-
 	float deltaX;
 	float deltaY;
-	bool gotDelta;
 
 	eMouse();
 
@@ -18,8 +14,8 @@ public:
 	static eMouse mouse;
 
 
-	static int  GetDeltaX();
-	static int  GetDeltaY();
+	static float GetDeltaX();
+	static float GetDeltaY();
 
 	static void LockMouse();
 };
