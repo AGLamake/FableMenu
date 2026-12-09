@@ -186,13 +186,8 @@ void Sample(CWorldMap *map, CTCCreatureNavigation *navigation, const CVector &ce
 } // namespace
 
 void FableMenu::DrawNavWalls() {
-  CMainGameComponent *mgc = CMainGameComponent::Get();
-  CWorld *wrld = m_bShowNavWalls && mgc ? mgc->GetWorld() : nullptr;
-  CPlayerManager *players = wrld && !wrld->isLoadRegion() && !wrld->isLoadSave()
-                                ? mgc->GetPlayerManager()
-                                : nullptr;
-  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
-  CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
+  CWorld *wrld = m_bShowNavWalls ? Game::World() : nullptr;
+  CThing *hero = wrld && !wrld->isLoadRegion() && !wrld->isLoadSave() ? Game::Hero() : nullptr;
   CWorldMap *map = hero ? CThing::GetWorldMap() : nullptr;
   if (!map || !hero->HasTC(TCI_NAVIGATION)) {
     walls.clear();

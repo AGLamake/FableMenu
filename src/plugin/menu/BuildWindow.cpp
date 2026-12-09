@@ -251,8 +251,7 @@ void HoldGhost() { follow = false; }
 void DrawBuildWindow() {
   if (!buildWindowOpen || !TheCamera)
     return;
-  CMainGameComponent *game = CMainGameComponent::Get();
-  CWorld *world = game ? game->GetWorld() : nullptr;
+  CWorld *world = Game::World();
   if (!world || world->isLoadRegion() || world->isLoadSave())
     return;
 

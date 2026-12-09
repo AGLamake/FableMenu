@@ -1,7 +1,7 @@
 #include "BuildGhost.h"
 #include <memory>
 #include "../fable/GameDefinitionManager.h"
-#include "../fable/MainGameComponent.h"
+#include "../fable/GameAccess.h"
 #include "../fable/Pointer.h"
 #include "../fable/ScriptInterface.h"
 #include "../fable/Thing.h"
@@ -49,8 +49,7 @@ void Freeze(CThing *creature) {
   if (brain)
     creature->SetNewBrain(brain);
 
-  CMainGameComponent *game = CMainGameComponent::Get();
-  CWorld *world = game ? game->GetWorld() : nullptr;
+  CWorld *world = Game::World();
   if (CGameScriptInterface *script = world ? world->GetScriptInterface() : nullptr)
     script->EntitySetAsKillable(creature, false);
 }

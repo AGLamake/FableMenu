@@ -140,11 +140,9 @@ static void DrawGuardRespawns(CTCVillage *village) {
 
 void FableMenu::DrawCreaturesTab()
 {
-    CMainGameComponent* mgc = CMainGameComponent::Get();
-    if (!mgc || !mgc->GetWorld()) return;
+    if (!Game::World()) return;
 
-    CPlayer* plr = Game::MainPlayer();
-    CThing* playerCharacter = plr ? plr->GetCharacterThing() : nullptr;
+    CThing* playerCharacter = Game::Hero();
 
     std::vector<CThing*> regionCreatures = GetRegionThings(1);
 
@@ -173,7 +171,7 @@ void FableMenu::DrawCreaturesTab()
                                       "Get Player Position")
                           .c_str(),
                       {-FLT_MIN, 0})) {
-      if (plr)
+      if (playerCharacter)
         creaturePosition = *playerCharacter->GetPosition();
     }
 
@@ -326,7 +324,7 @@ void FableMenu::DrawCreaturesTab()
         for (int i = 1; i <= creatureCount; i++) {
           CThing *creature = CreateCreature(creatureId, &creaturePosition, 0);
           if (creature && advanced) {
-            if (plr) {
+            if (playerCharacter) {
               if (!creature->HasTC(TCI_ENEMY)) {
                 CCharString enemyTC((char *)"CTCEnemy");
                 creature->AddTC(&enemyTC, 0, 0);
@@ -383,7 +381,7 @@ void FableMenu::DrawCreaturesTab()
     static bool displayCreatureFilterOptions;
     static int filteredType = -1;
 
-    CThingSearchTools* search = mgc->GetWorld()->GetThingSearchTools();
+    CThingSearchTools* search = Game::World()->GetThingSearchTools();
     const std::vector<CThing *> bodies = GetRegionDeadCreatures(search);
     for (CThing* body : bodies) {
       if (std::find(regionCreatures.begin(), regionCreatures.end(), body) == regionCreatures.end())

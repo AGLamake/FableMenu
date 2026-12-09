@@ -628,10 +628,10 @@ getById(const std::map<std::string, Translation> &map, int id) {
 std::vector<CThing*> GetRegionThings(int type)
 {
     std::vector<CThing*> result;
-    CMainGameComponent* mgc = CMainGameComponent::Get();
-    if (!mgc || !mgc->GetWorld()) return result;
+    CWorld* world = Game::World();
+    if (!world) return result;
 
-    CThingSearchTools* search = mgc->GetWorld()->GetThingSearchTools();
+    CThingSearchTools* search = world->GetThingSearchTools();
     if (!search) return result;
 
     FableList* fableList = (FableList*)search->PeekTypeList(type);
@@ -984,7 +984,7 @@ void FableMenu::Draw() {
       ImGui::EndMenuBar();
     }
 
-    if (CMainGameComponent::Get()) {
+    if (InGame()) {
       if (ImGui::BeginTabBar("##tabs")) {
         if (ImGui::BeginTabItem(
                 GetLang().ReadString("Tabs", "tab_hero", "Hero").c_str())) {
@@ -1404,13 +1404,7 @@ void FableMenu::TakeActionItem(CThing *creature, char *objectName) {
   creature->SetCurrentAction(action);
 }
 
-bool InGame() {
-  if (CMainGameComponent::Get()) {
-    if (Game::World())
-      return true;
-  }
-  return false;
-}
+bool InGame() { return Game::World() != nullptr; }
 
 bool IsWindowFocused() { return GetMenu().m_bIsFocused; }
 
