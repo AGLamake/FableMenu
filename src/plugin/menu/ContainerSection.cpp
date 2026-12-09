@@ -118,24 +118,39 @@ void DrawAddItem(CThing *object) {
   static int generation = -1;
   static int selected = 0;
   static ImGuiTextFilter filter;
-  if (generation != dictionaryGeneration) {
+  static std::vector<int> shown;
+  static std::string shownFilter;
+  const bool rebuilt = generation != dictionaryGeneration;
+  if (rebuilt) {
     choices = MakeChoices();
     generation = dictionaryGeneration;
   }
 
   ImGui::TextUnformatted(GetLang().ReadString("ObjData", "od_item_search", "Search item").c_str());
   filter.Draw("##containersearch", -FLT_MIN);
+  // filtered again only when the search or the names change
+  if (rebuilt || shownFilter != filter.InputBuf) {
+    shownFilter = filter.InputBuf;
+    shown.clear();
+    for (int i = 0; i < (int)choices.size(); ++i) {
+      if (PassFilterNoCase(filter, choices[i].search.c_str()))
+        shown.push_back(i);
+    }
+  }
   ImGui::BeginChild("##containerchoices", {0, 160}, true);
-  for (const auto &choice : choices) {
-    if (!PassFilterNoCase(filter, choice.search.c_str()))
-      continue;
-    ImGui::PushID(choice.def);
-    ItemIcon(choice.def);
-    if (ImGui::Selectable(choice.label.c_str(), selected == choice.def))
-      selected = choice.def;
-    if (ImGui::IsItemHovered())
-      ImGui::SetTooltip("%s", choice.name.c_str());
-    ImGui::PopID();
+  ImGuiListClipper clipper;
+  clipper.Begin((int)shown.size());
+  while (clipper.Step()) {
+    for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+      const auto &choice = choices[shown[row]];
+      ImGui::PushID(choice.def);
+      ItemIcon(choice.def);
+      if (ImGui::Selectable(choice.label.c_str(), selected == choice.def))
+        selected = choice.def;
+      if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("%s", choice.name.c_str());
+      ImGui::PopID();
+    }
   }
   ImGui::EndChild();
   ImGui::BeginDisabled(selected <= 0);

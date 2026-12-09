@@ -131,12 +131,22 @@ static void DrawModelCatalog(CThing *thing, int &model, bool busy) {
       names.push_back(isPairEmpty(found) ? entry.object : found.second.translate);
     }
   }
-  std::vector<int> shown;
-  for (int i = 0; i < IM_ARRAYSIZE(ModelCatalog::models); ++i) {
-    const auto &entry = ModelCatalog::models[i];
-    if (entry.category == category && (PassFilterNoCase(filter, names[i].c_str()) ||
-                                       PassFilterNoCase(filter, entry.object)))
-      shown.push_back(i);
+  // filtered again only when the search, the category or the names change
+  static std::vector<int> shown;
+  static std::string shownFilter;
+  static int shownCategory = -1;
+  static int shownGeneration = -1;
+  if (shownGeneration != generation || shownCategory != category || shownFilter != filter.InputBuf) {
+    shownGeneration = generation;
+    shownCategory = category;
+    shownFilter = filter.InputBuf;
+    shown.clear();
+    for (int i = 0; i < IM_ARRAYSIZE(ModelCatalog::models); ++i) {
+      const auto &entry = ModelCatalog::models[i];
+      if (entry.category == category && (PassFilterNoCase(filter, names[i].c_str()) ||
+                                         PassFilterNoCase(filter, entry.object)))
+        shown.push_back(i);
+    }
   }
 
   ImGui::BeginChild("##modellist", {0, 200}, true);

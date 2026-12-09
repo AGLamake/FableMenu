@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "DefNames.h"
 #include "../../fable/GameAccess.h"
 
 void FableMenu::DrawObjectsTab() {
@@ -143,45 +144,36 @@ void FableMenu::DrawObjectsTab() {
       }
     }
     if (buildingCount != 0) {
-      int i = 0;
+      static DefNameCache buildingNames;
       ImGui::BeginChild("##regionBuildingList",
                         {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
-      for (CThing *object : regionBuildings) {
-        const CDefString defName = object->GetDefName();
-        CCharString buffer;
-        CDefString::GetString(&buffer, defName.tablePos);
-        const char *thingName = buffer.GetStringData();
-        if (!thingName)
-          thingName = "?";
-
-        std::string displayName = thingName;
-        auto result = findValue(building_dir, thingName);
-        if (!isPairEmpty(result)) {
-          displayName = result.second.translate;
+      const std::string openData =
+          GetLang().ReadString("Objects", "obj_open_data", "Open Data");
+      ImGuiListClipper clipper;
+      clipper.Begin((int)buildingCount);
+      while (clipper.Step()) {
+        for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
+          const DefName &name = buildingNames.Get(regionBuildings[i], building_dir);
+          ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
+          ImGui::LabelText("", "%s", name.display.c_str());
+          ImGui::PopStyleColor();
+          ImGui::SameLine();
+          ImGui::PushID(i);
+          if (ImGui::Button(openData.c_str()))
+            objectDataWindowsOpen[i] = !objectDataWindowsOpen[i];
+          ImGui::PopID();
         }
+      }
 
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
-        ImGui::LabelText("", "%s", displayName.c_str());
-        ImGui::PopStyleColor();
-        ImGui::SameLine();
-        char *isOpen = &objectDataWindowsOpen[i];
-        ImGui::PushID(i);
-        if (ImGui::Button(
-                GetLang()
-                    .ReadString("Objects", "obj_open_data", "Open Data")
-                    .c_str())) {
-          *isOpen = !(*isOpen);
-        }
-        ImGui::PopID();
-
+      // open windows stay while their row is scrolled out
+      for (int i = 0; i < (int)buildingCount; ++i) {
+        if (!objectDataWindowsOpen[i])
+          continue;
         char windowTitle[256];
         snprintf(windowTitle, sizeof(windowTitle), "%s##%d",
-                 displayName.c_str(), i);
-
-        if (*isOpen) {
-          FableMenu::DrawObjectData(windowTitle, object, (bool *)isOpen);
-        }
-        i++;
+                 buildingNames.Get(regionBuildings[i], building_dir).display.c_str(), i);
+        FableMenu::DrawObjectData(windowTitle, regionBuildings[i],
+                                  (bool *)&objectDataWindowsOpen[i]);
       }
       ImGui::EndChild();
     }
@@ -244,26 +236,17 @@ void FableMenu::DrawObjectsTab() {
     static int namesGeneration = -1;
     static std::vector<int> shown;
     static std::string shownFilter;
+    static DefNameCache objectNames;
     const bool renamed =
         namedObjects != allObjects || namesGeneration != dictionaryGeneration;
     if (renamed) {
       namedObjects = allObjects;
       namesGeneration = dictionaryGeneration;
       names.clear();
+      // objects come and go, but the names are kept per definition
       for (CThing *object : allObjects) {
-        const CDefString defName = object->GetDefName();
-        CCharString buffer;
-        CDefString::GetString(&buffer, defName.tablePos);
-        const char *thingName = buffer.GetStringData();
-        if (!thingName)
-          thingName = "?";
-
-        std::string displayName = thingName;
-        auto result = findValue(object_dir, thingName);
-        if (!isPairEmpty(result)) {
-          displayName = result.second.translate;
-        }
-        names.push_back({displayName, displayName + " " + thingName});
+        const DefName &name = objectNames.Get(object, object_dir);
+        names.push_back({name.display, name.search});
       }
     }
     if (renamed || shownFilter != filter.InputBuf) {

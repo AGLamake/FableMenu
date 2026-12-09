@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "DefNames.h"
 #include "../../fable/GameAccess.h"
 #include "../HeroPreview.h"
 
@@ -535,25 +536,12 @@ void FableMenu::DrawCreaturesTab()
 
     if (creatureNumber != 0) {
       int i = 0;
+      static DefNameCache creatureNames;
       ImGui::BeginChild("##regionCreatureList",
                         {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
       for (CThing *creature : *creatureList) {
-        CDefString defName;
-        CallMethod<0x4C7CC0, CThing*, CDefString*>(creature, &defName);
-        CCharString buffer;
-        CDefString::GetString(&buffer, defName.tablePos);
-        const char *charDefName = buffer.unk ? buffer.GetStringData() : nullptr;
-        if (!charDefName) charDefName = "Unknown";
-
-        const char *thingName;
-
-        auto trnslate = findValue(crt_dir, charDefName);
-        if (!isPairEmpty(trnslate)) {
-          thingName = trnslate.second.translate.c_str();
-        } else {
-          thingName = (const char *)charDefName;
-          ;
-        }
+        const DefName &creatureName = creatureNames.Get(creature, crt_dir, "Unknown");
+        const char *thingName = creatureName.display.c_str();
 
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
         ImGui::PushItemWidth(420.f);
@@ -575,8 +563,7 @@ void FableMenu::DrawCreaturesTab()
           if (std::find(bodies.begin(), bodies.end(), creature) != bodies.end()) {
             ImGui::SameLine();
             ImGui::PushID(i);
-            const bool crashes =
-                !isPairEmpty(trnslate) && trnslate.second.crash == "1";
+            const bool crashes = creatureName.crashes;
             std::string question = GetLang().ReadString(
                 "Confirm", "confirm_replace_dead",
                 "The body is removed and a new creature of the same "
