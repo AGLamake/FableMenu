@@ -17,7 +17,6 @@
 #include "../FreeCamera.h"
 
 #include <Windows.h>
-#include <iostream>
 
 #include "../../fable/Thing.h"
 #include "../../fable/GameAccess.h"

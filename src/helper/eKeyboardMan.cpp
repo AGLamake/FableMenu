@@ -1,5 +1,4 @@
 #include "eKeyboardMan.h"
-#include <iostream>
 #include <Windows.h>
 
 eVKKeyCode eKeyboardMan::GetLastKey()

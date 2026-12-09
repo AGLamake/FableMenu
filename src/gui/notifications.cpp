@@ -1,5 +1,4 @@
 #include "notifications.h"
-#include <iostream>
 #include <Windows.h>
 #include "imgui\imgui.h"
 #include "gui_impl_dx9.h"

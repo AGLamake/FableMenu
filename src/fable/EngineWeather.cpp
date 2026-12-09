@@ -51,8 +51,8 @@ void InitializeWeatherControl()
         *reinterpret_cast<unsigned char*>(0xB56693) != 0xE8 ||
         *reinterpret_cast<int*>(0xB56694) != 0xB513B0 - 0xB56698)
         return;
-    Patch(0x12A2450, &WeatherUpdate);
-    InjectHook(0xB56693, &WeatherDestructor);
+    Memory::VP::Patch(0x12A2450, &WeatherUpdate);
+    Memory::VP::InjectHook(0xB56693, &WeatherDestructor);
     available = true;
 }
 

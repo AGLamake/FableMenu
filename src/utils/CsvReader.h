@@ -10,7 +10,7 @@ private:
 	std::ifstream m_csvFile;
 
 public:
-	CCsvReader(const char* szFileName, bool usePath);
+	CCsvReader(const char* szFileName, bool relativeToExe);
 	bool OpenCsv();
 	std::vector<std::string> ReadLine();
 };

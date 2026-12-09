@@ -7,8 +7,8 @@
 #error "This code is platform dependent and requires Windows."
 #endif
 
-CCsvReader::CCsvReader(const char* szFileName, bool usePath) {
-	if (!usePath) {
+CCsvReader::CCsvReader(const char* szFileName, bool relativeToExe) {
+	if (relativeToExe) {
 		// Constructing full path from executable directory
 		char moduleName[MAX_PATH] = {};
 		GetModuleFileNameA(NULL, moduleName, MAX_PATH);

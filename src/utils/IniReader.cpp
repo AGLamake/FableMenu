@@ -1,6 +1,5 @@
 #include "..\framework.h"
 #include "IniReader.h"
-#include <iostream>
 #include <Windows.h>
 using namespace std;
 #pragma warning(disable:4996)
@@ -12,7 +11,7 @@ static auto& Cache()
 	return cache;
 }
 
-CIniReader::CIniReader(char* szFileName)
+CIniReader::CIniReader(const char* szFileName)
 {
 	char			moduleName[MAX_PATH];
 	char			dllPath[MAX_PATH];
@@ -21,8 +20,11 @@ CIniReader::CIniReader(char* szFileName)
 
 	GetModuleFileName((HINSTANCE)&__ImageBase, moduleName, MAX_PATH);
 	tempPointer = strrchr(moduleName, '.');
-	*tempPointer = '\0';
+	if (tempPointer)
+		*tempPointer = '\0';
 	tempPointer = strrchr(moduleName, '\\');
+	if (!tempPointer)
+		tempPointer = moduleName - 1;
 	_snprintf_s(iniName, _TRUNCATE, "%s.ini", tempPointer + 1);
 	tempPointer[1] = '\0';
 	_snprintf_s(dllPath, _TRUNCATE, "%s%s", moduleName,
@@ -30,12 +32,12 @@ CIniReader::CIniReader(char* szFileName)
 
  strncpy_s(m_szFileName, dllPath, _TRUNCATE);
 }
-int CIniReader::ReadInteger(char* szSection, char* szKey, int iDefaultValue)
+int CIniReader::ReadInteger(const char* szSection, const char* szKey, int iDefaultValue)
 {
  int iResult = GetPrivateProfileInt(szSection,  szKey, iDefaultValue, m_szFileName); 
  return iResult;
 }
-float CIniReader::ReadFloat(char* szSection, char* szKey, float fltDefaultValue)
+float CIniReader::ReadFloat(const char* szSection, const char* szKey, float fltDefaultValue)
 {
  char szResult[255];
  char szDefault[255];
@@ -45,7 +47,7 @@ float CIniReader::ReadFloat(char* szSection, char* szKey, float fltDefaultValue)
  fltResult = (float)atof(szResult);
  return fltResult;
 }
-bool CIniReader::ReadBoolean(char* szSection, char* szKey, bool bolDefaultValue)
+bool CIniReader::ReadBoolean(const char* szSection, const char* szKey, bool bolDefaultValue)
 {
  char szResult[255];
  char szDefault[255];
@@ -74,25 +76,25 @@ std::string CIniReader::ReadString(const char* szSection, const char* szKey, con
 	sectionCache[szKey] = result;
 	return result;
 }
-void CIniReader::WriteInteger(char* szSection, char* szKey, int iValue)
+void CIniReader::WriteInteger(const char* szSection, const char* szKey, int iValue)
 {
 	char szValue[255];
 	_snprintf(szValue, 255, "%d", iValue);
 	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
-void CIniReader::WriteFloat(char* szSection, char* szKey, float fltValue)
+void CIniReader::WriteFloat(const char* szSection, const char* szKey, float fltValue)
 {
 	char szValue[255];
 	_snprintf(szValue, 255, "%f", fltValue);
 	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
-void CIniReader::WriteBoolean(char* szSection, char* szKey, bool bolValue)
+void CIniReader::WriteBoolean(const char* szSection, const char* szKey, bool bolValue)
 {
 	char szValue[255];
 	_snprintf(szValue, 255, "%s", bolValue ? "True" : "False");
 	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
-void CIniReader::WriteString(char* szSection, char* szKey, char* szValue)
+void CIniReader::WriteString(const char* szSection, const char* szKey, const char* szValue)
 {
 	Cache()[m_szFileName][szSection][szKey] = szValue;
 	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);

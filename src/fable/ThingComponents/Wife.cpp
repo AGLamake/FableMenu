@@ -1,7 +1,7 @@
 #include "Wife.h"
 #include "../../core.h"
 
-void CTCWife::Marry(CTCHeroStats* instance_with_no_cutscene = 0)
+void CTCWife::Marry(bool instance_with_no_cutscene)
 {
 	CallMethod<0x6D18A0, CTCWife*, bool>(this, instance_with_no_cutscene);
 }

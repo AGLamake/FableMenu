@@ -5,7 +5,7 @@ class CThing;
 
 class CTCWife {
 public:
-	void Marry(CTCHeroStats* instance_with_no_cutscene);
+	void Marry(bool instance_with_no_cutscene);
 	void Divorce();
 	void HaveSex();
 	bool IsMarriedToThePlayer();

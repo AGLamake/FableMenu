@@ -6,12 +6,12 @@ int& CWorld::ms_curFrame = *(int*)0x13B89BC;
 
 void CWorld::SetMinimap(bool status)
 {
-	*(bool*)(this + 221) = status;
+	*(bool*)((char*)this + 221) = status;
 }
 
 bool* CWorld::GetMinimap()
 {
-	return (bool*)(this + 221);
+	return (bool*)((char*)this + 221);
 }
 
 bool CWorld::isLoadRegion()
@@ -36,7 +36,7 @@ CBulletTimeManager* CWorld::GetBulletTime()
 
 CThingSearchTools* CWorld::GetThingSearchTools()
 {
-	return *(CThingSearchTools**)(this + 32);
+	return *(CThingSearchTools**)((char*)this + 32);
 }
 
 CScriptInfoManager* CWorld::GetScriptInfoManager()

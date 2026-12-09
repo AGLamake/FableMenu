@@ -1,7 +1,6 @@
 #include "eMouse.h"
 #include "RemoteMouse.h"
 #include <Windows.h>
-#include <iostream>
 #include "../gui/gui_impl_dx9.h"
 #include "../plugin/Menu.h"
 #include "../plugin/Settings.h"

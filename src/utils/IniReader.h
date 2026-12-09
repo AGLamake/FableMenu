@@ -5,15 +5,15 @@
 class CIniReader
 {
 public:
- CIniReader(char* szFileName); 
- int ReadInteger(char* szSection, char* szKey, int iDefaultValue);
- float ReadFloat(char* szSection, char* szKey, float fltDefaultValue);
- bool ReadBoolean(char* szSection, char* szKey, bool bolDefaultValue);
+ CIniReader(const char* szFileName); 
+ int ReadInteger(const char* szSection, const char* szKey, int iDefaultValue);
+ float ReadFloat(const char* szSection, const char* szKey, float fltDefaultValue);
+ bool ReadBoolean(const char* szSection, const char* szKey, bool bolDefaultValue);
  std::string ReadString(const char* szSection, const char* szKey, const char* szDefaultValue);
- void WriteInteger(char* szSection, char* szKey, int iValue);
- void WriteFloat(char* szSection, char* szKey, float fltValue);
- void WriteBoolean(char* szSection, char* szKey, bool bolValue);
- void WriteString(char* szSection, char* szKey, char* szValue);
+ void WriteInteger(const char* szSection, const char* szKey, int iValue);
+ void WriteFloat(const char* szSection, const char* szKey, float fltValue);
+ void WriteBoolean(const char* szSection, const char* szKey, bool bolValue);
+ void WriteString(const char* szSection, const char* szKey, const char* szValue);
  static void ClearCache();
  bool Exists();
 private:

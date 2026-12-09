@@ -7,10 +7,10 @@ CMainGameComponent* CMainGameComponent::Get()
 
 CWorld* CMainGameComponent::GetWorld()
 {
-    return *(CWorld**)(this + 36);
+    return *(CWorld**)((char*)this + 36);
 }
 
 CPlayerManager* CMainGameComponent::GetPlayerManager()
 {
-    return *(CPlayerManager**)(this + 28);
+    return *(CPlayerManager**)((char*)this + 28);
 }
