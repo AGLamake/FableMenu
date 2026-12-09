@@ -310,13 +310,15 @@ void FableMenu::DrawWorldTab() {
     if (!DeveloperMode())
       manualInput = false;
 
-    bool &quest_regions = *(bool *)(0x1375741);
     if (ImGui::Checkbox(
             GetLang()
                 .ReadString("World", "world_quest_regions", "Quest Regions")
                 .c_str(),
-            &quest_regions))
-      RememberToggle(RT_QUEST_REGIONS, quest_regions);
+            &NGlobalConsole::GEnableRegionLockingSaveSystem))
+      RememberToggle(RT_QUEST_REGIONS, NGlobalConsole::GEnableRegionLockingSaveSystem);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("World", "world_quest_regions_help",
+        "The game's quest region mode: leaving a quest region is locked and saving goes to a separate system, so saving from the menu is blocked while it is on.").c_str());
     {
       PatchGuard guard(CodePatches::NoRegionBounds);
       if (ImGui::Checkbox(GetLang()

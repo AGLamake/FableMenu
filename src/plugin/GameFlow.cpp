@@ -84,7 +84,7 @@ SaveBlock CheckSave(CWorld *wrld) {
   if (!script || !hero || !hero->isThingAlive())
     return SaveBlock::NoHero;
   // with this switch the game writes into the player's current slot instead
-  if (*(bool *)0x1375741)
+  if (NGlobalConsole::GEnableRegionLockingSaveSystem)
     return SaveBlock::OtherSaveMode;
   if (!script->IsSavingEnabled())
     return SaveBlock::Disabled;

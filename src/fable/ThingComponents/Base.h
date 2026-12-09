@@ -301,6 +301,7 @@ enum ETCInterfaceType
 // mod uses. An entry added or removed above would shift everything after it, so these fail the build first.
 static_assert(MAX_NO_TCI_TYPES == 0x112, "component count differs from the game");
 static_assert(TCI_PHYSICS == 2 && TCI_APPEARANCE_MORPH == 3 && TCI_HERO_STATS == 4, "component type");
+static_assert(TCI_HERO_ATTACHABLE_APPEARANCE_MODIFIERS == 0x5E, "component type");
 static_assert(TCI_INVENTORY == 17 && TCI_INVENTORY_WEAPONS == 19 && TCI_INVENTORY_ITEM == 26, "component type");
 static_assert(TCI_VILLAGE == 34 && TCI_COMBAT == 48 && TCI_CONTAINER == 60, "component type");
 static_assert(TCI_CARRYING == 70 && TCI_ENEMY == 73 && TCI_PARTICLE_EMITTER == 75, "component type");

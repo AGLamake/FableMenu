@@ -326,11 +326,5 @@ void FableMenu::DrawQuestTab() {
             .ReadString("Tweaks", "quest_bg_help",
                         "Allows to hire all bodyguards. Default limit is 2.")
             .c_str());
-    if (ImGui::Checkbox(GetLang()
-                            .ReadString("Tweaks", "quest_lock_region",
-                                        "Locking Leave Quest Region")
-                            .c_str(),
-                        &NGlobalConsole::GEnableRegionLockingSaveSystem))
-      RememberToggle(RT_REGION_LOCKING, NGlobalConsole::GEnableRegionLockingSaveSystem);
   }
 }

@@ -271,7 +271,7 @@ static const char *const rememberedToggleKeys[RT_COUNT] = {
     "bNoBodyguardsLimit", "bHideAutoSave",     "bHideSheathed",
     "bStopLastGuardTier", "bMinimap",          "bDisplayHUD",
     "bEnemyGodMode",    "bParticles",          "bQuestRegions",
-    "bRegionLocking",   "bSkipCutscenes",      "bKeepSummonCreature"};
+    "bSkipCutscenes",   "bKeepSummonCreature"};
 
 static std::atomic<int> rememberedToggles[RT_COUNT];
 static eToggleApplyGate rememberedTogglesGate;
@@ -325,8 +325,7 @@ static bool GetToggle(int id, bool &value) {
   case RT_STOP_LAST_GUARD_TIER: value = stopLastGuardTier.load(); return true;
   case RT_ENEMY_GOD_MODE: value = NGlobalConsole::EnemyGodMode; return true;
   case RT_PARTICLES: value = NGlobalConsole::EnableParticles; return true;
-  case RT_QUEST_REGIONS: value = *(bool *)0x1375741; return true;
-  case RT_REGION_LOCKING: value = NGlobalConsole::GEnableRegionLockingSaveSystem; return true;
+  case RT_QUEST_REGIONS: value = NGlobalConsole::GEnableRegionLockingSaveSystem; return true;
   case RT_SKIP_CUTSCENES: value = GameFlow::SkipCutscenes(); return true;
   case RT_KEEP_SUMMON_CREATURE: value = keepSummonCreature; return true;
   }
@@ -379,8 +378,7 @@ void ApplyToggle(int id, bool value, CWorld *wrld) {
     break;
   case RT_ENEMY_GOD_MODE: NGlobalConsole::EnemyGodMode = value; break;
   case RT_PARTICLES: NGlobalConsole::EnableParticles = value; break;
-  case RT_QUEST_REGIONS: *(bool *)0x1375741 = value; break;
-  case RT_REGION_LOCKING: NGlobalConsole::GEnableRegionLockingSaveSystem = value; break;
+  case RT_QUEST_REGIONS: NGlobalConsole::GEnableRegionLockingSaveSystem = value; break;
   case RT_SKIP_CUTSCENES: GameFlow::SetSkipCutscenes(value); break;
   case RT_KEEP_SUMMON_CREATURE: SetKeepSummonCreature(value); break;
   }
