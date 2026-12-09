@@ -486,19 +486,39 @@ void FableMenu::DrawPhysicsCollapse(CThing *thing) {
   CTCPhysicsStandard *physics = (CTCPhysicsStandard *)thing->GetTC(TCI_PHYSICS);
   if (!physics)
     return;
-  ImGui::InputFloat3(
+  // Position and orientation go through the game's reset calls from the next world update, a plain
+  // write would leave the thing sliding from its old place
+  ThingTransform::State state;
+  const bool writable = ThingTransform::CanWrite(thing) && ThingTransform::Read(thing, state);
+  if (!writable) {
+    state.position = *physics->GetPosition();
+    state.orientation = *physics->GetRHSet();
+  }
+  bool moved = false;
+  ImGui::BeginDisabled(!writable);
+  moved |= ImGui::InputFloat3(
       GetLang().ReadString("Physics", "phys_position", "Position").c_str(),
-      &physics->GetPosition()->X);
+      &state.position.X);
+  ImGui::EndDisabled();
   if (thing->HasTC(TCI_HERO_STATS))
     ImGui::InputFloat3(
         GetLang().ReadString("Physics", "phys_velocity", "Velocity").c_str(),
         &physics->GetVelocity()->X);
   ImGui::Separator();
-  ImGui::InputFloat3(
+  ImGui::BeginDisabled(!writable || !ThingTransform::CanRotate(thing));
+  moved |= ImGui::InputFloat3(
       GetLang().ReadString("Physics", "phys_forward", "Forward").c_str(),
-      &physics->GetRHSet()->Forward.X);
-  ImGui::InputFloat3(GetLang().ReadString("Physics", "phys_up", "Up").c_str(),
-                     &physics->GetRHSet()->Up.X);
+      &state.orientation.Forward.X);
+  moved |= ImGui::InputFloat3(GetLang().ReadString("Physics", "phys_up", "Up").c_str(),
+                              &state.orientation.Up.X);
+  ImGui::EndDisabled();
+  if (moved && writable) {
+    WorldActions::Queue([thing, state](CWorld *) {
+      // the thing may be gone by the next update
+      if (!(reinterpret_cast<unsigned char *>(thing)[0x91] & 1))
+        ThingTransform::Write(thing, state);
+    });
+  }
   ImGui::Separator();
 
   bool isPhysicsEnabled = physics->IsPhysicsEnabled();
@@ -567,14 +587,16 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                               .ReadString("ObjData", "od_add_inventory",
                                           "Add To Inventory")
                               .c_str())) {
-          CThing *playerCharacter = Game::Hero();
-          if (playerCharacter) {
+          WorldActions::Queue([object](CWorld *) {
+            CThing *playerCharacter = Game::Hero();
+            if (!playerCharacter || (reinterpret_cast<unsigned char *>(object)[0x91] & 1))
+              return;
             CCreatureAction_AddRealObjectToInventory *addToInventory =
                 (CCreatureAction_AddRealObjectToInventory *)GameMalloc(180);
             new (addToInventory) CCreatureAction_AddRealObjectToInventory(
                 addToInventory, playerCharacter, object);
             playerCharacter->SetCurrentAction((CTCBase *)addToInventory);
-          }
+          });
         }
       }
       if (!buyableHouse) {

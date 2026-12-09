@@ -1224,30 +1224,39 @@ void FableMenu::DrawHeroTab() {
                   GetLang()
                       .ReadString("Exp", "exp_learn_all", "Learn All Abilities")
                       .c_str())) {
-            for (int i = 1; i < MAX_NUMBER_OF_HERO_ABILITIES; i++) {
-              t->LearnAbility((EHeroAbility)i, 1, -1, 1);
-            }
+            WorldActions::Queue([](CWorld *) {
+              CThing *hero = Game::Hero();
+              for (int i = 1; hero && i < MAX_NUMBER_OF_HERO_ABILITIES; i++)
+                hero->LearnAbility((EHeroAbility)i, 1, -1, 1);
+            });
           }
           ImGui::SameLine();
           if (ImGui::Button(GetLang()
                                 .ReadString("Exp", "exp_abilities_to_max",
                                             "Abilities To Max Level")
                                 .c_str())) {
-            CTCInventoryAbilities *abilities =
-                (CTCInventoryAbilities *)t->GetTC(TCI_HERO_ABILITIES);
-
-            if (abilities)
-              abilities->ForceAllAbilitesToMaxLevel();
+            WorldActions::Queue([](CWorld *) {
+              CThing *hero = Game::Hero();
+              CTCInventoryAbilities *abilities =
+                  hero ? (CTCInventoryAbilities *)hero->GetTC(TCI_HERO_ABILITIES) : nullptr;
+              if (abilities)
+                abilities->ForceAllAbilitesToMaxLevel();
+            });
           }
           if (ImGui::Button(GetLang()
                                 .ReadString("Exp", "exp_learn_all_expressions",
                                             "Learn All Expressions")
                                 .c_str(),
                             {-FLT_MIN, 0})) {
-            for (auto expression : expressionNames) {
-              CCharString expressionName((char *)expression);
-              t->LearnExpression(&expressionName, -1, 1);
-            }
+            WorldActions::Queue([](CWorld *) {
+              CThing *hero = Game::Hero();
+              for (auto expression : expressionNames) {
+                if (!hero)
+                  break;
+                CCharString expressionName((char *)expression);
+                hero->LearnExpression(&expressionName, -1, 1);
+              }
+            });
           }
           DrawHeroAbilityLists();
         }

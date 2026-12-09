@@ -669,8 +669,15 @@ void FableMenu::DrawCreaturesTab()
                                                  "village_enable_villager",
                                                  "Enable Villager")
                                      .c_str()))) {
-      CCharString defName(villagerDef);
-      village->EnableVillagerDefTypes(!disableVillager, &defName);
+      const bool enable = !disableVillager;
+      const std::string def = villagerDef;
+      WorldActions::Queue([enable, def](CWorld *) {
+        CTCVillage *nearest = NearestVillage();
+        if (!nearest)
+          return;
+        CCharString defName(const_cast<char *>(def.c_str()));
+        nearest->EnableVillagerDefTypes(enable, &defName);
+      });
 
       disableVillager = !disableVillager;
     }
@@ -686,14 +693,21 @@ void FableMenu::DrawCreaturesTab()
                 .ReadString("Village", "village_enable_guards", "Enable Guards")
                 .c_str(),
             &toggleGuardVillagers)) {
-      village->EnableGuards(toggleGuardVillagers);
+      const bool enable = toggleGuardVillagers;
+      WorldActions::Queue([enable](CWorld *) {
+        if (CTCVillage *nearest = NearestVillage())
+          nearest->EnableGuards(enable);
+      });
     }
     if (ImGui::Button(
             GetLang()
                 .ReadString("Village", "village_clear_crimes", "Clear Crimes")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      village->ClearCrimes();
+      WorldActions::Queue([](CWorld *) {
+        if (CTCVillage *nearest = NearestVillage())
+          nearest->ClearCrimes();
+      });
     }
 
     CThing *villageThing = ((CTCBase *)village)->m_pParentThing;
@@ -757,7 +771,10 @@ void FableMenu::DrawCreaturesTab()
                 .ReadString("Village", "village_limbo", "Village Limbo")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      village->SetVillageLimbo(1);
+      WorldActions::Queue([](CWorld *) {
+        if (CTCVillage *nearest = NearestVillage())
+          nearest->SetVillageLimbo(1);
+      });
     }
     DrawGuardRespawns(village);
   }
