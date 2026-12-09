@@ -175,7 +175,7 @@ void FableMenu::DrawWorldTab() {
   if (wrld) {
     ImGui::Separator();
     ImGui::Text(
-        GetLang().ReadString("World", "world_settings", "Settings").c_str());
+        "%s", GetLang().ReadString("World", "world_settings", "Settings").c_str());
     ImGui::Separator();
     bool *minimap = wrld->GetMinimap();
     if (ImGui::Checkbox(
@@ -335,7 +335,7 @@ void FableMenu::DrawWorldTab() {
     if (m_bForceLoadRegion) {
       ImGui::BeginDisabled();
     }
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("World", "world_hero_spawn", "Hero Spawn Point")
                     .c_str());
     ImGui::SameLine();
@@ -410,7 +410,7 @@ void FableMenu::DrawWorldTab() {
               .ReadString("World", "world_particles", "Particles")
               .c_str())) {
     ImGui::TextWrapped(
-        GetLang()
+        "%s", GetLang()
             .ReadString("World", "world_particles_help",
                         "Particle list is available in Help menu.")
             .c_str());
@@ -517,7 +517,7 @@ void FableMenu::DrawWorldTab() {
     }
 
     if (particleNameError) {
-      ImGui::Text(GetLang()
+      ImGui::Text("%s", GetLang()
                       .ReadString("World", "world_particle_error",
                                   "Error: Undefined particle name")
                       .c_str());

@@ -158,7 +158,7 @@ void FableMenu::DrawCreaturesTab()
           GetLang()
               .ReadString("Creatures", "creature_text", "Creature Spawner")
               .c_str())) {
-    ImGui::TextWrapped(GetLang()
+    ImGui::TextWrapped("%s", GetLang()
                            .ReadString("Creatures", "creature_position",
                                        "Spawn Position (X | Y | Z)")
                            .c_str());
@@ -189,7 +189,7 @@ void FableMenu::DrawCreaturesTab()
                       &creatureId);
 
       ImGui::TextWrapped(
-          GetLang()
+          "%s", GetLang()
               .ReadString("Creatures", "creature_faction", "Faction")
               .c_str());
       ImGui::PushItemWidth(-FLT_MIN);
@@ -247,7 +247,7 @@ void FableMenu::DrawCreaturesTab()
               .c_str());
       ImGui::Separator();
     }
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("Creatures", "creature_name", "Creature Name")
                     .c_str());
     ImGui::SameLine();
@@ -285,7 +285,7 @@ void FableMenu::DrawCreaturesTab()
         GetLang().ReadString("Creatures", "creature_id", "Creature ID").c_str(),
         &creatureId);
     if (creatureId <= 0)
-      ImGui::TextWrapped(GetLang()
+      ImGui::TextWrapped("%s", GetLang()
                              .ReadString("Creatures", "creature_invalid_id",
                                          "Invalid creature ID!")
                              .c_str());
@@ -297,7 +297,7 @@ void FableMenu::DrawCreaturesTab()
       if (getById(crt_dir, creatureId).second.crash == "1") {
         ImGui::TextColored(
             ImVec4(1.f, 0.3f, 0.3f, 1.f),
-            GetLang()
+            "%s", GetLang()
                 .ReadString(
                     "Creatures", "creature_crash_warning",
                     "This creature is known to cause crashes when spawned!")
@@ -605,7 +605,7 @@ void FableMenu::DrawCreaturesTab()
     } else {
       ImGui::Separator();
       ImGui::TextColored({1.f, 0.3f, 0.3f, 1.f},
-                         GetLang()
+                         "%s", GetLang()
                              .ReadString("CreatureFilter",
                                          "filter_no_creatures",
                                          "No creatures to display")
@@ -627,7 +627,7 @@ void FableMenu::DrawCreaturesTab()
     if (!village) {
       ImGui::TextColored(
           {1.f, 0.3f, 0.3f, 1.f},
-          GetLang()
+          "%s", GetLang()
               .ReadString("Village", "village_no_village", "No Village")
               .c_str());
       return;

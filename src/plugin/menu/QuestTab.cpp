@@ -19,7 +19,7 @@ void FableMenu::DrawQuestTab() {
                            "Changing quests can break your savegame. Continue?");
 
   ImGui::TextWrapped(
-      GetLang()
+      "%s", GetLang()
           .ReadString(
               "Quest", "quest_note",
               "NOTE: Quest changes might break your savegame! To be safe, do "
@@ -32,7 +32,7 @@ void FableMenu::DrawQuestTab() {
               .ReadString("Quest", "quest_status_control", "Status Control")
               .c_str())) {
     ImGui::Text(
-        GetLang().ReadString("Quest", "quest_name", "Quest Name").c_str());
+        "%s", GetLang().ReadString("Quest", "quest_name", "Quest Name").c_str());
     static bool writeName = false;
     if (!DeveloperMode())
       writeName = false;

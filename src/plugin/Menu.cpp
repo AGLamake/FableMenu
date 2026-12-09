@@ -1042,7 +1042,7 @@ void FableMenu::Draw() {
       }
     } else
       ImGui::TextWrapped(
-          GetLang().ReadString("Preload", "not_ready", "Not ready!").c_str());
+          "%s", GetLang().ReadString("Preload", "not_ready", "Not ready!").c_str());
   }
   ImGui::End();
 

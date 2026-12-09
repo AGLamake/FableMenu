@@ -127,7 +127,7 @@ void FableMenu::DrawPlayerTab() {
 
     if (playerCharacterDefinitionError) {
       ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
-                         GetLang()
+                         "%s", GetLang()
                              .ReadString("Player", "player_invalid_character",
                                          "Invalid character definition")
                              .c_str());

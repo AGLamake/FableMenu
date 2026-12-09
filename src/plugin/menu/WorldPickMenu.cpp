@@ -373,7 +373,7 @@ void DrawGizmoWindow() {
     return;
   }
   if (!ThingTransform::CanWrite(picked.thing)) {
-    ImGui::TextWrapped(GetLang().ReadString("Gizmo", "cannot_move", "This thing cannot be moved here.").c_str());
+    ImGui::TextWrapped("%s", GetLang().ReadString("Gizmo", "cannot_move", "This thing cannot be moved here.").c_str());
     ImGui::End();
     return;
   }
@@ -450,7 +450,7 @@ void DrawGizmoOptions(CThing *thing) {
   ImGui::RadioButton(GetLang().ReadString("Gizmo", "rotate", "Rotate (E)").c_str(), &mode, (int)Mode::Rotate);
   ImGui::EndDisabled();
   if (!turns)
-    ImGui::TextWrapped(GetLang().ReadString("Gizmo", "move_only", "This thing can be moved but not turned.").c_str());
+    ImGui::TextWrapped("%s", GetLang().ReadString("Gizmo", "move_only", "This thing can be moved but not turned.").c_str());
   if (mode != (int)gizmo.mode)
     drag.axis = -1;
   gizmo.mode = (Mode)mode;

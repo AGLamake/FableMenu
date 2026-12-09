@@ -86,7 +86,7 @@ void FableMenu::DrawOpinionCollapse(CThing *creature) {
     return;
 
   if (!creature->HasTC(TCI_CREATURE_OPINION_OF_HERO)) {
-    ImGui::TextWrapped(GetLang()
+    ImGui::TextWrapped("%s", GetLang()
                            .ReadString("Opinion", "op_no_opinion",
                                        "This creature has no opinion of the hero.")
                            .c_str());
@@ -243,7 +243,7 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
   if (light) {
     ImGui::Separator();
     ImGui::Text(
-        GetLang().ReadString("Appearance", "ap_light", "Light").c_str());
+        "%s", GetLang().ReadString("Appearance", "ap_light", "Light").c_str());
     ImGui::Separator();
     static float lightFlicker = 1.0f;
     static float innerRadius = 1.0f;
@@ -303,7 +303,7 @@ void DrawAnimationCollapse(CThing *thing) {
 
   ImGui::Separator();
   ImGui::Text(
-      GetLang().ReadString("Animation", "anim_text", "Animations").c_str());
+      "%s", GetLang().ReadString("Animation", "anim_text", "Animations").c_str());
   ImGui::Separator();
   if (!useInput) {
     if (ImGui::BeginCombo("##animations",
@@ -329,7 +329,7 @@ void DrawAnimationCollapse(CThing *thing) {
   }
   ImGui::SameLine();
   ImGui::Text(
-      GetLang().ReadString("Animation", "anim_name", "Animation Name").c_str());
+      "%s", GetLang().ReadString("Animation", "anim_name", "Animation Name").c_str());
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Animation", "anim_options_help",
       "Select an animation or enter its internal name. Looping repeats it; movement and physics options control how it plays. Priority affects action ordering. An unsuitable animation may interrupt behavior.").c_str());
@@ -423,7 +423,7 @@ void FableMenu::DrawActionsCollapse(CThing *thing) {
 
   ImGui::Separator();
   ImGui::Text(
-      GetLang().ReadString("Actions", "act_carrying", "Carrying").c_str());
+      "%s", GetLang().ReadString("Actions", "act_carrying", "Carrying").c_str());
   ImGui::Separator();
 
   static bool destroyDropped = false;
@@ -481,7 +481,7 @@ void FableMenu::DrawActionsCollapse(CThing *thing) {
 
 void FableMenu::DrawPhysicsCollapse(CThing *thing) {
   ImGui::Separator();
-  ImGui::Text(GetLang().ReadString("Physics", "phys_xyz", "X | Y | Z").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Physics", "phys_xyz", "X | Y | Z").c_str());
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Physics", "phys_coordinates_help",
       "Position and velocity use world coordinates; Forward and Up set orientation vectors. Incorrect values can move or rotate an entity unexpectedly.").c_str());
@@ -565,7 +565,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
 
       ImGui::Separator();
       ImGui::Text(
-          GetLang().ReadString("ObjData", "od_object", "Object").c_str());
+          "%s", GetLang().ReadString("ObjData", "od_object", "Object").c_str());
       ImGui::Separator();
 
       const std::string limboWarning = GetLang().ReadString(
@@ -635,7 +635,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
       if (buyableHouse) {
         ImGui::Separator();
         ImGui::Text(
-            GetLang()
+            "%s", GetLang()
                 .ReadString("ObjData", "od_house_features", "House Features")
                 .c_str());
         ImGui::Separator();
@@ -802,7 +802,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
 
     if (ImGui::Begin(windowTitle, isOpen)) {
       ImGui::Separator();
-      ImGui::Text(GetLang().ReadString("CrtData", "cd_data", "Data").c_str());
+      ImGui::Text("%s", GetLang().ReadString("CrtData", "cd_data", "Data").c_str());
       ImGui::Separator();
 
       if (ImGui::InputFloat(
@@ -852,7 +852,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
       }
       DrawMapMark(creature);
       ImGui::Separator();
-      ImGui::Text(GetLang()
+      ImGui::Text("%s", GetLang()
                       .ReadString("CrtData", "cd_limbo", "Limbo")
                       .c_str());
       ImGui::Separator();
@@ -902,7 +902,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         DrawExperienceOrbs(creature);
         ImGui::Separator();
         ImGui::Text(
-            GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());
+            "%s", GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString("CrtData", "cd_brain_help",
             "Changes the creature's behavior definition. An unsuitable definition can disrupt its reactions or scripts; save before experimenting.").c_str());
@@ -950,7 +950,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         }
 
         ImGui::SameLine();
-        ImGui::Text(GetLang()
+        ImGui::Text("%s", GetLang()
                         .ReadString("CrtData", "cd_brain_name", "Brain Name")
                         .c_str());
 
@@ -971,7 +971,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 : ImGui::Button(setBrain.c_str(), {-FLT_MIN, 0});
         if (setBrainPressed) {
           ImGui::Text(
-              GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());
+              "%s", GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());
           ImGui::Separator();
           CCharString brainName((char *)szBrainNames[brainID]);
           CGameDefinitionManager *defManager =
@@ -992,7 +992,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
 
         ImGui::Separator();
         ImGui::Text(
-            GetLang().ReadString("CrtData", "cd_combat", "Combat").c_str());
+            "%s", GetLang().ReadString("CrtData", "cd_combat", "Combat").c_str());
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString("CrtData", "cd_combat_help",
             "Selects the creature's combat definition. An incompatible choice can produce unexpected combat behavior.").c_str());
@@ -1041,7 +1041,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         }
 
         ImGui::SameLine();
-        ImGui::Text(GetLang()
+        ImGui::Text("%s", GetLang()
                         .ReadString("CrtData", "cd_combat_name", "Combat Name")
                         .c_str());
 
@@ -1067,7 +1067,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         if (creature->HasTC(TCI_ENEMY)) {
           ImGui::Separator();
           ImGui::Text(
-              GetLang().ReadString("CrtData", "cd_faction", "Faction").c_str());
+              "%s", GetLang().ReadString("CrtData", "cd_faction", "Faction").c_str());
           ImGui::SameLine();
           ShowHelpMarker(GetLang().ReadString("CrtData", "cd_faction_help",
               "Changes the creature's faction, which can affect its relationships and hostility. Quest scripts may depend on the original faction.").c_str());
@@ -1122,7 +1122,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           }
           ImGui::SameLine();
           ImGui::Text(
-              GetLang()
+              "%s", GetLang()
                   .ReadString("CrtData", "cd_faction_name", "Faction Name")
                   .c_str());
           ImGui::BeginDisabled(factionID < 0);

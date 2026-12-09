@@ -6,7 +6,7 @@ void FableMenu::DrawCheatsTab() {
   CWorld *wrld = Game::World();
 
   ImGui::Separator();
-  ImGui::Text(GetLang().ReadString("Misc", "misc_hero", "Hero").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Misc", "misc_hero", "Hero").c_str());
   ImGui::Separator();
 
   if (ImGui::Checkbox(GetLang()
@@ -45,7 +45,7 @@ void FableMenu::DrawCheatsTab() {
     RememberToggle(RT_HERO_SPRINT, NGlobalConsole::EnableHeroSprint);
 
   ImGui::Separator();
-  ImGui::Text(GetLang().ReadString("Cheats", "cheats_world", "World").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Cheats", "cheats_world", "World").c_str());
   ImGui::Separator();
 
   if (ImGui::Checkbox(

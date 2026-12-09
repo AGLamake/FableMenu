@@ -36,12 +36,12 @@ void FableMenu::DrawCameraTab() {
     ImGui::Separator();
     if (!m_bCustomCameraPos)
       ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
-                         GetLang()
+                         "%s", GetLang()
                              .ReadString("Camera", "cam_warn_set_pos",
                                          "Check \"Set Camera Position\"!")
                              .c_str());
 
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("Camera", "cam_free_type", "Free Camera Type")
                     .c_str());
     ImGui::Separator();

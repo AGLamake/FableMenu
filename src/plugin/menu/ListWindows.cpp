@@ -78,12 +78,12 @@ void FableMenu::DrawCreatureList() {
   if (previewCreatures)
     HeroPreview::Show(chosen, true);
   static ImGuiTextFilter filter;
-  ImGui::TextWrapped(GetLang()
+  ImGui::TextWrapped("%s", GetLang()
                          .ReadString("Creatures", "crt_list_text_copy",
                                      "Click on any entry to copy to clipboard.")
                          .c_str());
   ImGui::Text(
-      GetLang().ReadString("Creatures", "crt_list_search", "Search").c_str());
+      "%s", GetLang().ReadString("Creatures", "crt_list_search", "Search").c_str());
   ImGui::PushItemWidth(-FLT_MIN);
   filter.Draw("");
   ImGui::PopItemWidth();
@@ -110,12 +110,12 @@ void FableMenu::DrawObjectList() {
       &m_bSubmenuActive[SM_Object_List]);
 
   static ImGuiTextFilter filter;
-  ImGui::TextWrapped(GetLang()
+  ImGui::TextWrapped("%s", GetLang()
                          .ReadString("Lists", "list_copy_hint",
                                      "Click on any entry to copy to clipboard.")
                          .c_str());
   ImGui::Text(
-      GetLang().ReadString("Objects", "obj_list_search", "Search").c_str());
+      "%s", GetLang().ReadString("Objects", "obj_list_search", "Search").c_str());
   ImGui::PushItemWidth(-FLT_MIN);
   filter.Draw("##wolist");
   ImGui::PopItemWidth();
@@ -143,12 +143,12 @@ void FableMenu::DrawParticleList() {
                &m_bSubmenuActive[SM_Particle_List]);
 
   static ImGuiTextFilter filter;
-  ImGui::TextWrapped(GetLang()
+  ImGui::TextWrapped("%s", GetLang()
                          .ReadString("Lists", "list_copy_hint",
                                      "Click on any entry to copy to clipboard.")
                          .c_str());
   ImGui::Text(
-      GetLang().ReadString("Particles", "part_list_search", "Search").c_str());
+      "%s", GetLang().ReadString("Particles", "part_list_search", "Search").c_str());
   ImGui::PushItemWidth(-FLT_MIN);
   filter.Draw("##wplist");
   ImGui::PopItemWidth();

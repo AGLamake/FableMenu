@@ -179,7 +179,7 @@ void DrawContainer(CThing *object) {
   auto *container = object->GetTC(TCI_CONTAINER);
   if (*reinterpret_cast<unsigned int *>(container) == chestVTable) {
     ImGui::Separator();
-    ImGui::Text(GetLang().ReadString("ObjData", "od_chest", "Chest").c_str());
+    ImGui::Text("%s", GetLang().ReadString("ObjData", "od_chest", "Chest").c_str());
     ImGui::Separator();
     CTCChest *chest = (CTCChest *)container;
     if (ImGui::Button(GetLang().ReadString("ObjData", "od_open", "Open").c_str(), {-FLT_MIN, 0}))
@@ -205,7 +205,7 @@ void DrawContainer(CThing *object) {
     return;
   }
   if (!count)
-    ImGui::TextWrapped(GetLang()
+    ImGui::TextWrapped("%s", GetLang()
                            .ReadString("ObjData", "od_contents_empty",
                                        "The list is empty. The game may give random loot instead.")
                            .c_str());

@@ -13,7 +13,7 @@ void FableMenu::DrawObjectsTab() {
           GetLang()
               .ReadString("Objects", "obj_spawner_text", "Object Spawner")
               .c_str())) {
-    ImGui::TextWrapped(GetLang()
+    ImGui::TextWrapped("%s", GetLang()
                            .ReadString("Objects", "obj_spawn_position",
                                        "Spawn Position (X | Y | Z)")
                            .c_str());
@@ -30,7 +30,7 @@ void FableMenu::DrawObjectsTab() {
     }
 
     ImGui::Text(
-        GetLang().ReadString("Objects", "obj_name", "Object Name").c_str());
+        "%s", GetLang().ReadString("Objects", "obj_name", "Object Name").c_str());
     ImGui::SameLine();
     ShowHelpMarker(GetLang()
                        .ReadString("Objects", "obj_help",
@@ -53,13 +53,13 @@ void FableMenu::DrawObjectsTab() {
     if (crashes)
       ImGui::TextColored(
           ImVec4(1.f, 0.3f, 0.3f, 1.f),
-          GetLang()
+          "%s", GetLang()
               .ReadString("Objects", "obj_crash_warning",
                           "This object is known to crash the game!")
               .c_str());
     if (objectId <= 0)
       ImGui::TextWrapped(
-          GetLang()
+          "%s", GetLang()
               .ReadString("Objects", "obj_invalid_id", "Invalid object ID!")
               .c_str());
     else if (ImGui::Button(
@@ -216,7 +216,7 @@ void FableMenu::DrawObjectsTab() {
         "Changes how stock items in the current location can be picked up. Switching it off also removes their action-use component; use caution with shops.").c_str());
     ImGui::Separator();
     ImGui::Text(
-        GetLang().ReadString("Objects", "obj_list_search", "Search").c_str());
+        "%s", GetLang().ReadString("Objects", "obj_list_search", "Search").c_str());
     ImGui::PushItemWidth(-FLT_MIN);
     filter.Draw("##rolist");
     ImGui::PopItemWidth();

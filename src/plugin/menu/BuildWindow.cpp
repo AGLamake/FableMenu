@@ -121,7 +121,7 @@ void DrawLayout() {
   ImGui::Text(GetLang().ReadString("Build", "entries", "Entries: %d").c_str(), Placement::Count());
   if (Placement::Unsaved()) {
     ImGui::SameLine();
-    ImGui::TextColored(ImVec4(1.f, 0.8f, 0.3f, 1.f), GetLang().ReadString("Build", "unsaved", "not saved").c_str());
+    ImGui::TextColored(ImVec4(1.f, 0.8f, 0.3f, 1.f), "%s", GetLang().ReadString("Build", "unsaved", "not saved").c_str());
   }
   if (result == 1)
     ImGui::TextUnformatted(GetLang().ReadString("Build", "saved", "Saved.").c_str());
@@ -139,7 +139,7 @@ void DrawCatalog(Catalog &catalog, const std::map<std::string, Translation> &dir
     catalog.items = BuildList::Make(dir);
     catalog.generation = dictionaryGeneration;
   }
-  ImGui::Text(GetLang().ReadString("Build", "search", "Search").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Build", "search", "Search").c_str());
   ImGui::PushItemWidth(-FLT_MIN);
   catalog.filter.Draw("##buildsearch");
   ImGui::PopItemWidth();
@@ -186,7 +186,7 @@ void DrawGhostControls() {
   if (!ghost && !risky.name.empty()) {
     ImGui::TextUnformatted(risky.label.c_str());
     ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
-                       GetLang().ReadString("Build", "risky", "It is known to crash the game.").c_str());
+                       "%s", GetLang().ReadString("Build", "risky", "It is known to crash the game.").c_str());
     if (ImGui::Button(GetLang().ReadString("Build", "risky_create", "Create anyway").c_str())) {
       LogWarning("Creating %s, marked as crashing the game", risky.name.c_str());
       Choose(risky, riskyCreature);
@@ -197,9 +197,9 @@ void DrawGhostControls() {
   if (!ghost) {
     if (failed)
       ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
-                         GetLang().ReadString("Build", "failed", "The game did not create it.").c_str());
+                         "%s", GetLang().ReadString("Build", "failed", "The game did not create it.").c_str());
     else
-      ImGui::TextWrapped(GetLang().ReadString("Build", "choose",
+      ImGui::TextWrapped("%s", GetLang().ReadString("Build", "choose",
                                               "Choose from the list to see it in front of the camera.").c_str());
     return;
   }
@@ -229,7 +229,7 @@ void DrawGhostControls() {
   if (moves)
     DrawGizmoOptions(ghost);
   else
-    ImGui::TextWrapped(GetLang().ReadString("Build", "stays",
+    ImGui::TextWrapped("%s", GetLang().ReadString("Build", "stays",
                                             "This one does not follow the camera, it appears where it was chosen.").c_str());
 
   const bool keys = !ImGui::GetIO().WantTextInput;

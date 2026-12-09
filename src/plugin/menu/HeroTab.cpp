@@ -1125,7 +1125,7 @@ void FableMenu::DrawHeroTab() {
               &hero->m_bCanUseWill);
 
           ImGui::Separator();
-          ImGui::Text(GetLang()
+          ImGui::Text("%s", GetLang()
                           .ReadString("Data", "data_renown_text", "Renown Data")
                           .c_str());
           ImGui::Separator();
@@ -1139,7 +1139,7 @@ void FableMenu::DrawHeroTab() {
 
           ImGui::Separator();
           ImGui::Text(
-              GetLang().ReadString("Data", "data_title", "Title").c_str());
+              "%s", GetLang().ReadString("Data", "data_title", "Title").c_str());
           ImGui::Separator();
           ImGui::PushItemWidth(-FLT_MIN);
 
@@ -1214,7 +1214,7 @@ void FableMenu::DrawHeroTab() {
         if (exp) {
           ImGui::Separator();
           ImGui::Text(
-              GetLang().ReadString("Exp", "exp_text", "Experience").c_str());
+              "%s", GetLang().ReadString("Exp", "exp_text", "Experience").c_str());
           ImGui::Separator();
 
           ImGui::InputInt(
@@ -1273,7 +1273,7 @@ void FableMenu::DrawHeroTab() {
         if (stats) {
           ImGui::Separator();
           ImGui::Text(
-              GetLang().ReadString("Stats", "stats_text", "Misc.").c_str());
+              "%s", GetLang().ReadString("Stats", "stats_text", "Misc.").c_str());
           ImGui::Separator();
 
           ImGui::InputFloat(GetLang()
@@ -1372,7 +1372,7 @@ void FableMenu::DrawHeroTab() {
         if (augObject) {
           ImGui::Separator();
           ImGui::Text(
-              GetLang()
+              "%s", GetLang()
                   .ReadString("Weapon", "weapon_augmentation", "Augmentations")
                   .c_str());
           ImGui::Separator();
@@ -1520,7 +1520,7 @@ void FableMenu::DrawHeroTab() {
             augObject->AddNewSlot();
           }
         } else {
-          ImGui::Text(GetLang()
+          ImGui::Text("%s", GetLang()
                           .ReadString("Weapon", "weapon_so_selected_weapon",
                                       "No selected weapon")
                           .c_str());
@@ -1545,7 +1545,7 @@ void FableMenu::DrawHeroTab() {
           haste->SetActionSpeedMultiplier(t, combatSpeed);
         }
         ImGui::Separator();
-        ImGui::Text(GetLang()
+        ImGui::Text("%s", GetLang()
                         .ReadString("Haste", "haste_movement", "Movement")
                         .c_str());
         ImGui::Separator();
@@ -1566,7 +1566,7 @@ void FableMenu::DrawHeroTab() {
         static int movementType = -1;
 
         ImGui::Separator();
-        ImGui::Text(GetLang()
+        ImGui::Text("%s", GetLang()
                         .ReadString("Haste", "haste_move_type", "Movement Type")
                         .c_str());
         ImGui::Separator();
@@ -1610,7 +1610,7 @@ void FableMenu::DrawHeroTab() {
                 .ReadString("Spell", "spell_text", "Spell Data")
                 .c_str())) {
       int &curSummonCreature = *(int *)(0x138306C);
-      ImGui::TextWrapped(GetLang()
+      ImGui::TextWrapped("%s", GetLang()
                              .ReadString("Spell", "spell_current",
                                          "Current Summon Creature ID")
                              .c_str());
@@ -1647,7 +1647,7 @@ void FableMenu::DrawHeroTab() {
     if (ImGui::CollapsingHeader(
             GetLang().ReadString("Input", "input_text", "Input").c_str())) {
       ImGui::TextWrapped(
-          GetLang().ReadString("Input", "input_help", "").c_str());
+          "%s", GetLang().ReadString("Input", "input_help", "").c_str());
       if (ImGui::Button(
               GetLang().ReadString("Input", "input_disable", "Disable").c_str(),
               {-FLT_MIN, 0})) {

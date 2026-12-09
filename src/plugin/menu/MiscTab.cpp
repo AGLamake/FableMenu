@@ -4,7 +4,7 @@
 void FableMenu::DrawMiscTab() {
   CWorld *wrld = Game::World();
   ImGui::Separator();
-  ImGui::Text(GetLang().ReadString("Misc", "misc_game", "Game").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Misc", "misc_game", "Game").c_str());
   ImGui::Separator();
 
   ImGui::Checkbox(
@@ -35,7 +35,7 @@ void FableMenu::DrawMiscTab() {
     }
   }
   ImGui::Separator();
-  ImGui::Text(GetLang().ReadString("Misc", "misc_display", "Display").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Misc", "misc_display", "Display").c_str());
   ImGui::Separator();
 
   if (CHUD *hud = GetHud()) {
@@ -60,7 +60,7 @@ void FableMenu::DrawMiscTab() {
       "Hides the auto-save progress display; it does not turn off automatic saving.").c_str());
 
   ImGui::Separator();
-  ImGui::Text(GetLang().ReadString("Misc", "misc_console", "Console").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Misc", "misc_console", "Console").c_str());
   ImGui::Separator();
   ImGui::InputFloat(
       GetLang()

@@ -40,11 +40,11 @@ void FableMenu::DrawSettings() {
   switch (settingID) {
   case MENU:
     ImGui::TextWrapped(
-        GetLang()
+        "%s", GetLang()
             .ReadString("MenuMain", "stn_menu_text",
                         "All user settings are saved to FableMenu\\user.ini.")
             .c_str());
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("MenuMain", "stn_menu_scale", "Menu Scale")
                     .c_str());
     ImGui::PushItemWidth(-FLT_MIN);
@@ -63,7 +63,7 @@ void FableMenu::DrawSettings() {
           GetLang().ReadString("MenuMain", "stn_color_green", "Green"),
           GetLang().ReadString("MenuMain", "stn_color_purple", "Purple"),
           GetLang().ReadString("MenuMain", "stn_color_custom", "Custom")};
-      ImGui::Text(GetLang().ReadString("MenuMain", "stn_menu_color", "Menu Color").c_str());
+      ImGui::Text("%s", GetLang().ReadString("MenuMain", "stn_menu_color", "Menu Color").c_str());
       ImGui::PushItemWidth(-FLT_MIN);
       if (ImGui::BeginCombo("##menu_color", colors[SettingsMgr->iMenuColor].c_str())) {
         for (int i = 0; i < IM_ARRAYSIZE(colors); i++) {
@@ -84,7 +84,7 @@ void FableMenu::DrawSettings() {
         GUIImplementationDX9::ApplyMenuColor();
       }
 
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("MenuMain", "stn_menu_language", "Language")
                     .c_str());
     {
@@ -151,13 +151,13 @@ void FableMenu::DrawSettings() {
     break;
   case INI: {
     ImGui::TextWrapped(
-        GetLang()
+        "%s", GetLang()
             .ReadString("INI", "stn_ini_text",
                         "Window, update rate and slow motion settings require a restart. "
                         "The detailed log applies when saved.")
             .c_str());
     ImGui::LabelText(
-        "##", GetLang().ReadString("INI", "stn_ini_core", "Core").c_str());
+        "##", "%s", GetLang().ReadString("INI", "stn_ini_core", "Core").c_str());
     ImGui::Separator();
     ImGui::Checkbox(
         GetLang()
@@ -208,7 +208,7 @@ void FableMenu::DrawSettings() {
     if (m_bPressingKey)
       ImGui::TextColored(
           ImVec4(0.f, 1.f, 0.3f, 1.f),
-          GetLang()
+          "%s", GetLang()
               .ReadString("Keys", "keys_press_key", "Press a key!")
               .c_str());
 
@@ -227,7 +227,7 @@ void FableMenu::DrawSettings() {
 
     ImGui::Separator();
     ImGui::LabelText("##",
-                     GetLang().ReadString("Keys", "keys_core", "Core").c_str());
+                     "%s", GetLang().ReadString("Keys", "keys_core", "Core").c_str());
     ImGui::Separator();
     KeyBind(&SettingsMgr->iMenuOpenKey,
             GetLang()
@@ -236,7 +236,7 @@ void FableMenu::DrawSettings() {
             "menu");
     ImGui::Separator();
     ImGui::LabelText(
-        "##", GetLang().ReadString("Keys", "keys_camera", "Camera").c_str());
+        "##", "%s", GetLang().ReadString("Keys", "keys_camera", "Camera").c_str());
     ImGui::Separator();
 
     KeyBind(&SettingsMgr->iFreeCameraKeyForward,
@@ -259,7 +259,7 @@ void FableMenu::DrawSettings() {
 
     ImGui::Separator();
     ImGui::LabelText(
-        "##", GetLang()
+        "##", "%s", GetLang()
                   .ReadString("Keys", "keys_actions_keys", "Actions Keys")
                   .c_str());
     ImGui::Separator();
@@ -268,7 +268,7 @@ void FableMenu::DrawSettings() {
                 "jump_action", GAME_ACTION_JUMP);
     ImGui::Separator();
     ImGui::LabelText(
-        "##", GetLang().ReadString("Keys", "keys_hotkeys", "Hotkeys").c_str());
+        "##", "%s", GetLang().ReadString("Keys", "keys_hotkeys", "Hotkeys").c_str());
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("Keys", "keys_hotkeys_help",
         "Work while playing, with the menu open or closed. Not assigned by default; a key already used by the menu, the free camera, jump or another hotkey can't be chosen.").c_str());
@@ -330,11 +330,11 @@ void FableMenu::DrawSettings() {
     break;
   case MOUSE:
     ImGui::TextWrapped(
-        GetLang()
+        "%s", GetLang()
             .ReadString("MenuMain", "stn_menu_text",
                         "All user settings are saved to FableMenu\\user.ini.")
             .c_str());
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("Mouse", "mouse_sensitivity", "Sensitivity")
                     .c_str());
     ImGui::PushItemWidth(-FLT_MIN);
@@ -408,17 +408,17 @@ void FableMenu::GameKeyBind(int *var, const char *bindName, const char *name,
     *var = gameKeyCodes[input.KeyboardKey];
   }
 
-  ImGui::LabelText("", bindName);
+  ImGui::LabelText("", "%s", bindName);
   DrawKeyBind(name, var);
 }
 
 void FableMenu::KeyBind(int *var, const char *bindName, const char *name) {
-  ImGui::LabelText("", bindName);
+  ImGui::LabelText("", "%s", bindName);
   DrawKeyBind(name, var);
 }
 
 void FableMenu::HotkeyBind(int *var, const char *bindName, const char *name) {
-  ImGui::LabelText("", bindName);
+  ImGui::LabelText("", "%s", bindName);
   ImGui::SameLine();
 
   char butName[256];
