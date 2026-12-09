@@ -161,7 +161,7 @@ void eSettingsManager::SaveSettings()
 	user.WriteFloat("Mouse", "Sensitivity", mouse.sens);
 	user.WriteBoolean("Mouse", "InvertY", mouse.invert_y);
 	user.WriteBoolean("Mouse", "InvertX", mouse.invert_x);
-	SaveLanguage();
+	user.WriteString("Settings", "Language", (char*)language.c_str());
 	eLog::SetDetailed(bDetailedLog);
 	LogInfo("Settings saved");
 }

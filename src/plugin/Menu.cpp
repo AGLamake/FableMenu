@@ -302,7 +302,7 @@ void RememberToggle(int id, bool value) {
     return;
   EnsureRememberedTogglesLoaded();
   rememberedToggles[id].store(value);
-  CIniReader user((char *)MOD_USER_INI);
+  static CIniReader user((char *)MOD_USER_INI);
   user.WriteInteger((char *)"Toggles", (char *)rememberedToggleKeys[id],
                     value);
 }

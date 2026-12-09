@@ -3,6 +3,7 @@
 #include "GameFlow.h"
 #include "menu/MenuCommon.h"
 #include "../gui/log.h"
+#include <algorithm>
 #include <mutex>
 #include <vector>
 
@@ -79,18 +80,31 @@ bool CodeMatches() {
   return matches;
 }
 
-void Take(Mark &mark) {
-  CMiniMap *miniMap = MiniMap();
-  if (mark.onMap && miniMap && Target(mark))
-    miniMap->RemoveMarker(Target(mark));
+// Game calls stay out from under the mutex: the save hook takes the same one.
+// Marks only get picked here, the caller removes them after unlocking.
+void Take(Mark &mark, std::vector<CThing *> &removed) {
+  if (mark.onMap && Target(mark))
+    removed.push_back(Target(mark));
   mark.onMap = false;
+}
+
+void RemoveMarkers(const std::vector<CThing *> &removed) {
+  CMiniMap *miniMap = MiniMap();
+  if (!miniMap)
+    return;
+  for (CThing *thing : removed)
+    miniMap->RemoveMarker(thing);
 }
 
 // the marks stay out of savegames and come back on the next update
 void BeforeSave() {
-  std::lock_guard<std::mutex> lock(mutex);
-  for (Mark &mark : marks)
-    Take(mark);
+  std::vector<CThing *> removed;
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    for (Mark &mark : marks)
+      Take(mark, removed);
+  }
+  RemoveMarkers(removed);
 }
 
 void Forget() {
@@ -127,45 +141,69 @@ void Pin(CThing *thing, bool pin) {
 }
 
 void Update(CWorld *wrld) {
-  std::lock_guard<std::mutex> lock(mutex);
-  if (!wrld || wrld->isLoadSave()) {
-    Forget();
+  const bool loadSave = !wrld || wrld->isLoadSave();
+  const bool loadRegion = !loadSave && wrld->isLoadRegion();
+  std::vector<CThing *> removed;
+  std::vector<CThing *> toAdd;
+  if (loadSave || loadRegion) {
+    {
+      std::lock_guard<std::mutex> lock(mutex);
+      if (loadRegion) {
+        for (Mark &mark : marks)
+          Take(mark, removed);
+      }
+      Forget();
+    }
+    RemoveMarkers(removed);
     return;
   }
-  if (wrld->isLoadRegion()) {
-    for (Mark &mark : marks)
-      Take(mark);
-    Forget();
+  if (!CodeMatches())
     return;
+
+  // cards are not drawn with the menu closed, they stay open all the same
+  const bool menuShown = GetMenu().m_bIsActive;
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    if (marks.empty())
+      return;
+    for (Mark &mark : marks) {
+      CThing *thing = Target(mark);
+      if (!thing) {
+        mark.onMap = false;
+        continue;
+      }
+      if (menuShown && mark.unseen < forgetAfter)
+        ++mark.unseen;
+      const bool wanted = mark.pinned || (SettingsMgr->bMarkSelected && mark.unseen < forgetAfter);
+      if (!wanted)
+        Take(mark, removed);
+      else if (!mark.onMap)
+        toAdd.push_back(thing);
+    }
   }
-  if (marks.empty() || !CodeMatches())
+  RemoveMarkers(removed);
+  if (toAdd.empty())
     return;
 
   CMiniMap *miniMap = MiniMap();
   CGameScriptInterface *script = wrld->GetScriptInterface();
-  if (!miniMap || !script)
+  if (!miniMap || !script || !GameFlow::WatchSaves(&BeforeSave))
     return;
   static CCharString *name = new CCharString((char *)graphicName);
-  // cards are not drawn with the menu closed, they stay open all the same
-  const bool menuShown = GetMenu().m_bIsActive;
-  for (Mark &mark : marks) {
-    CThing *thing = Target(mark);
-    if (!thing) {
-      mark.onMap = false;
+  std::vector<CThing *> added;
+  for (CThing *thing : toAdd) {
+    if (HasMarker(miniMap, thing))
       continue;
+    const int graphic = script->GetMiniMapGraphic(name);
+    if (graphic > 0) {
+      miniMap->AddMarker(thing, graphic);
+      added.push_back(thing);
     }
-    if (menuShown && mark.unseen < forgetAfter)
-      ++mark.unseen;
-    const bool wanted = mark.pinned || (SettingsMgr->bMarkSelected && mark.unseen < forgetAfter);
-    if (!wanted) {
-      Take(mark);
-    } else if (!mark.onMap && GameFlow::WatchSaves(&BeforeSave) && !HasMarker(miniMap, thing)) {
-      const int graphic = script->GetMiniMapGraphic(name);
-      if (graphic > 0) {
-        miniMap->AddMarker(thing, graphic);
-        mark.onMap = true;
-      }
-    }
+  }
+  std::lock_guard<std::mutex> lock(mutex);
+  for (Mark &mark : marks) {
+    if (std::find(added.begin(), added.end(), Target(mark)) != added.end())
+      mark.onMap = true;
   }
 }
 
