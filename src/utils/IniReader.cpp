@@ -1,6 +1,7 @@
 #include "..\framework.h"
 #include "IniReader.h"
 #include <Windows.h>
+#include <mutex>
 using namespace std;
 EXTERN_C IMAGE_DOS_HEADER __ImageBase;
 static auto& Cache()
@@ -8,6 +9,11 @@ static auto& Cache()
 	// Settings can read the INI during DLL initialization.
 	static std::map<std::string, std::map<std::string, std::map<std::string, std::string>>> cache;
 	return cache;
+}
+static std::mutex& CacheMutex()
+{
+	static std::mutex mutex;
+	return mutex;
 }
 
 CIniReader::CIniReader(const char* szFileName)
@@ -59,6 +65,7 @@ bool CIniReader::ReadBoolean(const char* szSection, const char* szKey, bool bolD
 }
 std::string CIniReader::ReadString(const char* szSection, const char* szKey, const char* szDefaultValue)
 {
+	std::lock_guard<std::mutex> lock(CacheMutex());
 	std::map<std::string, std::map<std::string, std::string> >& fileCache = Cache()[m_szFileName];
 	std::map<std::string, std::string>& sectionCache = fileCache[szSection];
 	std::map<std::string, std::string>::iterator it = sectionCache.find(szKey);
@@ -95,6 +102,7 @@ void CIniReader::WriteBoolean(const char* szSection, const char* szKey, bool bol
 }
 void CIniReader::WriteString(const char* szSection, const char* szKey, const char* szValue)
 {
+	std::lock_guard<std::mutex> lock(CacheMutex());
 	Cache()[m_szFileName][szSection][szKey] = szValue;
 	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
@@ -104,5 +112,6 @@ bool CIniReader::Exists()
 }
 void CIniReader::ClearCache()
 {
+	std::lock_guard<std::mutex> lock(CacheMutex());
 	Cache().clear();
 }

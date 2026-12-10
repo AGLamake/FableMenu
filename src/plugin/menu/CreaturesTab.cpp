@@ -723,7 +723,7 @@ void FableMenu::DrawCreaturesTab()
         ImGui::EndCombo();
       }
       ImGui::SameLine();
-      const std::string villageWarning = GetLang().ReadString(
+      const std::string &villageWarning = GetLang().ReadString(
           "Confirm", "confirm_village",
           "This changes the whole village and stays in your savegame. "
           "Continue?");

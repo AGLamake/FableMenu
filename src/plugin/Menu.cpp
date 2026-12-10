@@ -43,6 +43,8 @@
 #include "WorldActions.h"
 #include <algorithm>
 #include <atomic>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <new>
@@ -60,14 +62,33 @@ FableMenu &GetMenu() {
   return *g_pMenu;
 }
 
-static CLang *g_pLang = nullptr;
+void CLang::SetLanguage(const std::string &code) {
+  m_code = code;
+  m_name = "English";
+  // pick up edits of lang.ini made while the game runs
+  CIniReader::ClearCache();
+  // the old strings are never deleted, the game thread may be using them
+  LangStrings *strings = new LangStrings();
+  if (code != "en") {
+    const std::string name = GetLangIniName(code);
+    std::ifstream file(GetPluginDir() + name, std::ios::binary);
+    if (file)
+      strings->Parse(std::string(std::istreambuf_iterator<char>(file), {}));
+    else
+      LogWarning("%s not found, strings stay in English", name.c_str());
+    m_name = strings->Read("Info", "name", code.c_str());
+    LogInfo("Interface language %s (%s)", code.c_str(), m_name.c_str());
+  }
+  m_strings = strings;
+}
 
 CLang &GetLang() {
-  if (!g_pLang) {
-    g_pLang = new CLang();
-    g_pLang->SetLanguage(SettingsMgr->language);
-  }
-  return *g_pLang;
+  static CLang *lang = [] {
+    CLang *created = new CLang();
+    created->SetLanguage(SettingsMgr->language);
+    return created;
+  }();
+  return *lang;
 }
 
 bool FableMenu::ms_bFreeCam = false;

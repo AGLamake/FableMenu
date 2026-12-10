@@ -192,6 +192,7 @@
     <ClInclude Include="minhook\src\trampoline.h" />
     <ClInclude Include="Fable.h" />
     <ClInclude Include="plugin\FreeCamera.h" />
+    <ClInclude Include="plugin\LangStrings.h" />
     <ClInclude Include="plugin\Travel.h" />
     <ClInclude Include="plugin\Gizmo.h" />
     <ClInclude Include="plugin\BuildGhost.h" />

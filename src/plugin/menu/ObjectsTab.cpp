@@ -119,7 +119,7 @@ void FableMenu::DrawObjectsTab() {
       }
     }
     ImGui::SameLine();
-    const std::string houseWarning = GetLang().ReadString(
+    const std::string &houseWarning = GetLang().ReadString(
         "Confirm", "confirm_house",
         "Changing who owns or lives in buildings can break your savegame. "
         "Continue?");

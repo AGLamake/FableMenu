@@ -626,7 +626,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
           "%s", GetLang().ReadString("ObjData", "od_object", "Object").c_str());
       ImGui::Separator();
 
-      const std::string limboWarning = GetLang().ReadString(
+      const std::string &limboWarning = GetLang().ReadString(
           "Confirm", "confirm_limbo",
           "Showing or hiding it can break scripted scenes and your savegame. "
           "Continue?");
@@ -701,7 +701,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
             isUsed ? GetLang().ReadString("ObjData", "od_is_yes", "Yes").c_str()
                    : GetLang().ReadString("ObjData", "od_is_no", "No").c_str());
 
-        const std::string houseWarning = GetLang().ReadString(
+        const std::string &houseWarning = GetLang().ReadString(
             "Confirm", "confirm_house",
             "Changing who owns or lives in buildings can break your savegame. "
             "Continue?");
@@ -911,9 +911,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           QueueMove(Game::Hero(), position);
       }
       if (ImGui::Button(
-              GetLang()
-                  .ReadString("Actions", "act_finish_action", "Finish Current Action")
-                  .append("##CreatureFinish")
+              (GetLang().ReadString("Actions", "act_finish_action", "Finish Current Action") +
+               "##CreatureFinish")
                   .c_str())) {
         WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
           creature->FinishCurrentAction();
@@ -926,7 +925,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                       .ReadString("CrtData", "cd_limbo", "Limbo")
                       .c_str());
       ImGui::Separator();
-      const std::string limboWarning = GetLang().ReadString(
+      const std::string &limboWarning = GetLang().ReadString(
           "Confirm", "confirm_limbo",
           "Showing or hiding it can break scripted scenes and your savegame. "
           "Continue?");

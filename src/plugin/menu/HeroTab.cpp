@@ -24,7 +24,7 @@ void DrawCharacterModels(CThing *thing, bool hero) {
   }
 
   const auto preview = CharacterAppearance::PreviewModel(thing);
-  const auto label = GetLang().ReadString("Appearance", "ap_model", "Body ModelID");
+  const auto &label = GetLang().ReadString("Appearance", "ap_model", "Body ModelID");
   ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
   if (ImGui::BeginCombo(label.c_str(), std::to_string(preview ? preview : source).c_str())) {
     for (auto model = models.begin; model != models.end; ++model) {
@@ -63,7 +63,7 @@ void DrawEyeModels(CThing *thing, bool hero) {
   };
 
   const auto current = CharacterAppearance::EyeModel(thing);
-  const auto own = GetLang().ReadString("Appearance", "ap_eyes_own", "Own eyes");
+  const auto &own = GetLang().ReadString("Appearance", "ap_eyes_own", "Own eyes");
   std::string shown = own;
   for (const auto &eye : eyes) {
     if (eye.id == current)
@@ -292,7 +292,7 @@ static void DrawHeroWeaponModels(CThing *hero) {
     const auto preview = CharacterAppearance::PreviewModel(weapon);
     const auto current = group.Find(preview ? preview : source);
     const bool melee = group.begin == FableItems::meleeModels;
-    const auto label = GetLang().ReadString("Appearance", melee ? "ap_weapon_melee" : "ap_weapon_ranged",
+    const auto &label = GetLang().ReadString("Appearance", melee ? "ap_weapon_melee" : "ap_weapon_ranged",
         melee ? "Melee weapon model" : "Ranged weapon model") + "##WeaponModel" + std::to_string(i);
     ImGui::BeginDisabled(busy);
     if (ImGui::BeginCombo(label.c_str(), current ? WeaponModelName(*current).c_str() : "")) {
@@ -319,7 +319,7 @@ static std::string SpecialWeaponName(int weapon) {
 
 static void DrawHeroSpecialWeapons() {
   const int current = HeroWeapons::Requested();
-  const auto label = GetLang().ReadString("Weapon", "weapon_special", "Equip NPC weapon (experimental)");
+  const auto &label = GetLang().ReadString("Weapon", "weapon_special", "Equip NPC weapon (experimental)");
   if (ImGui::BeginCombo(label.c_str(), current >= 0 ? SpecialWeaponName(current).c_str() : "")) {
     for (int i = 0; i < HeroWeapons::numWeapons; ++i) {
       const auto name = SpecialWeaponName(i) + "##SpecialWeapon" + std::to_string(i);
@@ -392,7 +392,7 @@ static std::string HandLookName(unsigned int mesh) {
 static void DrawHeroHandItem() {
   const int current = HeroHands::Requested();
   const unsigned int look = HeroHands::RequestedLook();
-  const auto label = GetLang().ReadString("Appearance", "ap_hand_item", "Item in left hand (experimental)");
+  const auto &label = GetLang().ReadString("Appearance", "ap_hand_item", "Item in left hand (experimental)");
   const auto preview = look ? HandLookName(look) : HandItemName(current);
   if (ImGui::BeginCombo(label.c_str(), preview.c_str())) {
     for (int i = -1; i < HeroHands::numItems; ++i) {
@@ -449,13 +449,13 @@ static void DrawHeroHandItem() {
 static void DrawHeroHair(CThing *hero) {
   if (!hero->GetTC(TCI_HERO_ATTACHABLE_APPEARANCE_MODIFIERS))
     return;
-  const auto label = GetLang().ReadString("Appearance", "ap_hair", "Change hairstyle");
+  const auto &label = GetLang().ReadString("Appearance", "ap_hair", "Change hairstyle");
   ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
   if (ImGui::BeginCombo(label.c_str(), label.c_str(), ImGuiComboFlags_NoPreview)) {
     for (const auto &style : giveStyleCards) {
       if (!style.hairKey)
         continue;
-      const auto name = GetLang().ReadString("Appearance", style.hairKey, style.hairLabel);
+      const auto &name = GetLang().ReadString("Appearance", style.hairKey, style.hairLabel);
       if (ImGui::Selectable(name.c_str()))
         CharacterAppearance::RequestHair(hero, style.model);
     }
@@ -470,7 +470,7 @@ static void DrawHeroHair(CThing *hero) {
 // Sliders below keep their own value while dragged and hand it to the game
 // once the edit is finished
 static void DrawHeroAge(CTCHeroStats *stats, CTCHeroMorph *morph) {
-  const auto label = GetLang().ReadString("Data", "data_age", "Age");
+  const auto &label = GetLang().ReadString("Data", "data_age", "Age");
   float minAge = 0.0f, maxAge = 0.0f;
   if (!HeroProgress::AgeRange(minAge, maxAge)) {
     ImGui::InputFloat(label.c_str(), &stats->m_fAge);
@@ -498,7 +498,7 @@ static void DrawHeroAge(CTCHeroStats *stats, CTCHeroMorph *morph) {
 }
 
 static void DrawHeroMorality(CTCHeroStats *stats) {
-  const auto label = GetLang().ReadString("Data", "data_morality", "Morality");
+  const auto &label = GetLang().ReadString("Data", "data_morality", "Morality");
   const int max = HeroProgress::MoralityMax();
   if (max <= 0) {
     ImGui::InputInt(label.c_str(), &stats->m_nMorality);
@@ -577,7 +577,7 @@ static void DrawHeroTattoos() {
   const auto state = HeroTattoos::GetState();
   if (!state.available)
     return;
-  const auto label = GetLang().ReadString("Appearance", "ap_tattoo", "Add tattoo");
+  const auto &label = GetLang().ReadString("Appearance", "ap_tattoo", "Add tattoo");
   ImGui::BeginDisabled(state.busy);
   if (ImGui::BeginCombo(label.c_str(), label.c_str(), ImGuiComboFlags_NoPreview)) {
     for (int i = 0; i < HeroTattoos::numCards; ++i) {
@@ -597,7 +597,7 @@ static void DrawHeroTattoos() {
 
   if (!state.worn.empty() || state.unknown) {
     ImGui::TextUnformatted(GetLang().ReadString("Appearance", "ap_tattoo_worn", "Tattoos on the hero:").c_str());
-    const auto remove = GetLang().ReadString("Appearance", "ap_tattoo_remove", "Remove");
+    const auto &remove = GetLang().ReadString("Appearance", "ap_tattoo_remove", "Remove");
     for (int card : state.worn) {
       ImGui::PushID(card);
       if (!state.unknown) {
@@ -777,12 +777,12 @@ static void DrawSwordBlast() {
         "Not available in this version of the game.").c_str());
     return;
   }
-  const auto off = GetLang().ReadString("Blast", "off", "Off");
+  const auto &off = GetLang().ReadString("Blast", "off", "Off");
   const auto name = [](int i) {
     return GetLang().ReadString("Blast", SwordBlast::blasts[i].key, SwordBlast::blasts[i].name);
   };
   const int current = SwordBlast::Chosen();
-  const auto label = GetLang().ReadString("Blast", "kind", "Blast on hit");
+  const auto &label = GetLang().ReadString("Blast", "kind", "Blast on hit");
   if (ImGui::BeginCombo(label.c_str(), current < 0 ? off.c_str() : name(current).c_str())) {
     if (ImGui::Selectable(off.c_str(), current < 0))
       SwordBlast::Choose(-1);
@@ -808,8 +808,8 @@ static void DrawSpellEffects() {
       "Use an ability: its effects show up in the first list. Pick one and the effect to show instead. Only the look changes, damage stays the same. Swaps are remembered after a restart.").c_str());
 
   static int source = 0;
-  const auto none = GetLang().ReadString("Spell", "spell_fx_none", "Use an ability first");
-  const auto sourceLabel = GetLang().ReadString("Spell", "spell_fx_source", "Ability effect");
+  const auto &none = GetLang().ReadString("Spell", "spell_fx_none", "Use an ability first");
+  const auto &sourceLabel = GetLang().ReadString("Spell", "spell_fx_source", "Ability effect");
   if (ImGui::BeginCombo(sourceLabel.c_str(), source ? EffectName(source).c_str() : none.c_str())) {
     for (int i = 0; i < SpellEffects::RecentCount(); ++i) {
       const int effect = SpellEffects::Recent(i);
@@ -828,7 +828,7 @@ static void DrawSpellEffects() {
   static ImGuiTextFilter filter;
   static bool full = false;
   ImGui::BeginDisabled(!source);
-  const auto targetLabel = GetLang().ReadString("Spell", "spell_fx_target", "Show instead");
+  const auto &targetLabel = GetLang().ReadString("Spell", "spell_fx_target", "Show instead");
   if (ImGui::BeginCombo(targetLabel.c_str(), "")) {
     ImGui::PushItemWidth(-FLT_MIN);
     filter.Draw("##fxfilter");
@@ -960,10 +960,10 @@ void FableMenu::DrawHeroTab() {
       }
       const bool suitMode = categoryGroups[selectedGroup] == 32;
       if (suitMode) {
-        const std::string suitName = GetLang().ReadString("GiveAll", giveSuits[selectedSuit].key, giveSuits[selectedSuit].label);
+        const std::string &suitName = GetLang().ReadString("GiveAll", giveSuits[selectedSuit].key, giveSuits[selectedSuit].label);
         if (ImGui::BeginCombo("##give_suit", suitName.c_str())) {
           for (int i = 0; i < IM_ARRAYSIZE(giveSuits); ++i) {
-            const std::string name = GetLang().ReadString("GiveAll", giveSuits[i].key, giveSuits[i].label);
+            const std::string &name = GetLang().ReadString("GiveAll", giveSuits[i].key, giveSuits[i].label);
             if (ImGui::Selectable(name.c_str(), i == selectedSuit)) selectedSuit = i;
           }
           ImGui::EndCombo();

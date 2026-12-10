@@ -84,7 +84,7 @@ static void DrawPortals() {
     const int state = Travel::PortalState(i);
     bool open = state > 0;
     ImGui::BeginDisabled(state < 0);
-    const auto name = GetLang().ReadString("Portals", Travel::portals[i].key, Travel::portals[i].name);
+    const auto &name = GetLang().ReadString("Portals", Travel::portals[i].key, Travel::portals[i].name);
     if (ImGui::Checkbox((name + "##portal" + std::to_string(i)).c_str(), &open))
       WorldActions::Queue([i, open](CWorld *world) { Travel::SetPortal(world, i, open); });
     ImGui::EndDisabled();

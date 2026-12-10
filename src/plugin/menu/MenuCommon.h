@@ -1,7 +1,7 @@
 // Shared by Menu.cpp and the tab files in this folder
 #pragma once
 #include "../Menu.h"
-#include "../../helper/FormatCheck.h"
+#include "../LangStrings.h"
 #include "../Settings.h"
 
 #include "../../helper/eKeyboardMan.h"
@@ -157,34 +157,16 @@ void UpdateSheathedItems(CThing *hero);
 // takes back the change Drop Carried makes to the game, from the world update
 void UpdateDropPatch();
 
-// English strings are the defaults in the code, so English reads no file
+// English strings are the defaults in the code, so English reads no file.
+// Strings are read from the game thread as well, the rest is for the menu.
 class CLang {
 public:
-  void SetLanguage(const std::string &code) {
-    m_code = code;
-    m_name = "English";
-    m_file.reset();
-    // pick up edits of lang.ini made while the game runs
-    CIniReader::ClearCache();
-    if (code == "en")
-      return;
-    m_file.reset(new CIniReader((char *)GetLangIniName(code).c_str()));
-    m_name = m_file->ReadString("Info", "name", code.c_str());
-    if (!m_file->Exists())
-      LogWarning("%s not found, strings stay in English",
-                 GetLangIniName(code).c_str());
-    LogInfo("Interface language %s (%s)", code.c_str(), m_name.c_str());
-  }
+  void SetLanguage(const std::string &code);
 
-  std::string ReadString(const char *section, const char *key,
-                         const char *defaultValue) {
-    if (!m_file)
-      return defaultValue;
-    std::string value = m_file->ReadString(section, key, defaultValue);
-    // empty defaults are help texts, never used as formats
-    if (*defaultValue && !FormatCheck::Same(value.c_str(), defaultValue))
-      return defaultValue;
-    return value;
+  // The text stays where it is after a change of the language too
+  const std::string &ReadString(const char *section, const char *key,
+                                const char *defaultValue) {
+    return m_strings.load()->Read(section, key, defaultValue);
   }
 
   const std::string &Code() const { return m_code; }
@@ -193,7 +175,7 @@ public:
 private:
   std::string m_code;
   std::string m_name;
-  std::unique_ptr<CIniReader> m_file;
+  std::atomic<LangStrings *> m_strings{nullptr};
 };
 
 CLang &GetLang();

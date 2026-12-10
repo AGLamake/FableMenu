@@ -66,6 +66,9 @@
     <ClInclude Include="plugin\FreeCamera.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\LangStrings.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\Travel.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>

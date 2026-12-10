@@ -105,7 +105,7 @@ void DrawLayout() {
 
   const bool valid = PlacementList::ValidName(name);
   ImGui::BeginDisabled(!valid);
-  const std::string save = GetLang().ReadString("Build", "save", "Save");
+  const std::string &save = GetLang().ReadString("Build", "save", "Save");
   // writing over another layout is asked about
   const bool other = Placement::Name() != name && Placement::Exists(name);
   if (other ? ConfirmButton(save.c_str(), GetLang().ReadString("Build", "overwrite",
@@ -113,7 +113,7 @@ void DrawLayout() {
             : ImGui::Button(save.c_str()))
     result = Placement::Save(name) ? 1 : 2;
   ImGui::SameLine();
-  const std::string load = GetLang().ReadString("Build", "load", "Load");
+  const std::string &load = GetLang().ReadString("Build", "load", "Load");
   if (Placement::Unsaved() ? ConfirmButton(load.c_str(), GetLang().ReadString("Build", "discard",
                                                "Unsaved changes of the layout will be lost. Continue?").c_str())
                            : ImGui::Button(load.c_str()))
