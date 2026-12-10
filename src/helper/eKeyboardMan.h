@@ -1,5 +1,6 @@
 #pragma once
 #include "../fable/InputProcess.h"
+#include <string>
 
 enum eVKKeyCode {
 	VK_KEY_NULL = 0,
@@ -211,6 +212,6 @@ const int gameKeyCodes[] =
 class eKeyboardMan {
 public:
 	static eVKKeyCode  GetLastKey();
-	static const char* KeyToString(int code);
+	static std::string KeyToString(int code);
     static EInputKey GetInputFromVKKeyCode(int code);
 };

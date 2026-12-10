@@ -324,7 +324,7 @@ void FableMenu::DrawSettings() {
               GetLang()
                   .ReadString("Keys", "keys_in_use", "%s is already in use!")
                   .c_str(),
-              eKeyboardMan::KeyToString(result));
+              eKeyboardMan::KeyToString(result).c_str());
         } else
           *m_pCurrentVarToChange = result;
         m_bPressingKey = false;
@@ -386,7 +386,7 @@ void FableMenu::DrawKeyBind(const char *name, int *var) {
   ImGui::SameLine();
 
   char butName[256];
-  snprintf(butName, sizeof(butName), "%s##key%s", eKeyboardMan::KeyToString(*var), name);
+  snprintf(butName, sizeof(butName), "%s##key%s", eKeyboardMan::KeyToString(*var).c_str(), name);
   if (ImGui::Button(butName)) {
     m_bPressingKey = true;
     m_pCurrentVarToChange = var;
@@ -432,7 +432,7 @@ void FableMenu::HotkeyBind(int *var, const char *bindName, const char *name) {
 
   // the translation may be long, the id after it must not be cut off
   const std::string butName =
-      (*var ? std::string(eKeyboardMan::KeyToString(*var))
+      (*var ? eKeyboardMan::KeyToString(*var)
             : GetLang().ReadString("Keys", "keys_not_set", "Not set")) +
       "##key" + name;
   if (ImGui::Button(butName.c_str())) {

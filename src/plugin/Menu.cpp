@@ -483,7 +483,7 @@ void FableMenu::ShowStartupHint() {
           .ReadString("Menu", "menu_running",
                       "FableMenu %s is running! Press %s to open the menu.")
           .c_str(),
-      FABLEMENU_VERSION, eKeyboardMan::KeyToString(SettingsMgr->iMenuOpenKey));
+      FABLEMENU_VERSION, eKeyboardMan::KeyToString(SettingsMgr->iMenuOpenKey).c_str());
 }
 
 void FableMenu::DrawUnsupported() {

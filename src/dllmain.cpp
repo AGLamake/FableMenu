@@ -9,6 +9,7 @@
 #include "fable/HUD.h"
 #include "fable/GameCamera.h"
 #include "helper/eMouse.h"
+#include "helper/InstallHook.h"
 
 
 #include "plugin/Menu.h"
@@ -50,9 +51,8 @@ static IDirect3D9 *WINAPI Direct3DCreate9Hook(UINT sdkVersion)
 		{
 			// CreateDevice is slot 16 of IDirect3D9
 			void **vtable = *reinterpret_cast<void ***>(d3d);
-			if (MH_CreateHook(vtable[16], reinterpret_cast<void *>(&CreateDeviceHook),
-			                  reinterpret_cast<void **>(&originalCreateDevice)) == MH_OK)
-				MH_EnableHook(vtable[16]);
+			InstallHook("CreateDevice", vtable[16], reinterpret_cast<void *>(&CreateDeviceHook),
+			            reinterpret_cast<void **>(&originalCreateDevice));
 		});
 	}
 	return d3d;
@@ -61,15 +61,13 @@ static IDirect3D9 *WINAPI Direct3DCreate9Hook(UINT sdkVersion)
 static void InstallDeviceSizeHook()
 {
 	HMODULE d3d9 = LoadLibraryW(L"d3d9.dll");
-	const MH_STATUS init = MH_Initialize();
-	if (!d3d9 || (init != MH_OK && init != MH_ERROR_ALREADY_INITIALIZED))
+	if (!d3d9)
 		return;
 	FARPROC create = GetProcAddress(d3d9, "Direct3DCreate9");
 	if (!create)
 		return;
-	if (MH_CreateHook(reinterpret_cast<void *>(create), reinterpret_cast<void *>(&Direct3DCreate9Hook),
-	                  reinterpret_cast<void **>(&originalDirect3DCreate9)) == MH_OK)
-		MH_EnableHook(reinterpret_cast<void *>(create));
+	InstallHook("Direct3DCreate9", reinterpret_cast<void *>(create), reinterpret_cast<void *>(&Direct3DCreate9Hook),
+	            reinterpret_cast<void **>(&originalDirect3DCreate9));
 }
 
 static void CheckPatch(bool written, unsigned int address)

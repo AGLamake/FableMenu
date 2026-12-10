@@ -117,6 +117,9 @@
     <ClInclude Include="helper\eMouse.h">
       <Filter>Header Files\helper</Filter>
     </ClInclude>
+    <ClInclude Include="helper\InstallHook.h">
+      <Filter>Header Files\helper</Filter>
+    </ClInclude>
     <ClInclude Include="helper\StepTimer.h">
       <Filter>Header Files\helper</Filter>
     </ClInclude>
@@ -516,6 +519,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="helper\eMouse.cpp">
+      <Filter>Header Files\helper</Filter>
+    </ClCompile>
+    <ClCompile Include="helper\InstallHook.cpp">
       <Filter>Header Files\helper</Filter>
     </ClCompile>
     <ClCompile Include="minhook\src\buffer.c">

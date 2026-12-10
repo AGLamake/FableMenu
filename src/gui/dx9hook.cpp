@@ -1,4 +1,5 @@
 #include "dx9hook.h"
+#include "../helper/InstallHook.h"
 #include "../helper/RemoteMouse.h"
 #include "../plugin/Settings.h"
 
@@ -135,33 +136,7 @@ bool DX9Hook::Initialize()
 		return false;
 	}
 
-	const MH_STATUS s = MH_Initialize();
-	if (s != MH_OK && s != MH_ERROR_ALREADY_INITIALIZED)
-	{
-		LogError("Failed to initialize MinHook! Error code: (MH)%d", s);
-		return false;
-	}
-
 	LogInfo("Finished");
-	return true;
-}
-
-static bool Hook(const char* name, uintptr_t target, void* detour, uintptr_t* original)
-{
-	if (!target)
-		return false;
-
-	MH_STATUS s = MH_CreateHook((void*)target, detour, (void**)original);
-	if (s == MH_OK)
-		s = MH_EnableHook((void*)target);
-
-	if (s != MH_OK)
-	{
-		LogError("Failed to hook %s! Error code: (MH)%d", name, s);
-		return false;
-	}
-
-	LogInfo("%s hooked!", name);
 	return true;
 }
 
@@ -170,14 +145,14 @@ bool DX9Hook::Enable()
 	LogInfo("Init");
 
 	// Reset goes first, a reset must not miss what the menu creates in EndScene
-	if (!Hook("Reset", resetPtr, Reset, &resetOriginalPtr))
+	if (!InstallHook("Reset", (void*)resetPtr, Reset, (void**)&resetOriginalPtr))
 		return false;
 
-	if (!Hook("EndScene", endScenePtr, EndScene, &endSceneOriginalPtr))
+	if (!InstallHook("EndScene", (void*)endScenePtr, EndScene, (void**)&endSceneOriginalPtr))
 		return false;
 
 	// only tells where a frame ends, the menu works without it
-	Hook("Present", presentPtr, Present, &presentOriginalPtr);
+	InstallHook("Present", (void*)presentPtr, Present, (void**)&presentOriginalPtr);
 
 	LogInfo("Finished");
 	return true;

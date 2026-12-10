@@ -33,7 +33,7 @@ void FableMenu::DrawCheatsTab() {
                       "Jump action assigned to \"%s\" button. Jump key and "
                       "others can be changed in settings menu.")
           .c_str(),
-      eKeyboardMan::KeyToString(SettingsMgr->iHeroJumpKey));
+      eKeyboardMan::KeyToString(SettingsMgr->iHeroJumpKey).c_str());
   ImGui::SameLine();
   ShowHelpMarker(jumpDesc.c_str());
   if (ImGui::Checkbox(
