@@ -166,7 +166,9 @@ void DrawGold(CThing *object) {
   // CTCGold::GetGold, it picks the amount from the definition the first time
   int amount = CallMethodAndReturn<int, 0x7CBDC0, unsigned char *>(gold);
   if (ImGui::InputInt(GetLang().ReadString("ObjData", "od_gold", "Gold").c_str(), &amount) && amount > 0)
-    *reinterpret_cast<int *>(gold + 0xc) = amount;
+    QueueOnTC<unsigned char>(object, TCI_GOLD, [amount](unsigned char *gold) {
+      *reinterpret_cast<int *>(gold + 0xc) = amount;
+    });
 }
 
 } // namespace
@@ -181,11 +183,10 @@ void DrawContainer(CThing *object) {
     ImGui::Separator();
     ImGui::Text("%s", GetLang().ReadString("ObjData", "od_chest", "Chest").c_str());
     ImGui::Separator();
-    CTCChest *chest = (CTCChest *)container;
     if (ImGui::Button(GetLang().ReadString("ObjData", "od_open", "Open").c_str(), {-FLT_MIN, 0}))
-      chest->Open();
+      QueueOnTC<CTCChest>(object, TCI_CONTAINER, [](CTCChest *chest) { chest->Open(); });
     if (ImGui::Button(GetLang().ReadString("ObjData", "od_close", "Close").c_str(), {-FLT_MIN, 0}))
-      chest->Close();
+      QueueOnTC<CTCChest>(object, TCI_CONTAINER, [](CTCChest *chest) { chest->Close(); });
   }
 
   if (!ImGui::CollapsingHeader(GetLang().ReadString("ObjData", "od_contents", "Contents").c_str()))

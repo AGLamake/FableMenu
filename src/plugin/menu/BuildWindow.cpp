@@ -73,12 +73,17 @@ void Place() {
     state.position = *ghost->GetPosition();
   else if (ghost && !follow)
     ThingTransform::Read(ghost, state);
-  if (CThing *thing = BuildGhost::Place(state)) {
-    SelectThing(thing, creature ? 1 : 5);
-    Placement::Placed(thing, creature ? 1 : 5);
-  } else {
-    failed = true;
-  }
+  WorldActions::Queue([state, creature](CWorld *) {
+    // gone, or already placed by the press before this one
+    if (!BuildGhost::Thing())
+      return;
+    if (CThing *thing = BuildGhost::Place(state)) {
+      SelectThing(thing, creature ? 1 : 5);
+      Placement::Placed(thing, creature ? 1 : 5);
+    } else {
+      failed = true;
+    }
+  });
 }
 
 void DrawLayout() {

@@ -50,7 +50,10 @@ void FableMenu::DrawPlayerTab() {
                 GetLang()
                     .ReadString("Player", "player_button_remove", "Remove")
                     .c_str())) {
-          plr->RemoveMode(mode);
+          WorldActions::Queue([mode](CWorld *) {
+            if (CPlayer *plr = Game::MainPlayer())
+              plr->RemoveMode(mode);
+          });
         }
         ImGui::PopID();
         removeID++;
@@ -85,7 +88,10 @@ void FableMenu::DrawPlayerTab() {
                 .ReadString("Player", "player_button_add_mode", "Add Mode")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      plr->AddMode((EPlayerMode)modeID, 0);
+      WorldActions::Queue([mode = (EPlayerMode)modeID](CWorld *) {
+        if (CPlayer *plr = Game::MainPlayer())
+          plr->AddMode(mode, 0);
+      });
     }
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("Player", "player_modes_help",
@@ -99,11 +105,16 @@ void FableMenu::DrawPlayerTab() {
                                         "Aggressive Mode")
                             .c_str(),
                         &aggressiveMode)) {
-      if (!FGlobals::GUsePassiveAggressiveMode) {
-        FGlobals::GUsePassiveAggressiveMode = 1;
-      }
+      WorldActions::Queue([on = aggressiveMode](CWorld *) {
+        CPlayer *plr = Game::MainPlayer();
+        if (!plr)
+          return;
+        if (!FGlobals::GUsePassiveAggressiveMode) {
+          FGlobals::GUsePassiveAggressiveMode = 1;
+        }
 
-      plr->SetAgressiveMode(aggressiveMode);
+        plr->SetAgressiveMode(on);
+      });
     }
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("Player", "player_aggressive_help",
@@ -208,15 +219,9 @@ void FableMenu::DrawPlayerTab() {
                 .ReadString("Player", "player_button_respawn", "Respawn Hero")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      if (!FGlobals::GOverridePlayerStartPosFromConsole) {
-        FGlobals::GOverridePlayerStartPosFromConsole = 1;
-      }
-
-      FGlobals::GUseRubbishMovementMethod = characterID != 1;
-
-      CCharString defName(manualInput
-                              ? selectedPlayerDefManually
-                              : (char *)playerCharacterDefs[characterID]);
+      const std::string definition =
+          manualInput ? selectedPlayerDefManually : playerCharacterDefs[characterID];
+      CCharString defName((char *)definition.c_str());
 
       // unknown names come back as -1
       if (CGameDefinitionManager::GetDefinitionManager()
@@ -227,15 +232,30 @@ void FableMenu::DrawPlayerTab() {
         playerCharacterDefinitionError = false;
       }
 
-      if (uninitPlayerCharacter) {
-        plr->UninitCharacter();
-      }
+      // the old hero must not be left half removed, so all of it in one action;
+      // the queue drops it if the world is loading
+      WorldActions::Queue([definition, uninit = uninitPlayerCharacter,
+                           rubbishMovement = characterID != 1](CWorld *) {
+        CPlayer *plr = Game::MainPlayer();
+        if (!plr)
+          return;
+        if (!FGlobals::GOverridePlayerStartPosFromConsole) {
+          FGlobals::GOverridePlayerStartPosFromConsole = 1;
+        }
 
-      Patch(0x48A0A6, {{(unsigned char)((BYTE)!uninitPlayerCharacter + 0x74)}});
+        FGlobals::GUseRubbishMovementMethod = rubbishMovement;
 
-      plr->InitCharacterAs(&defName);
-      plr->AddMode(PLAYER_MODE_VIEW_HERO, 0);
-      plr->RemoveMode(PLAYER_MODE_VIEW_HERO);
+        if (uninit) {
+          plr->UninitCharacter();
+        }
+
+        Patch(0x48A0A6, {{(unsigned char)((BYTE)!uninit + 0x74)}});
+
+        CCharString defName((char *)definition.c_str());
+        plr->InitCharacterAs(&defName);
+        plr->AddMode(PLAYER_MODE_VIEW_HERO, 0);
+        plr->RemoveMode(PLAYER_MODE_VIEW_HERO);
+      });
     }
   }
 }

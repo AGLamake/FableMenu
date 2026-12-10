@@ -170,6 +170,53 @@ static void DrawTravel(CWorld *wrld) {
     ImGui::EndDisabled();
 }
 
+// attach: -1 nothing, 0 the camera, 1 the hero
+static void CreateParticle(int id, CVector position, int attach) {
+  if (FableMenu::ms_bDisableCreateParticle)
+    return;
+  CThing *particleThing = CTCDParticleEmitter::Create(id, &position, false);
+  if (!particleThing)
+    return;
+  FableMenu::m_vCreatedParticles.push_back(
+      std::make_unique<CIntelligentPointer>(particleThing));
+
+  CTCDParticleEmitter *particleEmitter =
+      (CTCDParticleEmitter *)particleThing->GetTC(TCI_PARTICLE_EMITTER);
+  if (!particleEmitter || attach == -1)
+    return;
+  if (attach == 0) {
+    particleEmitter->AttachToCamera(8, 0.0);
+  } else if (CThing *hero = Game::Hero()) {
+    CCharString name("body");
+    particleEmitter->AttachToThing(hero, 10, &name, 0, 0.0);
+  }
+  FableMenu::m_vAttachedParticles.push_back(
+      std::make_unique<CIntelligentPointer>(particleThing));
+}
+
+static void ClearParticleAttachments() {
+  for (auto &particle : FableMenu::m_vAttachedParticles) {
+    CThing *thing = **particle;
+    if (!thing || !thing->isThingAlive())
+      continue;
+    CTCDParticleEmitter *attached =
+        (CTCDParticleEmitter *)thing->GetTC(TCI_PARTICLE_EMITTER);
+    if (attached)
+      attached->ClearAttachments();
+  }
+  FableMenu::m_vAttachedParticles.clear();
+}
+
+static void DestroyParticles() {
+  for (auto &particle : FableMenu::m_vCreatedParticles) {
+    CThing *thing = **particle;
+    if (thing && thing->isThingAlive())
+      thing->Kill(false);
+  }
+  FableMenu::m_vCreatedParticles.clear();
+  FableMenu::m_vAttachedParticles.clear();
+}
+
 void FableMenu::DrawWorldTab() {
   CWorld *wrld = Game::World();
   if (wrld) {
@@ -380,13 +427,16 @@ void FableMenu::DrawWorldTab() {
             GetLang().ReadString("World", "world_teleport", "Teleport").c_str(),
             {-FLT_MIN, 0})) {
       if (wrld) {
-        CBulletTimeManager *bulletTime = wrld->GetBulletTime();
-        if (ms_bSlowmotion && bulletTime) {
-          bulletTime->m_bActive = 0;
-        }
+        const std::string site = manualInput ? hspName : szHolySites[hspID];
+        WorldActions::Queue([site](CWorld *wrld) {
+          CBulletTimeManager *bulletTime = wrld->GetBulletTime();
+          if (ms_bSlowmotion && bulletTime) {
+            bulletTime->m_bActive = 0;
+          }
 
-        CCharString hsp_name(manualInput ? hspName : (char *)szHolySites[hspID]);
-        wrld->TeleportHeroToHSP(&hsp_name);
+          CCharString hsp_name((char *)site.c_str());
+          wrld->TeleportHeroToHSP(&hsp_name);
+        });
       }
     }
     if (m_bForceLoadRegion) {
@@ -397,8 +447,10 @@ void FableMenu::DrawWorldTab() {
                                       "Reload Current Region")
                           .c_str(),
                       {-FLT_MIN, 0})) {
-      CWorldMap *map = CThing::GetWorldMap();
-      map->ReloadCurrentRegion();
+      WorldActions::Queue([](CWorld *) {
+        if (CWorldMap *map = CThing::GetWorldMap())
+          map->ReloadCurrentRegion();
+      });
     }
   }
   if (wrld && ImGui::CollapsingHeader(
@@ -489,32 +541,9 @@ void FableMenu::DrawWorldTab() {
           particleNameError = false;
         }
 
-        CThing *particleThing =
-            CTCDParticleEmitter::Create(partId, &particlePosition, false);
-        if (particleThing)
-          m_vCreatedParticles.push_back(
-              std::make_unique<CIntelligentPointer>(particleThing));
-
-        CTCDParticleEmitter *particleEmitter =
-            particleThing ? (CTCDParticleEmitter *)particleThing->GetTC(
-                                TCI_PARTICLE_EMITTER)
-                          : nullptr;
-        if (particleEmitter && attachType != -1) {
-
-          if (attachType == 0) {
-            particleEmitter->AttachToCamera(8, 0.0);
-          } else if (attachType == 1) {
-            CThing *playerCharacter = Game::Hero();
-            if (playerCharacter) {
-              CCharString name("body");
-              particleEmitter->AttachToThing(playerCharacter, 10, &name, 0,
-                                             0.0);
-            }
-          }
-
-          m_vAttachedParticles.push_back(
-              std::make_unique<CIntelligentPointer>(particleThing));
-        }
+        WorldActions::Queue([partId, at = particlePosition, attach = attachType](CWorld *) {
+          CreateParticle(partId, at, attach);
+        });
       }
     }
 
@@ -533,18 +562,7 @@ void FableMenu::DrawWorldTab() {
                                       "Clear Attachments")
                           .c_str(),
                       {140, 25})) {
-      for (auto &particle : m_vAttachedParticles) {
-        CThing *attachedParticle = **particle;
-        if (attachedParticle && attachedParticle->isThingAlive()) {
-          if (attachedParticle->HasTC(TCI_PARTICLE_EMITTER)) {
-            CTCDParticleEmitter *attached =
-                (CTCDParticleEmitter *)attachedParticle->GetTC(
-                    TCI_PARTICLE_EMITTER);
-            attached->ClearAttachments();
-          }
-        }
-      }
-      m_vAttachedParticles.clear();
+      WorldActions::Queue([](CWorld *) { ClearParticleAttachments(); });
     }
     ImGui::SameLine();
     if (ImGui::Button(GetLang()
@@ -552,14 +570,7 @@ void FableMenu::DrawWorldTab() {
                                       "Destroy All Created Particles")
                           .c_str(),
                       {260, 25})) {
-      for (auto &particle : m_vCreatedParticles) {
-        CThing *thing = **particle;
-        if (thing && thing->isThingAlive()) {
-          thing->Kill(false);
-        }
-      }
-      m_vCreatedParticles.clear();
-      m_vAttachedParticles.clear();
+      WorldActions::Queue([](CWorld *) { DestroyParticles(); });
     }
   }
 }

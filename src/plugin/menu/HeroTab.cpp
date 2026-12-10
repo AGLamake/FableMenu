@@ -1200,7 +1200,8 @@ void FableMenu::DrawHeroTab() {
             int titleDefIndex =
                 defManager->GetDefGlobalIndexFromName(&titleDef);
             if (titleDefIndex > 0)
-              hero->SetTitle(titleDefIndex);
+              QueueOnTC<CTCHero>(t, TCI_HERO,
+                                 [titleDefIndex](CTCHero *hero) { hero->SetTitle(titleDefIndex); });
           }
         }
         if (exp) {
@@ -1443,7 +1444,12 @@ void FableMenu::DrawHeroTab() {
                       (char *)augList[selectedAug].second.c_str());
                   int augIndex = CGameDefinitionManager::GetDefinitionManager()
                                      ->GetDefGlobalIndexFromName(&augDefName);
-                  augObject->AttachAugmentationToSlot(augIndex, i);
+                  QueueOnTC<CTCObjectAugmentations>(
+                      thingPrimarySlot, TCI_OBJECT_AUGMENTATIONS,
+                      [augIndex, slot = i](CTCObjectAugmentations *weapon) {
+                        if (slot < weapon->GetNumberOfSlots())
+                          weapon->AttachAugmentationToSlot(augIndex, slot);
+                      });
                 }
               }
               ImGui::SameLine();
@@ -1451,7 +1457,12 @@ void FableMenu::DrawHeroTab() {
                       GetLang()
                           .ReadString("Weapon", "weapon_btn_clear", "Clear")
                           .c_str())) {
-                augObject->RemoveAugmentationFromSlot(i);
+                QueueOnTC<CTCObjectAugmentations>(
+                    thingPrimarySlot, TCI_OBJECT_AUGMENTATIONS,
+                    [slot = i](CTCObjectAugmentations *weapon) {
+                      if (slot < weapon->GetNumberOfSlots())
+                        weapon->RemoveAugmentationFromSlot(slot);
+                    });
               }
               ImGui::PopID();
             }
@@ -1509,7 +1520,9 @@ void FableMenu::DrawHeroTab() {
                                             "Add New Slot")
                                 .c_str(),
                             {-FLT_MIN, 0})) {
-            augObject->AddNewSlot();
+            QueueOnTC<CTCObjectAugmentations>(
+                thingPrimarySlot, TCI_OBJECT_AUGMENTATIONS,
+                [](CTCObjectAugmentations *weapon) { weapon->AddNewSlot(); });
           }
         } else {
           ImGui::Text("%s", GetLang()
@@ -1533,8 +1546,13 @@ void FableMenu::DrawHeroTab() {
                     .ReadString("Haste", "haste_set_adr", "Set Adrenaline")
                     .c_str(),
                 {-FLT_MIN, 0})) {
-          haste->UnsetActionSpeedMultiplier(t);
-          haste->SetActionSpeedMultiplier(t, combatSpeed);
+          WorldActions::QueueOnThing(t, [speed = combatSpeed](CWorld *, CThing *hero) {
+            CTCHaste *haste = (CTCHaste *)hero->GetTC(TCI_HASTE);
+            if (!haste)
+              return;
+            haste->UnsetActionSpeedMultiplier(hero);
+            haste->SetActionSpeedMultiplier(hero, speed);
+          });
         }
         ImGui::Separator();
         ImGui::Text("%s", GetLang()
@@ -1643,14 +1661,18 @@ void FableMenu::DrawHeroTab() {
       if (ImGui::Button(
               GetLang().ReadString("Input", "input_disable", "Disable").c_str(),
               {-FLT_MIN, 0})) {
-        if (plr)
-          plr->DisableInput();
+        WorldActions::Queue([](CWorld *) {
+          if (CPlayer *plr = Game::MainPlayer())
+            plr->DisableInput();
+        });
       }
       if (ImGui::Button(
               GetLang().ReadString("Input", "input_enable", "Enable").c_str(),
               {-FLT_MIN, 0})) {
-        if (plr)
-          plr->EnableInput();
+        WorldActions::Queue([](CWorld *) {
+          if (CPlayer *plr = Game::MainPlayer())
+            plr->EnableInput();
+        });
       }
       ShowHelpMarker(GetLang().ReadString("Input", "input_toggle_help",
           "Disable blocks player input; use Enable to restore it. Keep the menu accessible before disabling input.").c_str());
@@ -1681,7 +1703,9 @@ void FableMenu::DrawHeroTab() {
                                             "Enable Gravity")
                                 .c_str(),
                             &isGravityEnabled))
-          physics->EnableGravity(isGravityEnabled);
+          QueueOnTC<CTCPhysicsStandard>(t, TCI_PHYSICS, [isGravityEnabled](CTCPhysicsStandard *physics) {
+            physics->EnableGravity(isGravityEnabled);
+          });
         ImGui::Checkbox(GetLang()
                             .ReadString("Physics", "phys_enable_collision",
                                         "Enable Player Collision")

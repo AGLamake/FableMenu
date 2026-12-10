@@ -395,20 +395,20 @@ void FableMenu::DrawKeyBind(const char *name, int *var) {
 
 void FableMenu::GameKeyBind(int *var, const char *bindName, const char *name,
                             EGameAction action) {
-  CUserProfileManager *profile = CUserProfileManager::Get();
-  CActionInputControl input;
-  profile->GetAssignedInputForAction(
-      action, !FGlobals::GUsePassiveAggressiveMode, &input);
+  // only when our key changes, the first time the page is open included
+  static std::map<const int *, int> written;
+  auto last = written.find(var);
+  if (last == written.end() || last->second != *var) {
+    written[var] = *var;
+    CUserProfileManager *profile = CUserProfileManager::Get();
+    CActionInputControl input;
+    profile->GetAssignedInputForAction(
+        action, !FGlobals::GUsePassiveAggressiveMode, &input);
 
-  if (gameKeyCodes[input.KeyboardKey] != *var) {
     EInputKey key = eKeyboardMan::GetInputFromVKKeyCode(*var);
-
-    if (key) {
+    if (key && gameKeyCodes[input.KeyboardKey] != *var)
       profile->SetAssignedInputKeyboard(action, key,
                                         !FGlobals::GUsePassiveAggressiveMode);
-    }
-  } else {
-    *var = gameKeyCodes[input.KeyboardKey];
   }
 
   ImGui::LabelText("", "%s", bindName);
