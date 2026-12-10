@@ -30,6 +30,7 @@ bool RequestAbility(int index, bool learn);
 bool RequestExpression(int index);
 // counted from zero
 bool RequestLevel(int index, int level);
-void Update(CThing *hero, bool loading);
+// the state is read only for the open menu, a request is carried out either way
+void Update(CThing *hero, bool loading, bool menuOpen);
 
 } // namespace HeroAbilities

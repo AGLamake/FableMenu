@@ -471,7 +471,7 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
         ms_bFreeCam);
   }
   if (pending & (1u << HK_QUICK_SAVE)) {
-    const bool queued = !GameFlow::Busy() && GameFlow::SaveBlocked() == GameFlow::SaveBlock::None &&
+    const bool queued = !GameFlow::Busy() && GameFlow::CheckSave(wrld) == GameFlow::SaveBlock::None &&
                         GameFlow::Request(GameFlow::Action::Save);
     Notifications->SetNotificationTime(2000);
     Notifications->PushNotification(
@@ -709,15 +709,15 @@ void HookWorldUpdate() {
   if (!InGame()) {
     UpdateRememberedToggles(nullptr);
     Travel::Update(nullptr);
-    GameFlow::Update(nullptr);
+    GameFlow::Update(nullptr, false);
     WorldActions::Update(nullptr, true);
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
-    HeroTattoos::Update(nullptr, true);
+    HeroTattoos::Update(nullptr, true, false);
     HeroHands::Update(nullptr);
     MapMarks::Update(nullptr);
     NpcWeapons::Update(nullptr);
     HeroWeapons::Update(nullptr);
-    HeroAbilities::Update(nullptr, true);
+    HeroAbilities::Update(nullptr, true, false);
     HeroProgress::Update(nullptr, nullptr, true);
     BuildGhost::Forget();
     Placement::Update(nullptr);
@@ -730,7 +730,7 @@ void HookWorldUpdate() {
   CWorld *wrld = Game::World();
   UpdateRememberedToggles(wrld);
   Travel::Update(wrld);
-  GameFlow::Update(wrld);
+  GameFlow::Update(wrld, GetMenu().m_bIsActive);
   WorldActions::Update(wrld, !wrld || wrld->isLoadRegion() || wrld->isLoadSave());
   // the preview lives only while the building window is in use
   if (!wrld || wrld->isLoadRegion() || wrld->isLoadSave() || !GetMenu().m_bIsActive ||
@@ -766,14 +766,14 @@ void HookWorldUpdate() {
                                 wrld->isLoadRegion() || wrld->isLoadSave(),
                                 FindAppearanceThing);
     HeroTattoos::Update(plr ? plr->GetCharacterThing() : nullptr,
-                        wrld->isLoadRegion() || wrld->isLoadSave());
+                        wrld->isLoadRegion() || wrld->isLoadSave(), GetMenu().m_bIsActive);
     HeroHands::Update(wrld);
     MapMarks::Update(wrld);
     RestoreEffectSwaps();
     NpcWeapons::Update(wrld);
     HeroWeapons::Update(wrld);
     HeroAbilities::Update(plr ? plr->GetCharacterThing() : nullptr,
-                          wrld->isLoadRegion() || wrld->isLoadSave());
+                          wrld->isLoadRegion() || wrld->isLoadSave(), GetMenu().m_bIsActive);
     HeroProgress::Update(plr ? plr->GetCharacterThing() : nullptr, wrld->GetScriptInterface(),
                          wrld->isLoadRegion() || wrld->isLoadSave());
     UpdateGivingItems(wrld, plr ? plr->GetCharacterThing() : nullptr);

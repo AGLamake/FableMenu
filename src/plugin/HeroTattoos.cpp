@@ -233,7 +233,7 @@ bool RequestRemoveAll() {
   return Queue(Action::RemoveAll, -1);
 }
 
-void Update(CThing *hero, bool loading) {
+void Update(CThing *hero, bool loading, bool menuOpen) {
   Request request;
   {
     std::lock_guard<std::mutex> lock(stateMutex);
@@ -244,6 +244,8 @@ void Update(CThing *hero, bool loading) {
       return;
     }
   }
+  if (!menuOpen && request.action == Action::None)
+    return;
 
   auto *defs = CGameDefinitionManager::GetDefinitionManager();
   CTCHeroMorph *morph = IsLive(hero) && defs && CodeMatches()
