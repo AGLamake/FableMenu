@@ -350,10 +350,10 @@ void FableMenu::DrawSettings() {
         GetLang().ReadString("Mouse", "mouse_invert_y", "Invert Y").c_str(),
         &SettingsMgr->mouse.invert_y);
     ImGui::Checkbox(
-        GetLang().ReadString("Mouse", "mouse_remote", "Absolute mouse (remote access)").c_str(),
-        &SettingsMgr->bRemoteMouse);
+        GetLang().ReadString("Mouse", "mouse_absolute", "Absolute mouse").c_str(),
+        &SettingsMgr->bAbsoluteMouse);
     ImGui::SameLine();
-    ShowHelpMarker(GetLang().ReadString("Mouse", "mouse_remote_help",
+    ShowHelpMarker(GetLang().ReadString("Mouse", "mouse_absolute_help",
         "For a mouse that reports a screen position instead of movement: remote access, virtual machines, tablets. Without it the mouse runs away in the game and the free camera. Press Save and restart the game.").c_str());
     break;
   default:

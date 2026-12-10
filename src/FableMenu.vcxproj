@@ -183,7 +183,7 @@
     <ClInclude Include="helper\eKeyboardMan.h" />
     <ClInclude Include="helper\eMouse.h" />
     <ClInclude Include="helper\InstallHook.h" />
-    <ClInclude Include="helper\RemoteMouse.h" />
+    <ClInclude Include="helper\AbsoluteMouse.h" />
     <ClInclude Include="helper\StepTimer.h" />
     <ClInclude Include="minhook\src\buffer.h" />
     <ClInclude Include="minhook\src\hde\hde32.h" />
@@ -324,7 +324,7 @@
     <ClCompile Include="helper\eKeyboardMan.cpp" />
     <ClCompile Include="helper\eMouse.cpp" />
     <ClCompile Include="helper\InstallHook.cpp" />
-    <ClCompile Include="helper\RemoteMouse.cpp" />
+    <ClCompile Include="helper\AbsoluteMouse.cpp" />
     <ClCompile Include="minhook\src\buffer.c" />
     <ClCompile Include="minhook\src\hde\hde32.c" />
     <ClCompile Include="minhook\src\hde\hde64.c" />

@@ -44,8 +44,8 @@ public:
 	bool bUseBuiltInWindowedMode = false;
 	// fullscreen at the desktop resolution, the frontend is not stretched then
 	bool bNativeFullscreen = false;
-	// mouse movement from the Windows cursor, see helper/RemoteMouse.h
-	bool bRemoteMouse = false;
+	// mouse movement from the Windows cursor, see helper/AbsoluteMouse.h
+	bool bAbsoluteMouse = false;
 	// writes debug messages to FableMenu.log too
 	bool bDetailedLog = false;
 	// keeps the chosen menu toggles between launches, see RememberedToggles.h

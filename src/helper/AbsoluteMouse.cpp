@@ -1,4 +1,4 @@
-#include "RemoteMouse.h"
+#include "AbsoluteMouse.h"
 #include "InstallHook.h"
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
@@ -11,7 +11,7 @@
 
 #pragma comment(lib, "dxguid.lib")
 
-namespace RemoteMouse {
+namespace AbsoluteMouse {
 
 void Tracker::Take(long &x, long &y)
 {
@@ -87,7 +87,7 @@ template <int N>
 HRESULT WINAPI StateHook(void *device, DWORD size, void *data)
 {
 	const HRESULT result = originalState[N](device, size, data);
-	if (FAILED(result) || !SettingsMgr->bRemoteMouse || !data ||
+	if (FAILED(result) || !SettingsMgr->bAbsoluteMouse || !data ||
 		(size != sizeof(DIMOUSESTATE) && size != sizeof(DIMOUSESTATE2)))
 		return result;
 
@@ -104,7 +104,7 @@ template <int N>
 HRESULT WINAPI DataHook(void *device, DWORD size, DIDEVICEOBJECTDATA *data, DWORD *count, DWORD flags)
 {
 	const HRESULT result = originalData[N](device, size, data, count, flags);
-	if (FAILED(result) || !SettingsMgr->bRemoteMouse || !data || !count || (flags & DIGDD_PEEK) ||
+	if (FAILED(result) || !SettingsMgr->bAbsoluteMouse || !data || !count || (flags & DIGDD_PEEK) ||
 		!IsMouse(device))
 		return result;
 
@@ -152,7 +152,7 @@ bool HookInput(FARPROC create, REFIID id)
 		reinterpret_cast<void **>(&input), nullptr);
 	if (FAILED(hr))
 	{
-		LogWarning("Remote mouse: no %s DirectInput (0x%X)", N ? "unicode" : "ansi", hr);
+		LogWarning("Absolute mouse: no %s DirectInput (0x%X)", N ? "unicode" : "ansi", hr);
 		return false;
 	}
 	Device *device = nullptr;
@@ -164,7 +164,7 @@ bool HookInput(FARPROC create, REFIID id)
 		device->Release();
 	}
 	else
-		LogWarning("Remote mouse: no %s mouse device (0x%X)", N ? "unicode" : "ansi", hr);
+		LogWarning("Absolute mouse: no %s mouse device (0x%X)", N ? "unicode" : "ansi", hr);
 	input->Release();
 	return created;
 }
@@ -180,12 +180,12 @@ void Install()
 	FARPROC create = dinput ? GetProcAddress(dinput, "DirectInput8Create") : nullptr;
 	if (!create)
 	{
-		LogWarning("Remote mouse: no DirectInput");
+		LogWarning("Absolute mouse: no DirectInput");
 		return;
 	}
 	const bool ansi = HookInput<IDirectInput8A, IDirectInputDevice8A, 0>(create, IID_IDirectInput8A);
 	const bool wide = HookInput<IDirectInput8W, IDirectInputDevice8W, 1>(create, IID_IDirectInput8W);
-	LogInfo("Remote mouse: hooked (ansi %d, unicode %d)", ansi, wide);
+	LogInfo("Absolute mouse: hooked (ansi %d, unicode %d)", ansi, wide);
 }
 
 }

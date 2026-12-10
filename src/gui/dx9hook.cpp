@@ -1,6 +1,6 @@
 #include "dx9hook.h"
 #include "../helper/InstallHook.h"
-#include "../helper/RemoteMouse.h"
+#include "../helper/AbsoluteMouse.h"
 #include "../plugin/Settings.h"
 
 // Device used only to read the vtable, everything goes away with it.
@@ -293,8 +293,8 @@ DWORD __stdcall DX9Hook_Thread(LPVOID)
 
 	LogInfo("DX9Hook initialized OK");
 
-	if (SettingsMgr->bRemoteMouse)
-		RemoteMouse::Install();
+	if (SettingsMgr->bAbsoluteMouse)
+		AbsoluteMouse::Install();
 
 	return TRUE;
 }
