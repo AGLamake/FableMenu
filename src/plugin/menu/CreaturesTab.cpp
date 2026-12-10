@@ -197,13 +197,25 @@ static void DrawGuardRespawns(CTCVillage *village) {
                      .c_str());
 }
 
+static bool PassesFilter(CThing *creature, int filter) {
+  switch (filter) {
+  case 0: return creature->GetCreatureType() == NOT_HUMAN;
+  case 1: return creature->GetCreatureType() == HUMAN_CHILD;
+  case 2: return creature->GetCreatureType() == HUMAN_ADULT;
+  case 3: return creature->GetCreatureType() == HUMAN_ELDERLY;
+  case 4: return creature->HasTC(TCI_BANDIT);
+  case 5: return creature->HasTC(TCI_GUARD);
+  case 6: return creature->HasTC(TCI_SHOP_KEEPER);
+  case 7: return creature->HasTC(TCI_HERO);
+  }
+  return false;
+}
+
 void FableMenu::DrawCreaturesTab()
 {
     if (!Game::World()) return;
 
     CThing* playerCharacter = Game::Hero();
-
-    std::vector<CThing*> regionCreatures = GetRegionThings(1);
 
   static char creatureName[spawnNameSize] = {};
   static CVector creaturePosition = {};
@@ -251,38 +263,33 @@ void FableMenu::DrawCreaturesTab()
               .c_str());
       ImGui::PushItemWidth(-FLT_MIN);
 
-      static int selectedFactionIndex = 0;
-      std::vector<std::string> factionOriginalList;
-      std::vector<std::string> factionTranslateList;
-
-      for (const auto &pair : factions_dir) {
-        factionOriginalList.push_back(pair.first);
-        factionTranslateList.push_back(pair.second.translate);
+      // dictionary key and the name shown
+      static std::vector<std::pair<std::string, std::string>> factions;
+      static int factionsGeneration = -1;
+      if (factionsGeneration != dictionaryGeneration) {
+        factionsGeneration = dictionaryGeneration;
+        factions.clear();
+        for (const auto &pair : factions_dir)
+          factions.push_back({pair.first, pair.second.translate});
       }
 
-      std::string currentDisplay;
-      for (size_t i = 0; i < factionOriginalList.size(); i++) {
-        if (factionOriginalList[i] == szFactionName) {
-          currentDisplay = factionTranslateList[i];
-          selectedFactionIndex = i;
+      const char *currentDisplay = "";
+      for (const auto &faction : factions) {
+        if (faction.first == szFactionName) {
+          currentDisplay = faction.second.c_str();
           break;
         }
       }
-      if (currentDisplay.empty() && !factionOriginalList.empty()) {
-        currentDisplay = factionTranslateList[0];
-        strcpy_s(szFactionName, sizeof(szFactionName),
-                 factionOriginalList[0].c_str());
-        selectedFactionIndex = 0;
+      if (!*currentDisplay && !factions.empty()) {
+        currentDisplay = factions[0].second.c_str();
+        strcpy_s(szFactionName, sizeof(szFactionName), factions[0].first.c_str());
       }
 
-      if (ImGui::BeginCombo("##faclist", currentDisplay.c_str())) {
-        for (size_t n = 0; n < factionOriginalList.size(); n++) {
-          bool is_selected = (szFactionName == factionOriginalList[n]);
-          if (ImGui::Selectable(factionTranslateList[n].c_str(), is_selected)) {
-            strcpy_s(szFactionName, sizeof(szFactionName),
-                     factionOriginalList[n].c_str());
-            selectedFactionIndex = n;
-          }
+      if (ImGui::BeginCombo("##faclist", currentDisplay)) {
+        for (const auto &faction : factions) {
+          bool is_selected = faction.first == szFactionName;
+          if (ImGui::Selectable(faction.second.c_str(), is_selected))
+            strcpy_s(szFactionName, sizeof(szFactionName), faction.first.c_str());
           if (is_selected)
             ImGui::SetItemDefaultFocus();
         }
@@ -379,21 +386,28 @@ void FableMenu::DrawCreaturesTab()
           GetLang()
               .ReadString("Creatures", "creature_region", "Region Creatures")
               .c_str())) {
+    // Read every frame, the game may delete a creature at any moment
+    static std::vector<CThing *> regionCreatures;
+    static std::vector<CThing *> bodies;
     static std::vector<CThing *> filteredCreatures;
     static ThingCards<CreatureDataWindow> cards;
     static DefNameCache creatureNames;
     static bool displayCreatureFilterOptions;
     static int filteredType = -1;
 
-    CThingSearchTools* search = Game::World()->GetThingSearchTools();
-    const std::vector<CThing *> bodies = GetRegionDeadCreatures(search);
-    for (CThing* body : bodies) {
-      if (std::find(regionCreatures.begin(), regionCreatures.end(), body) == regionCreatures.end())
-        regionCreatures.push_back(body);
+    GetRegionThings(1, regionCreatures);
+    GetRegionDeadCreatures(Game::World()->GetThingSearchTools(), bodies);
+    if (!bodies.empty()) {
+      static std::vector<CThing *> sorted;
+      sorted = regionCreatures;
+      std::sort(sorted.begin(), sorted.end());
+      for (CThing *body : bodies) {
+        if (!std::binary_search(sorted.begin(), sorted.end(), body))
+          regionCreatures.push_back(body);
+      }
     }
     cards.Keep(regionCreatures);
-    std::vector<CThing*>* creatureList = nullptr;
-    filteredCreatures.clear();
+    const std::vector<CThing *> *creatureList = nullptr;
 
     size_t creaturesInLocation = regionCreatures.size();
     ImGui::Text(GetLang().ReadString("Creatures", "creature_in_region", "Creatures In Location: %d").c_str(), creaturesInLocation);
@@ -405,43 +419,20 @@ void FableMenu::DrawCreaturesTab()
     }
     else
     {
-        for (CThing* t : regionCreatures) {
-        if (IsDeadOrBody(t)) continue;
-        switch (filteredType) {
-        case 0:
-          if (t->GetCreatureType() == NOT_HUMAN)
-            filteredCreatures.push_back(t);
-          break;
-        case 1:
-          if (t->GetCreatureType() == HUMAN_CHILD)
-            filteredCreatures.push_back(t);
-          break;
-        case 2:
-          if (t->GetCreatureType() == HUMAN_ADULT)
-            filteredCreatures.push_back(t);
-          break;
-        case 3:
-          if (t->GetCreatureType() == HUMAN_ELDERLY)
-            filteredCreatures.push_back(t);
-          break;
-        case 4:
-          if (t->HasTC(TCI_BANDIT))
-            filteredCreatures.push_back(t);
-          break;
-        case 5:
-          if (t->HasTC(TCI_GUARD))
-            filteredCreatures.push_back(t);
-          break;
-        case 6:
-          if (t->HasTC(TCI_SHOP_KEEPER))
-            filteredCreatures.push_back(t);
-          break;
-        case 7:
-          if (t->HasTC(TCI_HERO))
-            filteredCreatures.push_back(t);
-          break;
-        default:
-          break;
+      // Filtered again when the creatures change, and now and then because
+      // one can die or turn into a guard without leaving the list
+      static std::vector<CThing *> filteredFrom;
+      static int filteredBy = -1;
+      static int filteredFrame = 0;
+      const int frame = ImGui::GetFrameCount();
+      if (filteredFrom != regionCreatures || filteredBy != filteredType || frame - filteredFrame >= 30) {
+        filteredFrom = regionCreatures;
+        filteredBy = filteredType;
+        filteredFrame = frame;
+        filteredCreatures.clear();
+        for (CThing *creature : regionCreatures) {
+          if (!IsDeadOrBody(creature) && PassesFilter(creature, filteredType))
+            filteredCreatures.push_back(creature);
         }
       }
       creatureList = &filteredCreatures;
@@ -540,35 +531,43 @@ void FableMenu::DrawCreaturesTab()
     }
 
     if (creatureNumber != 0) {
-      int i = 0;
       ImGui::BeginChild("##regionCreatureList",
                         {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
-      for (CThing *creature : *creatureList) {
-        const DefName &creatureName = creatureNames.Get(creature, crt_dir, "Unknown");
-        const char *thingName = creatureName.display.c_str();
+      const std::string &openData =
+          GetLang().ReadString("CreatureFilter", "filter_open_data", "Open Data");
+      const std::string &deadLabel =
+          GetLang().ReadString("CreatureFilter", "filter_dead", "Dead");
+      ImGuiListClipper clipper;
+      clipper.Begin((int)creatureNumber);
+      while (clipper.Step()) {
+        for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
+          CThing *creature = (*creatureList)[i];
+          const DefName &creatureName = creatureNames.Get(creature, crt_dir, "Unknown");
+          const char *thingName = creatureName.display.c_str();
 
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
-        ImGui::PushItemWidth(420.f);
-        const bool dead = IsDeadOrBody(creature);
-        if (dead) {
-          ImGui::LabelText("", "%s (%s)", thingName,
-                           GetLang().ReadString("CreatureFilter", "filter_dead", "Dead").c_str());
-        } else {
-          ImGui::LabelText("", "%s", thingName);
-        }
-        ImGui::PopStyleColor();
-        ImGui::PopItemWidth();
-        if (dead) {
-          if (std::find(bodies.begin(), bodies.end(), creature) != bodies.end()) {
+          ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
+          ImGui::PushItemWidth(420.f);
+          const bool dead = IsDeadOrBody(creature);
+          if (dead)
+            ImGui::LabelText("", "%s (%s)", thingName, deadLabel.c_str());
+          else
+            ImGui::LabelText("", "%s", thingName);
+          ImGui::PopStyleColor();
+          ImGui::PopItemWidth();
+
+          ImGui::PushID(i);
+          if (!dead) {
             ImGui::SameLine();
-            ImGui::PushID(i);
-            const bool crashes = creatureName.crashes;
+            if (ImGui::Button(openData.c_str()))
+              cards.Toggle(creature, {creature, true});
+          } else if (std::find(bodies.begin(), bodies.end(), creature) != bodies.end()) {
+            ImGui::SameLine();
             std::string question = GetLang().ReadString(
                 "Confirm", "confirm_replace_dead",
                 "The body is removed and a new creature of the same "
                 "kind appears. Its quests, home and marriage do not "
                 "come back. Continue?");
-            if (crashes)
+            if (creatureName.crashes)
               question = GetLang().ReadString("Creatures", "creature_crash_warning",
                                               "This creature is known to cause crashes when spawned!") +
                          "\n" + question;
@@ -579,21 +578,9 @@ void FableMenu::DrawCreaturesTab()
                         .c_str(),
                     question.c_str()))
               ReplaceDeadCreature(creature);
-            ImGui::PopID();
           }
-          ++i;
-          continue;
+          ImGui::PopID();
         }
-        ImGui::SameLine();
-        ImGui::PushID(i);
-        if (ImGui::Button(GetLang()
-                              .ReadString("CreatureFilter", "filter_open_data",
-                                          "Open Data")
-                              .c_str())) {
-          cards.Toggle(creature, {creature, true});
-        }
-        ImGui::PopID();
-        i++;
       }
       ImGui::EndChild();
     } else {

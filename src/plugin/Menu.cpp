@@ -370,13 +370,19 @@ bool IsDeadOrBody(const CThing* thing)
 std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search)
 {
     std::vector<CThing*> result;
-    if (!search) return result;
+    GetRegionDeadCreatures(search, result);
+    return result;
+}
+
+void GetRegionDeadCreatures(CThingSearchTools* search, std::vector<CThing*> &result)
+{
+    result.clear();
+    if (!search) return;
     ForEachInList(search->PeekClassList(), 10000, [&](CThing* thing) {
         if (IsDeadBody(thing))
             result.push_back(thing);
         return true;
     });
-    return result;
 }
 
 FableMenu::FableMenu() { strcpy_s(szFactionName, szFactions[0]); }

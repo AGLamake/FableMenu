@@ -334,6 +334,7 @@ bool IsDeadOrBody(const CThing* thing);
 void RestoreEffectSwaps();
 void DrawContainer(CThing *object);
 std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search);
+void GetRegionDeadCreatures(CThingSearchTools* search, std::vector<CThing*> &result);
 void LoadAllDictionaries();
 
 // The building window of the editor camera
