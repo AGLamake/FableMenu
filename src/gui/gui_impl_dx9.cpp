@@ -16,9 +16,19 @@ bool  GUIImplementationDX9::ms_bInit = false;
 bool  GUIImplementationDX9::ms_bFailed = false;
 bool  GUIImplementationDX9::ms_bShouldReloadFonts = false;
 HWND  GUIImplementationDX9::ms_hWindow = 0;
+LPDIRECT3DDEVICE9 GUIImplementationDX9::ms_pDevice = nullptr;
 WNDPROC GUIImplementationDX9::ms_pWndProc = 0;
 bool  GUIImplementationDX9::ms_bWindowed = false;
 bool  GUIImplementationDX9::ms_bCursorClipped = false;
+
+// The menu is drawn in the first scene of a frame that goes to the screen.
+static bool s_drawn = false;
+static bool s_presentSeen = false;
+static int  s_scenes = 0;
+
+// Frames in a row with no such scene, after too many any scene will do.
+static int  s_missedFrames = 0;
+static const int MAX_MISSED_FRAMES = 120;
 
 
 void GUIImplementationDX9::Shutdown()
@@ -170,6 +180,39 @@ void GUIImplementationDX9::ImGui_ReloadFont()
 		ms_bShouldReloadFonts = false;
 }
 
+static bool DrawsToBackBuffer(LPDIRECT3DDEVICE9 pDevice)
+{
+	IDirect3DSurface9* target = nullptr;
+	IDirect3DSurface9* backBuffer = nullptr;
+	pDevice->GetRenderTarget(0, &target);
+	pDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &backBuffer);
+	const bool same = target == backBuffer;
+	if (target)
+		target->Release();
+	if (backBuffer)
+		backBuffer->Release();
+	return same;
+}
+
+static HWND FindDeviceWindow(LPDIRECT3DDEVICE9 pDevice)
+{
+	D3DDEVICE_CREATION_PARAMETERS params = {};
+	pDevice->GetCreationParameters(&params);
+	if (params.hFocusWindow)
+		return params.hFocusWindow;
+
+	HWND window = nullptr;
+	IDirect3DSwapChain9* chain = nullptr;
+	if (SUCCEEDED(pDevice->GetSwapChain(0, &chain)))
+	{
+		D3DPRESENT_PARAMETERS present = {};
+		if (SUCCEEDED(chain->GetPresentParameters(&present)))
+			window = present.hDeviceWindow;
+		chain->Release();
+	}
+	return window;
+}
+
 void GUIImplementationDX9::OnEndScene(LPDIRECT3DDEVICE9 pDevice)
 {
 	if (ms_bFailed)
@@ -178,8 +221,44 @@ void GUIImplementationDX9::OnEndScene(LPDIRECT3DDEVICE9 pDevice)
 	if (!ms_bInit)
 		OnEndScene_GUIStart(pDevice);
 
-	if (ms_bInit)
-		ImGui_Process(pDevice);
+	if (!ms_bInit || pDevice != ms_pDevice)
+		return;
+
+	s_scenes++;
+	if (s_drawn && s_presentSeen)
+		return;
+	if (s_missedFrames < MAX_MISSED_FRAMES && !DrawsToBackBuffer(pDevice))
+		return;
+
+	s_drawn = true;
+	ImGui_Process(pDevice);
+}
+
+void GUIImplementationDX9::OnPresent(LPDIRECT3DDEVICE9 pDevice)
+{
+	if (!ms_bInit || pDevice != ms_pDevice)
+		return;
+
+	static int lastScenes = -1;
+	static int logged = 0;
+	if (s_scenes != lastScenes && logged < 20)
+	{
+		LogDebug("Scenes per frame: %d, menu drawn: %d", s_scenes, s_drawn);
+		lastScenes = s_scenes;
+		logged++;
+	}
+
+	if (s_missedFrames < MAX_MISSED_FRAMES)
+	{
+		if (s_drawn)
+			s_missedFrames = 0;
+		else if (s_scenes && ++s_missedFrames == MAX_MISSED_FRAMES)
+			LogWarning("No scene goes to the back buffer, drawing the menu in any");
+	}
+
+	s_presentSeen = true;
+	s_drawn = false;
+	s_scenes = 0;
 }
 
 float GUIImplementationDX9::GetDeltaTime()
@@ -270,21 +349,35 @@ void GUIImplementationDX9::UpdateCursorClip(bool clip)
 	}
 }
 
+static void DestroyImGui()
+{
+	if (!ImGui::GetCurrentContext())
+		return;
+	if (ImGui::GetIO().BackendRendererUserData)
+		ImGui_ImplDX9_Shutdown();
+	if (ImGui::GetIO().BackendPlatformUserData)
+		ImGui_ImplWin32_Shutdown();
+	ImGui::DestroyContext();
+}
+
 void GUIImplementationDX9::OnEndScene_GUIStart(LPDIRECT3DDEVICE9 pDevice)
 {
 	if (ms_bInit)
 		return;
 
-	D3DDEVICE_CREATION_PARAMETERS params;
-	ZeroMemory(&params, sizeof(D3DDEVICE_CREATION_PARAMETERS));
-	pDevice->GetCreationParameters(&params);
-	ms_hWindow = params.hFocusWindow;
+	// no window yet, try again in the next scene
+	ms_hWindow = FindDeviceWindow(pDevice);
+	if (!ms_hWindow)
+		return;
+
 	if (!ImGui_Init(pDevice))
 	{
 		LogError("Menu is disabled");
+		DestroyImGui();
 		ms_bFailed = true;
 		return;
 	}
+	ms_pDevice = pDevice;
 	ms_bInit = true;
 }
 
@@ -334,10 +427,16 @@ void GUIImplementationDX9::GUI_Process()
 
 void GUIImplementationDX9::OnBeforeReset(LPDIRECT3DDEVICE9 pDevice, D3DPRESENT_PARAMETERS* pPresentationParameters)
 {
+	if (!ms_bInit || pDevice != ms_pDevice)
+		return;
+
 	ImGui_ImplDX9_InvalidateDeviceObjects();
 }
 
 void GUIImplementationDX9::OnAfterReset(LPDIRECT3DDEVICE9 pDevice, D3DPRESENT_PARAMETERS* pPresentationParameters)
 {
+	if (!ms_bInit || pDevice != ms_pDevice)
+		return;
+
 	ImGui_ImplDX9_CreateDeviceObjects();
 }

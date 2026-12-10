@@ -15,6 +15,8 @@
 #include "plugin/Settings.h"
 #include "utils/ModPaths.h"
 
+#include <mutex>
+
 
 
 using namespace Memory::VP;
@@ -25,7 +27,7 @@ void GenericDummy() { }
 // The game opens its fullscreen device at its own 4:3 size and the frontend is
 // stretched onto the monitor, the mouse no longer matches the picture. Give it
 // the desktop size instead, so the frontend is drawn at the native resolution.
-static decltype(&Direct3DCreate9) originalDirect3DCreate9 = nullptr;
+decltype(&Direct3DCreate9) originalDirect3DCreate9 = nullptr;
 using CreateDeviceFn = HRESULT(WINAPI *)(IDirect3D9 *, UINT, D3DDEVTYPE, HWND, DWORD,
                                          D3DPRESENT_PARAMETERS *, IDirect3DDevice9 **);
 static CreateDeviceFn originalCreateDevice = nullptr;
@@ -33,20 +35,24 @@ static CreateDeviceFn originalCreateDevice = nullptr;
 static HRESULT WINAPI CreateDeviceHook(IDirect3D9 *self, UINT adapter, D3DDEVTYPE type, HWND window,
                                        DWORD flags, D3DPRESENT_PARAMETERS *params, IDirect3DDevice9 **device)
 {
-	FitFullscreenBackBuffer(params);
+	FitFullscreenBackBuffer(self, adapter, params);
 	return originalCreateDevice(self, adapter, type, window, flags, params, device);
 }
 
 static IDirect3D9 *WINAPI Direct3DCreate9Hook(UINT sdkVersion)
 {
 	IDirect3D9 *d3d = originalDirect3DCreate9(sdkVersion);
-	// CreateDevice is slot 16 of IDirect3D9
-	if (d3d && !originalCreateDevice)
+	static std::once_flag hooked;
+	if (d3d)
 	{
-		void **vtable = *reinterpret_cast<void ***>(d3d);
-		if (MH_CreateHook(vtable[16], reinterpret_cast<void *>(&CreateDeviceHook),
-		                  reinterpret_cast<void **>(&originalCreateDevice)) == MH_OK)
-			MH_EnableHook(vtable[16]);
+		std::call_once(hooked, [d3d]
+		{
+			// CreateDevice is slot 16 of IDirect3D9
+			void **vtable = *reinterpret_cast<void ***>(d3d);
+			if (MH_CreateHook(vtable[16], reinterpret_cast<void *>(&CreateDeviceHook),
+			                  reinterpret_cast<void **>(&originalCreateDevice)) == MH_OK)
+				MH_EnableHook(vtable[16]);
+		});
 	}
 	return d3d;
 }
@@ -106,7 +112,7 @@ void Init()
 
 	HANDLE h = 0;
 
-	h = CreateThread(NULL, 0, reinterpret_cast<LPTHREAD_START_ROUTINE>(DX9Hook_Thread), 0, NULL, 0);
+	h = CreateThread(NULL, 0, DX9Hook_Thread, 0, NULL, 0);
 
 	if (!(h == nullptr)) CloseHandle(h);
 }

@@ -8,6 +8,7 @@ public:
 	static bool							ms_bFailed;
 	static bool							ms_bShouldReloadFonts;
 	static HWND							ms_hWindow;
+	static LPDIRECT3DDEVICE9			ms_pDevice;
 	static WNDPROC						ms_pWndProc;
 	static bool							ms_bWindowed;
 	static bool							ms_bCursorClipped;
@@ -21,6 +22,7 @@ public:
 
 	static void OnEndScene(LPDIRECT3DDEVICE9 pDevice);
 	static void OnEndScene_GUIStart(LPDIRECT3DDEVICE9 pDevice);
+	static void OnPresent(LPDIRECT3DDEVICE9 pDevice);
 
 	static void ImGui_Process(LPDIRECT3DDEVICE9 pDevice);
 	static void GUI_Process();
