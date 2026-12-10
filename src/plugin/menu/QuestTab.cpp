@@ -2,11 +2,73 @@
 
 // the list repeats a few script names; their rows in quests.csv keep the indexes
 static bool RepeatsEarlierQuest(int index) {
-  for (int i = 0; i < index; ++i) {
-    if (strcmp(szBuiltInQuests[i], szBuiltInQuests[index]) == 0)
-      return true;
+  static std::vector<bool> repeats;
+  if (repeats.empty()) {
+    for (int i = 0; i < IM_ARRAYSIZE(szBuiltInQuests); ++i) {
+      bool found = false;
+      for (int j = 0; j < i && !found; ++j)
+        found = strcmp(szBuiltInQuests[j], szBuiltInQuests[i]) == 0;
+      repeats.push_back(found);
+    }
   }
-  return false;
+  return repeats[index];
+}
+
+struct QuestFilter {
+  bool core = false;
+  bool optional = false;
+  bool scripts = false;
+  bool localized = false;
+};
+
+struct ActiveQuest {
+  int index;
+  bool hasCard;
+  std::string name;
+};
+
+// asks the game about every quest of the list, too slow for every frame
+static void ReadActiveQuests(CQuestManager *q, const QuestFilter &filter,
+                             std::vector<ActiveQuest> &quests) {
+  quests.clear();
+  for (int i = 0; i < IM_ARRAYSIZE(szBuiltInQuests); i++) {
+    if (RepeatsEarlierQuest(i))
+      continue;
+    CCharString scriptName((char *)szBuiltInQuests[i]);
+    if (!q->IsQuestActive(&scriptName))
+      continue;
+    CThing *cardThing = q->GetActiveQuestCardFromScriptName(&scriptName);
+    if (!cardThing && !filter.scripts)
+      continue;
+
+    std::string name;
+    if (cardThing) {
+      CTCQuestCard *card = (CTCQuestCard *)cardThing->GetTC(TCI_QUEST_CARD);
+      if (!card)
+        continue;
+      if (filter.core || filter.optional) {
+        bool isCore = (filter.core && card->IsRouteToAppearOnMinimap());
+        bool isOptional = (filter.optional && card->IsOptional());
+        if (!isCore && !isOptional)
+          continue;
+      }
+      if (filter.localized) {
+        CWideString localizedName;
+        card->GetQuestName(&localizedName);
+        wchar_t *text = localizedName.GetWideStringData();
+        if (!text)
+          continue;
+        name = GetUTF8String(text);
+        if (name == "NONAME_QUEST")
+          continue;
+      }
+    }
+    if (!cardThing || !filter.localized) {
+      const std::string *translated = TranslationOf(quests_dir, std::to_string(i));
+      name = translated ? *translated : szBuiltInQuests[i];
+    }
+    quests.push_back({i, cardThing != nullptr, name});
+  }
 }
 
 static void ActivateQuest(const std::string &name) {
@@ -139,112 +201,75 @@ void FableMenu::DrawQuestTab() {
           GetLang()
               .ReadString("Tweaks", "quest_active", "Active Quests")
               .c_str())) {
-    static bool coreQuest = false;
-    static bool optionalQuests = false;
-    static bool scriptQuests = false;
-    static bool localizedQuests = false;
+    static QuestFilter filter;
+    static std::vector<ActiveQuest> quests;
+    static int readFrame = 0;
+    static int readGeneration = -1;
 
-    ImGui::Checkbox(
+    bool changed = false;
+    changed |= ImGui::Checkbox(
         GetLang().ReadString("Tweaks", "quest_core", "Core Quests").c_str(),
-        &coreQuest);
+        &filter.core);
     ImGui::SameLine();
-    ImGui::Checkbox(
+    changed |= ImGui::Checkbox(
         GetLang()
             .ReadString("Tweaks", "quest_optional", "Optional Quests")
             .c_str(),
-        &optionalQuests);
+        &filter.optional);
     ImGui::SameLine();
-    ImGui::Checkbox(
+    changed |= ImGui::Checkbox(
         GetLang().ReadString("Tweaks", "quest_scripts", "Scripts").c_str(),
-        &scriptQuests);
+        &filter.scripts);
     ImGui::SameLine();
-    ImGui::Checkbox(
+    changed |= ImGui::Checkbox(
         GetLang()
             .ReadString("Tweaks", "quest_localize", "Localize Names")
             .c_str(),
-        &localizedQuests);
+        &filter.localized);
+
+    // twice a second or so
+    const int frame = ImGui::GetFrameCount();
+    if (changed || readGeneration != dictionaryGeneration || frame - readFrame >= 30) {
+      readFrame = frame;
+      readGeneration = dictionaryGeneration;
+      ReadActiveQuests(q, filter, quests);
+    }
 
     ImGui::BeginChild("#qlist", {0, -ImGui::GetFrameHeightWithSpacing()}, true);
-    for (int i = 0; i < IM_ARRAYSIZE(szBuiltInQuests); i++) {
-      if (RepeatsEarlierQuest(i))
-        continue;
-      CCharString quest_name((char *)szBuiltInQuests[i]);
-      const char *localizedName = "NONAME_QUEST";
-
-      if (q->IsQuestActive(&quest_name)) {
-        CThing *cardThing = q->GetActiveQuestCardFromScriptName(&quest_name);
-        bool isScript = !cardThing;
-
-        if (isScript && !scriptQuests) {
-          continue;
-        }
-
-        if (!isScript) {
-          CTCQuestCard *card = (CTCQuestCard *)cardThing->GetTC(TCI_QUEST_CARD);
-          if (!card)
-            continue;
-
-          if (localizedQuests) {
-            CWideString name;
-            card->GetQuestName(&name);
-            // an empty name would leave the previous quest's text in the buffer
-            if (wchar_t *text = name.GetWideStringData())
-              localizedName = GetUTF8String(text);
-          }
-
-          if (coreQuest || optionalQuests) {
-            bool isCore = (coreQuest && card->IsRouteToAppearOnMinimap());
-            bool isOptional = (optionalQuests && card->IsOptional());
-
-            if (!isCore && !isOptional) {
-              continue;
-            }
-          }
-        }
-
-        if (localizedQuests && !isScript) {
-          if (strcmp(localizedName, "NONAME_QUEST") == 0) {
-            continue;
-          }
-
-          ImGui::LabelText("", "%s", localizedName);
-        } else {
-          auto result = getById(quests_dir, i);
-          ImGui::LabelText("", "%s", isPairEmpty(result)
-                                   ? szBuiltInQuests[i]
-                                   : result.second.translate.c_str());
-        }
+    for (const ActiveQuest &quest : quests) {
+      const char *questName = szBuiltInQuests[quest.index];
+      ImGui::LabelText("", "%s", quest.name.c_str());
+      ImGui::SameLine();
+      ImGui::PushID(quest.index);
+      if (ConfirmButton(
+              GetLang()
+                  .ReadString("Tweaks", "quest_btn_deactivate", "Deactivate")
+                  .c_str(),
+              questWarning.c_str())) {
+        // the list may be a little behind the game
+        WorldActions::Queue([questName](CWorld *) {
+          CCharString name((char *)questName);
+          CQuestManager *q = CQuestManager::Get();
+          if (q && q->IsQuestActive(&name))
+            q->DeactivateQuest(&name, 0);
+        });
+      }
+      if (quest.hasCard) {
         ImGui::SameLine();
-        ImGui::PushID(i);
         if (ConfirmButton(
                 GetLang()
-                    .ReadString("Tweaks", "quest_btn_deactivate", "Deactivate")
+                    .ReadString("Tweaks", "quest_btn_complete", "Complete")
                     .c_str(),
                 questWarning.c_str())) {
-          const char *questName = szBuiltInQuests[i];
           WorldActions::Queue([questName](CWorld *) {
             CCharString name((char *)questName);
-            if (CQuestManager *q = CQuestManager::Get())
-              q->DeactivateQuest(&name, 0);
+            CQuestManager *q = CQuestManager::Get();
+            if (q && q->IsQuestActive(&name))
+              q->SetQuestAsCompleted(&name, 0, 0, 0);
           });
         }
-        if (cardThing) {
-          ImGui::SameLine();
-          if (ConfirmButton(
-                  GetLang()
-                      .ReadString("Tweaks", "quest_btn_complete", "Complete")
-                      .c_str(),
-                  questWarning.c_str())) {
-            const char *questName = szBuiltInQuests[i];
-            WorldActions::Queue([questName](CWorld *) {
-              CCharString name((char *)questName);
-              if (CQuestManager *q = CQuestManager::Get())
-                q->SetQuestAsCompleted(&name, 0, 0, 0);
-            });
-          }
-        }
-        ImGui::PopID();
       }
+      ImGui::PopID();
     }
     ImGui::EndChild();
   }

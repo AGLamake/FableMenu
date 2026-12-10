@@ -270,6 +270,34 @@ std::pair<K, V> findValue(const std::map<K, V> &map, const std::string &value) {
   return entry ? std::pair<K, V>(*entry) : std::pair<K, V>();
 }
 
+// The translation of an entry, by key or by original name, without copying it.
+// Null if there is no such entry
+inline const std::string *TranslationOf(const std::map<std::string, Translation> &map,
+                                        const std::string &value) {
+  const auto *entry = FindEntry(map, value, dictionaryGeneration);
+  return entry ? &entry->second.translate : nullptr;
+}
+
+// Shown names of a list that does not change, made again only when the
+// dictionaries do
+class ListNames {
+public:
+  template <typename Name>
+  const std::vector<std::string> &Get(int count, Name name) {
+    if (generation != dictionaryGeneration) {
+      generation = dictionaryGeneration;
+      names.clear();
+      for (int i = 0; i < count; ++i)
+        names.push_back(name(i));
+    }
+    return names;
+  }
+
+private:
+  int generation = -1;
+  std::vector<std::string> names;
+};
+
 template <typename K, typename V>
 std::pair<K, V> getByKey(const std::map<K, V> &map, const K &key) {
   auto it = map.find(key);
@@ -311,6 +339,8 @@ bool SetBrain(CThing *creature, const char *name);
 bool ReadPosition(CThing *thing, CVector &position);
 
 std::vector<CThing*> GetRegionThings(int type);
+// the same into a vector kept between frames
+void GetRegionThings(int type, std::vector<CThing*> &result);
 // The thing if it is still in the region's list of that type, else null
 CThing *RegionThing(CThing *thing, int type);
 CTCVillage *NearestVillage();

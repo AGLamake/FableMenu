@@ -83,14 +83,21 @@ void FableMenu::DrawObjectsTab() {
               .c_str())) {
     static ThingCards<ObjectDataWindow> cards;
     static DefNameCache buildingNames;
-    std::vector<CThing*> regionBuildings = GetRegionThings(3);
+    static std::vector<CThing *> regionBuildings;
+    GetRegionThings(3, regionBuildings);
     cards.Keep(regionBuildings);
     size_t buildingCount = regionBuildings.size();
-    int shopsCount = 0;
 
-    for (auto building : regionBuildings) {
-      if (building->HasTC(TCI_SHOP))
-        shopsCount++;
+    // counted again only when the buildings change
+    static std::vector<CThing *> countedBuildings;
+    static int shopsCount = 0;
+    if (countedBuildings != regionBuildings) {
+      countedBuildings = regionBuildings;
+      shopsCount = 0;
+      for (auto building : regionBuildings) {
+        if (building->HasTC(TCI_SHOP))
+          shopsCount++;
+      }
     }
     ImGui::Text(
         GetLang()
@@ -176,7 +183,8 @@ void FableMenu::DrawObjectsTab() {
               .ReadString("Objects", "obj_region_objects", "Region Objects")
               .c_str())) {
     static ThingCards<ObjectDataWindow> cards;
-    std::vector<CThing *> allObjects = GetRegionThings(5);
+    static std::vector<CThing *> allObjects;
+    GetRegionThings(5, allObjects);
     cards.Keep(allObjects);
     static ImGuiTextFilter filter;
     static bool canTakeStockItems;

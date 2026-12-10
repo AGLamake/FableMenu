@@ -269,11 +269,18 @@ bool PassFilterNoCase(const ImGuiTextFilter &filter, const char *text) {
 std::vector<CThing*> GetRegionThings(int type)
 {
     std::vector<CThing*> result;
+    GetRegionThings(type, result);
+    return result;
+}
+
+void GetRegionThings(int type, std::vector<CThing*> &result)
+{
+    result.clear();
     CWorld* world = Game::World();
-    if (!world) return result;
+    if (!world) return;
 
     CThingSearchTools* search = world->GetThingSearchTools();
-    if (!search) return result;
+    if (!search) return;
 
     FableList* fableList = search->PeekTypeList(type);
     if (fableList)
@@ -297,7 +304,6 @@ std::vector<CThing*> GetRegionThings(int type)
                    type, skipped, skippedIndex);
         lastSkipped = skipped;
     }
-    return result;
 }
 
 CThing *RegionThing(CThing *thing, int type) {

@@ -300,6 +300,26 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
   }
 }
 
+struct AnimationName {
+  int id;
+  std::string name;
+};
+
+static const std::vector<AnimationName> &AnimationNames() {
+  static std::vector<AnimationName> names;
+  static int generation = -1;
+  if (generation != dictionaryGeneration) {
+    generation = dictionaryGeneration;
+    names.clear();
+    for (const auto &pair : creature_animations_dir) {
+      int id = 0;
+      if (EntryId(pair.first, id))
+        names.push_back({id, pair.second.translate});
+    }
+  }
+  return names;
+}
+
 void DrawAnimationCollapse(CThing *thing) {
   static char animInputName[gameNameSize] = {};
   static bool useInput;
@@ -322,18 +342,14 @@ void DrawAnimationCollapse(CThing *thing) {
       "%s", GetLang().ReadString("Animation", "anim_text", "Animations").c_str());
   ImGui::Separator();
   if (!useInput) {
-    if (ImGui::BeginCombo("##animations",
-                          getById(creature_animations_dir, selectedAnimation)
-                              .second.translate.c_str())) {
-      const std::string selectID = "";
-      for (auto &pair : creature_animations_dir) {
-        int intKey = 0;
-        if (!EntryId(pair.first, intKey))
-          continue;
-        bool isSelected = (selectedAnimation == intKey);
+    const std::string *selectedName =
+        TranslationOf(creature_animations_dir, std::to_string(selectedAnimation));
+    if (ImGui::BeginCombo("##animations", selectedName ? selectedName->c_str() : "")) {
+      for (const AnimationName &animation : AnimationNames()) {
+        bool isSelected = (selectedAnimation == animation.id);
 
-        if (ImGui::Selectable(pair.second.translate.c_str(), isSelected)) {
-          selectedAnimation = intKey;
+        if (ImGui::Selectable(animation.name.c_str(), isSelected)) {
+          selectedAnimation = animation.id;
         }
 
         if (isSelected) {
@@ -814,6 +830,19 @@ static int ListIndex(const char *const *list, int count, const std::string &name
   return -1;
 }
 
+static const std::string &DisplayName(const std::map<std::string, Translation> &map,
+                                      const std::string &name) {
+  const std::string *translated = TranslationOf(map, name);
+  return translated ? *translated : name;
+}
+
+// the same, or unknown for something without a name
+static const std::string &ShownName(const std::map<std::string, Translation> &map,
+                                    const std::string &name, const std::string &unknown) {
+  const std::string *translated = TranslationOf(map, name);
+  return translated ? *translated : name.empty() ? unknown : name;
+}
+
 static int FactionIndex(const void *faction) {
   if (!faction)
     return -1;
@@ -968,25 +997,18 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                               window.brainName);
         }
 
-        const std::string brainName =
-            brainID < 0 ? window.brainName : szBrainNames[brainID];
-        std::string currentDisplay = brainName.empty() ? unknown : brainName;
-        auto result = findValue(brain_dir, brainName);
-        if (!isPairEmpty(result)) {
-          currentDisplay = result.second.translate;
-        }
+        static ListNames brainList;
+        const std::vector<std::string> &brainNames =
+            brainList.Get(IM_ARRAYSIZE(szBrainNames),
+                          [](int i) -> std::string { return DisplayName(brain_dir, szBrainNames[i]); });
+        const std::string &brainShown =
+            brainID < 0 ? ShownName(brain_dir, window.brainName, unknown) : brainNames[brainID];
 
-        if (ImGui::BeginCombo("##CreatureBrain", currentDisplay.c_str())) {
+        if (ImGui::BeginCombo("##CreatureBrain", brainShown.c_str())) {
           for (int i = 0; i < IM_ARRAYSIZE(szBrainNames); i++) {
-            std::string displayText = szBrainNames[i];
-            auto result2 = findValue(brain_dir, szBrainNames[i]);
-            if (!isPairEmpty(result2)) {
-              displayText = result2.second.translate;
-            }
-
             bool isSelected = (brainID == i);
 
-            if (ImGui::Selectable(displayText.c_str(), isSelected)) {
+            if (ImGui::Selectable(brainNames[i].c_str(), isSelected)) {
               brainID = i;
             }
 
@@ -1046,27 +1068,18 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               IM_ARRAYSIZE(szAttackStyleNames), window.combatName);
         }
 
-        const std::string combatTypeName = attackStyleID < 0
-            ? window.combatName : szAttackStyleNames[attackStyleID];
-        std::string currentDisplayA =
-            combatTypeName.empty() ? unknown : combatTypeName;
-        auto resultA = findValue(attack_dir, combatTypeName);
-        if (!isPairEmpty(resultA)) {
-          currentDisplayA = resultA.second.translate;
-        }
+        static ListNames styleList;
+        const std::vector<std::string> &styleNames =
+            styleList.Get(IM_ARRAYSIZE(szAttackStyleNames),
+                          [](int i) -> std::string { return DisplayName(attack_dir, szAttackStyleNames[i]); });
+        const std::string &styleShown = attackStyleID < 0
+            ? ShownName(attack_dir, window.combatName, unknown) : styleNames[attackStyleID];
 
-        if (ImGui::BeginCombo("##CreatureAttackStyle",
-                              currentDisplayA.c_str())) {
+        if (ImGui::BeginCombo("##CreatureAttackStyle", styleShown.c_str())) {
           for (int i = 0; i < IM_ARRAYSIZE(szAttackStyleNames); i++) {
-            std::string displayText = szAttackStyleNames[i];
-            auto result2 = findValue(attack_dir, szAttackStyleNames[i]);
-            if (!isPairEmpty(result2)) {
-              displayText = result2.second.translate;
-            }
-
             bool isSelected = (attackStyleID == i);
 
-            if (ImGui::Selectable(displayText.c_str(), isSelected)) {
+            if (ImGui::Selectable(styleNames[i].c_str(), isSelected)) {
               attackStyleID = i;
             }
 
@@ -1133,26 +1146,17 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             factionID = FactionIndex(window.faction);
           }
 
-          const std::string factionDef =
-              factionID < 0 ? "" : szFactions[factionID];
-          std::string currentDisplay =
-              factionDef.empty() ? unknown : factionDef;
-          auto result = findValue(factions_dir, factionDef);
-          if (!isPairEmpty(result)) {
-            currentDisplay = result.second.translate;
-          }
+          static ListNames factionList;
+          const std::vector<std::string> &factionNames =
+              factionList.Get(IM_ARRAYSIZE(szFactions),
+                              [](int i) -> std::string { return DisplayName(factions_dir, szFactions[i]); });
 
-          if (ImGui::BeginCombo("##CreatureFaction", currentDisplay.c_str())) {
+          if (ImGui::BeginCombo("##CreatureFaction",
+                                factionID < 0 ? unknown.c_str() : factionNames[factionID].c_str())) {
             for (int i = 0; i < IM_ARRAYSIZE(szFactions); i++) {
-              std::string displayText = szFactions[i];
-              auto result2 = findValue(factions_dir, szFactions[i]);
-              if (!isPairEmpty(result2)) {
-                displayText = result2.second.translate;
-              }
-
               bool isSelected = (factionID == i);
 
-              if (ImGui::Selectable(displayText.c_str(), isSelected)) {
+              if (ImGui::Selectable(factionNames[i].c_str(), isSelected)) {
                 factionID = i;
               }
 
@@ -1196,27 +1200,21 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             (CTCCreatureModeManager *)creature->GetTC(TCI_ENTITY_MODE_MANAGER);
         ImGui::BeginDisabled(!modeManager);
 
-        std::string currentDisplay = "Unknown";
-        auto result =
-            findValue(creature_modes_dir, std::to_string(creatureModeID));
-        if (!isPairEmpty(result)) {
-          currentDisplay = result.second.translate;
-        }
+        static ListNames modeList;
+        const std::vector<std::string> &modeNames =
+            modeList.Get(IM_ARRAYSIZE(szCreatureModeNames), [](int i) -> std::string {
+              const std::string *name = TranslationOf(creature_modes_dir, std::to_string(i));
+              return name ? *name : szCreatureModeNames[i];
+            });
 
         if (ImGui::BeginCombo(
                 GetLang()
                     .ReadString("CrtData", "cd_mode_name", "Mode Name")
                     .c_str(),
-                currentDisplay.c_str())) {
+                modeNames[creatureModeID].c_str())) {
           for (int n = 0; n < IM_ARRAYSIZE(szCreatureModeNames); n++) {
-            std::string displayText = szCreatureModeNames[n];
-            auto result2 = findValue(creature_modes_dir, std::to_string(n));
-            if (!isPairEmpty(result2)) {
-              displayText = result2.second.translate;
-            }
-
             bool is_selected = (creatureModeID == n);
-            if (ImGui::Selectable(displayText.c_str(), is_selected))
+            if (ImGui::Selectable(modeNames[n].c_str(), is_selected))
               creatureModeID = n;
             if (is_selected)
               ImGui::SetItemDefaultFocus();
@@ -1338,9 +1336,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 CDefString::GetString(&buffer, name.tablePos);
                 const char *internal = buffer.unk ? buffer.GetStringData() : nullptr;
                 if (internal && *internal) {
-                  auto translated = findValue(weapons_dir, internal);
-                  if (isPairEmpty(translated)) translated = findValue(object_dir, internal);
-                  itemName = isPairEmpty(translated) ? internal : translated.second.translate;
+                  const std::string *translated = TranslationOf(weapons_dir, internal);
+                  if (!translated) translated = TranslationOf(object_dir, internal);
+                  itemName = translated ? *translated : internal;
                 }
               }
             }
@@ -1352,27 +1350,29 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
 
         // weapons first, then the things the hero can hold
         const int numWeapons = IM_ARRAYSIZE(szCreatureWeapons);
-        const auto choiceName = [numWeapons](int i) -> std::string {
-          if (i < numWeapons) {
-            auto found = getById(weapons_dir, i);
-            return isPairEmpty(found) ? szCreatureWeapons[i] : found.second.translate;
-          }
-          const HeroHands::Item &item = HeroHands::items[i - numWeapons];
-          auto found = findValue(object_dir, item.object);
-          return isPairEmpty(found) ? item.name : found.second.translate;
-        };
+        static ListNames choiceList;
+        const std::vector<std::string> &choiceNames =
+            choiceList.Get(numWeapons + HeroHands::numItems, [numWeapons](int i) -> std::string {
+              if (i < numWeapons) {
+                const auto found = weapons_dir.find(std::to_string(i));
+                return found == weapons_dir.end() ? szCreatureWeapons[i] : found->second.translate;
+              }
+              const HeroHands::Item &item = HeroHands::items[i - numWeapons];
+              const std::string *found = TranslationOf(object_dir, item.object);
+              return found ? *found : item.name;
+            });
 
-        if (ImGui::BeginCombo("##WeaponType", choiceName(selectedWeaponID).c_str())) {
+        if (ImGui::BeginCombo("##WeaponType", choiceNames[selectedWeaponID].c_str())) {
           for (int i = 0; i < numWeapons + HeroHands::numItems; i++) {
             if (i == numWeapons)
               ImGui::SeparatorText(GetLang().ReadString("CrtData", "cd_other_things", "Other things").c_str());
-            const std::string displayText = choiceName(i) + "##thing" + std::to_string(i);
-
             bool isSelected = (selectedWeaponID == i);
 
-            if (ImGui::Selectable(displayText.c_str(), isSelected)) {
+            ImGui::PushID(i);
+            if (ImGui::Selectable(choiceNames[i].c_str(), isSelected)) {
               selectedWeaponID = i;
             }
+            ImGui::PopID();
 
             if (isSelected) {
               ImGui::SetItemDefaultFocus();

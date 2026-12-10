@@ -24,6 +24,8 @@ struct Picked {
   CThing *thing = nullptr;
   int type = 0;
   std::string name;
+  // for the button, deleting checks it again
+  bool deletable = false;
 };
 
 Picked picked;
@@ -89,6 +91,7 @@ void Select(CThing *thing, int type) {
   picked.thing = thing;
   picked.type = type;
   picked.name = ThingName(picked.thing, picked.type);
+  picked.deletable = CanDelete(picked.thing);
   ThingTransform::LogPhysics(picked.thing);
   pickedCreature = {};
   pickedCreature.creature = picked.type == 1 ? picked.thing : nullptr;
@@ -370,8 +373,7 @@ void DrawGizmoWindow() {
     return;
   }
   ImGui::TextUnformatted(picked.name.c_str());
-  const bool deletable = CanDelete(picked.thing);
-  ImGui::BeginDisabled(!deletable);
+  ImGui::BeginDisabled(!picked.deletable);
   const bool remove = ImGui::Button(GetLang().ReadString("Gizmo", "delete", "Delete (Del)").c_str());
   ImGui::EndDisabled();
   ImGui::SameLine();

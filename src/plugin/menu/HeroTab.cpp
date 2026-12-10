@@ -905,42 +905,47 @@ void FableMenu::DrawHeroTab() {
     if (ImGui::CollapsingHeader(GetLang().ReadString("GiveAll", "title", "Give items").c_str())) {
       ImGui::TextWrapped("%s", GetLang().ReadString("GiveAll", "description",
           "Select a category or give everything. Inventory capacity is limited by the game.").c_str());
-      const std::string categories[] = {
-          GetLang().ReadString("GiveAll", "category_food", "Food and potions"),
-          GetLang().ReadString("GiveAll", "category_melee", "Melee weapons"),
-          GetLang().ReadString("GiveAll", "category_ranged", "Ranged weapons"),
-          GetLang().ReadString("GiveAll", "category_feet", "Footwear"),
-          GetLang().ReadString("GiveAll", "category_hands", "Gloves"),
-          GetLang().ReadString("GiveAll", "category_head", "Headwear"),
-          GetLang().ReadString("GiveAll", "category_legs", "Legwear"),
-          GetLang().ReadString("GiveAll", "category_body", "Torso clothing"),
-          GetLang().ReadString("GiveAll", "category_tools", "Tools and gifts"),
-          GetLang().ReadString("GiveAll", "category_designs", "Books and designs"),
-          GetLang().ReadString("GiveAll", "category_rare_melee", "Rare melee weapons"),
-          GetLang().ReadString("GiveAll", "category_rare_ranged", "Rare ranged weapons"),
-          GetLang().ReadString("GiveAll", "category_rare_clothes", "Rare clothing"),
-          GetLang().ReadString("GiveAll", "category_rare_designs", "Rare designs"),
-          GetLang().ReadString("GiveAll", "category_extra_food", "Other food and potions"),
-          GetLang().ReadString("GiveAll", "category_extra_ranged", "Repeating crossbows"),
-          GetLang().ReadString("GiveAll", "category_hobbe_melee", "Hobbe melee weapons"),
-          GetLang().ReadString("GiveAll", "category_hobbe_ranged", "Hobbe ranged weapons"),
-          GetLang().ReadString("GiveAll", "category_other_tools", "Other items"),
-          GetLang().ReadString("GiveAll", "category_other_books", "Other books"),
-          GetLang().ReadString("GiveAll", "category_other_melee", "Other melee weapons"),
-          GetLang().ReadString("GiveAll", "category_other_ranged", "Other ranged weapons"),
-
-          GetLang().ReadString("GiveAll", "category_augments", "Augmentations"),
-          GetLang().ReadString("GiveAll", "category_all", "All categories"),
-          GetLang().ReadString("GiveAll", "category_extra_general", "Other food"),
-
-          GetLang().ReadString("GiveAll", "category_no_inventory", "Hair and beard styles"),
-          GetLang().ReadString("GiveAll", "category_abilities", "Abilities"),
-          GetLang().ReadString("GiveAll", "category_expressions", "Expressions"),
-          GetLang().ReadString("GiveAll", "category_suits", "Clothing sets")};
-
       // 32 only selects the set list below, the real group is giveSuitGroupBase + set
       const int categoryGroups[] = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,29,30,31,32};
-      static_assert(IM_ARRAYSIZE(categories) == IM_ARRAYSIZE(categoryGroups), "Give item groups must match labels");
+      static std::string categories[IM_ARRAYSIZE(categoryGroups)];
+      static int categoriesGeneration = -1;
+      if (categoriesGeneration != dictionaryGeneration) {
+        categoriesGeneration = dictionaryGeneration;
+        const std::string names[] = {
+            GetLang().ReadString("GiveAll", "category_food", "Food and potions"),
+            GetLang().ReadString("GiveAll", "category_melee", "Melee weapons"),
+            GetLang().ReadString("GiveAll", "category_ranged", "Ranged weapons"),
+            GetLang().ReadString("GiveAll", "category_feet", "Footwear"),
+            GetLang().ReadString("GiveAll", "category_hands", "Gloves"),
+            GetLang().ReadString("GiveAll", "category_head", "Headwear"),
+            GetLang().ReadString("GiveAll", "category_legs", "Legwear"),
+            GetLang().ReadString("GiveAll", "category_body", "Torso clothing"),
+            GetLang().ReadString("GiveAll", "category_tools", "Tools and gifts"),
+            GetLang().ReadString("GiveAll", "category_designs", "Books and designs"),
+            GetLang().ReadString("GiveAll", "category_rare_melee", "Rare melee weapons"),
+            GetLang().ReadString("GiveAll", "category_rare_ranged", "Rare ranged weapons"),
+            GetLang().ReadString("GiveAll", "category_rare_clothes", "Rare clothing"),
+            GetLang().ReadString("GiveAll", "category_rare_designs", "Rare designs"),
+            GetLang().ReadString("GiveAll", "category_extra_food", "Other food and potions"),
+            GetLang().ReadString("GiveAll", "category_extra_ranged", "Repeating crossbows"),
+            GetLang().ReadString("GiveAll", "category_hobbe_melee", "Hobbe melee weapons"),
+            GetLang().ReadString("GiveAll", "category_hobbe_ranged", "Hobbe ranged weapons"),
+            GetLang().ReadString("GiveAll", "category_other_tools", "Other items"),
+            GetLang().ReadString("GiveAll", "category_other_books", "Other books"),
+            GetLang().ReadString("GiveAll", "category_other_melee", "Other melee weapons"),
+            GetLang().ReadString("GiveAll", "category_other_ranged", "Other ranged weapons"),
+
+            GetLang().ReadString("GiveAll", "category_augments", "Augmentations"),
+            GetLang().ReadString("GiveAll", "category_all", "All categories"),
+            GetLang().ReadString("GiveAll", "category_extra_general", "Other food"),
+
+            GetLang().ReadString("GiveAll", "category_no_inventory", "Hair and beard styles"),
+            GetLang().ReadString("GiveAll", "category_abilities", "Abilities"),
+            GetLang().ReadString("GiveAll", "category_expressions", "Expressions"),
+            GetLang().ReadString("GiveAll", "category_suits", "Clothing sets")};
+        static_assert(IM_ARRAYSIZE(names) == IM_ARRAYSIZE(categoryGroups), "Give item groups must match labels");
+        std::copy(names, names + IM_ARRAYSIZE(names), categories);
+      }
       static int selectedGroup = 0;
       static int selectedSuit = 0;
       static bool dryRun = false;
@@ -980,13 +985,21 @@ void FableMenu::DrawHeroTab() {
       if (previewItem >= 0 && MatchesGiveGroup(previewItem, group))
         HeroPreview::Show(giveItems[previewItem].name, false);
       ImGui::BeginChild("##give_items", ImVec2(0, 220), true);
+      // items of the group, listed again when another one is chosen
+      static std::vector<int> rows;
+      static int listedGroup = -1;
+      if (listedGroup != group) {
+        listedGroup = group;
+        rows.clear();
+        for (int i = 0; i < IM_ARRAYSIZE(giveItems); ++i) {
+          if (MatchesGiveGroup(i, group))
+            rows.push_back(i);
+        }
+      }
+      total = (int)rows.size();
       // counted over the whole group, drawn only where visible
-      static std::vector<std::pair<int, int>> rows;
-      rows.clear();
-      for (int i = 0; i < IM_ARRAYSIZE(giveItems); ++i) {
-        if (!MatchesGiveGroup(i, group)) continue;
-        ++total;
-        int result = showResult ? giveItemResults[i].load() : 0;
+      for (size_t row = 0; showResult && row < rows.size(); ++row) {
+        const int result = giveItemResults[rows[row]].load();
         if (result == 1) ++added;
         if (result == 2 || result == 7) ++failed;
         if (result == 4) ++existing;
@@ -994,7 +1007,6 @@ void FableMenu::DrawHeroTab() {
         if (result == 5 || result == 6) ++skipped;
         if (result == 8) ++learned;
         if (result == 9) ++styles;
-        rows.push_back({i, result});
       }
       // definition index of each item, -2 until looked up
       static std::vector<int> itemDefs(IM_ARRAYSIZE(giveItems), -2);
@@ -1004,8 +1016,8 @@ void FableMenu::DrawHeroTab() {
       clipper.Begin((int)rows.size());
       while (clipper.Step()) {
         for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
-          const int i = rows[row].first;
-          const int result = rows[row].second;
+          const int i = rows[row];
+          const int result = showResult ? giveItemResults[i].load() : 0;
           if (itemDefs[i] == -2 && defs) {
             CCharString defName((char *)giveItems[i].name);
             itemDefs[i] = defs->GetDefGlobalIndexFromName(&defName);
