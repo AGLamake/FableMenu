@@ -1461,7 +1461,7 @@ void FableMenu::DrawHeroTab() {
                       GetLang()
                           .ReadString("Weapon", "weapon_btn_set", "Set")
                           .c_str())) {
-                if (!augList.empty() && selectedAug < augList.size()) {
+                if (selectedAug < (int)augList.size()) {
                   const int augIndex = DefIndex(augList[selectedAug].second.c_str());
                   if (augIndex > 0)
                     QueueOnTC<CTCObjectAugmentations>(

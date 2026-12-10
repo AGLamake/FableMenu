@@ -14,11 +14,11 @@ std::atomic<int> FreeCamera::ms_nWheel{0};
 
 static float round_angle(float angle)
 {
-	if (angle < 0.0 || angle >= 1.0)
+	if (angle < 0.0f || angle >= 1.0f)
 	{
-		angle = fmod(angle, 1.0);
-		if (angle < 0.0)
-			angle = angle + 1.0;
+		angle = fmodf(angle, 1.0f);
+		if (angle < 0.0f)
+			angle = angle + 1.0f;
 	}
 	return angle;
 }
@@ -43,9 +43,9 @@ void FreeCamera::UpdateRotation()
 
 	CVector pos = TheCamera->pos;
 
-	float x_rot = eMouse::GetDeltaX() / 360.0 / 2.0 + xy;
+	float x_rot = eMouse::GetDeltaX() / 360.0f / 2.0f + xy;
 
-	float y_rot = yz - (eMouse::GetDeltaY() / 360.0 / 2.0);
+	float y_rot = yz - (eMouse::GetDeltaY() / 360.0f / 2.0f);
 
 	x_rot = round_angle(x_rot);
 	y_rot = round_angle(y_rot);

@@ -2,7 +2,6 @@
 #include "IniReader.h"
 #include <Windows.h>
 using namespace std;
-#pragma warning(disable:4996)
 EXTERN_C IMAGE_DOS_HEADER __ImageBase;
 static auto& Cache()
 {
@@ -42,7 +41,7 @@ float CIniReader::ReadFloat(const char* szSection, const char* szKey, float fltD
  char szResult[255];
  char szDefault[255];
  float fltResult;
- _snprintf(szDefault, 255, "%f",fltDefaultValue);
+ snprintf(szDefault, sizeof(szDefault), "%f",fltDefaultValue);
  GetPrivateProfileString(szSection,  szKey, szDefault, szResult, 255, m_szFileName); 
  fltResult = (float)atof(szResult);
  return fltResult;
@@ -52,7 +51,7 @@ bool CIniReader::ReadBoolean(const char* szSection, const char* szKey, bool bolD
  char szResult[255];
  char szDefault[255];
  bool bolResult;
- _snprintf(szDefault, 255, "%s", bolDefaultValue ? "True" : "False");
+ snprintf(szDefault, sizeof(szDefault), "%s", bolDefaultValue ? "True" : "False");
  GetPrivateProfileString(szSection, szKey, szDefault, szResult, 255, m_szFileName); 
  bolResult =  (strcmp(szResult, "True") == 0 || 
 		strcmp(szResult, "true") == 0) ? true : false;
@@ -79,19 +78,19 @@ std::string CIniReader::ReadString(const char* szSection, const char* szKey, con
 void CIniReader::WriteInteger(const char* szSection, const char* szKey, int iValue)
 {
 	char szValue[255];
-	_snprintf(szValue, 255, "%d", iValue);
+	snprintf(szValue, sizeof(szValue), "%d", iValue);
 	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
 void CIniReader::WriteFloat(const char* szSection, const char* szKey, float fltValue)
 {
 	char szValue[255];
-	_snprintf(szValue, 255, "%f", fltValue);
+	snprintf(szValue, sizeof(szValue), "%f", fltValue);
 	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
 void CIniReader::WriteBoolean(const char* szSection, const char* szKey, bool bolValue)
 {
 	char szValue[255];
-	_snprintf(szValue, 255, "%s", bolValue ? "True" : "False");
+	snprintf(szValue, sizeof(szValue), "%s", bolValue ? "True" : "False");
 	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
 void CIniReader::WriteString(const char* szSection, const char* szKey, const char* szValue)

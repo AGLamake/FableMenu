@@ -37,13 +37,13 @@ float CCamera::GetXY()
 {
 	float v1, v3, result;
 
-	v1 = atan2(this->forward.X, this->forward.Y) * 0.15915494f;
+	v1 = atan2f(this->forward.X, this->forward.Y) * 0.15915494f;
 	v3 = v1;
-	if (v1 >= 0.0 && v3 < 1.0)
+	if (v1 >= 0.0f && v3 < 1.0f)
 		return v3;
-	result = fmod(v3, 1.0);
-	if (result < 0.0)
-		result = result + 1.0;
+	result = fmodf(v3, 1.0f);
+	if (result < 0.0f)
+		result = result + 1.0f;
 	return result;
 }
 
@@ -51,13 +51,13 @@ float CCamera::GetYZ()
 {
 	float v1, v3, result;
 
-	v1 = atan2(this->forward.Z, sqrt(this->forward.X * this->forward.X + this->forward.Y * this->forward.Y)) * 0.15915494f;
+	v1 = atan2f(this->forward.Z, sqrtf(this->forward.X * this->forward.X + this->forward.Y * this->forward.Y)) * 0.15915494f;
 	v3 = v1;
-	if (v1 >= 0.0 && v3 < 1.0)
+	if (v1 >= 0.0f && v3 < 1.0f)
 		return v3;
-	result = fmod(v3, 1.0);
-	if (result < 0.0)
-		result = result + 1.0;
+	result = fmodf(v3, 1.0f);
+	if (result < 0.0f)
+		result = result + 1.0f;
 	return result;
 }
 

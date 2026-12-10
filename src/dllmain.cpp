@@ -1,5 +1,5 @@
 // dllmain.cpp : Defines the entry point for the DLL application.
-#include "pch.h"
+#include "framework.h"
 #include "gui/dx9hook.h"
 #include "gui/log.h"
 #include "gui/notifications.h"
