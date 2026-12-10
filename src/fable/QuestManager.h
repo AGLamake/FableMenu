@@ -14,6 +14,8 @@ public:
 	bool IsQuestActive(CCharString* name);
 	bool IsQuestCardActive(CCharString* name);
 	bool IsAnyQuestActive();
+	// always false with GEnableRegionLockingSaveSystem off
+	bool IsBetweenQuestStartAndFinishScreens();
 	void DeactivateQuest(CCharString* active_quest, int flags);
 	
 	bool SetQuestAsCompleted(CCharString* script_name, int display_screen, bool auto_save, int force_regular_auto_save);

@@ -118,9 +118,10 @@ SaveBlock CheckSave(CWorld *wrld) {
   CThing *hero = Hero();
   if (!script || !hero || !hero->isThingAlive())
     return SaveBlock::NoHero;
-  // with this switch the game writes into the player's current slot instead
-  if (NGlobalConsole::GEnableRegionLockingSaveSystem)
-    return SaveBlock::OtherSaveMode;
+  // the game saves the world as it was when the quest began
+  CQuestManager *quests = CQuestManager::Get();
+  if (quests && quests->IsBetweenQuestStartAndFinishScreens())
+    return SaveBlock::Quest;
   if (!script->IsSavingEnabled())
     return SaveBlock::Disabled;
   if (script->IsInCutscene() || script->IsCameraInScriptedMode())

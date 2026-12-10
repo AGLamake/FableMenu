@@ -13,7 +13,7 @@ enum class SaveBlock {
   Disabled,    // a quest or script has saving turned off
   Cutscene,
   Enemies,
-  OtherSaveMode, // quest regions switch saves elsewhere
+  Quest,       // under way, with quest regions on
 };
 
 enum class Action {

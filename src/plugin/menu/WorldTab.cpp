@@ -19,8 +19,8 @@ static const char *SaveBlockText(GameFlow::SaveBlock block) {
   case GameFlow::SaveBlock::Enemies:
     text = GetLang().ReadString("World", "save_block_enemies", "Enemies are nearby.");
     break;
-  case GameFlow::SaveBlock::OtherSaveMode:
-    text = GetLang().ReadString("World", "save_block_quest_regions", "Turn off Quest Regions (Region section) first.");
+  case GameFlow::SaveBlock::Quest:
+    text = GetLang().ReadString("World", "save_block_quest_regions", "Not during a quest. To save anyway, turn off Quest Regions (Region section).");
     break;
   default:
     text.clear();
@@ -365,7 +365,7 @@ void FableMenu::DrawWorldTab() {
       RememberToggle(RT_QUEST_REGIONS, NGlobalConsole::GEnableRegionLockingSaveSystem);
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("World", "world_quest_regions_help",
-        "On in the normal game: during a quest you are warned before leaving its regions, and a save keeps the hero, but the world as it was when the quest began. Turn it off to leave without a warning and to save the world as it is now. Saving from this menu works only while it is off.").c_str());
+        "On in the normal game: during a quest you are warned before leaving its regions, and a save keeps the hero, but the world as it was when the quest began. Turn it off to leave without a warning and to save the world as it is now. Saving from this menu during a quest works only while it is off.").c_str());
     {
       PatchGuard guard(CodePatches::NoRegionBounds);
       if (ImGui::Checkbox(GetLang()

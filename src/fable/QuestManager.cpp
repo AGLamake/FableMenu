@@ -32,6 +32,11 @@ bool CQuestManager::IsAnyQuestActive()
 	return CallMethodAndReturn<bool, 0x4B1080, CQuestManager*>(this);
 }
 
+bool CQuestManager::IsBetweenQuestStartAndFinishScreens()
+{
+	return CallMethodAndReturn<bool, 0x4AF290, CQuestManager*>(this);
+}
+
 void CQuestManager::DeactivateQuest(CCharString* active_quest, int flags)
 {
 	CallMethod<0x4B43D0, CQuestManager*, CCharString*, int>(this, active_quest, flags);
