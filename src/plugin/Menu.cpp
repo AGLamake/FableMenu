@@ -295,6 +295,15 @@ static void NotifyHotkeyToggle(const std::string &name, bool on) {
          : GetLang().ReadString("Hotkeys", "hotkey_off", "Off").c_str());
 }
 
+void FableMenu::RestoreCameraMode() {
+  static bool restored = false;
+  if (restored)
+    return;
+  restored = true;
+  if (SettingsMgr->iCameraMode >= 0)
+    m_nFreeCameraMode = SettingsMgr->iCameraMode;
+}
+
 void FableMenu::ProcessHotkeys(CWorld *wrld) {
   const unsigned pending = m_nPendingHotkeys.exchange(0);
   if (!pending || !wrld)
@@ -352,6 +361,17 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
   if (CPlayer *plr = Game::MainPlayer())
     if (bool *kill = plr->KillMode())
       toggle(HK_KILL_MODE, *kill, -1, "World", "world_kill_mode", "Kill Mode");
+  if (pending & (1u << HK_FREE_CAMERA)) {
+    RestoreCameraMode();
+    if (m_nFreeCameraMode == FREE_CAMERA_EDITOR && !DeveloperMode())
+      m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
+    // flying needs both, and either one keeps the game's camera off
+    const bool flying = ms_bFreeCam && m_bCustomCameraPos;
+    ms_bFreeCam = m_bCustomCameraPos = !flying;
+    NotifyHotkeyToggle(
+        GetLang().ReadString("Camera", "cam_free_camera", "Free Camera"),
+        ms_bFreeCam);
+  }
   if (pending & (1u << HK_QUICK_SAVE)) {
     const bool queued = !GameFlow::Busy() && GameFlow::SaveBlocked() == GameFlow::SaveBlock::None &&
                         GameFlow::Request(GameFlow::Action::Save);

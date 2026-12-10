@@ -87,6 +87,8 @@ public:
 	void	 OnHotkey(int key);
 	// applies hotkeys pressed since the last update; without a world they are dropped
 	void	 ProcessHotkeys(CWorld* wrld);
+	// takes the camera type saved in user.ini, once
+	void	 RestoreCameraMode();
 
 	void	 Draw();
 	void	 ShowStartupHint();

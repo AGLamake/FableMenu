@@ -45,12 +45,7 @@ void FableMenu::DrawCameraTab() {
                     .ReadString("Camera", "cam_free_type", "Free Camera Type")
                     .c_str());
     ImGui::Separator();
-    static bool restored = false;
-    if (!restored) {
-      restored = true;
-      if (SettingsMgr->iCameraMode >= 0)
-        m_nFreeCameraMode = SettingsMgr->iCameraMode;
-    }
+    RestoreCameraMode();
     if (ImGui::RadioButton(
             GetLang()
                 .ReadString("Camera", "cam_custom", "Custom (Recommended)")

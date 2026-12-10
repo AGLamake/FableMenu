@@ -309,6 +309,9 @@ void FableMenu::DrawSettings() {
     HotkeyBind(&SettingsMgr->iHotkeys[HK_KILL_MODE],
                GetLang().ReadString("World", "world_kill_mode", "Kill Mode").c_str(),
                "hk_killmode");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_FREE_CAMERA],
+               GetLang().ReadString("Camera", "cam_free_camera", "Free Camera").c_str(),
+               "hk_freecam");
     ImGui::Separator();
 
     if (m_bPressingKey) {
