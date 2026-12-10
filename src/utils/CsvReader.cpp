@@ -1,26 +1,6 @@
 ﻿#include "CsvReader.h"
-#include <cstring>
 
-#ifdef _WIN32
-#include <Windows.h>
-#else
-#error "This code is platform dependent and requires Windows."
-#endif
-
-CCsvReader::CCsvReader(const char* szFileName, bool relativeToExe) {
-	if (relativeToExe) {
-		// Constructing full path from executable directory
-		char moduleName[MAX_PATH] = {};
-		GetModuleFileNameA(NULL, moduleName, MAX_PATH);
-		char* lastSlash = strrchr(moduleName, '\\');
-		if (lastSlash)
-			lastSlash[1] = '\0';
-		m_fileName = std::string(moduleName) + szFileName;
-	}
-	else {
-		m_fileName = szFileName;
-	}
-}
+CCsvReader::CCsvReader(const std::string& fileName) : m_fileName(fileName) {}
 
 bool CCsvReader::OpenCsv() {
 	m_csvFile.open(m_fileName);

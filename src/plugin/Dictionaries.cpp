@@ -46,9 +46,7 @@ LoadNames(const std::string &filename) {
     return names;
 
   // a language may leave lists out, those keep the internal names
-  CCsvReader reader(
-      (GetModDir() + "lang\\" + GetLang().Code() + "\\" + filename).c_str(),
-      true);
+  CCsvReader reader(GetModDir() + "lang\\" + GetLang().Code() + "\\" + filename);
   if (!reader.OpenCsv()) {
     LogDebug("No %s for %s, internal names are shown", filename.c_str(),
              GetLang().Code().c_str());
@@ -66,7 +64,7 @@ LoadNames(const std::string &filename) {
 }
 
 static bool LoadDictionary(DictionaryInfo &dictInfo) {
-  CCsvReader reader((GetModDir() + "data\\" + dictInfo.filename).c_str(), true);
+  CCsvReader reader(GetModDir() + "data\\" + dictInfo.filename);
   if (!reader.OpenCsv()) {
     LogError("Failed to open %sdata\\%s", GetModDir().c_str(),
              dictInfo.filename.c_str());
