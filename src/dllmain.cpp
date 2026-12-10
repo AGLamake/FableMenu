@@ -13,6 +13,7 @@
 
 #include "plugin/Menu.h"
 #include "plugin/Settings.h"
+#include "utils/GameExe.h"
 #include "utils/ModPaths.h"
 
 #include <mutex>
@@ -71,11 +72,42 @@ static void InstallDeviceSizeHook()
 		MH_EnableHook(reinterpret_cast<void *>(create));
 }
 
+static void CheckPatch(bool written, unsigned int address)
+{
+	if (!written)
+		LogError("Failed to patch 0x%X", address);
+}
+
+static void PatchGame()
+{
+	CheckPatch(InjectHook(0x4162E3, HookRegularUpdate), 0x4162E3);
+	CheckPatch(InjectHook(0x4A5DFB, HookWorldUpdate), 0x4A5DFB);
+	CheckPatch(InjectHook(0x69B7F4, &CGameCameraManager::Update), 0x69B7F4);
+	CheckPatch(InjectHook(0x69EAEE, HUD::Display), 0x69EAEE);
+	CheckPatch(Patch(0x1237A00, &CInputProcessCameraLookAround::Update), 0x1237A00);
+
+	if (!(SettingsMgr->iOverwriteConstantFPS == 15))
+	{
+		static int newUpdate = SettingsMgr->iOverwriteConstantFPS;
+		CheckPatch(Patch<int>(0x41677B, (int)&newUpdate), 0x41677B);
+	}
+
+	if (SettingsMgr->bSlowMotionEffectsEverything)
+		CheckPatch(InjectHook(0x4C9920, GenericTrueReturn, PATCH_JUMP), 0x4C9920);
+
+	CheckPatch(Patch<bool>(0x137544A, SettingsMgr->bUseBuiltInWindowedMode ^ 1), 0x137544A);
+	CheckPatch(Patch<int>(0x137545C, SettingsMgr->iDefaultX), 0x137545C);
+	CheckPatch(Patch<int>(0x1375460, SettingsMgr->iDefaultY), 0x1375460);
+
+	CheckPatch(InjectHook(0xB5237F, HookEngineWeatherConstructor, PATCH_CALL), 0xB5237F);
+	InitializeWeatherControl();
+
+	// change dinput coop level
+	CheckPatch(Patch<char>(0xAB5786 + 1, 10), 0xAB5786);
+}
+
 void Init()
 {
-	if (SettingsMgr->bNativeFullscreen)
-		InstallDeviceSizeHook();
-
 #ifdef _DEBUG
 	AllocConsole();
 	freopen("CONIN$", "r", stdin);
@@ -83,33 +115,16 @@ void Init()
 	freopen("CONOUT$", "w", stderr);
 #endif // DEBUG
 
-	Notifications->Init();
-
-	InjectHook(0x4162E3, HookRegularUpdate);
-	InjectHook(0x4A5DFB, HookWorldUpdate);
-	InjectHook(0x69B7F4, &CGameCameraManager::Update);
-	InjectHook(0x69EAEE, HUD::Display);
-	Patch(0x1237A00, &CInputProcessCameraLookAround::Update);
-
-	if (!(SettingsMgr->iOverwriteConstantFPS == 15))
+	if (GameExe::Check())
 	{
-		static int newUpdate = SettingsMgr->iOverwriteConstantFPS;
-		Patch<int>(0x41677B, (int)&newUpdate);
+		if (SettingsMgr->bNativeFullscreen)
+			InstallDeviceSizeHook();
+		PatchGame();
 	}
+	else
+		LogError("This Fable.exe is not supported (%s), the game is left as it is", GameExe::Problem().c_str());
 
-	if (SettingsMgr->bSlowMotionEffectsEverything)
-		InjectHook(0x4C9920, GenericTrueReturn, PATCH_JUMP);
-
-	Patch<bool>(0x137544A, SettingsMgr->bUseBuiltInWindowedMode ^ 1);
-	Patch<int>(0x137545C, SettingsMgr->iDefaultX);
-	Patch<int>(0x1375460, SettingsMgr->iDefaultY);
-
-	InjectHook(0xB5237F, HookEngineWeatherConstructor, PATCH_CALL);
-	InitializeWeatherControl();
-
-	// change dinput coop level
-	Patch<char>(0xAB5786 + 1, 10);
-
+	// without the patches the menu only says why
 	HANDLE h = 0;
 
 	h = CreateThread(NULL, 0, DX9Hook_Thread, 0, NULL, 0);
@@ -122,6 +137,11 @@ extern "C"
 {
 	__declspec(dllexport) void InitializeASI()
 	{
+		// reading the settings logs too, that waits until the log is open
+		SettingsMgr = new eSettingsManager();
+		Notifications = new eNotificationManager();
+		Notifications->Init();
+
 		eLog::Initialize(SettingsMgr->bDetailedLog);
 		LogInfo("FableMenu %s, files in %s", FABLEMENU_VERSION, GetModDir().c_str());
 		LogInfo("Language: %s", SettingsMgr->language.c_str());

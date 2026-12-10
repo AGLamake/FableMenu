@@ -450,6 +450,9 @@
     <ClInclude Include="utils\CsvReader.h">
       <Filter>Header Files\utils</Filter>
     </ClInclude>
+    <ClInclude Include="utils\GameExe.h">
+      <Filter>Header Files\utils</Filter>
+    </ClInclude>
     <ClInclude Include="utils\ModPaths.h">
       <Filter>Header Files\utils</Filter>
     </ClInclude>
@@ -843,6 +846,9 @@
       <Filter>Header Files\fable</Filter>
     </ClCompile>
     <ClCompile Include="utils\CsvReader.cpp">
+      <Filter>Header Files\utils</Filter>
+    </ClCompile>
+    <ClCompile Include="utils\GameExe.cpp">
       <Filter>Header Files\utils</Filter>
     </ClCompile>
     <ClCompile Include="utils\ModPaths.cpp">

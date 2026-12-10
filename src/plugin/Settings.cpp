@@ -4,7 +4,7 @@
 #include "../gui/log.h"
 #include <algorithm>
 
-eSettingsManager* SettingsMgr = new eSettingsManager;
+eSettingsManager* SettingsMgr = nullptr;
 
 static const char* const hotkeyNames[HK_COUNT] = {
 	"iHotkeyHeroGodMode",

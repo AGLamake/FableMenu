@@ -87,16 +87,21 @@ namespace Memory
 	}
 
 	template<typename AT, typename Func>
-	inline void		InjectHook(AT address, Func hook)
+	inline bool		InjectHook(AT address, Func hook)
 	{
+		// only a call or a jump has the offset there
+		const uint8_t opcode = *(uint8_t*)address;
+		if ( opcode != 0xE8 && opcode != 0xE9 )
+			return false;
 		WriteOffsetValue( (intptr_t)address + 1, hook );
+		return true;
 	}
 
 	template<typename AT, typename Func>
-	inline void		InjectHook(AT address, Func hook, unsigned int nType)
+	inline bool		InjectHook(AT address, Func hook, unsigned int nType)
 	{
 		*(uint8_t*)address = nType == PATCH_JUMP ? 0xE9 : 0xE8;
-		InjectHook(address, hook);
+		return InjectHook(address, hook);
 	}
 
 	template<typename Func, typename AT>
@@ -125,7 +130,7 @@ namespace Memory
 	inline AT Verify(AT address, uintptr_t expected)
 	{
 		assert( uintptr_t(address) == expected );
-		return address;
+		return uintptr_t(address) == expected ? address : AT{};
 	}
 
 	namespace DynBase
@@ -163,15 +168,15 @@ namespace Memory
 		}
 
 		template<typename AT, typename HT>
-		inline void		InjectHook(AT address, HT hook)
+		inline bool		InjectHook(AT address, HT hook)
 		{
-			Memory::InjectHook(DynBaseAddress(address), hook);
+			return Memory::InjectHook(DynBaseAddress(address), hook);
 		}
 
 		template<typename AT, typename HT>
-		inline void		InjectHook(AT address, HT hook, unsigned int nType)
+		inline bool		InjectHook(AT address, HT hook, unsigned int nType)
 		{
-			Memory::InjectHook(DynBaseAddress(address), hook, nType);
+			return Memory::InjectHook(DynBaseAddress(address), hook, nType);
 		}
 
 		template<typename Func, typename AT>
@@ -202,43 +207,80 @@ namespace Memory
 
 	namespace VP
 	{
-		template<typename T, typename AT>
-		inline void		Patch(AT address, T value)
+		// Makes the bytes writable while it lives. The old protection is put back
+		// only if it was really changed.
+		class Unlock
 		{
-			DWORD		dwProtect;
-			VirtualProtect((void*)address, sizeof(T), PAGE_EXECUTE_READWRITE, &dwProtect);
+		public:
+			Unlock( void* address, size_t size )
+				: m_address( address ), m_size( size ),
+				m_unlocked( VirtualProtect( address, size, PAGE_EXECUTE_READWRITE, &m_protect ) != FALSE )
+			{
+			}
+
+			~Unlock()
+			{
+				if ( !m_unlocked )
+					return;
+				DWORD		dwProtect;
+				VirtualProtect( m_address, m_size, m_protect, &dwProtect );
+				FlushInstructionCache( GetCurrentProcess(), m_address, m_size );
+			}
+
+			Unlock( const Unlock& ) = delete;
+			Unlock& operator=( const Unlock& ) = delete;
+
+			explicit operator bool() const { return m_unlocked; }
+
+		private:
+			void*		m_address;
+			size_t		m_size;
+			DWORD		m_protect = 0;
+			bool		m_unlocked;
+		};
+
+		// All of these return false if nothing was written
+
+		template<typename T, typename AT>
+		inline bool		Patch(AT address, T value)
+		{
+			Unlock unlock( (void*)address, sizeof(T) );
+			if ( !unlock )
+				return false;
 			Memory::Patch( address, value );
-			VirtualProtect((void*)address, sizeof(T), dwProtect, &dwProtect);
+			return true;
 		}
 
 #ifndef _MEMORY_NO_CRT
 		template<typename AT>
-		inline void		Patch(AT address, std::initializer_list<uint8_t> list )
+		inline bool		Patch(AT address, std::initializer_list<uint8_t> list )
 		{
-			DWORD		dwProtect;
-			VirtualProtect((void*)address, list.size(), PAGE_EXECUTE_READWRITE, &dwProtect);
+			Unlock unlock( (void*)address, list.size() );
+			if ( !unlock )
+				return false;
 			Memory::Patch(address, std::move(list));
-			VirtualProtect((void*)address, list.size(), dwProtect, &dwProtect);
+			return true;
 		}
 #endif
 
 		template<typename AT>
-		inline void		Nop(AT address, size_t count)
+		inline bool		Nop(AT address, size_t count)
 		{
-			DWORD		dwProtect;
-			VirtualProtect((void*)address, count, PAGE_EXECUTE_READWRITE, &dwProtect);
+			Unlock unlock( (void*)address, count );
+			if ( !unlock )
+				return false;
 			Memory::Nop( address, count );
-			VirtualProtect((void*)address, count, dwProtect, &dwProtect);
+			return true;
 		}
 
 		template<typename Var, typename AT>
-		inline void		WriteOffsetValue(AT address, Var var)
+		inline bool		WriteOffsetValue(AT address, Var var)
 		{
-			DWORD		dwProtect;
-
-			VirtualProtect((void*)address, 4, PAGE_EXECUTE_READWRITE, &dwProtect);
+			Unlock unlock( (void*)address, 4 );
+			if ( !unlock )
+				return false;
 			Memory::WriteOffsetValue(address, var);
-			VirtualProtect((void*)address, 4, dwProtect, &dwProtect);
+			return true;
 		}
 
 		template<typename Var, typename AT>
@@ -248,23 +290,21 @@ namespace Memory
 		}
 
 		template<typename AT, typename HT>
-		inline void		InjectHook(AT address, HT hook)
+		inline bool		InjectHook(AT address, HT hook)
 		{
-			DWORD		dwProtect;
-
-			VirtualProtect((void*)((DWORD_PTR)address + 1), 4, PAGE_EXECUTE_READWRITE, &dwProtect);
-			Memory::InjectHook( address, hook );
-			VirtualProtect((void*)((DWORD_PTR)address + 1), 4, dwProtect, &dwProtect);
+			Unlock unlock( (void*)((DWORD_PTR)address + 1), 4 );
+			if ( !unlock )
+				return false;
+			return Memory::InjectHook( address, hook );
 		}
 
 		template<typename AT, typename HT>
-		inline void		InjectHook(AT address, HT hook, unsigned int nType)
+		inline bool		InjectHook(AT address, HT hook, unsigned int nType)
 		{
-			DWORD		dwProtect;
-
-			VirtualProtect((void*)address, 5, PAGE_EXECUTE_READWRITE, &dwProtect);
-			Memory::InjectHook( address, hook, nType );
-			VirtualProtect((void*)address, 5, dwProtect, &dwProtect);
+			Unlock unlock( (void*)address, 5 );
+			if ( !unlock )
+				return false;
+			return Memory::InjectHook( address, hook, nType );
 		}
 
 		template<typename Func, typename AT>
@@ -295,29 +335,29 @@ namespace Memory
 		namespace DynBase
 		{
 			template<typename T, typename AT>
-			inline void		Patch(AT address, T value)
+			inline bool		Patch(AT address, T value)
 			{
-				VP::Patch(DynBaseAddress(address), value);
+				return VP::Patch(DynBaseAddress(address), value);
 			}
 
 #ifndef _MEMORY_NO_CRT
 			template<typename AT>
-			inline void		Patch(AT address, std::initializer_list<uint8_t> list )
+			inline bool		Patch(AT address, std::initializer_list<uint8_t> list )
 			{
-				VP::Patch(DynBaseAddress(address), std::move(list));
+				return VP::Patch(DynBaseAddress(address), std::move(list));
 			}
 #endif
 
 			template<typename AT>
-			inline void		Nop(AT address, size_t count)
+			inline bool		Nop(AT address, size_t count)
 			{
-				VP::Nop(DynBaseAddress(address), count);
+				return VP::Nop(DynBaseAddress(address), count);
 			}
 
 			template<typename Var, typename AT>
-			inline void		WriteOffsetValue(AT address, Var var)
+			inline bool		WriteOffsetValue(AT address, Var var)
 			{
-				VP::WriteOffsetValue(DynBaseAddress(address), var);
+				return VP::WriteOffsetValue(DynBaseAddress(address), var);
 			}
 
 			template<typename Var, typename AT>
@@ -327,15 +367,15 @@ namespace Memory
 			}
 
 			template<typename AT, typename HT>
-			inline void		InjectHook(AT address, HT hook)
+			inline bool		InjectHook(AT address, HT hook)
 			{
-				VP::InjectHook(DynBaseAddress(address), hook);
+				return VP::InjectHook(DynBaseAddress(address), hook);
 			}
 
 			template<typename AT, typename HT>
-			inline void		InjectHook(AT address, HT hook, unsigned int nType)
+			inline bool		InjectHook(AT address, HT hook, unsigned int nType)
 			{
-				VP::InjectHook(DynBaseAddress(address), hook, nType);
+				return VP::InjectHook(DynBaseAddress(address), hook, nType);
 			}
 
 			template<typename Func, typename AT>
@@ -398,13 +438,14 @@ namespace ScopedUnprotect
 				MEMORY_BASIC_INFORMATION MemoryInf;
 				DWORD dwOldProtect;
 
-				VirtualQuery( (LPCVOID)(BaseAddress + QueriedSize), &MemoryInf, sizeof(MemoryInf) );
+				if ( VirtualQuery( (LPCVOID)(BaseAddress + QueriedSize), &MemoryInf, sizeof(MemoryInf) ) == 0 )
+					break;
 				if ( MemoryInf.State == MEM_COMMIT && (MemoryInf.Type & MEM_IMAGE) != 0 &&
 					(MemoryInf.Protect & (PAGE_EXECUTE_READWRITE|PAGE_EXECUTE_WRITECOPY|PAGE_READWRITE|PAGE_WRITECOPY)) == 0 )
 				{
 					const bool wasExecutable = (MemoryInf.Protect & (PAGE_EXECUTE|PAGE_EXECUTE_READ)) != 0;
-					VirtualProtect( MemoryInf.BaseAddress, MemoryInf.RegionSize, wasExecutable ? PAGE_EXECUTE_READWRITE : PAGE_READWRITE, &dwOldProtect );
-					m_queriedProtects.emplace_front( MemoryInf.BaseAddress, MemoryInf.RegionSize, MemoryInf.Protect );
+					if ( VirtualProtect( MemoryInf.BaseAddress, MemoryInf.RegionSize, wasExecutable ? PAGE_EXECUTE_READWRITE : PAGE_READWRITE, &dwOldProtect ) )
+						m_queriedProtects.emplace_front( MemoryInf.BaseAddress, MemoryInf.RegionSize, MemoryInf.Protect );
 				}
 				QueriedSize += MemoryInf.RegionSize;
 			}

@@ -93,6 +93,8 @@ public:
 
 	void	 Draw();
 	void	 ShowStartupHint();
+	// the whole menu on a Fable.exe the mod is not for
+	void	 DrawUnsupported();
 	void	 Process();
 
 	void	 DrawHeroTab();

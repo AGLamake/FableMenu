@@ -12,8 +12,7 @@ wchar_t eLog::path[MAX_PATH];
 static bool s_open = false;
 static eLogLevel s_maxLevel = LOG_INFO;
 
-// Settings are read by a static constructor before the log is opened, so these
-// are created on first use rather than in static initialization order.
+// Settings are read before the log is opened, what they log waits here.
 static std::vector<std::pair<eLogLevel, std::string>>& Pending()
 {
 	static std::vector<std::pair<eLogLevel, std::string>> pending;

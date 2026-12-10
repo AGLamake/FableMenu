@@ -95,6 +95,7 @@ public:
 
 };
 
+// created in InitializeASI
 extern eSettingsManager* SettingsMgr;
 
 // English first, then every FableMenu\lang\<code> that has a lang.ini

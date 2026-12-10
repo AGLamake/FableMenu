@@ -18,4 +18,5 @@ public:
 	void PushNotification(const char* format, ...);
 };
 
+// created in InitializeASI
 extern eNotificationManager* Notifications;

@@ -235,6 +235,7 @@
     <ClInclude Include="plugin\Settings.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="utils\CsvReader.h" />
+    <ClInclude Include="utils\GameExe.h" />
     <ClInclude Include="utils\ModPaths.h" />
     <ClInclude Include="utils\IniReader.h" />
     <ClInclude Include="utils\MemoryMgr.h" />
@@ -376,6 +377,7 @@
     <ClCompile Include="plugin\HeroProgress.cpp" />
     <ClCompile Include="plugin\Settings.cpp" />
     <ClCompile Include="utils\CsvReader.cpp" />
+    <ClCompile Include="utils\GameExe.cpp" />
     <ClCompile Include="utils\ModPaths.cpp" />
     <ClCompile Include="utils\IniReader.cpp" />
   </ItemGroup>

@@ -5,7 +5,7 @@
 #include "dx9hook.h"
 #include "..\plugin\Settings.h"
 
-eNotificationManager* Notifications = new eNotificationManager();
+eNotificationManager* Notifications = nullptr;
 
 void eNotificationManager::Init()
 {

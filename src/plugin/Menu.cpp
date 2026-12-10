@@ -6,6 +6,7 @@
 #include "../helper/eMouse.h"
 
 #include "../Fable.h"
+#include "../utils/GameExe.h"
 #include "../utils/MemoryMgr.h"
 
 #include "../gui/gui_impl_dx9.h"
@@ -465,7 +466,17 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
   }
 }
 
+static std::string UnsupportedText() {
+  return GetLang().ReadString("Menu", "exe_unsupported",
+                              "FableMenu is off: this Fable.exe is not the supported version (Steam).");
+}
+
 void FableMenu::ShowStartupHint() {
+  if (!GameExe::Supported()) {
+    Notifications->SetNotificationTime(8000);
+    Notifications->PushNotification("%s", UnsupportedText().c_str());
+    return;
+  }
   Notifications->SetNotificationTime(5500);
   Notifications->PushNotification(
       GetLang()
@@ -475,7 +486,26 @@ void FableMenu::ShowStartupHint() {
       FABLEMENU_VERSION, eKeyboardMan::KeyToString(SettingsMgr->iMenuOpenKey));
 }
 
+void FableMenu::DrawUnsupported() {
+  if (!m_bIsActive)
+    return;
+  ImGui::GetIO().MouseDrawCursor = true;
+  bool open = true;
+  ImGui::SetNextWindowSize({420, 0}, ImGuiCond_Always);
+  ImGui::Begin("FableMenu###unsupported", &open, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings);
+  ImGui::TextWrapped("%s", UnsupportedText().c_str());
+  ImGui::TextDisabled("%s", GameExe::Problem().c_str());
+  ImGui::End();
+  if (!open)
+    m_bIsActive = false;
+}
+
 void FableMenu::Draw() {
+  if (!GameExe::Supported()) {
+    DrawUnsupported();
+    return;
+  }
+
   // waiting for a key only makes sense while the keys page is on screen
   if (!m_bIsActive || !m_bSubmenuActive[SM_Settings])
     m_bPressingKey = false;
