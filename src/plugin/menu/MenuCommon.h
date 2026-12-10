@@ -347,6 +347,8 @@ bool IsDeadOrBody(const CThing* thing);
 // chest buttons and the item list of a container object
 // brings back the spell effect swaps from user.ini, from the world update
 void RestoreEffectSwaps();
+// finds the invisible walls around the hero, from the world update
+void UpdateNavWalls();
 void DrawContainer(CThing *object);
 std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search);
 void GetRegionDeadCreatures(CThingSearchTools* search, std::vector<CThing*> &result);

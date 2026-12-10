@@ -195,6 +195,7 @@
     <ClInclude Include="plugin\LangStrings.h" />
     <ClInclude Include="plugin\Travel.h" />
     <ClInclude Include="plugin\Gizmo.h" />
+    <ClInclude Include="plugin\NavWallGrid.h" />
     <ClInclude Include="plugin\BuildGhost.h" />
     <ClInclude Include="plugin\BuildList.h" />
     <ClInclude Include="plugin\ContainerList.h" />
