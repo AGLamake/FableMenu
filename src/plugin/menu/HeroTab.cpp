@@ -875,6 +875,21 @@ static void DrawSpellEffects() {
   }
 }
 
+static void SetMovementType(int type) {
+  const struct {
+    CodePatches::Id patch;
+    int type;
+  } patches[] = {{CodePatches::WalkMovement, WALK_MOVEMENT},
+                 {CodePatches::JogMovement, JOG_MOVEMENT},
+                 {CodePatches::RunMovement, RUN_MOVEMENT}};
+  // the game's own code comes back first, it is what each patch looks for
+  for (const auto &patch : patches)
+    CodePatches::Set(patch.patch, false);
+  for (const auto &patch : patches)
+    if (patch.type == type)
+      CodePatches::Set(patch.patch, true);
+}
+
 void FableMenu::DrawHeroTab() {
   CPlayer *plr = Game::MainPlayer();
   CThing *t = plr ? plr->GetCharacterThing() : nullptr;
@@ -1574,38 +1589,35 @@ void FableMenu::DrawHeroTab() {
                         .c_str());
         ImGui::Separator();
 
-        ImGui::RadioButton(
-            GetLang()
-                .ReadString("Haste", "haste_move_type_default", "Default")
-                .c_str(),
-            &movementType, DEFAULT_MOVEMENT);
-        ImGui::SameLine();
-        ImGui::RadioButton(
-            GetLang()
-                .ReadString("Haste", "haste_move_type_walk", "Walk Movement")
-                .c_str(),
-            &movementType, WALK_MOVEMENT);
-        ImGui::SameLine();
-        ImGui::RadioButton(
-            GetLang()
-                .ReadString("Haste", "haste_move_type_jog", "Jog Movement")
-                .c_str(),
-            &movementType, JOG_MOVEMENT);
-        ImGui::SameLine();
-        ImGui::RadioButton(
-            GetLang()
-                .ReadString("Haste", "haste_move_type_run", "Run Movement")
-                .c_str(),
-            &movementType, RUN_MOVEMENT);
-
-        Memory::VP::Patch(0x6AB514,
-                          {0xB8, (movementType != DEFAULT_MOVEMENT
-                                      ? (unsigned char)movementType
-                                      : (unsigned char)JOG_MOVEMENT)});
-        Memory::VP::Patch(0x6AB5BC,
-                          {0xB8, (movementType != DEFAULT_MOVEMENT
-                                      ? (unsigned char)movementType
-                                      : (unsigned char)RUN_MOVEMENT)});
+        bool changed = false;
+        {
+          PatchGuard guard(CodePatches::WalkMovement);
+          changed |= ImGui::RadioButton(
+              GetLang()
+                  .ReadString("Haste", "haste_move_type_default", "Default")
+                  .c_str(),
+              &movementType, DEFAULT_MOVEMENT);
+          ImGui::SameLine();
+          changed |= ImGui::RadioButton(
+              GetLang()
+                  .ReadString("Haste", "haste_move_type_walk", "Walk Movement")
+                  .c_str(),
+              &movementType, WALK_MOVEMENT);
+          ImGui::SameLine();
+          changed |= ImGui::RadioButton(
+              GetLang()
+                  .ReadString("Haste", "haste_move_type_jog", "Jog Movement")
+                  .c_str(),
+              &movementType, JOG_MOVEMENT);
+          ImGui::SameLine();
+          changed |= ImGui::RadioButton(
+              GetLang()
+                  .ReadString("Haste", "haste_move_type_run", "Run Movement")
+                  .c_str(),
+              &movementType, RUN_MOVEMENT);
+        }
+        if (changed)
+          SetMovementType(movementType);
       }
     }
     if (ImGui::CollapsingHeader(

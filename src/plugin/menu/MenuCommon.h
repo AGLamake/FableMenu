@@ -154,6 +154,8 @@ void ApplyToggle(int id, bool value, CWorld *wrld);
 // from the world update, null outside the game
 void UpdateRememberedToggles(CWorld *wrld);
 void UpdateSheathedItems(CThing *hero);
+// takes back the change Drop Carried makes to the game, from the world update
+void UpdateDropPatch();
 
 // English strings are the defaults in the code, so English reads no file
 class CLang {

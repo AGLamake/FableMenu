@@ -629,6 +629,7 @@ static CThing *FindAppearanceThing(CThing *target) {
 }
 
 void HookWorldUpdate() {
+  UpdateDropPatch();
   if (!InGame()) {
     UpdateRememberedToggles(nullptr);
     Travel::Update(nullptr);

@@ -439,6 +439,46 @@ void DrawAnimationCollapse(CThing *thing) {
   }
 }
 
+// The weapon leaves the hand a while after the action starts, so the patch stays
+// for this many world updates and is then taken back
+static int dropUpdates = 0;
+
+void UpdateDropPatch() {
+  if (dropUpdates > 0 && --dropUpdates == 0)
+    CodePatches::Set(CodePatches::DropSheathed, false);
+}
+
+static void DrawDropCarried(CThing *thing, bool destroyDropped) {
+  PatchGuard guard(CodePatches::DropSheathed);
+  if (ImGui::Button(
+          GetLang()
+              .ReadString("Actions", "act_drop_carried", "Drop Carried")
+              .c_str())) {
+    WorldActions::QueueOnThing(thing, [destroy = destroyDropped](CWorld *, CThing *thing) {
+      // swords are put away instead of dropped without it
+      if (!CodePatches::Set(CodePatches::DropSheathed, true))
+        return;
+      dropUpdates = 300;
+      CCreatureAction_DropWeapon *drop =
+          (CCreatureAction_DropWeapon *)GameMalloc(GameSize::CreatureAction);
+      if (!drop)
+        return;
+      new (drop) CCreatureAction_DropWeapon(drop, thing);
+
+      thing->SetCurrentAction((CTCBase *)drop);
+
+      CTCCarrying *carrying = (CTCCarrying *)thing->GetTC(TCI_CARRYING);
+      CThing *primarySlotThing = carrying ? carrying->GetThingInPrimarySlot() : nullptr;
+      if (destroy && primarySlotThing) {
+        CTCInventoryItem *item =
+            (CTCInventoryItem *)primarySlotThing->GetTC(TCI_INVENTORY_ITEM);
+        if (item)
+          item->RemoveFromInventory();
+      }
+    });
+  }
+}
+
 void FableMenu::DrawActionsCollapse(CThing *thing) {
   DrawAnimationCollapse(thing);
 
@@ -463,31 +503,7 @@ void FableMenu::DrawActionsCollapse(CThing *thing) {
                               (char *)"OBJECT_CRATE_SMALL_EXPLOSIVE_01_USABLE");
   }
   ImGui::SameLine();
-  if (ImGui::Button(
-          GetLang()
-              .ReadString("Actions", "act_drop_carried", "Drop Carried")
-              .c_str())) {
-    WorldActions::QueueOnThing(thing, [destroy = destroyDropped](CWorld *, CThing *thing) {
-      CCreatureAction_DropWeapon *drop =
-          (CCreatureAction_DropWeapon *)GameMalloc(GameSize::CreatureAction);
-      if (!drop)
-        return;
-      // Patch to make it work for swords
-      Patch<char>(0x845D86 + 1, 0x84);
-      new (drop) CCreatureAction_DropWeapon(drop, thing);
-
-      thing->SetCurrentAction((CTCBase *)drop);
-
-      CTCCarrying *carrying = (CTCCarrying *)thing->GetTC(TCI_CARRYING);
-      CThing *primarySlotThing = carrying ? carrying->GetThingInPrimarySlot() : nullptr;
-      if (destroy && primarySlotThing) {
-        CTCInventoryItem *item =
-            (CTCInventoryItem *)primarySlotThing->GetTC(TCI_INVENTORY_ITEM);
-        if (item)
-          item->RemoveFromInventory();
-      }
-    });
-  }
+  DrawDropCarried(thing, destroyDropped);
   ImGui::Separator();
   if (ImGui::Button(GetLang()
                         .ReadString("Actions", "act_finish_action",

@@ -16,6 +16,13 @@ enum Id {
   NoCreatureDecay,
   HideAutoSave,
   KeepSummon,
+  DropSheathed,
+  TakeStockItems,
+  ReinitCharacter,
+  // one at a time, they share the same code
+  WalkMovement,
+  JogMovement,
+  RunMovement,
   Count
 };
 

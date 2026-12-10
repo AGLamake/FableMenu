@@ -180,11 +180,17 @@ void FableMenu::DrawObjectsTab() {
     cards.Keep(allObjects);
     static ImGuiTextFilter filter;
     static bool canTakeStockItems;
-    if (ImGui::Checkbox(GetLang()
-                            .ReadString("Objects", "obj_can_take_shop",
-                                         "Can Take Shop Items")
-                            .c_str(),
-                        &canTakeStockItems)) {
+    bool stockChanged;
+    {
+      PatchGuard guard(CodePatches::TakeStockItems);
+      stockChanged = ImGui::Checkbox(GetLang()
+                                         .ReadString("Objects", "obj_can_take_shop",
+                                                     "Can Take Shop Items")
+                                         .c_str(),
+                                     &canTakeStockItems);
+    }
+    if (stockChanged) {
+      CodePatches::Set(CodePatches::TakeStockItems, canTakeStockItems);
       std::vector<CThing *> stockItems;
       for (CThing *object : allObjects) {
         if (object->HasTC(TCI_STOCK_ITEM))
@@ -197,7 +203,6 @@ void FableMenu::DrawObjectsTab() {
             stockItem->AddTC(&AddToInventory, 0, 0);
           });
         }
-        Patch<char>(0x773538, 0x75);
       } else {
         for (CThing *stockItem : stockItems) {
           WorldActions::QueueOnThing(stockItem, [](CWorld *, CThing *stockItem) {
@@ -205,7 +210,6 @@ void FableMenu::DrawObjectsTab() {
               stockItem->RemoveTC(TCI_ON_ACTION_USE);
           });
         }
-        Patch<char>(0x773538, 0x74);
       }
     }
     ImGui::SameLine();

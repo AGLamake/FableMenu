@@ -216,6 +216,7 @@ void FableMenu::DrawPlayerTab() {
                           .c_str())) {
       ReadPosition(t, *FGlobals::GOverridePlayerStartPos);
     }
+    PatchGuard guard(CodePatches::ReinitCharacter);
     if (ImGui::Button(
             GetLang()
                 .ReadString("Player", "player_button_respawn", "Respawn Hero")
@@ -236,7 +237,7 @@ void FableMenu::DrawPlayerTab() {
       WorldActions::Queue([definition, uninit = uninitPlayerCharacter,
                            rubbishMovement = characterID != 1](CWorld *) {
         CPlayer *plr = Game::MainPlayer();
-        if (!plr)
+        if (!plr || !CodePatches::Set(CodePatches::ReinitCharacter, !uninit))
           return;
         if (!FGlobals::GOverridePlayerStartPosFromConsole) {
           FGlobals::GOverridePlayerStartPosFromConsole = 1;
@@ -248,10 +249,9 @@ void FableMenu::DrawPlayerTab() {
           plr->UninitCharacter();
         }
 
-        Patch(0x48A0A6, {{(unsigned char)((BYTE)!uninit + 0x74)}});
-
         CCharString defName((char *)definition.c_str());
         plr->InitCharacterAs(&defName);
+        CodePatches::Set(CodePatches::ReinitCharacter, false);
         plr->AddMode(PLAYER_MODE_VIEW_HERO, 0);
         plr->RemoveMode(PLAYER_MODE_VIEW_HERO);
       });
