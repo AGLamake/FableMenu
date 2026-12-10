@@ -1,4 +1,5 @@
 #include "FreeCamera.h"
+#include "../helper/StepTimer.h"
 #include "..\Fable.h"
 #include "..\helper\eMouse.h"
 #include "..\gui\gui_impl_dx9.h"
@@ -72,6 +73,9 @@ static bool KeyDown(int key)
 
 void FreeCamera::UpdateMovement()
 {
+	static StepTimer timer;
+	const float delta = timer.Step();
+
 	// keys pressed in another window, or typed into a text field, are not for the camera
 	if (!IsWindowFocused() || (GetMenu().m_bIsActive && ImGui::GetIO().WantTextInput))
 		return;
@@ -82,7 +86,6 @@ void FreeCamera::UpdateMovement()
 	CVector strafe = matrix.right;
 	CVector up = matrix.up;
 
-	float delta = GUIImplementationDX9::GetDeltaTime();
 	float speed = GetMenu().m_fFreeCamSpeed;
 
 	if (EditorMode())

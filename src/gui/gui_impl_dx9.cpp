@@ -297,15 +297,6 @@ void GUIImplementationDX9::OnPresent(LPDIRECT3DDEVICE9 pDevice)
 	s_scenes = 0;
 }
 
-float GUIImplementationDX9::GetDeltaTime()
-{
-	float delta = 1.0f / 60.0f;
-	if (ms_bInit)
-		delta = 1.0f / ImGui::GetIO().Framerate;
-
-	return delta;
-}
-
 void GUIImplementationDX9::RequestFontReload()
 {
 	ms_bShouldReloadFonts = true;
@@ -346,7 +337,11 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 		if (lParam & (1 << 30))
 			break;
 		if (wParam == SettingsMgr->iMenuOpenKey)
-			GetMenu().OnActivate();
+		{
+			// the key may be typed into a text field or be the one to bind
+			if (!GetMenu().m_bPressingKey && !(GetMenu().m_bIsActive && ImGui::GetIO().WantTextInput))
+				GetMenu().OnActivate();
+		}
 		else
 			GetMenu().OnHotkey((int)wParam);
 		break;
@@ -369,7 +364,8 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 	{
 		ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam);
 		// keep input away from the game, window messages (close, focus, size)
-		// still go through
+		// still go through. So do system keys, Alt+F4 and Alt+Tab come from them,
+		// and WM_INPUT: the game doesn't read it and Windows has to free its data
 		const bool input = (uMsg >= WM_KEYFIRST && uMsg <= WM_KEYLAST && uMsg != WM_SYSKEYDOWN && uMsg != WM_SYSKEYUP) ||
 		                   (uMsg >= WM_MOUSEFIRST && uMsg <= WM_MOUSELAST);
 		if (input)
@@ -465,6 +461,7 @@ void GUIImplementationDX9::GUI_Process()
 		ms_bFirstDraw = false;
 	}
 
+	Notifications->Update();
 	Notifications->Draw();
 	GetMenu().Draw();
 }

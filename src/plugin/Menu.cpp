@@ -802,7 +802,6 @@ void HookWorldUpdate() {
 
 void HookRegularUpdate() {
   eMouse::UpdateMouse();
-  Notifications->Update();
   GetMenu().Process();
 
   if (!InGame()) {

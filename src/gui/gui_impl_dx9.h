@@ -34,7 +34,6 @@ public:
 
 	static void UpdateCursorClip(bool clip);
 
-	static float GetDeltaTime();
 	static void  RequestFontReload();
 
 	static LRESULT WINAPI WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
