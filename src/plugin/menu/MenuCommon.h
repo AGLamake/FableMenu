@@ -198,6 +198,15 @@ private:
 
 CLang &GetLang();
 
+// printf into a string as long as the text needs
+std::string FormatText(const char *format, ...);
+
+// Text fields: creature, object and particle names; other names of the game;
+// names of files
+const size_t spawnNameSize = 512;
+const size_t gameNameSize = 256;
+const size_t fileNameSize = 64;
+
 void ShowHelpMarker(const char *desc);
 
 // Greys out the widgets that follow while it is alive when the game code behind

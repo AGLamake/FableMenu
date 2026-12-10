@@ -137,7 +137,7 @@ void FableMenu::DrawPlayerTab() {
     static bool uninitPlayerCharacter = true;
     static bool playerCharacterDefinitionError = false;
     static int characterID = 0;
-    static char selectedPlayerDefManually[256];
+    static char selectedPlayerDefManually[gameNameSize];
 
     if (playerCharacterDefinitionError) {
       ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
@@ -207,7 +207,7 @@ void FableMenu::DrawPlayerTab() {
         &uninitPlayerCharacter);
     ImGui::InputFloat3(
         GetLang()
-            .ReadString("Player", "player_respawn_position", "Repawn Position")
+            .ReadString("Player", "player_respawn_position", "Respawn Position")
             .c_str(),
         &FGlobals::GOverridePlayerStartPos->X);
     if (ImGui::Button(GetLang()

@@ -96,6 +96,21 @@ PatchGuard::~PatchGuard() {
                      .c_str());
 }
 
+std::string FormatText(const char *format, ...) {
+  va_list args;
+  va_start(args, format);
+  va_list again;
+  va_copy(again, args);
+  const int length = vsnprintf(nullptr, 0, format, args);
+  va_end(args);
+  std::string text(length > 0 ? length + 1 : 1, '\0');
+  if (length > 0)
+    vsnprintf(&text[0], text.size(), format, again);
+  va_end(again);
+  text.pop_back();
+  return text;
+}
+
 void ShowHelpMarker(const char *desc) {
   ImGui::TextDisabled("(?)");
   if (ImGui::IsItemHovered()) {

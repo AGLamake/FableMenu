@@ -27,16 +27,15 @@ void FableMenu::DrawCheatsTab() {
                           .c_str(),
                       &NGlobalConsole::EnableHeroJump))
     RememberToggle(RT_HERO_JUMP, NGlobalConsole::EnableHeroJump);
-  char jumpDesc[256];
-  sprintf(jumpDesc,
-          GetLang()
-              .ReadString("Misc", "misc_help_jump",
-                          "Jump action assigned to \"%s\" button. Jump key and "
-                          "others can be changed in settings menu.")
-              .c_str(),
-          eKeyboardMan::KeyToString(SettingsMgr->iHeroJumpKey));
+  const std::string jumpDesc = FormatText(
+      GetLang()
+          .ReadString("Misc", "misc_help_jump",
+                      "Jump action assigned to \"%s\" button. Jump key and "
+                      "others can be changed in settings menu.")
+          .c_str(),
+      eKeyboardMan::KeyToString(SettingsMgr->iHeroJumpKey));
   ImGui::SameLine();
-  ShowHelpMarker(jumpDesc);
+  ShowHelpMarker(jumpDesc.c_str());
   if (ImGui::Checkbox(
           GetLang()
               .ReadString("Misc", "misc_hero_sprint", "Enable Hero Sprint")

@@ -301,7 +301,7 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
 }
 
 void DrawAnimationCollapse(CThing *thing) {
-  static char animInputName[256] = {};
+  static char animInputName[gameNameSize] = {};
   static bool useInput;
   static int selectedAnimation;
   static bool stayOnLastFrame;
@@ -837,9 +837,6 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
   bool *isOpen = &window.isOpen;
   if (!creature)
     return;
-  if (!creature) {
-    *isOpen = false;
-  }
   if (*isOpen) {
     ImGui::SetNextWindowPos({700, 200}, ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize({600, 500}, ImGuiCond_FirstUseEver);

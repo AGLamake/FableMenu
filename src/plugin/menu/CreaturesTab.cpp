@@ -205,8 +205,7 @@ void FableMenu::DrawCreaturesTab()
 
     std::vector<CThing*> regionCreatures = GetRegionThings(1);
 
-  static char creatureName[512] = {};
-  static char creatureNote[512] = {};
+  static char creatureName[spawnNameSize] = {};
   static CVector creaturePosition = {};
   static int creatureId;
   static int creatureCount = 1;
@@ -629,7 +628,7 @@ void FableMenu::DrawCreaturesTab()
     CTCVillage *village =
         villagePlayer ? villagePlayer->GetPNearestTCVillage() : nullptr;
 
-    static char villagerDef[256];
+    static char villagerDef[gameNameSize];
     static bool disableVillager = true;
     static bool toggleGuardVillagers = true;
 

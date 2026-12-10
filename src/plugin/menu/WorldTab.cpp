@@ -351,7 +351,7 @@ void FableMenu::DrawWorldTab() {
   if (ImGui::CollapsingHeader(
           GetLang().ReadString("World", "world_region", "Region").c_str())) {
     static int hspID = 0;
-    static char hspName[256] = {};
+    static char hspName[gameNameSize] = {};
     static bool manualInput = false;
 
     if (!DeveloperMode())
@@ -469,7 +469,7 @@ void FableMenu::DrawWorldTab() {
                         "Particle list is available in Help menu.")
             .c_str());
     static CVector particlePosition = {};
-    static char particleName[512];
+    static char particleName[spawnNameSize];
     static int attachType = -1;
     static bool isTemporaryParticle;
     static bool attachParticleToCamera;

@@ -63,7 +63,7 @@ void FableMenu::DrawQuestTab() {
               "any quest changes on a backup/alternative save.")
           .c_str());
 
-  static char scriptName[256] = {};
+  static char scriptName[gameNameSize] = {};
   if (ImGui::CollapsingHeader(
           GetLang()
               .ReadString("Quest", "quest_status_control", "Status Control")
@@ -96,7 +96,7 @@ void FableMenu::DrawQuestTab() {
           bool is_selected = (strcmp(scriptName, szBuiltInQuests[n]) == 0);
           ImGui::PushID(n);
           if (ImGui::Selectable(displayText.c_str(), is_selected))
-            sprintf(scriptName, szBuiltInQuests[n]);
+            snprintf(scriptName, sizeof(scriptName), "%s", szBuiltInQuests[n]);
           ImGui::PopID();
           if (is_selected)
             ImGui::SetItemDefaultFocus();

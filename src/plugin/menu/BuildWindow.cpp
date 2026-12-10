@@ -89,7 +89,7 @@ void Place() {
 void DrawLayout() {
   if (!ImGui::CollapsingHeader(GetLang().ReadString("Build", "layout", "Layout file").c_str()))
     return;
-  static char name[64] = {};
+  static char name[fileNameSize] = {};
   static bool named = false;
   static int result = 0;
   if (!named && !Placement::Name().empty()) {

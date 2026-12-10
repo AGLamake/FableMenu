@@ -243,7 +243,7 @@ void FableMenu::DrawSettings() {
             GetLang().ReadString("Keys", "keys_forward", "Forward").c_str(),
             "x_plus");
     KeyBind(&SettingsMgr->iFreeCameraKeyBack,
-            GetLang().ReadString("Keys", "keys_back", "Bacj").c_str(),
+            GetLang().ReadString("Keys", "keys_back", "Back").c_str(),
             "x_minus");
     KeyBind(&SettingsMgr->iFreeCameraKeyLeft,
             GetLang().ReadString("Keys", "keys_left", "Left").c_str(),
@@ -385,8 +385,8 @@ void FableMenu::DrawSettings() {
 void FableMenu::DrawKeyBind(const char *name, int *var) {
   ImGui::SameLine();
 
-  static char butName[256] = {};
-  sprintf(butName, "%s##key%s", eKeyboardMan::KeyToString(*var), name);
+  char butName[256];
+  snprintf(butName, sizeof(butName), "%s##key%s", eKeyboardMan::KeyToString(*var), name);
   if (ImGui::Button(butName)) {
     m_bPressingKey = true;
     m_pCurrentVarToChange = var;
@@ -430,12 +430,12 @@ void FableMenu::HotkeyBind(int *var, const char *bindName, const char *name) {
   ImGui::LabelText("", "%s", bindName);
   ImGui::SameLine();
 
-  char butName[256];
-  snprintf(butName, sizeof(butName), "%s##key%s",
-           *var ? eKeyboardMan::KeyToString(*var)
-                : GetLang().ReadString("Keys", "keys_not_set", "Not set").c_str(),
-           name);
-  if (ImGui::Button(butName)) {
+  // the translation may be long, the id after it must not be cut off
+  const std::string butName =
+      (*var ? std::string(eKeyboardMan::KeyToString(*var))
+            : GetLang().ReadString("Keys", "keys_not_set", "Not set")) +
+      "##key" + name;
+  if (ImGui::Button(butName.c_str())) {
     m_bPressingKey = true;
     m_pCurrentVarToChange = var;
   }

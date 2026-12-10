@@ -175,7 +175,7 @@ void FableMenu::DrawParticleList() {
         selectID = n;
 
         char name[256] = {};
-        sprintf(name, "%s", szParticleList[selectID]);
+        snprintf(name, sizeof(name), "%s", szParticleList[selectID]);
         CopyToClipboard(name);
       }
     }

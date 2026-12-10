@@ -6,7 +6,7 @@
 void FableMenu::DrawObjectsTab() {
   static CVector position = {};
   static int objectId = 0;
-  static char objectName[512] = {};
+  static char objectName[spawnNameSize] = {};
   CPlayer *player =
       Game::MainPlayer();
 
