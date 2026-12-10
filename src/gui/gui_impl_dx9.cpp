@@ -434,7 +434,10 @@ void GUIImplementationDX9::ImGui_Process(LPDIRECT3DDEVICE9 pDevice)
 	ImGui::EndFrame();
 	ImGui::Render();
 
-	ImGui_ImplDX9_RenderDrawData(ImGui::GetDrawData());
+	// saving the device state and filling the buffers costs time even with nothing to draw
+	ImDrawData* drawData = ImGui::GetDrawData();
+	if (drawData->TotalVtxCount)
+		ImGui_ImplDX9_RenderDrawData(drawData);
 	// icon textures were held for this draw only
 	ItemIcons::EndFrame();
 }
