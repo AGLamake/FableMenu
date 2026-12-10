@@ -62,12 +62,13 @@ void FableMenu::DrawPlayerTab() {
     }
     ImGui::EndChild();
     static int modeID = 0;
+    const Translation *mode = getById(player_modes_dir, modeID);
 
     if (ImGui::BeginCombo(
             GetLang()
                 .ReadString("Player", "player_mode_name", "Mode Name")
                 .c_str(),
-            getById(player_modes_dir, modeID).second.translate.c_str())) {
+            mode ? mode->translate.c_str() : "")) {
       for (auto &pair : player_modes_dir) {
         const std::string key = pair.first;
         int intKey = 0;

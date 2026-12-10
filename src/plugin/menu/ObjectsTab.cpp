@@ -49,7 +49,8 @@ void FableMenu::DrawObjectsTab() {
         GetLang().ReadString("Objects", "obj_id", "Object ID").c_str(),
         &objectId);
 
-    const bool crashes = objectId > 0 && getById(object_dir, objectId).second.crash == "1";
+    const Translation *object = objectId > 0 ? getById(object_dir, objectId) : nullptr;
+    const bool crashes = object && object->crash == "1";
     if (crashes)
       ImGui::TextColored(
           ImVec4(1.f, 0.3f, 0.3f, 1.f),

@@ -429,8 +429,8 @@ void DrawAnimationCollapse(CThing *thing) {
 
     std::string animationName;
     if (!useInput) {
-      animationName =
-          getById(creature_animations_dir, selectedAnimation).second.original;
+      if (const Translation *animation = getById(creature_animations_dir, selectedAnimation))
+        animationName = animation->original;
     } else {
       animationName = animInputName;
     }

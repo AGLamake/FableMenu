@@ -304,8 +304,8 @@ std::pair<K, V> getByKey(const std::map<K, V> &map, const K &key) {
   return std::pair<K, V>();
 }
 
-std::pair<std::string, Translation>
-getById(const std::map<std::string, Translation> &map, int id);
+// null if the list has no such id
+const Translation *getById(const std::map<std::string, Translation> &map, int id);
 
 template <typename K, typename V>
 bool isPairEmpty(const std::pair<K, V> &pair) {

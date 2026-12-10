@@ -19,14 +19,9 @@ std::map<std::string, std::string> object_original_to_id;
 std::map<std::string, std::string> crt_original_to_id;
 int dictionaryGeneration = 0;
 
-std::pair<std::string, Translation>
-getById(const std::map<std::string, Translation> &map, int id) {
-  std::string key = std::to_string(id);
-  auto it = map.find(key);
-  if (it != map.end()) {
-    return *it;
-  }
-  return std::pair<std::string, Translation>();
+const Translation *getById(const std::map<std::string, Translation> &map, int id) {
+  const auto it = map.find(std::to_string(id));
+  return it != map.end() ? &it->second : nullptr;
 }
 
 static void RegisterReverseLookup(const std::string &id, const Translation &trans,
@@ -138,9 +133,9 @@ void LoadAllDictionaries() {
 
   // The weapon picker shows names by row id, so the table must follow the list
   for (int i = 0; i < NUM_CREATURE_WEAPONS; ++i) {
-    const auto entry = getById(weapons_dir, i);
-    if (!isPairEmpty(entry) && entry.second.original != szCreatureWeapons[i]) {
-      LogWarning("weapons.csv row %d is %s, expected %s", i, entry.second.original.c_str(),
+    const Translation *entry = getById(weapons_dir, i);
+    if (entry && entry->original != szCreatureWeapons[i]) {
+      LogWarning("weapons.csv row %d is %s, expected %s", i, entry->original.c_str(),
                  szCreatureWeapons[i]);
       break;
     }

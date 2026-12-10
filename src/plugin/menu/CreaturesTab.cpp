@@ -351,7 +351,9 @@ void FableMenu::DrawCreaturesTab()
           GetLang().ReadString("Creatures", "creature_count", "Count").c_str(),
           &creatureCount, 1, InputLimits::maxSpawned);
 
-      if (getById(crt_dir, creatureId).second.crash == "1") {
+      const Translation *creature = getById(crt_dir, creatureId);
+      const bool crashes = creature && creature->crash == "1";
+      if (crashes) {
         ImGui::TextColored(
             ImVec4(1.f, 0.3f, 0.3f, 1.f),
             "%s", GetLang()
@@ -367,7 +369,7 @@ void FableMenu::DrawCreaturesTab()
       if (spawnedId != creatureId)
         spawnedId = 0;
       if (previewCreatures && !spawnedId)
-        HeroPreview::Show(getById(crt_dir, creatureId).second.original, true);
+        HeroPreview::Show(creature ? creature->original : std::string(), true);
 
       if (ImGui::Button(
               GetLang()
@@ -376,7 +378,7 @@ void FableMenu::DrawCreaturesTab()
               {-FLT_MIN, 0})) {
         LogDebug("Spawning creature %d x%d", creatureId, creatureCount);
         spawnedId = creatureId;
-        if (getById(crt_dir, creatureId).second.crash == "1")
+        if (crashes)
           LogWarning("Creature %d is marked as crashing the game", creatureId);
         QueueSpawn({creatureId, creatureCount, creaturePosition, advanced, playerFollower, szFactionName});
       }
