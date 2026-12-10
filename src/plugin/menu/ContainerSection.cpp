@@ -25,18 +25,13 @@ const std::string &ItemName(int def) {
     return found->second;
 
   std::string internal;
-  auto *manager = reinterpret_cast<unsigned char *>(CGameDefinitionManager::GetDefinitionManager());
-  if (manager && def > 0) {
-    auto *begin = *reinterpret_cast<unsigned char **>(manager + 0xa4);
-    auto *end = *reinterpret_cast<unsigned char **>(manager + 0xa8);
-    if (def < (end - begin) / 4) {
-      CDefString defName;
-      CGameDefinitionManager::GetDefinitionManager()->GetDefNameFromGlobalIndex(&defName, def);
-      CCharString buffer;
-      CDefString::GetString(&buffer, defName.tablePos);
-      if (buffer.unk)
-        internal = buffer.GetStringData();
-    }
+  if (HasDefIndex(def)) {
+    CDefString defName;
+    CGameDefinitionManager::GetDefinitionManager()->GetDefNameFromGlobalIndex(&defName, def);
+    CCharString buffer;
+    CDefString::GetString(&buffer, defName.tablePos);
+    if (buffer.unk)
+      internal = buffer.GetStringData();
   }
   std::string shown = internal.empty() ? std::to_string(def) : internal;
   auto translated = findValue(object_dir, internal);
@@ -165,7 +160,7 @@ void DrawGold(CThing *object) {
     return;
   // CTCGold::GetGold, it picks the amount from the definition the first time
   int amount = CallMethodAndReturn<int, 0x7CBDC0, unsigned char *>(gold);
-  if (ImGui::InputInt(GetLang().ReadString("ObjData", "od_gold", "Gold").c_str(), &amount) && amount > 0)
+  if (LimitedInt(GetLang().ReadString("ObjData", "od_gold", "Gold").c_str(), &amount, 1, InputLimits::maxGold))
     QueueOnTC<unsigned char>(object, TCI_GOLD, [amount](unsigned char *gold) {
       *reinterpret_cast<int *>(gold + 0xc) = amount;
     });

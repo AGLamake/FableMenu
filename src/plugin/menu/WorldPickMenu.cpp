@@ -210,6 +210,8 @@ void Apply(const ThingTransform::State &state) {
 
 // A value typed into the transform window
 void Enter(const ThingTransform::State &before, const ThingTransform::State &state) {
+  if (!ThingTransform::Valid(state))
+    return;
   Remember(before);
   if (ThingTransform::Write(picked.thing, state))
     Placement::Moved(picked.thing, picked.type);

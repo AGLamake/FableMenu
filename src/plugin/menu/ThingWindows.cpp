@@ -392,17 +392,17 @@ void DrawAnimationCollapse(CThing *thing) {
                       .c_str(),
                   &waitForAnimToFinish);
   ImGui::Separator();
-  ImGui::InputInt(
+  LimitedInt(
       GetLang()
           .ReadString("Animation", "anim_priority", "Animation Priority")
           .c_str(),
-      &animPriority);
+      &animPriority, 0, 100);
   if (looping)
-    ImGui::InputInt(
+    LimitedInt(
         GetLang()
             .ReadString("Animation", "anim_num_loops", "Number Loops")
             .c_str(),
-        &numLoops);
+        &numLoops, 0, 1000);
   if (ImGui::Button(
           GetLang()
               .ReadString("Animation", "anim_btn_play", "Play Animation")
@@ -521,10 +521,14 @@ void FableMenu::DrawPhysicsCollapse(CThing *thing) {
       GetLang().ReadString("Physics", "phys_position", "Position").c_str(),
       &state.position.X);
   ImGui::EndDisabled();
-  if (thing->HasTC(TCI_HERO_STATS))
-    ImGui::InputFloat3(
-        GetLang().ReadString("Physics", "phys_velocity", "Velocity").c_str(),
-        &physics->GetVelocity()->X);
+  if (thing->HasTC(TCI_HERO_STATS)) {
+    CVector velocity = *physics->GetVelocity();
+    if (ImGui::InputFloat3(
+            GetLang().ReadString("Physics", "phys_velocity", "Velocity").c_str(),
+            &velocity.X) &&
+        ThingTransform::Valid(velocity))
+      *physics->GetVelocity() = velocity;
+  }
   ImGui::Separator();
   ImGui::BeginDisabled(!writable || !ThingTransform::CanRotate(thing));
   moved |= ImGui::InputFloat3(
@@ -829,9 +833,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
       ImGui::Text("%s", GetLang().ReadString("CrtData", "cd_data", "Data").c_str());
       ImGui::Separator();
 
-      if (ImGui::InputFloat(
+      if (LimitedFloat(
               GetLang().ReadString("CrtData", "cd_health", "Health").c_str(),
-              &creature->m_fHealth)) {
+              &creature->m_fHealth, 1.0f, InputLimits::maxHealth)) {
         if (creature->m_fHealth > creature->m_fMaxHealth)
           creature->m_fMaxHealth = creature->m_fHealth;
       }

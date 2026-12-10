@@ -102,6 +102,9 @@
     <ClInclude Include="plugin\ItemIcons.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\InputLimits.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\DictionaryIndex.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>

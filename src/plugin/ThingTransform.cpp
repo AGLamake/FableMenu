@@ -92,7 +92,7 @@ bool CanRotate(CThing *thing) {
 bool Write(CThing *thing, const State &state) {
   CTCPhysicsStandard *physics = Physics(thing);
   const Kind *kind = KnownKind(physics);
-  if (!kind || !VtablesMatch())
+  if (!kind || !VtablesMatch() || !Valid(state.position) || (kind->turns && !Valid(state)))
     return false;
   using SetPosition = void(__thiscall *)(CTCPhysicsStandard *, const CVector *);
   using SetRHSet = void(__thiscall *)(CTCPhysicsStandard *, const RHSet *);

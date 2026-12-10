@@ -34,6 +34,8 @@
 #include "../ItemIcons.h"
 #include "../WorldActions.h"
 #include "../DictionaryIndex.h"
+#include "../InputLimits.h"
+#include "../ThingTransform.h"
 #include "../../core.h"
 #include "../../minhook/include/MinHook.h"
 #include "../../gui/log.h"
@@ -286,6 +288,12 @@ void QueueOnTC(CThing *thing, ETCInterfaceType type, Action action) {
 
 // Index of a game definition by its name, -1 if the game has none
 int DefIndex(const char *name);
+// Whether the game has a definition with this number
+bool HasDefIndex(int index);
+// Number fields that keep what is typed within the bounds. A value the game has
+// set itself is not touched until the player edits it
+bool LimitedFloat(const char *label, float *value, float min, float max);
+bool LimitedInt(const char *label, int *value, int min, int max, int step = 1);
 // False if the game has no such brain
 bool SetBrain(CThing *creature, const char *name);
 // False if there is no thing or it has no place in the world

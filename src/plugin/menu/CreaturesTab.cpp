@@ -77,6 +77,10 @@ static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &req
 }
 
 static void QueueSpawn(const SpawnRequest &request) {
+  if (!ThingTransform::Valid(request.position)) {
+    LogWarning("Creature %d is not spawned, the position is wrong", request.id);
+    return;
+  }
   WorldActions::Queue([request](CWorld *) {
     CThing *hero = Game::Hero();
     CVector position = request.position;
@@ -331,15 +335,15 @@ void FableMenu::DrawCreaturesTab()
     ImGui::InputInt(
         GetLang().ReadString("Creatures", "creature_id", "Creature ID").c_str(),
         &creatureId);
-    if (creatureId <= 0)
+    if (!HasDefIndex(creatureId))
       ImGui::TextWrapped("%s", GetLang()
                              .ReadString("Creatures", "creature_invalid_id",
                                          "Invalid creature ID!")
                              .c_str());
     else {
-      ImGui::InputInt(
+      LimitedInt(
           GetLang().ReadString("Creatures", "creature_count", "Count").c_str(),
-          &creatureCount);
+          &creatureCount, 1, InputLimits::maxSpawned);
 
       if (getById(crt_dir, creatureId).second.crash == "1") {
         ImGui::TextColored(

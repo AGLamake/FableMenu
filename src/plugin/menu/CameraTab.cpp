@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../EditorCamera.h"
 #include "../../fable/GameAccess.h"
 
 void FableMenu::DrawCameraTab() {
@@ -20,9 +21,9 @@ void FableMenu::DrawCameraTab() {
     }
 
     if (m_bCustomCameraFOV)
-      ImGui::InputFloat(
+      LimitedFloat(
           GetLang().ReadString("Camera", "cam_fov", "FOV").c_str(),
-          &TheCamera->FOV);
+          &TheCamera->FOV, 0.01f, 170.0f);
     ImGui::Separator();
   }
 
@@ -91,11 +92,11 @@ void FableMenu::DrawCameraTab() {
     }
     if (m_nFreeCameraMode != FREE_CAMERA_ORIGINAL) {
       ImGui::Separator();
-      ImGui::InputFloat(
+      LimitedFloat(
           GetLang()
               .ReadString("Camera", "cam_speed", "Free Camera Speed")
               .c_str(),
-          &m_fFreeCamSpeed);
+          &m_fFreeCamSpeed, EditorCamera::minSpeed, EditorCamera::maxSpeed);
     }
 
     ImGui::Separator();

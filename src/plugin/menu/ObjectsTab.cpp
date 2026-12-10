@@ -57,7 +57,7 @@ void FableMenu::DrawObjectsTab() {
               .ReadString("Objects", "obj_crash_warning",
                           "This object is known to crash the game!")
               .c_str());
-    if (objectId <= 0)
+    if (!HasDefIndex(objectId))
       ImGui::TextWrapped(
           "%s", GetLang()
               .ReadString("Objects", "obj_invalid_id", "Invalid object ID!")
@@ -69,9 +69,12 @@ void FableMenu::DrawObjectsTab() {
       LogDebug("Creating object %d", objectId);
       if (crashes)
         LogWarning("Object %d is marked as crashing the game", objectId);
-      WorldActions::Queue([id = objectId, at = position](CWorld *) mutable {
-        CreateThing(id, &at, 0, 0, 0, "newObj");
-      });
+      if (!ThingTransform::Valid(position))
+        LogWarning("Object %d is not created, the position is wrong", objectId);
+      else
+        WorldActions::Queue([id = objectId, at = position](CWorld *) mutable {
+          CreateThing(id, &at, 0, 0, 0, "newObj");
+        });
     }
   }
   if (ImGui::CollapsingHeader(

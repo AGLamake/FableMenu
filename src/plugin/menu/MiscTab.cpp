@@ -62,25 +62,26 @@ void FableMenu::DrawMiscTab() {
   ImGui::Separator();
   ImGui::Text("%s", GetLang().ReadString("Misc", "misc_console", "Console").c_str());
   ImGui::Separator();
-  ImGui::InputFloat(
+  LimitedFloat(
       GetLang()
           .ReadString("Misc", "misc_trading_mult", "Trading Price Multiplier")
           .c_str(),
-      CTCAIScratchPad::TradingPriceMult);
+      CTCAIScratchPad::TradingPriceMult, 0.0f, 100.0f);
 
-  if (ImGui::InputInt(
+  if (LimitedInt(
           GetLang()
               .ReadString("Misc", "misc_fade_dist", "Primitive Fade Distance")
               .c_str(),
-          &NGlobalConsole::PrimitiveFadeDistance)) {
+          &NGlobalConsole::PrimitiveFadeDistance, 0, 10000)) {
     NGlobalConsole::ForcePrimitiveFadeDistance =
         (NGlobalConsole::PrimitiveFadeDistance > 0);
   }
-  ImGui::InputFloat(
+  // zero or less leaves the speed to the game, it starts at -1
+  LimitedFloat(
       GetLang()
           .ReadString("Misc", "misc_speed_mult", "Override Speed Multiplier")
           .c_str(),
-      &NGlobalConsole::ConsoleOverrideMultiplier);
+      &NGlobalConsole::ConsoleOverrideMultiplier, -1.0f, 10.0f);
 #ifdef _DEBUG
   ImGui::Checkbox("Debug Stress Test", &NGlobalConsole::GCombatStressTestDebug);
   ImGui::Separator();

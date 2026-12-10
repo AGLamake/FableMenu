@@ -165,6 +165,28 @@ int DefIndex(const char *name) {
   return -1;
 }
 
+bool HasDefIndex(int index) {
+  auto *defs = reinterpret_cast<unsigned char *>(CGameDefinitionManager::GetDefinitionManager());
+  if (!defs || index <= 0)
+    return false;
+  auto **begin = *reinterpret_cast<void ***>(defs + 0xa4);
+  auto **end = *reinterpret_cast<void ***>(defs + 0xa8);
+  return begin && index < end - begin && begin[index];
+}
+
+bool LimitedFloat(const char *label, float *value, float min, float max) {
+  float typed = *value;
+  return ImGui::InputFloat(label, &typed) && InputLimits::Accept(typed, min, max, *value);
+}
+
+bool LimitedInt(const char *label, int *value, int min, int max, int step) {
+  int typed = *value;
+  if (!ImGui::InputInt(label, &typed, step))
+    return false;
+  *value = InputLimits::Clamp(typed, min, max);
+  return true;
+}
+
 bool SetBrain(CThing *creature, const char *name) {
   const int index = DefIndex(name);
   int brain = 0;

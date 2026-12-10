@@ -1086,23 +1086,23 @@ void FableMenu::DrawHeroTab() {
     if (stats) {
       if (ImGui::CollapsingHeader(
               GetLang().ReadString("Data", "data_text", "Data").c_str())) {
-        ImGui::InputFloat(
+        LimitedFloat(
             GetLang().ReadString("Data", "data_health", "Health").c_str(),
-            &t->m_fHealth);
-        ImGui::InputFloat(
+            &t->m_fHealth, 1.0f, InputLimits::maxHealth);
+        LimitedFloat(
             GetLang()
                 .ReadString("Data", "data_max_health", "Max. Health")
                 .c_str(),
-            &t->m_fMaxHealth);
-        ImGui::InputInt(
+            &t->m_fMaxHealth, 1.0f, InputLimits::maxHealth);
+        LimitedInt(
             GetLang().ReadString("Data", "data_will", "Will").c_str(),
-            &stats->m_nStamina, 0);
-        ImGui::InputInt(
+            &stats->m_nStamina, 0, InputLimits::maxWill, 0);
+        LimitedInt(
             GetLang().ReadString("Data", "data_max_will", "Max. Will").c_str(),
-            &stats->m_nMaxStamina, 0);
-        ImGui::InputInt(
+            &stats->m_nMaxStamina, 0, InputLimits::maxWill, 0);
+        LimitedInt(
             GetLang().ReadString("Data", "data_gold", "Gold").c_str(),
-            &stats->m_nMoney);
+            &stats->m_nMoney, 0, InputLimits::maxGold);
         DrawHeroAge(stats, morph);
         if (hero) {
           ImGui::Checkbox(
@@ -1205,18 +1205,18 @@ void FableMenu::DrawHeroTab() {
               "%s", GetLang().ReadString("Exp", "exp_text", "Experience").c_str());
           ImGui::Separator();
 
-          ImGui::InputInt(
+          LimitedInt(
               GetLang().ReadString("Exp", "exp_general", "General").c_str(),
-              &exp->m_nGeneralExperience, 0);
-          ImGui::InputInt(
+              &exp->m_nGeneralExperience, 0, InputLimits::maxExperience, 0);
+          LimitedInt(
               GetLang().ReadString("Exp", "exp_strength", "Strength").c_str(),
-              &exp->m_pExperience[EXPERIENCE_STRENGTH], 0);
-          ImGui::InputInt(
+              &exp->m_pExperience[EXPERIENCE_STRENGTH], 0, InputLimits::maxExperience, 0);
+          LimitedInt(
               GetLang().ReadString("Exp", "exp_will", "Will").c_str(),
-              &exp->m_pExperience[EXPERIENCE_WILL], 0);
-          ImGui::InputInt(
+              &exp->m_pExperience[EXPERIENCE_WILL], 0, InputLimits::maxExperience, 0);
+          LimitedInt(
               GetLang().ReadString("Exp", "exp_skill", "Skill").c_str(),
-              &exp->m_pExperience[EXPERIENCE_SKILL], 0);
+              &exp->m_pExperience[EXPERIENCE_SKILL], 0, InputLimits::maxExperience, 0);
 
           if (ImGui::Button(
                   GetLang()
@@ -1529,11 +1529,11 @@ void FableMenu::DrawHeroTab() {
       if (ImGui::CollapsingHeader(
               GetLang().ReadString("Haste", "haste_text", "Haste").c_str())) {
         static float combatSpeed = 1;
-        ImGui::InputFloat(
+        LimitedFloat(
             GetLang()
                 .ReadString("Haste", "haste_adr_multi", "Adrenaline Multiplier")
                 .c_str(),
-            &combatSpeed);
+            &combatSpeed, 0.1f, 10.0f);
         if (ImGui::Button(
                 GetLang()
                     .ReadString("Haste", "haste_set_adr", "Set Adrenaline")
@@ -1563,7 +1563,7 @@ void FableMenu::DrawHeroTab() {
         for (int i = 0; i < TOTAL_MOVEMENT_TYPES - 1; i++) {
           float &speed = *(float *)((int)t + 0x18C + (i * sizeof(int)));
 
-          ImGui::InputFloat(movementNames[i].c_str(), &speed);
+          LimitedFloat(movementNames[i].c_str(), &speed, 0.0f, 100.0f);
         }
 
         static int movementType = -1;
@@ -1624,7 +1624,11 @@ void FableMenu::DrawHeroTab() {
                                      "World->Cretures section.")
                          .c_str());
       ImGui::PushItemWidth(-FLT_MIN);
-      ImGui::InputInt("##creaturesumid", &curSummonCreature);
+      // -1 lets the game choose the first creature of the spell
+      int summonCreature = curSummonCreature;
+      if (ImGui::InputInt("##creaturesumid", &summonCreature) &&
+          (summonCreature == -1 || HasDefIndex(summonCreature)))
+        curSummonCreature = summonCreature;
       ImGui::PopItemWidth();
       bool keepSummon = keepSummonCreature;
       {

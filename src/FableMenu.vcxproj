@@ -205,6 +205,7 @@
     <ClInclude Include="plugin\WorldPick.h" />
     <ClInclude Include="plugin\ItemIcons.h" />
     <ClInclude Include="plugin\DictionaryIndex.h" />
+    <ClInclude Include="plugin\InputLimits.h" />
     <ClInclude Include="plugin\WorldActions.h" />
     <ClInclude Include="plugin\GameFlow.h" />
     <ClInclude Include="plugin\Menu.h" />
