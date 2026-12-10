@@ -56,7 +56,6 @@ extern std::atomic<int> givePotionGroups;
 extern std::atomic<int> giveItemResults[IM_ARRAYSIZE(giveItems)];
 extern std::atomic<bool> giveItemCancel;
 extern std::atomic<bool> giveItemDryRun;
-extern std::atomic<bool> giveExpandSlots;
 extern std::atomic<CThing *> givePotionHero;
 
 struct GiveStyleCard {
@@ -102,6 +101,8 @@ static const GiveStyleCard giveStyleCards[] = {
     {"OBJECT_HERO_TASHSMITH_01", "OBJECT_TASH_CARD_01"},
 };
 bool MatchesGiveGroup(int index, int group);
+void UpdateGivingItems(CWorld *wrld, CThing *hero);
+void StopGivingItems();
 
 extern std::atomic<bool> stopLastGuardTier;
 
@@ -148,11 +149,9 @@ enum eRememberedToggle {
 void RememberToggle(int id, bool value);
 void RememberCurrentToggles();
 void ApplyToggle(int id, bool value, CWorld *wrld);
-
-#ifdef _DEBUG
-extern std::vector<std::string> disabledQuestNames;
-extern CQuestManager *disabledQuestOwner;
-#endif
+// from the world update, null outside the game
+void UpdateRememberedToggles(CWorld *wrld);
+void UpdateSheathedItems(CThing *hero);
 
 // English strings are the defaults in the code, so English reads no file
 class CLang {

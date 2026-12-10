@@ -344,6 +344,10 @@
     <ClCompile Include="plugin\WorldActions.cpp" />
     <ClCompile Include="plugin\GameFlow.cpp" />
     <ClCompile Include="plugin\Menu.cpp" />
+    <ClCompile Include="plugin\Clipboard.cpp" />
+    <ClCompile Include="plugin\Dictionaries.cpp" />
+    <ClCompile Include="plugin\GiveAllItems.cpp" />
+    <ClCompile Include="plugin\RememberedToggles.cpp" />
     <ClCompile Include="plugin\menu\CameraTab.cpp" />
     <ClCompile Include="plugin\menu\CheatsTab.cpp" />
     <ClCompile Include="plugin\menu\CreaturesTab.cpp" />

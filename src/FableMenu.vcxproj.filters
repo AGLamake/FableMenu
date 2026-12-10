@@ -599,6 +599,18 @@
     <ClCompile Include="plugin\Menu.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
+    <ClCompile Include="plugin\Clipboard.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\Dictionaries.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\GiveAllItems.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\RememberedToggles.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\menu\CameraTab.cpp">
       <Filter>Header Files\plugin\menu</Filter>
     </ClCompile>

@@ -247,66 +247,6 @@ void FableMenu::DrawQuestTab() {
       }
     }
     ImGui::EndChild();
-#ifdef _DEBUG
-    if (disabledQuestOwner && disabledQuestOwner != q) {
-      disabledQuestNames.clear();
-      disabledQuestOwner = nullptr;
-    }
-    std::vector<std::string> activeQuestNames;
-    const bool capturedActiveQuests = q->GetActiveQuestNames(activeQuestNames);
-    if ((!capturedActiveQuests || !activeQuestNames.empty()) &&
-        ConfirmButton(GetLang()
-                          .ReadString("Tweaks", "quest_deactivate_all", "Deactivate All")
-                          .c_str(),
-                      questWarning.c_str(), {-FLT_MIN, 0})) {
-      if (capturedActiveQuests && !activeQuestNames.empty()) {
-        for (const auto &name : activeQuestNames) {
-          if (std::find(disabledQuestNames.begin(), disabledQuestNames.end(), name) ==
-              disabledQuestNames.end())
-            disabledQuestNames.push_back(name);
-        }
-        disabledQuestOwner = q;
-        q->DeactivateAllQuests();
-        Notifications->SetNotificationTime(2500);
-        Notifications->PushNotification(
-            GetLang()
-                .ReadString("Tweaks", "quest_all_deactivated", "All quests deactivated! (%d)")
-                .c_str(),
-            static_cast<int>(activeQuestNames.size()));
-      } else {
-        Notifications->SetNotificationTime(2500);
-        Notifications->PushNotification(
-            "%s", GetLang()
-                      .ReadString("Tweaks", "quest_snapshot_failed",
-                                  "Could not capture active quests; nothing was deactivated.")
-                      .c_str());
-      }
-    }
-    if (!disabledQuestNames.empty() &&
-        ImGui::Button(GetLang()
-                          .ReadString("Tweaks", "quest_restore_all", "Restore Deactivated")
-                          .c_str(),
-                      {-FLT_MIN, 0})) {
-      std::vector<std::string> failed;
-      int restored = 0;
-      for (const auto &name : disabledQuestNames) {
-        CCharString questName(const_cast<char *>(name.c_str()));
-        if (q->IsQuestActive(&questName))
-          continue;
-        if (q->ActivateQuest(&questName, false, true))
-          ++restored;
-        else
-          failed.push_back(name);
-      }
-      disabledQuestNames.swap(failed);
-      if (disabledQuestNames.empty())
-        disabledQuestOwner = nullptr;
-      Notifications->SetNotificationTime(3500);
-      Notifications->PushNotification(
-          GetLang().ReadString("Tweaks", "quest_restore_result", "Restored: %d; failed: %d").c_str(),
-          restored, static_cast<int>(disabledQuestNames.size()));
-    }
-#endif
   }
 
   if (ImGui::CollapsingHeader(

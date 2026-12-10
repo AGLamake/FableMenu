@@ -9,10 +9,7 @@
 #define FABLEMENU_VERSION "0.8.0 (FRC)"
 #define NUM_FACTIONS 30
 #define NUM_BRAIN_NAMES 113
-#define NUM_CREATURES 700
-#define NUM_OBJECTS 2822
 #define NUM_PARTICLES 1165
-#define NUM_CREATURE_ANIMATIONS 232
 #define NUM_BUILTIN_QUESTS 189
 #define NUM_EXPRESSION_NAMES 38
 #define NUM_PLAYER_MODE_NAMES 48
@@ -46,10 +43,7 @@ enum EMovementType {
 
 extern const char* szFactions[NUM_FACTIONS];
 extern const char* szBrainNames[NUM_BRAIN_NAMES];
-extern const char* szCreatureList[NUM_CREATURES];
-extern const char* szObjectsList[NUM_OBJECTS];
 extern const char* szParticleList[NUM_PARTICLES];
-extern const char* szCreatureAnimations[NUM_CREATURE_ANIMATIONS];
 extern const char* szBuiltInQuests[NUM_BUILTIN_QUESTS];
 extern const char* expressionNames[NUM_EXPRESSION_NAMES];
 extern const char* szPlayerModeNames[NUM_PLAYER_MODE_NAMES];
