@@ -14,7 +14,7 @@ struct Catalog {
   std::vector<BuildList::Item> items;
   std::vector<int> shown;
   std::string shownFilter;
-  ImGuiTextFilter filter;
+  SearchFilter filter;
   int generation = -1;
 };
 Catalog objects, buildings, creatures;
@@ -142,17 +142,19 @@ void DrawCatalog(Catalog &catalog, const std::map<std::string, Translation> &dir
   const bool reload = catalog.generation != dictionaryGeneration;
   if (reload) {
     catalog.items = BuildList::Make(dir);
+    for (BuildList::Item &item : catalog.items)
+      item.search = ToLowerUTF8(item.search.c_str());
     catalog.generation = dictionaryGeneration;
   }
   ImGui::Text("%s", GetLang().ReadString("Build", "search", "Search").c_str());
   ImGui::PushItemWidth(-FLT_MIN);
   catalog.filter.Draw("##buildsearch");
   ImGui::PopItemWidth();
-  if (reload || catalog.shownFilter != catalog.filter.InputBuf) {
-    catalog.shownFilter = catalog.filter.InputBuf;
+  if (reload || catalog.shownFilter != catalog.filter.Text()) {
+    catalog.shownFilter = catalog.filter.Text();
     catalog.shown.clear();
     for (int i = 0; i < (int)catalog.items.size(); ++i)
-      if (PassFilterNoCase(catalog.filter, catalog.items[i].search.c_str()))
+      if (catalog.filter.Pass(catalog.items[i].search))
         catalog.shown.push_back(i);
   }
 

@@ -81,7 +81,7 @@ void RemoveItem(CThing *object, int index, int def) {
 struct Choice {
   std::string label;
   std::string name; // internal
-  std::string search;
+  std::string search; // lower case
   int def;
 };
 
@@ -102,7 +102,7 @@ std::vector<Choice> MakeChoices() {
     std::string label = isPairEmpty(translated) ? item.name : translated.second.translate;
     if (!isPairEmpty(translated) && translated.second.crash == "1")
       label = "(!) " + label;
-    choices.push_back({label, item.name, label + " " + item.name, def});
+    choices.push_back({label, item.name, ToLowerUTF8((label + " " + item.name).c_str()), def});
   }
   std::sort(choices.begin(), choices.end(), [](const Choice &a, const Choice &b) { return a.label < b.label; });
   return choices;
@@ -112,7 +112,7 @@ void DrawAddItem(CThing *object) {
   static std::vector<Choice> choices;
   static int generation = -1;
   static int selected = 0;
-  static ImGuiTextFilter filter;
+  static SearchFilter filter;
   static std::vector<int> shown;
   static std::string shownFilter;
   const bool rebuilt = generation != dictionaryGeneration;
@@ -124,11 +124,11 @@ void DrawAddItem(CThing *object) {
   ImGui::TextUnformatted(GetLang().ReadString("ObjData", "od_item_search", "Search item").c_str());
   filter.Draw("##containersearch", -FLT_MIN);
   // filtered again only when the search or the names change
-  if (rebuilt || shownFilter != filter.InputBuf) {
-    shownFilter = filter.InputBuf;
+  if (rebuilt || shownFilter != filter.Text()) {
+    shownFilter = filter.Text();
     shown.clear();
     for (int i = 0; i < (int)choices.size(); ++i) {
-      if (PassFilterNoCase(filter, choices[i].search.c_str()))
+      if (filter.Pass(choices[i].search))
         shown.push_back(i);
     }
   }

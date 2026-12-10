@@ -100,7 +100,7 @@ static void DrawModelCatalog(CThing *thing, int &model, bool busy) {
   if (!ImGui::TreeNode(GetLang().ReadString("Models", "title", "Choose a model from the list").c_str()))
     return;
   static int category = 0;
-  static ImGuiTextFilter filter;
+  static SearchFilter filter;
   const auto label = [](int index) {
     return GetLang().ReadString("Models", ModelCatalog::categories[index].key, ModelCatalog::categories[index].label);
   };
@@ -120,15 +120,18 @@ static void DrawModelCatalog(CThing *thing, int &model, bool busy) {
 
   // names of the whole catalog, rebuilt when the language changes
   static std::vector<std::string> names;
+  static std::vector<std::string> searches;
   static int generation = -1;
   if (generation != dictionaryGeneration) {
     generation = dictionaryGeneration;
     names.clear();
+    searches.clear();
     for (const auto &entry : ModelCatalog::models) {
       auto found = findValue(object_dir, entry.object);
       if (isPairEmpty(found))
         found = findValue(building_dir, entry.object);
       names.push_back(isPairEmpty(found) ? entry.object : found.second.translate);
+      searches.push_back(ToLowerUTF8((names.back() + "\n" + entry.object).c_str()));
     }
   }
   // filtered again only when the search, the category or the names change
@@ -136,15 +139,13 @@ static void DrawModelCatalog(CThing *thing, int &model, bool busy) {
   static std::string shownFilter;
   static int shownCategory = -1;
   static int shownGeneration = -1;
-  if (shownGeneration != generation || shownCategory != category || shownFilter != filter.InputBuf) {
+  if (shownGeneration != generation || shownCategory != category || shownFilter != filter.Text()) {
     shownGeneration = generation;
     shownCategory = category;
-    shownFilter = filter.InputBuf;
+    shownFilter = filter.Text();
     shown.clear();
     for (int i = 0; i < IM_ARRAYSIZE(ModelCatalog::models); ++i) {
-      const auto &entry = ModelCatalog::models[i];
-      if (entry.category == category && (PassFilterNoCase(filter, names[i].c_str()) ||
-                                         PassFilterNoCase(filter, entry.object)))
+      if (ModelCatalog::models[i].category == category && filter.Pass(searches[i]))
         shown.push_back(i);
     }
   }
@@ -833,15 +834,36 @@ static void DrawSpellEffects() {
     ImGui::PushItemWidth(-FLT_MIN);
     filter.Draw("##fxfilter");
     ImGui::PopItemWidth();
-    for (int i = 0; i < NUM_PARTICLES; ++i) {
-      if (!PassFilterNoCase(filter, szParticleList[i]))
-        continue;
-      CParticleEmitterDatabase *database = CParticleEmitterDatabase::Get();
-      if (ImGui::Selectable(szParticleList[i]) && database) {
-        CCharString name(const_cast<char *>(szParticleList[i]));
-        const int handle = database->GetEmitterTemplateHandleFromName(&name);
-        full = handle > 0 && !SpellEffects::Swap(source, handle);
-        SaveEffectSwaps();
+    static std::vector<int> shown;
+    static std::string shownFilter;
+    static float widest = 0;
+    static float fontSize = 0;
+    if (fontSize != ImGui::GetFontSize() || shownFilter != filter.InputBuf) {
+      fontSize = ImGui::GetFontSize();
+      shownFilter = filter.InputBuf;
+      shown.clear();
+      widest = 0;
+      for (int i = 0; i < NUM_PARTICLES; ++i) {
+        if (filter.PassFilter(szParticleList[i])) {
+          shown.push_back(i);
+          widest = (std::max)(widest, ImGui::CalcTextSize(szParticleList[i]).x);
+        }
+      }
+    }
+    // the popup is as wide as its rows, and only some of them are drawn
+    ImGui::Dummy({widest, 0});
+    ImGuiListClipper clipper;
+    clipper.Begin((int)shown.size());
+    while (clipper.Step()) {
+      for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+        const char *particle = szParticleList[shown[row]];
+        CParticleEmitterDatabase *database = CParticleEmitterDatabase::Get();
+        if (ImGui::Selectable(particle) && database) {
+          CCharString name(const_cast<char *>(particle));
+          const int handle = database->GetEmitterTemplateHandleFromName(&name);
+          full = handle > 0 && !SpellEffects::Swap(source, handle);
+          SaveEffectSwaps();
+        }
       }
     }
     ImGui::EndCombo();

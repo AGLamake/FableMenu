@@ -186,7 +186,7 @@ void FableMenu::DrawObjectsTab() {
     static std::vector<CThing *> allObjects;
     GetRegionThings(5, allObjects);
     cards.Keep(allObjects);
-    static ImGuiTextFilter filter;
+    static SearchFilter filter;
     static bool canTakeStockItems;
     bool stockChanged;
     {
@@ -256,11 +256,11 @@ void FableMenu::DrawObjectsTab() {
         names.push_back({name.display, name.search});
       }
     }
-    if (renamed || shownFilter != filter.InputBuf) {
-      shownFilter = filter.InputBuf;
+    if (renamed || shownFilter != filter.Text()) {
+      shownFilter = filter.Text();
       shown.clear();
       for (int i = 0; i < (int)names.size(); ++i) {
-        if (PassFilterNoCase(filter, names[i].search.c_str()))
+        if (filter.Pass(names[i].search))
           shown.push_back(i);
       }
     }

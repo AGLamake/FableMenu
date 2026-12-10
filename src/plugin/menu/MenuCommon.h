@@ -207,7 +207,22 @@ bool ConfirmButton(const char *label, const char *question,
                    const ImVec2 &size = ImVec2(0, 0));
 // developer items: Player tab, mode lists, manual name inputs
 bool DeveloperMode();
-bool PassFilterNoCase(const ImGuiTextFilter &filter, const char *text);
+std::string ToLowerUTF8(const char *text);
+
+// A search field that ignores the case of any letters. ImGuiTextFilter alone
+// does that only for latin ones, so lists keep lowered copies of their names.
+class SearchFilter {
+public:
+  void Draw(const char *label, float width = 0.0f) { input.Draw(label, width); }
+  const char *Text() const { return input.InputBuf; }
+  // the text goes through ToLowerUTF8 first
+  bool Pass(const std::string &lowered);
+
+private:
+  ImGuiTextFilter input;
+  ImGuiTextFilter lower;
+  std::string lowerOf;
+};
 // the inventory has a page for this item category
 bool HasInventoryCategory(CTCInventoryBase *inventory, int category);
 

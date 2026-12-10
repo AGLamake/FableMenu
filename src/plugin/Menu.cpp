@@ -254,7 +254,7 @@ bool ReadPosition(CThing *thing, CVector &position) {
   return true;
 }
 
-static std::string ToLowerUTF8(const char *text) {
+std::string ToLowerUTF8(const char *text) {
   int len = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0);
   if (len <= 1)
     return text;
@@ -272,26 +272,13 @@ static std::string ToLowerUTF8(const char *text) {
   return result;
 }
 
-// ImGuiTextFilter ignores case only for latin letters, so compare lowercase
-// copies of both the filter and the text
-bool PassFilterNoCase(const ImGuiTextFilter &filter, const char *text) {
-  if (!filter.IsActive())
-    return true;
-
-  struct LowerFilter {
-    std::string source;
-    ImGuiTextFilter filter;
-  };
-  static std::map<const ImGuiTextFilter *, LowerFilter> lowerFilters;
-
-  LowerFilter &lower = lowerFilters[&filter];
-  if (lower.source != filter.InputBuf) {
-    lower.source = filter.InputBuf;
-    std::string lowered = ToLowerUTF8(filter.InputBuf);
-    strncpy_s(lower.filter.InputBuf, lowered.c_str(), _TRUNCATE);
-    lower.filter.Build();
+bool SearchFilter::Pass(const std::string &lowered) {
+  if (lowerOf != input.InputBuf) {
+    lowerOf = input.InputBuf;
+    strncpy_s(lower.InputBuf, ToLowerUTF8(input.InputBuf).c_str(), _TRUNCATE);
+    lower.Build();
   }
-  return lower.filter.PassFilter(ToLowerUTF8(text).c_str());
+  return lower.PassFilter(lowered.c_str());
 }
 
 

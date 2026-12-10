@@ -8,7 +8,7 @@
 struct DefName {
   std::string internal;
   std::string display;
-  // display and internal name together, for the search
+  // display and internal name together in lower case, for the search
   std::string search;
   bool crashes = false;
 };
@@ -39,7 +39,7 @@ public:
       entry.display = result.second.translate;
       entry.crashes = result.second.crash == "1";
     }
-    entry.search = entry.display + " " + entry.internal;
+    entry.search = ToLowerUTF8((entry.display + " " + entry.internal).c_str());
     return names.emplace(index, std::move(entry)).first->second;
   }
 

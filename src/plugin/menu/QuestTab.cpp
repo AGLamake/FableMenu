@@ -1,17 +1,28 @@
 #include "MenuCommon.h"
+#include <unordered_set>
 
-// the list repeats a few script names; their rows in quests.csv keep the indexes
-static bool RepeatsEarlierQuest(int index) {
-  static std::vector<bool> repeats;
-  if (repeats.empty()) {
+struct ListedQuest {
+  int index;
+  std::string name;
+};
+
+// Every quest once: the code's list repeats a few script names, and their rows
+// in quests.csv keep the indexes
+static const std::vector<ListedQuest> &ListedQuests() {
+  static std::vector<ListedQuest> quests;
+  static int generation = -1;
+  if (generation != dictionaryGeneration) {
+    generation = dictionaryGeneration;
+    quests.clear();
+    std::unordered_set<std::string> seen;
     for (int i = 0; i < IM_ARRAYSIZE(szBuiltInQuests); ++i) {
-      bool found = false;
-      for (int j = 0; j < i && !found; ++j)
-        found = strcmp(szBuiltInQuests[j], szBuiltInQuests[i]) == 0;
-      repeats.push_back(found);
+      if (!seen.insert(szBuiltInQuests[i]).second)
+        continue;
+      const std::string *translated = TranslationOf(quests_dir, std::to_string(i));
+      quests.push_back({i, translated ? *translated : szBuiltInQuests[i]});
     }
   }
-  return repeats[index];
+  return quests;
 }
 
 struct QuestFilter {
@@ -31,10 +42,8 @@ struct ActiveQuest {
 static void ReadActiveQuests(CQuestManager *q, const QuestFilter &filter,
                              std::vector<ActiveQuest> &quests) {
   quests.clear();
-  for (int i = 0; i < IM_ARRAYSIZE(szBuiltInQuests); i++) {
-    if (RepeatsEarlierQuest(i))
-      continue;
-    CCharString scriptName((char *)szBuiltInQuests[i]);
+  for (const ListedQuest &quest : ListedQuests()) {
+    CCharString scriptName((char *)szBuiltInQuests[quest.index]);
     if (!q->IsQuestActive(&scriptName))
       continue;
     CThing *cardThing = q->GetActiveQuestCardFromScriptName(&scriptName);
@@ -63,11 +72,9 @@ static void ReadActiveQuests(CQuestManager *q, const QuestFilter &filter,
           continue;
       }
     }
-    if (!cardThing || !filter.localized) {
-      const std::string *translated = TranslationOf(quests_dir, std::to_string(i));
-      name = translated ? *translated : szBuiltInQuests[i];
-    }
-    quests.push_back({i, cardThing != nullptr, name});
+    if (!cardThing || !filter.localized)
+      name = quest.name;
+    quests.push_back({quest.index, cardThing != nullptr, name});
   }
 }
 
@@ -146,18 +153,11 @@ void FableMenu::DrawQuestTab() {
       }
 
       if (ImGui::BeginCombo("#qststatus", currentQuest.c_str())) {
-        for (int n = 0; n < IM_ARRAYSIZE(szBuiltInQuests); n++) {
-          if (RepeatsEarlierQuest(n))
-            continue;
-          std::string displayText = szBuiltInQuests[n];
-          auto result = getById(quests_dir, n);
-          if (!isPairEmpty(result)) {
-            displayText = result.second.translate;
-          }
-
+        for (const ListedQuest &quest : ListedQuests()) {
+          const int n = quest.index;
           bool is_selected = (strcmp(scriptName, szBuiltInQuests[n]) == 0);
           ImGui::PushID(n);
-          if (ImGui::Selectable(displayText.c_str(), is_selected))
+          if (ImGui::Selectable(quest.name.c_str(), is_selected))
             snprintf(scriptName, sizeof(scriptName), "%s", szBuiltInQuests[n]);
           ImGui::PopID();
           if (is_selected)

@@ -6,31 +6,38 @@ namespace {
 struct ListRow {
   std::string original;
   std::string display;
+  std::string search; // lower case
 };
 
-// Rows that pass the filter, built again only when the filter text or the
-// dictionaries change
+// The entries of a dictionary and the ones that pass the filter, made again
+// only when the dictionaries or the filter text change
 class FilteredRows {
 public:
-  const std::vector<ListRow> &
-  Get(const std::map<std::string, Translation> &dir,
-      const ImGuiTextFilter &filter) {
-    if (generation == dictionaryGeneration && size == dir.size() &&
-        text == filter.InputBuf)
-      return rows;
-    generation = dictionaryGeneration;
-    size = dir.size();
-    text = filter.InputBuf;
-    rows.clear();
-    for (const auto &pair : dir) {
-      const Translation &trans = pair.second;
-      std::string display = trans.translate == trans.original
-                                ? trans.original
-                                : trans.translate + " [" + trans.original + "]";
-      if (PassFilterNoCase(filter, display.c_str()))
-        rows.push_back({trans.original, std::move(display)});
+  const std::vector<const ListRow *> &
+  Get(const std::map<std::string, Translation> &dir, SearchFilter &filter) {
+    const bool reload = generation != dictionaryGeneration || size != dir.size();
+    if (reload) {
+      generation = dictionaryGeneration;
+      size = dir.size();
+      rows.clear();
+      for (const auto &pair : dir) {
+        const Translation &trans = pair.second;
+        std::string display = trans.translate == trans.original
+                                  ? trans.original
+                                  : trans.translate + " [" + trans.original + "]";
+        std::string search = ToLowerUTF8(display.c_str());
+        rows.push_back({trans.original, std::move(display), std::move(search)});
+      }
     }
-    return rows;
+    if (reload || text != filter.Text()) {
+      text = filter.Text();
+      shown.clear();
+      for (const ListRow &row : rows) {
+        if (filter.Pass(row.search))
+          shown.push_back(&row);
+      }
+    }
+    return shown;
   }
 
 private:
@@ -38,15 +45,16 @@ private:
   size_t size = 0;
   std::string text;
   std::vector<ListRow> rows;
+  std::vector<const ListRow *> shown;
 };
 
 // only the visible rows are drawn
-void DrawCopyList(const std::vector<ListRow> &rows, std::string *clicked = nullptr) {
+void DrawCopyList(const std::vector<const ListRow *> &rows, std::string *clicked = nullptr) {
   ImGuiListClipper clipper;
   clipper.Begin((int)rows.size());
   while (clipper.Step()) {
     for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
-      const ListRow &row = rows[i];
+      const ListRow &row = *rows[i];
       if (ImGui::Selectable(row.display.c_str(), false)) {
         char name[256] = {};
         char description[512] = {};
@@ -77,7 +85,7 @@ void FableMenu::DrawCreatureList() {
   DrawCreaturePreviewToggle();
   if (previewCreatures)
     HeroPreview::Show(chosen, true);
-  static ImGuiTextFilter filter;
+  static SearchFilter filter;
   ImGui::TextWrapped("%s", GetLang()
                          .ReadString("Creatures", "crt_list_text_copy",
                                      "Click on any entry to copy to clipboard.")
@@ -109,7 +117,7 @@ void FableMenu::DrawObjectList() {
       GetLang().ReadString("Objects", "obj_list_text", "Object List").c_str(),
       &m_bSubmenuActive[SM_Object_List]);
 
-  static ImGuiTextFilter filter;
+  static SearchFilter filter;
   ImGui::TextWrapped("%s", GetLang()
                          .ReadString("Lists", "list_copy_hint",
                                      "Click on any entry to copy to clipboard.")
