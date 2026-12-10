@@ -617,6 +617,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
     ImGui::SetNextWindowPos({700, 200}, ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize({600, 400}, ImGuiCond_FirstUseEver);
     if (ImGui::Begin(windowTitle, isOpen)) {
+      CardFocused(object, window.focused);
       CTCBuyableHouse *buyableHouse =
           (CTCBuyableHouse *)object->GetTC(TCI_BUYABLE_HOUSE);
 
@@ -867,6 +868,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
     ImGui::SetNextWindowSize({600, 500}, ImGuiCond_FirstUseEver);
 
     if (ImGui::Begin(windowTitle, isOpen)) {
+      CardFocused(creature, window.focused);
       ImGui::Separator();
       ImGui::Text("%s", GetLang().ReadString("CrtData", "cd_data", "Data").c_str());
       ImGui::Separator();

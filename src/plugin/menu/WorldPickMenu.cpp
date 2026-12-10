@@ -87,7 +87,8 @@ bool ToMenu(const WorldPick::Camera &camera, CThing *thing, WorldPick::Point &ou
   return true;
 }
 
-void Select(CThing *thing, int type) {
+// Without its own card when the thing already has one open from a list
+void Select(CThing *thing, int type, bool card = true) {
   picked.thing = thing;
   picked.type = type;
   picked.name = ThingName(picked.thing, picked.type);
@@ -95,9 +96,9 @@ void Select(CThing *thing, int type) {
   ThingTransform::LogPhysics(picked.thing);
   pickedCreature = {};
   pickedCreature.creature = picked.type == 1 ? picked.thing : nullptr;
-  pickedCreature.isOpen = picked.type == 1;
+  pickedCreature.isOpen = card && picked.type == 1;
   pickedObject = {};
-  pickedObject.isOpen = picked.type != 1;
+  pickedObject.isOpen = card && picked.type != 1;
 }
 
 void Pick(const WorldPick::Camera &camera) {
@@ -368,7 +369,7 @@ bool DrawGizmo(const Gizmo::View &view, CThing *thing) {
 void DrawGizmoWindow() {
   ImGui::SetNextWindowSize(ImVec2(320, 0), ImGuiCond_FirstUseEver);
   const std::string title = GetLang().ReadString("Gizmo", "title", "Transform") + "##gizmo";
-  if (!ImGui::Begin(title.c_str())) {
+  if (!ImGui::Begin(title.c_str(), nullptr, ImGuiWindowFlags_NoFocusOnAppearing)) {
     ImGui::End();
     return;
   }
@@ -512,6 +513,21 @@ void SelectThing(CThing *thing, int type) {
     if (RegionThing(thing, other))
       type = other;
   Select(thing, type);
+}
+
+void CardFocused(CThing *thing, bool &wasFocused) {
+  const bool focused = ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
+  const bool got = focused && !wasFocused;
+  wasFocused = focused;
+  if (!got || !FreeCamera::EditorMode() || thing == picked.thing || thing == HeroPreview::Thing() ||
+      BuildGhost::Thing() || drag.axis >= 0)
+    return;
+  for (int type : pickTypes) {
+    if (RegionThing(thing, type)) {
+      Select(thing, type, false);
+      return;
+    }
+  }
 }
 
 // Editor camera only: a click in the world (not on a menu window) takes the

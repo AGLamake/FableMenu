@@ -107,6 +107,8 @@ public:
 	struct ObjectDataWindow {
 		bool isOpen = false;
 		int customModelId = 0;
+		// had the focus last frame
+		bool focused = false;
 	};
 
 	void	 DrawObjectData(const char* objectName, CThing* object, ObjectDataWindow& window);
@@ -135,6 +137,8 @@ public:
 		int selectedCarrySlot = 0;
 		int selectedWeaponID = 0;
 		int customModelId = 0;
+		// had the focus last frame
+		bool focused = false;
 	};
 
 	void	 DrawCreatureData(const char* creatureName, CreatureDataWindow& window);

@@ -368,6 +368,9 @@ extern bool previewCreatures;
 void DrawCreaturePreviewToggle();
 // Takes the thing as if it was clicked in the world
 void SelectThing(CThing *thing, int type);
+// Call inside the window of a card: when it gets the focus, the arrows of the
+// editor camera go to its thing
+void CardFocused(CThing *thing, bool &wasFocused);
 
 void DrawCharacterModels(CThing *thing, bool hero);
 void DrawEyeModels(CThing *thing, bool hero);
