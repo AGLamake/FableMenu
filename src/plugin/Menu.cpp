@@ -215,6 +215,13 @@ bool SetBrain(CThing *creature, const char *name) {
   return true;
 }
 
+void QueueMove(CThing *thing, const CVector &position) {
+  WorldActions::QueueOnThing(thing, [position](CWorld *, CThing *thing) {
+    if (!ThingTransform::MoveTo(thing, position))
+      LogWarning("A thing was not moved, it has no physics or there is no loaded map");
+  });
+}
+
 bool ReadPosition(CThing *thing, CVector &position) {
   const CVector *pos = thing ? thing->GetPosition() : nullptr;
   if (!pos) {

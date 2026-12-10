@@ -337,6 +337,8 @@ bool LimitedInt(const char *label, int *value, int min, int max, int step = 1);
 bool SetBrain(CThing *creature, const char *name);
 // False if there is no thing or it has no place in the world
 bool ReadPosition(CThing *thing, CVector &position);
+// Moves the thing there from the next world update
+void QueueMove(CThing *thing, const CVector &position);
 
 std::vector<CThing*> GetRegionThings(int type);
 // the same into a vector kept between frames

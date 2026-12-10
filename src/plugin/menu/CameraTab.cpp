@@ -107,10 +107,8 @@ void FableMenu::DrawCameraTab() {
                                     "Teleport Player To Camera Location")
                         .c_str(),
                     {-FLT_MIN, 0})) {
-    CPlayer *plr =
-        Game::MainPlayer();
-    CThing *t = plr ? plr->GetCharacterThing() : nullptr;
+    CThing *t = Game::Hero();
     if (t && TheCamera)
-      *t->GetPosition() = TheCamera->pos;
+      QueueMove(t, TheCamera->pos);
   }
 }

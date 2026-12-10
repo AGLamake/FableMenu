@@ -667,12 +667,9 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                               .ReadString("ObjData", "od_teleport_to_player",
                                           "Teleport To Player Position")
                               .c_str())) {
-          CPlayer *plr = Game::MainPlayer();
-          CThing *playerCharacter = plr ? plr->GetCharacterThing() : nullptr;
-          ThingTransform::State state;
-          if (ThingTransform::Read(object, state) && ReadPosition(playerCharacter, state.position)) {
-            ThingTransform::Write(object, state);
-          }
+          CVector position;
+          if (ReadPosition(Game::Hero(), position))
+            QueueMove(object, position);
         }
         ImGui::EndDisabled();
       }
@@ -682,10 +679,9 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                                         "Teleport Player to position")
                             .c_str())) {
 
-        CThing *t = Game::Hero();
         CVector position;
-        if (t && t->GetPosition() && ReadPosition(object, position))
-          *t->GetPosition() = position;
+        if (ReadPosition(object, position))
+          QueueMove(Game::Hero(), position);
       }
       DrawMapMark(object);
       DrawContainer(object);
@@ -892,27 +888,25 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         *isOpen = false;
       }
       ImGui::SameLine();
+      ImGui::BeginDisabled(!ThingTransform::CanWrite(creature));
       if (ImGui::Button(GetLang()
                             .ReadString("CrtData", "cd_teleport_to_player",
                                         "Teleport To Player Position")
                             .c_str())) {
-        CTCPhysicsStandard *creaturePhysics =
-            (CTCPhysicsStandard *)creature->GetTC(TCI_PHYSICS);
-        CThing *playerCharacter = Game::Hero();
         CVector position;
-        if (creaturePhysics && ReadPosition(playerCharacter, position))
-          creaturePhysics->SetPosition(&position);
+        if (ReadPosition(Game::Hero(), position))
+          QueueMove(creature, position);
       }
+      ImGui::EndDisabled();
       ImGui::SameLine();
       if (ImGui::Button(GetLang()
                             .ReadString("CrtData", "cd_teleport_player_to",
                                         "Teleport Player to position")
                             .c_str())) {
 
-        CThing *t = Game::Hero();
         CVector position;
-        if (t && t->GetPosition() && ReadPosition(creature, position))
-          *t->GetPosition() = position;
+        if (ReadPosition(creature, position))
+          QueueMove(Game::Hero(), position);
       }
       if (ImGui::Button(
               GetLang()

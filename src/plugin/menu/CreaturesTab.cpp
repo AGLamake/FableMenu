@@ -530,16 +530,12 @@ void FableMenu::DrawCreaturesTab()
                           .ReadString("CreatureFilter", "filter_teleport_all",
                                       "Teleport All")
                           .c_str())) {
-      for (auto creature : *creatureList) {
-        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
-          CThing *hero = Game::Hero();
-          if (!hero || IsDeadOrBody(creature))
-            return;
-          CTCPhysicsStandard *physics =
-              (CTCPhysicsStandard *)creature->GetTC(TCI_PHYSICS);
-          if (physics)
-            physics->SetPosition(hero->GetPosition());
-        });
+      CVector position;
+      if (ReadPosition(Game::Hero(), position)) {
+        for (auto creature : *creatureList) {
+          if (!IsDeadOrBody(creature) && ThingTransform::CanWrite(creature))
+            QueueMove(creature, position);
+        }
       }
     }
 
