@@ -570,7 +570,8 @@ static void DrawMapMark(CThing *thing) {
 }
 
 void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
-                               bool *isOpen) {
+                               ObjectDataWindow &window) {
+  bool *isOpen = &window.isOpen;
   if (!object) {
     *isOpen = false;
   }
@@ -707,8 +708,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
               GetLang()
                   .ReadString("ObjData", "od_appearance", "Appearance")
                   .c_str())) {
-        static std::unordered_map<CThing *, int> customModels;
-        DrawCustomModel(object, customModels[object], true);
+        DrawCustomModel(object, window.customModelId, true);
         DrawAppearanceCollapse(object);
       }
       ImGui::End();

@@ -1,5 +1,6 @@
 #include "MenuCommon.h"
 #include "DefNames.h"
+#include "ThingCards.h"
 #include "../../fable/GameAccess.h"
 
 void FableMenu::DrawObjectsTab() {
@@ -78,11 +79,12 @@ void FableMenu::DrawObjectsTab() {
           GetLang()
               .ReadString("Objects", "obj_region_buildings", "Region Buildings")
               .c_str())) {
-    static std::vector<char> objectDataWindowsOpen;
+    static ThingCards<ObjectDataWindow> cards;
+    static DefNameCache buildingNames;
     std::vector<CThing*> regionBuildings = GetRegionThings(3);
+    cards.Keep(regionBuildings);
     size_t buildingCount = regionBuildings.size();
     int shopsCount = 0;
-    objectDataWindowsOpen.resize(buildingCount, false);
 
     for (auto building : regionBuildings) {
       if (building->HasTC(TCI_SHOP))
@@ -136,7 +138,6 @@ void FableMenu::DrawObjectsTab() {
       }
     }
     if (buildingCount != 0) {
-      static DefNameCache buildingNames;
       ImGui::BeginChild("##regionBuildingList",
                         {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
       const std::string openData =
@@ -152,22 +153,19 @@ void FableMenu::DrawObjectsTab() {
           ImGui::SameLine();
           ImGui::PushID(i);
           if (ImGui::Button(openData.c_str()))
-            objectDataWindowsOpen[i] = !objectDataWindowsOpen[i];
+            cards.Toggle(regionBuildings[i], {true});
           ImGui::PopID();
         }
       }
-
-      // open windows stay while their row is scrolled out
-      for (int i = 0; i < (int)buildingCount; ++i) {
-        if (!objectDataWindowsOpen[i])
-          continue;
-        char windowTitle[256];
-        snprintf(windowTitle, sizeof(windowTitle), "%s##%d",
-                 buildingNames.Get(regionBuildings[i], building_dir).display.c_str(), i);
-        FableMenu::DrawObjectData(windowTitle, regionBuildings[i],
-                                  (bool *)&objectDataWindowsOpen[i]);
-      }
       ImGui::EndChild();
+
+      // open cards stay while their row is scrolled out
+      cards.ForEach<CThing>([this](CThing *building, auto &card) {
+        const std::string title = CardTitle(
+            buildingNames.Get(building, building_dir).display, "building", card.number);
+        DrawObjectData(title.c_str(), building, card.window);
+        return card.window.isOpen;
+      });
     }
   }
 
@@ -175,10 +173,9 @@ void FableMenu::DrawObjectsTab() {
           GetLang()
               .ReadString("Objects", "obj_region_objects", "Region Objects")
               .c_str())) {
-    static std::vector<char> objectDataWindowsOpen;
+    static ThingCards<ObjectDataWindow> cards;
     std::vector<CThing *> allObjects = GetRegionThings(5);
-    size_t objectCount = allObjects.size();
-    objectDataWindowsOpen.resize(objectCount, false);
+    cards.Keep(allObjects);
     static ImGuiTextFilter filter;
     static bool canTakeStockItems;
     if (ImGui::Checkbox(GetLang()
@@ -260,7 +257,6 @@ void FableMenu::DrawObjectsTab() {
     clipper.Begin((int)shown.size());
     while (clipper.Step()) {
       for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
-        // the index follows the whole list, so a filter keeps windows on their objects
         const int i = shown[row];
         ImGui::PushStyleColor(ImGuiCol_Text,
                               ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
@@ -269,21 +265,19 @@ void FableMenu::DrawObjectsTab() {
         ImGui::SameLine();
         ImGui::PushID(i);
         if (ImGui::Button(openData.c_str()))
-          objectDataWindowsOpen[i] = !objectDataWindowsOpen[i];
+          cards.Toggle(allObjects[i], {true});
         ImGui::PopID();
       }
     }
 
-    // open windows stay while their row is filtered in, scrolled out or not
-    for (int i : shown) {
-      if (!objectDataWindowsOpen[i])
-        continue;
-      char windowTitle[256];
-      snprintf(windowTitle, sizeof(windowTitle), "%s##%d",
-               names[i].display.c_str(), i);
-      FableMenu::DrawObjectData(windowTitle, allObjects[i],
-                                (bool *)&objectDataWindowsOpen[i]);
-    }
     ImGui::EndChild();
+
+    // open cards stay while their row is scrolled or filtered out
+    cards.ForEach<CThing>([this](CThing *object, auto &card) {
+      const std::string title = CardTitle(
+          objectNames.Get(object, object_dir).display, "object", card.number);
+      DrawObjectData(title.c_str(), object, card.window);
+      return card.window.isOpen;
+    });
   }
 }

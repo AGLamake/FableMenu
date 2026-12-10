@@ -101,7 +101,12 @@ public:
 	void	 DrawAppearanceCollapse(CThing* creature);
 	void	 DrawActionsCollapse(CThing* creature);
 
-	void	 DrawObjectData(const char* objectName, CThing* creature, bool* isOpen);
+	struct ObjectDataWindow {
+		bool isOpen = false;
+		int customModelId = 0;
+	};
+
+	void	 DrawObjectData(const char* objectName, CThing* object, ObjectDataWindow& window);
 	void	 DrawObjectsTab();
 	void	 DrawCameraTab();
 	void	 DrawWorldTab();

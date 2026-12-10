@@ -28,7 +28,7 @@ struct Picked {
 
 Picked picked;
 FableMenu::CreatureDataWindow pickedCreature;
-bool pickedObjectOpen = false;
+FableMenu::ObjectDataWindow pickedObject;
 
 enum class Mode { Move, Rotate };
 
@@ -93,7 +93,8 @@ void Select(CThing *thing, int type) {
   pickedCreature = {};
   pickedCreature.creature = picked.type == 1 ? picked.thing : nullptr;
   pickedCreature.isOpen = picked.type == 1;
-  pickedObjectOpen = picked.type != 1;
+  pickedObject = {};
+  pickedObject.isOpen = picked.type != 1;
 }
 
 void Pick(const WorldPick::Camera &camera) {
@@ -565,6 +566,6 @@ void FableMenu::DrawWorldPick() {
   const std::string title = picked.name + "##picked";
   if (picked.type == 1)
     DrawCreatureData(title.c_str(), pickedCreature);
-  else if (pickedObjectOpen)
-    DrawObjectData(title.c_str(), picked.thing, &pickedObjectOpen);
+  else if (pickedObject.isOpen)
+    DrawObjectData(title.c_str(), picked.thing, pickedObject);
 }

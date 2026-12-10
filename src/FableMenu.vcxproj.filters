@@ -240,6 +240,9 @@
     <ClInclude Include="plugin\Menu.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\menu\ThingCards.h">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\menu\MenuCommon.h">
       <Filter>Header Files\plugin\menu</Filter>
     </ClInclude>

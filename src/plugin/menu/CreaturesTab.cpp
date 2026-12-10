@@ -1,5 +1,6 @@
 #include "MenuCommon.h"
 #include "DefNames.h"
+#include "ThingCards.h"
 #include "../../fable/GameAccess.h"
 #include "../HeroPreview.h"
 
@@ -391,7 +392,8 @@ void FableMenu::DrawCreaturesTab()
               .ReadString("Creatures", "creature_region", "Region Creatures")
               .c_str())) {
     static std::vector<CThing *> filteredCreatures;
-    static std::vector<CreatureDataWindow> creatureDataWindows;
+    static ThingCards<CreatureDataWindow> cards;
+    static DefNameCache creatureNames;
     static bool displayCreatureFilterOptions;
     static int filteredType = -1;
 
@@ -401,6 +403,7 @@ void FableMenu::DrawCreaturesTab()
       if (std::find(regionCreatures.begin(), regionCreatures.end(), body) == regionCreatures.end())
         regionCreatures.push_back(body);
     }
+    cards.Keep(regionCreatures);
     std::vector<CThing*>* creatureList = nullptr;
     filteredCreatures.clear();
 
@@ -517,7 +520,6 @@ void FableMenu::DrawCreaturesTab()
     }
 
     size_t creatureNumber = creatureList ? creatureList->size() : 0;
-    creatureDataWindows.resize(creatureNumber);
 
     if (ConfirmButton(
             GetLang()
@@ -555,7 +557,6 @@ void FableMenu::DrawCreaturesTab()
 
     if (creatureNumber != 0) {
       int i = 0;
-      static DefNameCache creatureNames;
       ImGui::BeginChild("##regionCreatureList",
                         {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
       for (CThing *creature : *creatureList) {
@@ -573,12 +574,7 @@ void FableMenu::DrawCreaturesTab()
         }
         ImGui::PopStyleColor();
         ImGui::PopItemWidth();
-        auto &window = creatureDataWindows[i];
-        if (window.creature != creature) {
-          window = {creature, false};
-        }
         if (dead) {
-          window.isOpen = false;
           if (std::find(bodies.begin(), bodies.end(), creature) != bodies.end()) {
             ImGui::SameLine();
             ImGui::PushID(i);
@@ -610,16 +606,9 @@ void FableMenu::DrawCreaturesTab()
                               .ReadString("CreatureFilter", "filter_open_data",
                                           "Open Data")
                               .c_str())) {
-          window.isOpen = !window.isOpen;
+          cards.Toggle(creature, {creature, true});
         }
         ImGui::PopID();
-
-        char windowTitle[256];
-        snprintf(windowTitle, sizeof(windowTitle), "%s##%d", thingName, i);
-
-        if (window.isOpen) {
-          DrawCreatureData(windowTitle, window);
-        }
         i++;
       }
       ImGui::EndChild();
@@ -632,6 +621,16 @@ void FableMenu::DrawCreaturesTab()
                                          "No creatures to display")
                              .c_str());
     }
+
+    // a card stays open while the filter hides its creature
+    cards.ForEach<CThing>([this](CThing *creature, auto &card) {
+      if (IsDeadOrBody(creature))
+        return false;
+      const std::string title = CardTitle(
+          creatureNames.Get(creature, crt_dir, "Unknown").display, "creature", card.number);
+      DrawCreatureData(title.c_str(), card.window);
+      return card.window.isOpen;
+    });
   }
   if (ImGui::CollapsingHeader(
           GetLang()
