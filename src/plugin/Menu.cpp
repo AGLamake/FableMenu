@@ -155,6 +155,39 @@ bool ConfirmButton(const char *label, const char *question, const ImVec2 &size) 
 
 bool DeveloperMode() { return SettingsMgr->bDeveloperMode; }
 
+int DefIndex(const char *name) {
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  CCharString defName((char *)name);
+  const int index = defs ? defs->GetDefGlobalIndexFromName(&defName) : -1;
+  if (index > 0)
+    return index;
+  LogWarning("The game has no definition %s", name);
+  return -1;
+}
+
+bool SetBrain(CThing *creature, const char *name) {
+  const int index = DefIndex(name);
+  int brain = 0;
+  if (index > 0)
+    CGameDefinitionManager::GetDefinitionManager()->GetOpinionPersonalitDef(index, &brain);
+  if (!brain) {
+    LogWarning("Brain %s not set", name);
+    return false;
+  }
+  creature->SetNewBrain(brain);
+  return true;
+}
+
+bool ReadPosition(CThing *thing, CVector &position) {
+  const CVector *pos = thing ? thing->GetPosition() : nullptr;
+  if (!pos) {
+    LogWarning("Unable to read a position, there is no thing or it has no physics");
+    return false;
+  }
+  position = *pos;
+  return true;
+}
+
 static std::string ToLowerUTF8(const char *text) {
   int len = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0);
   if (len <= 1)

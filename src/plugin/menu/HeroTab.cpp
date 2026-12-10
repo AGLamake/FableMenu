@@ -1148,7 +1148,7 @@ void FableMenu::DrawHeroTab() {
                 continue;
               CCharString name((char *)pair.second.original.c_str());
               if (titleDefs->GetDefGlobalIndexFromName(&name) == heroTitle) {
-                titleObjectID = std::stoi(pair.first);
+                EntryId(pair.first, titleObjectID);
                 break;
               }
             }
@@ -1168,8 +1168,8 @@ void FableMenu::DrawHeroTab() {
               const std::string &key = pair.first;
               const Translation &trans = pair.second;
 
-              if (trans.original.find(defPrefix) == 0) {
-                int id = std::stoi(key);
+              int id = 0;
+              if (trans.original.find(defPrefix) == 0 && EntryId(key, id)) {
                 bool is_selected = (titleObjectID == id);
 
                 if (ImGui::Selectable(trans.translate.c_str(), is_selected)) {
@@ -1189,16 +1189,11 @@ void FableMenu::DrawHeroTab() {
                       .ReadString("Data", "data_set_title", "Set Title")
                       .c_str(),
                   {-FLT_MIN, 0})) {
-            CGameDefinitionManager *defManager =
-                CGameDefinitionManager::GetDefinitionManager();
-            CCharString titleDef((char *)(currentTitle.c_str()));
-
             Notifications->SetNotificationTime(2500);
             Notifications->PushNotification(
                 "%s", (translate + " [" + currentTitle + "]").c_str());
 
-            int titleDefIndex =
-                defManager->GetDefGlobalIndexFromName(&titleDef);
+            const int titleDefIndex = DefIndex(currentTitle.c_str());
             if (titleDefIndex > 0)
               QueueOnTC<CTCHero>(t, TCI_HERO,
                                  [titleDefIndex](CTCHero *hero) { hero->SetTitle(titleDefIndex); });
@@ -1440,16 +1435,14 @@ void FableMenu::DrawHeroTab() {
                           .ReadString("Weapon", "weapon_btn_set", "Set")
                           .c_str())) {
                 if (!augList.empty() && selectedAug < augList.size()) {
-                  CCharString augDefName(
-                      (char *)augList[selectedAug].second.c_str());
-                  int augIndex = CGameDefinitionManager::GetDefinitionManager()
-                                     ->GetDefGlobalIndexFromName(&augDefName);
-                  QueueOnTC<CTCObjectAugmentations>(
-                      thingPrimarySlot, TCI_OBJECT_AUGMENTATIONS,
-                      [augIndex, slot = i](CTCObjectAugmentations *weapon) {
-                        if (slot < weapon->GetNumberOfSlots())
-                          weapon->AttachAugmentationToSlot(augIndex, slot);
-                      });
+                  const int augIndex = DefIndex(augList[selectedAug].second.c_str());
+                  if (augIndex > 0)
+                    QueueOnTC<CTCObjectAugmentations>(
+                        thingPrimarySlot, TCI_OBJECT_AUGMENTATIONS,
+                        [augIndex, slot = i](CTCObjectAugmentations *weapon) {
+                          if (slot < weapon->GetNumberOfSlots())
+                            weapon->AttachAugmentationToSlot(augIndex, slot);
+                        });
                 }
               }
               ImGui::SameLine();

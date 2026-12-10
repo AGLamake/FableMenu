@@ -26,8 +26,7 @@ void FableMenu::DrawObjectsTab() {
                                       "Get Player Position")
                           .c_str(),
                       {-FLT_MIN, 0})) {
-      if (player && player->GetCharacterThing())
-        position = *player->GetCharacterThing()->GetPosition();
+      ReadPosition(Game::Hero(), position);
     }
 
     ImGui::Text(
@@ -104,9 +103,9 @@ void FableMenu::DrawObjectsTab() {
                 .ReadString("Objects", "obj_unlock_doors", "Unlock All Doors")
                 .c_str())) {
       for (auto object : GetRegionThings(5)) {
-        if (object->HasTC(TCI_DOOR))
+        if (object->HasTC(TCI_DOOR) && object->HasTC(TCI_ANIMATION))
           QueueOnTC<CTCDoor>(object, TCI_DOOR,
-                             [](CTCDoor *door) { door->Open((CTCAnimationComplex *)1); });
+                             [](CTCDoor *door) { door->Open(true); });
       }
     }
     ImGui::SameLine();

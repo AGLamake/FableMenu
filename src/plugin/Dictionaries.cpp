@@ -85,6 +85,12 @@ static bool LoadDictionary(DictionaryInfo &dictInfo) {
   while (!(columns = reader.ReadLine()).empty()) {
     if (columns.size() < 2)
       continue;
+    int id = 0;
+    if (!EntryId(columns[0], id)) {
+      LogWarning("%s: the id of %s is not a number, skipped", dictInfo.filename.c_str(),
+                 columns[1].c_str());
+      continue;
+    }
 
     // id, internal name, then optional crash and limited flags
     Translation trans;

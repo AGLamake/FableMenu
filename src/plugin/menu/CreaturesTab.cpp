@@ -25,8 +25,8 @@ static void ReplaceDeadCreature(CThing *body) {
     CDefString::GetString(&buffer, defName.tablePos);
     char *name = buffer.unk ? buffer.GetStringData() : nullptr;
     const int id = name ? GetThingID(name) : 0;
-    CVector position = *body->GetPosition();
-    CThing *creature = id > 0 ? CreateCreature(id, &position, 0) : nullptr;
+    CVector position;
+    CThing *creature = id > 0 && ReadPosition(body, position) ? CreateCreature(id, &position, 0) : nullptr;
     if (creature)
       body->Kill(false);
     else
@@ -73,14 +73,7 @@ static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &req
   if (pf)
     pf->AddFollower(*ptr, 1);
 
-  CCharString brainName((char *)"BRAIN_FOLLOW_PLAYER");
-  CGameDefinitionManager *defManager =
-      CGameDefinitionManager::GetDefinitionManager();
-  int brainIndex = defManager->GetDefGlobalIndexFromName(&brainName);
-  int result[1];
-  result[0] = 0;
-  defManager->GetOpinionPersonalitDef(brainIndex, result);
-  creature->SetNewBrain(result[0]);
+  SetBrain(creature, "BRAIN_FOLLOW_PLAYER");
 }
 
 static void QueueSpawn(const SpawnRequest &request) {
@@ -233,8 +226,7 @@ void FableMenu::DrawCreaturesTab()
                                       "Get Player Position")
                           .c_str(),
                       {-FLT_MIN, 0})) {
-      if (playerCharacter)
-        creaturePosition = *playerCharacter->GetPosition();
+      ReadPosition(playerCharacter, creaturePosition);
     }
 
     ImGui::Checkbox(GetLang()
@@ -327,20 +319,13 @@ void FableMenu::DrawCreaturesTab()
                            .c_str())) {
       std::string clip = GetClipboardText();
       strncpy_s(creatureName, sizeof(creatureName), clip.c_str(), _TRUNCATE);
-
-      CGameDefinitionManager *defManager =
-          CGameDefinitionManager::GetDefinitionManager();
-      CCharString ccsCreatureName((char *)creatureName);
-      creatureId = defManager->GetDefGlobalIndexFromName(&ccsCreatureName);
+      creatureId = DefIndex(creatureName);
     }
     ImGui::SameLine();
     if (ButtonAutoSize(GetLang()
                            .ReadString("Creatures", "creature_get_id", "Get ID")
                            .c_str())) {
-      CGameDefinitionManager *defManager =
-          CGameDefinitionManager::GetDefinitionManager();
-      CCharString ccsCreatureName((char *)creatureName);
-      creatureId = defManager->GetDefGlobalIndexFromName(&ccsCreatureName);
+      creatureId = DefIndex(creatureName);
     }
 
     ImGui::InputInt(

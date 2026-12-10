@@ -38,9 +38,10 @@ void FableMenu::DrawPlayerTab() {
     ImGui::BeginChild("#mlist", {0, -ImGui::GetFrameHeightWithSpacing() - 200},
                       true);
     for (EPlayerMode mode : playerModes) {
-      auto result = findValue(player_modes_dir, szPlayerModeNames[mode]);
-      std::string displayText =
-          result.second.translate; //  + " (" + result.second.original + ")";
+      // the name of a mode the menu knows, the number of any other
+      std::string displayText = std::to_string((int)mode);
+      if ((unsigned)mode < NUM_PLAYER_MODE_NAMES)
+        displayText = findValue(player_modes_dir, szPlayerModeNames[mode]).second.translate;
       ImGui::LabelText("", "%s", displayText.c_str());
 
       if (playerModes.size() > 1) {
@@ -69,7 +70,9 @@ void FableMenu::DrawPlayerTab() {
             getById(player_modes_dir, modeID).second.translate.c_str())) {
       for (auto &pair : player_modes_dir) {
         const std::string key = pair.first;
-        int intKey = std::stoi(key);
+        int intKey = 0;
+        if (!EntryId(key, intKey))
+          continue;
         const std::string display_text =
             pair.second.translate; // + " [" + pair.second.original + "]";
         bool is_selected = (modeID == intKey);
@@ -211,8 +214,7 @@ void FableMenu::DrawPlayerTab() {
                           .ReadString("Player", "player_get_position",
                                       "Get Player Position")
                           .c_str())) {
-      *FGlobals::GOverridePlayerStartPos =
-          *t->GetPosition();
+      ReadPosition(t, *FGlobals::GOverridePlayerStartPos);
     }
     if (ImGui::Button(
             GetLang()
@@ -221,11 +223,8 @@ void FableMenu::DrawPlayerTab() {
             {-FLT_MIN, 0})) {
       const std::string definition =
           manualInput ? selectedPlayerDefManually : playerCharacterDefs[characterID];
-      CCharString defName((char *)definition.c_str());
 
-      // unknown names come back as -1
-      if (CGameDefinitionManager::GetDefinitionManager()
-              ->GetDefGlobalIndexFromName(&defName) <= 0) {
+      if (DefIndex(definition.c_str()) <= 0) {
         playerCharacterDefinitionError = true;
         return;
       } else {

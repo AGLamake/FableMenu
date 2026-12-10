@@ -496,8 +496,7 @@ void FableMenu::DrawWorldTab() {
                                       "Get Player Position")
                           .c_str())) {
       CThing *playerCharacter = Game::Hero();
-      if (playerCharacter)
-        particlePosition = *playerCharacter->GetPosition();
+      ReadPosition(playerCharacter, particlePosition);
     }
     ImGui::RadioButton(
         GetLang()
@@ -532,9 +531,11 @@ void FableMenu::DrawWorldTab() {
       CParticleEmitterDatabase *emitterDatabase =
           CParticleEmitterDatabase::Get();
       int partId =
-          emitterDatabase->GetEmitterTemplateHandleFromName(&ccstrParticle);
+          emitterDatabase ? emitterDatabase->GetEmitterTemplateHandleFromName(&ccstrParticle) : 0;
 
-      if (partId <= 0) {
+      if (!emitterDatabase) {
+        LogWarning("The particle database is not loaded");
+      } else if (partId <= 0) {
         particleNameError = true;
       } else {
         if (particleNameError) {

@@ -70,7 +70,7 @@ void Place() {
   ThingTransform::State state = GhostState();
   CThing *ghost = BuildGhost::Thing();
   if (ghost && !ThingTransform::CanWrite(ghost))
-    state.position = *ghost->GetPosition();
+    ReadPosition(ghost, state.position);
   else if (ghost && !follow)
     ThingTransform::Read(ghost, state);
   WorldActions::Queue([state, creature](CWorld *) {

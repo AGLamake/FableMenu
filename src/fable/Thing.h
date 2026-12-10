@@ -71,6 +71,7 @@ public:
     CTCBase* AddTC(CCharString* name, int voverride, int pparams_base);
     bool HasTC(ETCInterfaceType id);
     void RemoveTC(ETCInterfaceType id);
+    // null if the thing has no physics
     CVector* GetPosition();
     static int GetThingID(char* name);
     ECreatureType GetCreatureType();

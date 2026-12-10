@@ -327,7 +327,9 @@ void DrawAnimationCollapse(CThing *thing) {
                               .second.translate.c_str())) {
       const std::string selectID = "";
       for (auto &pair : creature_animations_dir) {
-        int intKey = std::stoi(pair.first);
+        int intKey = 0;
+        if (!EntryId(pair.first, intKey))
+          continue;
         bool isSelected = (selectedAnimation == intKey);
 
         if (ImGui::Selectable(pair.second.translate.c_str(), isSelected)) {
@@ -632,8 +634,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
           CPlayer *plr = Game::MainPlayer();
           CThing *playerCharacter = plr ? plr->GetCharacterThing() : nullptr;
           ThingTransform::State state;
-          if (playerCharacter && ThingTransform::Read(object, state)) {
-            state.position = *playerCharacter->GetPosition();
+          if (ThingTransform::Read(object, state) && ReadPosition(playerCharacter, state.position)) {
             ThingTransform::Write(object, state);
           }
         }
@@ -646,8 +647,9 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                             .c_str())) {
 
         CThing *t = Game::Hero();
-        if (t)
-          *t->GetPosition() = *object->GetPosition();
+        CVector position;
+        if (t && t->GetPosition() && ReadPosition(object, position))
+          *t->GetPosition() = position;
       }
       DrawMapMark(object);
       DrawContainer(object);
@@ -796,9 +798,10 @@ static int FactionIndex(const void *faction) {
   if (!faction)
     return -1;
   // same lookup as CTCEnemy::SetFaction
-  auto *game = *reinterpret_cast<unsigned char **>(0x13B8A1C);
-  auto *world = *reinterpret_cast<unsigned char **>(game + 0x24);
-  void *factions = *reinterpret_cast<void **>(world + 0x54);
+  auto *world = reinterpret_cast<unsigned char *>(Game::World());
+  void *factions = world ? *reinterpret_cast<void **>(world + 0x54) : nullptr;
+  if (!factions)
+    return -1;
   for (int i = 0; i < IM_ARRAYSIZE(szFactions); ++i) {
     CCharString name((char *)szFactions[i]);
     if (CallMethodAndReturn<const void *, 0x6B93D0, void *, CCharString *>(
@@ -850,8 +853,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         CTCPhysicsStandard *creaturePhysics =
             (CTCPhysicsStandard *)creature->GetTC(TCI_PHYSICS);
         CThing *playerCharacter = Game::Hero();
-        if (creaturePhysics && playerCharacter)
-          creaturePhysics->SetPosition(playerCharacter->GetPosition());
+        CVector position;
+        if (creaturePhysics && ReadPosition(playerCharacter, position))
+          creaturePhysics->SetPosition(&position);
       }
       ImGui::SameLine();
       if (ImGui::Button(GetLang()
@@ -860,8 +864,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                             .c_str())) {
 
         CThing *t = Game::Hero();
-        if (t)
-          *t->GetPosition() = *creature->GetPosition();
+        CVector position;
+        if (t && t->GetPosition() && ReadPosition(creature, position))
+          *t->GetPosition() = position;
       }
       if (ImGui::Button(
               GetLang()
@@ -998,20 +1003,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         if (setBrainPressed) {
           const char *brain = szBrainNames[brainID];
           WorldActions::QueueOnThing(creature, [brain](CWorld *, CThing *creature) {
-            CCharString brainName((char *)brain);
-            CGameDefinitionManager *defManager =
-                CGameDefinitionManager::GetDefinitionManager();
-
-            int brainIndex = defManager->GetDefGlobalIndexFromName(&brainName);
-
-            int brawlik[1];
-            brawlik[0] = 0;
-
-            defManager->GetOpinionPersonalitDef(brainIndex, brawlik);
-
-            creature->SetNewBrain(brawlik[0]);
-            LogInfo("Brain %s set, the creature now has %s", brain,
-                    DefName(CreatureBrainDef(creature)).c_str());
+            if (SetBrain(creature, brain))
+              LogInfo("Brain %s set, the creature now has %s", brain,
+                      DefName(CreatureBrainDef(creature)).c_str());
           });
         }
         ImGui::EndDisabled();
@@ -1084,7 +1078,12 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             CCharString combatName((char *)style);
 
             int combatType = 0;
-            defManager->GetBrainDef(&combatName, &combatType);
+            if (defManager)
+              defManager->GetBrainDef(&combatName, &combatType);
+            if (!combatType) {
+              LogWarning("The game has no combat style %s", style);
+              return;
+            }
             combat->SetCombatType(&combatType);
           });
         }
@@ -1101,7 +1100,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           CThing *playerCharacter = Game::Hero();
           CTCEnemy *enemy = (CTCEnemy *)creature->GetTC(TCI_ENEMY);
 
-          bool isEnemy = enemy->IsEnemyOf(playerCharacter);
+          bool isEnemy = playerCharacter && enemy->IsEnemyOf(playerCharacter);
           ImGui::Text(
               GetLang()
                   .ReadString("CrtData", "cd_is_enemy", "Is Hero Enemy: %s")

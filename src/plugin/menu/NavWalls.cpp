@@ -189,13 +189,14 @@ void FableMenu::DrawNavWalls() {
   CWorld *wrld = m_bShowNavWalls ? Game::World() : nullptr;
   CThing *hero = wrld && !wrld->isLoadRegion() && !wrld->isLoadSave() ? Game::Hero() : nullptr;
   CWorldMap *map = hero ? CThing::GetWorldMap() : nullptr;
-  if (!map || !hero->HasTC(TCI_NAVIGATION)) {
+  const CVector *heroPosition = map ? hero->GetPosition() : nullptr;
+  if (!heroPosition || !hero->HasTC(TCI_NAVIGATION)) {
     walls.clear();
     lastTime = 0;
     return;
   }
 
-  const CVector center = *hero->GetPosition();
+  const CVector center = *heroPosition;
   const int x = (int)std::floor(center.X / cell), y = (int)std::floor(center.Y / cell);
   // the grid is fixed to the world, so it can lag the hero by a metre
   if (!lastTime || std::abs(x - lastX) >= 4 || std::abs(y - lastY) >= 4 ||

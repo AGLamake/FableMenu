@@ -43,6 +43,9 @@ void CThing::RemoveTC(ETCInterfaceType id)
 
 CVector* CThing::GetPosition()
 {
+    // the game's own getter returns 0xC for a thing without physics
+    if (!*reinterpret_cast<void**>(reinterpret_cast<char*>(this) + 0x60))
+        return nullptr;
     return CallMethodAndReturn<CVector*, 0x4C73D0, CThing*>(this);
 }
 

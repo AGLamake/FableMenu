@@ -284,6 +284,13 @@ void QueueOnTC(CThing *thing, ETCInterfaceType type, Action action) {
   });
 }
 
+// Index of a game definition by its name, -1 if the game has none
+int DefIndex(const char *name);
+// False if the game has no such brain
+bool SetBrain(CThing *creature, const char *name);
+// False if there is no thing or it has no place in the world
+bool ReadPosition(CThing *thing, CVector &position);
+
 std::vector<CThing*> GetRegionThings(int type);
 // The thing if it is still in the region's list of that type, else null
 CThing *RegionThing(CThing *thing, int type);
