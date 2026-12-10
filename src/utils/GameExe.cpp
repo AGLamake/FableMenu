@@ -1,4 +1,5 @@
 #include "GameExe.h"
+#include "../gui/log.h"
 #include <Windows.h>
 #include <cstdint>
 #include <cstdio>
@@ -11,6 +12,8 @@ namespace {
 
 const uintptr_t imageBase = 0x400000;
 const DWORD imageSize = 0x106C000;
+// up to the last address dllmain writes to
+const DWORD usedSize = 0xF76000;
 const DWORD buildTime = 0x42D7DBDF;
 
 struct Site {
@@ -54,10 +57,7 @@ std::string FindProblem()
 
 	const IMAGE_DOS_HEADER* dos = (const IMAGE_DOS_HEADER*)base;
 	const IMAGE_NT_HEADERS* nt = (const IMAGE_NT_HEADERS*)(base + dos->e_lfanew);
-	if (nt->FileHeader.TimeDateStamp != buildTime)
-		return Format("build 0x%08X, expected 0x%08X", nt->FileHeader.TimeDateStamp, buildTime);
-	// a repacked exe may have sections added at the end
-	if (nt->OptionalHeader.SizeOfImage < imageSize)
+	if (nt->OptionalHeader.SizeOfImage < usedSize)
 		return Format("image size 0x%X, expected 0x%X", nt->OptionalHeader.SizeOfImage, imageSize);
 
 	for (const Site& site : sites)
@@ -65,6 +65,11 @@ std::string FindProblem()
 		if (memcmp((const void*)site.address, site.bytes.data(), site.bytes.size()) != 0)
 			return Format("different code at 0x%X", (unsigned)site.address);
 	}
+
+	// repacked and patched copies of the same game are fine
+	if (nt->FileHeader.TimeDateStamp != buildTime || nt->OptionalHeader.SizeOfImage != imageSize)
+		LogWarning("Unknown Fable.exe with familiar code: build 0x%08X, image size 0x%X",
+			nt->FileHeader.TimeDateStamp, nt->OptionalHeader.SizeOfImage);
 	return "";
 }
 

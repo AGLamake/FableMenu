@@ -1,8 +1,8 @@
 #pragma once
 #include <string>
 
-// All addresses in the mod are for one Fable.exe, the Steam one. On any other
-// the mod must not touch the game at all.
+// All addresses in the mod are for the code of the Steam Fable.exe. If the code
+// is different the mod must not touch the game at all.
 namespace GameExe {
 
 // Looks at the running exe, call before the first patch
