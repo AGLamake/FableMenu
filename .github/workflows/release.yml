@@ -23,6 +23,10 @@ jobs:
         run: |
           gh release download v10.1.2 --repo ThirteenAG/Ultimate-ASI-Loader --pattern Ultimate-ASI-Loader-NoPDB.zip -D loader
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # pinned to v10.1.2, change both together
+          $expected = 'BDB9563B806F213C4D350A1445808F17C8E5AACFA84FA35603ADD5404571D425'
+          $actual = (Get-FileHash loader/Ultimate-ASI-Loader-NoPDB.zip -Algorithm SHA256).Hash
+          if ($actual -ne $expected) { throw "Ultimate ASI Loader checksum mismatch: $actual" }
           Expand-Archive loader/Ultimate-ASI-Loader-NoPDB.zip -DestinationPath loader
       - name: Package
         shell: pwsh
