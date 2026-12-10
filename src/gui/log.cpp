@@ -7,9 +7,8 @@
 
 EXTERN_C IMAGE_DOS_HEADER __ImageBase;
 
-wchar_t eLog::path[MAX_PATH];
-
 static bool s_open = false;
+static FILE* s_file = nullptr;
 static eLogLevel s_maxLevel = LOG_INFO;
 
 // Settings are read before the log is opened, what they log waits here.
@@ -18,6 +17,8 @@ static std::vector<std::pair<eLogLevel, std::string>>& Pending()
 	static std::vector<std::pair<eLogLevel, std::string>> pending;
 	return pending;
 }
+
+static const size_t MAX_PENDING = 200;
 
 static CRITICAL_SECTION& Lock()
 {
@@ -42,35 +43,45 @@ static const char* LevelName(eLogLevel level)
 
 static void Append(const std::string& line)
 {
-	FILE* log = _wfopen(eLog::path, L"a+");
-	if (log)
+	if (s_file)
 	{
-		fprintf(log, "%s\n", line.c_str());
-		fclose(log);
+		fprintf(s_file, "%s\n", line.c_str());
+		// the last lines matter most if the game crashes
+		fflush(s_file);
 	}
+#ifdef _DEBUG
 	printf("%s\n", line.c_str());
+#endif
+}
+
+// Next to the other mod files, not in the game folder. Empty if the path is too long.
+static std::wstring LogPath()
+{
+	wchar_t path[MAX_PATH] = {};
+	const DWORD length = GetModuleFileNameW((HMODULE)&__ImageBase, path, MAX_PATH);
+	if (length == 0 || length >= MAX_PATH)
+		return L"";
+
+	wchar_t* end = wcsrchr(path, L'\\');
+	if (end)
+		end[1] = 0x00;
+	return std::wstring(path) + LOGNAME;
 }
 
 void eLog::Initialize(bool detailed)
 {
 	EnterCriticalSection(&Lock());
 
-	// next to the other mod files, not in the game folder
-	GetModuleFileNameW((HMODULE)&__ImageBase, path, MAX_PATH);
-
-	wchar_t* end = wcsrchr(path, L'\\');
-	if (end)
-		end[1] = 0x00;
-	wcscat_s(path, LOGNAME);
-
 	s_maxLevel = detailed ? LOG_DEBUG : LOG_INFO;
-	FILE* log = _wfopen(path, L"w");
-	if (log)
+	const std::wstring path = LogPath();
+	if (!path.empty() && !s_file)
+		s_file = _wfopen(path.c_str(), L"w");
+	if (s_file)
 	{
 		time_t ttime = time(0);
-		fprintf(log, "Logging Started - %s", ctime(&ttime));
-		fprintf(log, "Detailed log: %s\n", detailed ? "on" : "off");
-		fclose(log);
+		fprintf(s_file, "Logging Started - %s", ctime(&ttime));
+		fprintf(s_file, "Detailed log: %s\n", detailed ? "on" : "off");
+		fflush(s_file);
 	}
 	s_open = true;
 
@@ -111,7 +122,7 @@ void eLog::Write(eLogLevel level, const char* function, const char* format, ...)
 		if (level <= s_maxLevel)
 			Append(line);
 	}
-	else
+	else if (Pending().size() < MAX_PENDING)
 		Pending().emplace_back(level, line);
 	LeaveCriticalSection(&Lock());
 }

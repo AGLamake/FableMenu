@@ -12,8 +12,6 @@ enum eLogLevel {
 
 class eLog {
 public:
-	static wchar_t path[MAX_PATH];
-
 	// opens the log and writes what was logged before it was open
 	static void Initialize(bool detailed);
 	static void SetDetailed(bool detailed);
