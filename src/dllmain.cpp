@@ -132,13 +132,6 @@ extern "C"
 
 BOOL WINAPI DllMain(HMODULE hMod, DWORD dwReason, LPVOID lpReserved)
 {
-	switch (dwReason)
-	{
-	case DLL_PROCESS_ATTACH:
-		break;
-	case DLL_PROCESS_DETACH:
-		GUIImplementationDX9::Shutdown();
-		break;
-	}
+	// nothing to clean up here, the menu goes away together with the game window
 	return TRUE;
 }

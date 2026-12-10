@@ -359,7 +359,7 @@ std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search)
 
 FableMenu::FableMenu() { strcpy_s(szFactionName, szFactions[0]); }
 
-void FableMenu::OnActivate() { m_bIsActive ^= 1; }
+void FableMenu::OnActivate() { m_bIsActive = !m_bIsActive; }
 
 void FableMenu::OnHotkey(int key) {
   if (m_bPressingKey || (m_bIsActive && ImGui::GetIO().WantTextInput))
@@ -495,10 +495,13 @@ void FableMenu::Draw() {
 
   ImGui::GetIO().MouseDrawCursor = true;
 
+  bool open = true;
   ImGui::Begin(GetLang()
                    .ReadString("Window", "main_window", "FableMenu by ermaccer")
                    .c_str(),
-               &m_bIsActive, ImGuiWindowFlags_MenuBar);
+               &open, ImGuiWindowFlags_MenuBar);
+  if (!open)
+    m_bIsActive = false;
   {
     ImGui::SetWindowSize({600, 500}, ImGuiCond_Once);
     if (ImGui::BeginMenuBar()) {

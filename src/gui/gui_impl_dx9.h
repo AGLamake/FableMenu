@@ -13,6 +13,7 @@ public:
 	static bool							ms_bWindowed;
 	static bool							ms_bCursorClipped;
 
+	// the game window is going away, the menu stays off after this
 	static void Shutdown();
 	static bool ImGui_Init(LPDIRECT3DDEVICE9 pDevice);
 

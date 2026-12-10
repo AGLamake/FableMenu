@@ -54,10 +54,11 @@ extern const char* szHolySites[NUM_HOLY_SITES];
 
 class FableMenu {
 public:
-	bool	 m_bIsActive = false;
+	// the window procedure and the game loop both use these two
+	std::atomic<bool> m_bIsActive{false};
 	bool	 m_bSubmenuActive[SM_Total] = {};
 	bool     m_bPressingKey = false;
-	bool	 m_bIsFocused = true;
+	std::atomic<bool> m_bIsFocused{true};
 
 	bool	 freezeCam = false;
 	bool	 m_bFrozeControls = false;

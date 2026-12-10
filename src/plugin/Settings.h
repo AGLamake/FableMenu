@@ -75,6 +75,7 @@ public:
 
 
 	eMouseSettings mouse;
+	static constexpr float MAX_MENU_SCALE = 4.0f;
 	float fMenuScale;
 	int iMenuColor = 0;
 	float customMenuColor[3] = { 0.78f, 0.60f, 0.21f };

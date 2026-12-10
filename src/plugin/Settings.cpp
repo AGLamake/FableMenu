@@ -100,8 +100,8 @@ eSettingsManager::eSettingsManager()
 	// bad values in the ini are brought back to what the game and the menu can take
 	if (!(fMenuScale >= 1.0f))
 		fMenuScale = 1.0f;
-	else if (fMenuScale > 4.0f)
-		fMenuScale = 4.0f;
+	else if (fMenuScale > MAX_MENU_SCALE)
+		fMenuScale = MAX_MENU_SCALE;
 	if (iMenuOpenKey < 1 || iMenuOpenKey >= 0xFF)
 		iMenuOpenKey = VK_OEM_3;
 	if (iOverwriteConstantFPS < 1 || iOverwriteConstantFPS > 240)

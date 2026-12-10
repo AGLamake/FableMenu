@@ -10,7 +10,10 @@
 #include "../plugin/Settings.h"
 #include "../plugin/FreeCamera.h"
 #include "../plugin/ItemIcons.h"
+#include "../utils/ModPaths.h"
 #include "notifications.h"
+
+#include <atomic>
 
 bool  GUIImplementationDX9::ms_bInit = false;
 bool  GUIImplementationDX9::ms_bFailed = false;
@@ -30,13 +33,42 @@ static int  s_scenes = 0;
 static int  s_missedFrames = 0;
 static const int MAX_MISSED_FRAMES = 120;
 
+// ImGui belongs to the thread that draws.
+static DWORD s_drawThread = 0;
+
+// Set when Windows may have dropped the cursor clip or it no longer fits.
+static std::atomic<bool> s_refreshClip{true};
+
+
+static void DestroyImGui()
+{
+	if (!ImGui::GetCurrentContext())
+		return;
+	if (ImGui::GetIO().BackendRendererUserData)
+		ImGui_ImplDX9_Shutdown();
+	if (ImGui::GetIO().BackendPlatformUserData)
+		ImGui_ImplWin32_Shutdown();
+	ImGui::DestroyContext();
+}
 
 void GUIImplementationDX9::Shutdown()
 {
 	if (!ms_bInit)
 		return;
 
-	ImGui_ImplWin32_Shutdown();
+	ms_bInit = false;
+	ms_bFailed = true;
+	GetMenu().m_bIsActive = false;
+	UpdateCursorClip(false);
+
+	// someone else may have put their procedure over ours, it still calls us then
+	if ((WNDPROC)GetWindowLongPtr(ms_hWindow, GWLP_WNDPROC) == WndProc)
+		SetWindowLongPtr(ms_hWindow, GWLP_WNDPROC, (LONG_PTR)ms_pWndProc);
+	ms_hWindow = 0;
+
+	if (GetCurrentThreadId() == s_drawThread)
+		DestroyImGui();
+	LogInfo("Menu closed");
 }
 
 bool GUIImplementationDX9::ImGui_Init(LPDIRECT3DDEVICE9 pDevice)
@@ -46,6 +78,11 @@ bool GUIImplementationDX9::ImGui_Init(LPDIRECT3DDEVICE9 pDevice)
 		LogError("Failed to create ImGui context!");
 		return false;
 	}
+
+	// by default it would be imgui.ini in the game folder
+	static const std::string iniPath = GetModDirUTF8() + "imgui.ini";
+	ImGui::GetIO().IniFilename = iniPath.c_str();
+	s_drawThread = GetCurrentThreadId();
 
 	ImGui::GetIO().ConfigFlags = ImGuiConfigFlags_NoMouseCursorChange;
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
@@ -167,9 +204,8 @@ void GUIImplementationDX9::ApplyMenuColor()
 void GUIImplementationDX9::ImGui_ReloadFont()
 {
 	float fontSize = 16.0f;
-	float fMenuScale = SettingsMgr->fMenuScale;
-	ImGuiStyle* style = &ImGui::GetStyle();
-	ImGuiIO io = ImGui::GetIO();
+	float fMenuScale = min(SettingsMgr->fMenuScale, SettingsMgr->MAX_MENU_SCALE);
+	ImGuiIO& io = ImGui::GetIO();
 	io.Fonts->Clear();
 	io.Fonts->AddFontFromMemoryCompressedTTF(Font_compressed_data, Font_compressed_size, fontSize * fMenuScale, NULL, io.Fonts->GetGlyphRangesCyrillic());
 	io.Fonts->Build();
@@ -277,14 +313,31 @@ void GUIImplementationDX9::RequestFontReload()
 
 LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
+	// after Shutdown only passes messages on
+	if (!ms_bInit)
+		return CallWindowProc(ms_pWndProc, hWnd, uMsg, wParam, lParam);
+
 	switch (uMsg)
 	{
+	case WM_DESTROY:
+	{
+		const LRESULT result = CallWindowProc(ms_pWndProc, hWnd, uMsg, wParam, lParam);
+		Shutdown();
+		return result;
+	}
 	case WM_KILLFOCUS:
 		GetMenu().m_bIsFocused = false;
 		UpdateCursorClip(false);
 		break;
 	case WM_SETFOCUS:
 		GetMenu().m_bIsFocused = true;
+		s_refreshClip = true;
+		break;
+	case WM_SIZE:
+	case WM_MOVE:
+	case WM_EXITSIZEMOVE:
+	case WM_DISPLAYCHANGE:
+		s_refreshClip = true;
 		break;
 	case WM_KEYDOWN:
 	// Alt and F10 come as system keys
@@ -336,10 +389,6 @@ void GUIImplementationDX9::UpdateCursorClip(bool clip)
 			return;
 		MapWindowPoints(ms_hWindow, nullptr, (LPPOINT)&rect, 2);
 
-		RECT current;
-		if (ms_bCursorClipped && GetClipCursor(&current) && EqualRect(&current, &rect))
-			return;
-
 		ms_bCursorClipped = ClipCursor(&rect) != FALSE;
 	}
 	else if (ms_bCursorClipped)
@@ -347,17 +396,6 @@ void GUIImplementationDX9::UpdateCursorClip(bool clip)
 		ClipCursor(nullptr);
 		ms_bCursorClipped = false;
 	}
-}
-
-static void DestroyImGui()
-{
-	if (!ImGui::GetCurrentContext())
-		return;
-	if (ImGui::GetIO().BackendRendererUserData)
-		ImGui_ImplDX9_Shutdown();
-	if (ImGui::GetIO().BackendPlatformUserData)
-		ImGui_ImplWin32_Shutdown();
-	ImGui::DestroyContext();
 }
 
 void GUIImplementationDX9::OnEndScene_GUIStart(LPDIRECT3DDEVICE9 pDevice)
@@ -411,7 +449,13 @@ void GUIImplementationDX9::GUI_Process()
 
 	// keep the cursor inside the window while playing, so a click can't land on the desktop
 	if (ms_bWindowed)
-		UpdateCursorClip(!GetMenu().m_bIsActive && GetForegroundWindow() == ms_hWindow && !IsIconic(ms_hWindow));
+	{
+		static bool menuWasActive = false;
+		const bool menuActive = GetMenu().m_bIsActive;
+		if (s_refreshClip.exchange(false) || menuActive != menuWasActive)
+			UpdateCursorClip(!menuActive && GetForegroundWindow() == ms_hWindow && !IsIconic(ms_hWindow));
+		menuWasActive = menuActive;
+	}
 
 	static bool ms_bFirstDraw = true;
 

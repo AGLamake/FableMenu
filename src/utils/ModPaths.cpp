@@ -17,6 +17,17 @@ std::string GetModDir() {
 	return GetPluginDir() + MOD_FOLDER;
 }
 
+std::string GetModDirUTF8() {
+	wchar_t path[MAX_PATH] = {};
+	GetModuleFileNameW((HMODULE)&__ImageBase, path, MAX_PATH);
+	wchar_t* lastSlash = wcsrchr(path, L'\\');
+	if (lastSlash)
+		lastSlash[1] = L'\0';
+	char utf8[MAX_PATH * 3] = {};
+	WideCharToMultiByte(CP_UTF8, 0, path, -1, utf8, sizeof(utf8), NULL, NULL);
+	return std::string(utf8) + MOD_FOLDER;
+}
+
 std::string GetLangIniName(const std::string& code) {
 	return MOD_FOLDER "lang\\" + code + "\\lang.ini";
 }
