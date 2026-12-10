@@ -1,0 +1,12 @@
+# third-party
+src/gui/imgui/*
+src/minhook/*
+# data
+src/gui/font.h
+src/plugin/Database.cpp
+src/plugin/GiveAllItems.h
+src/plugin/ModelCatalog.h
+# written with tabs among the two-space files
+src/plugin/FreeCamera.*
+src/plugin/Menu.h
+src/plugin/Settings.*
