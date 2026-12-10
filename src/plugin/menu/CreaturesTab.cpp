@@ -33,6 +33,67 @@ static void ReplaceDeadCreature(CThing *body) {
   });
 }
 
+struct SpawnRequest {
+  int id;
+  int count;
+  CVector position;
+  bool advanced;
+  bool follower;
+  std::string faction;
+};
+
+// The faction, and the hero's company for a follower
+static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &request) {
+  if (!creature->HasTC(TCI_ENEMY)) {
+    CCharString enemyTC((char *)"CTCEnemy");
+    creature->AddTC(&enemyTC, 0, 0);
+  }
+  CTCEnemy *enemy = (CTCEnemy *)creature->GetTC(TCI_ENEMY);
+  if (!enemy) {
+    LogWarning("Creature %d takes no faction", request.id);
+    return;
+  }
+  CCharString faction((char *)request.faction.c_str());
+  enemy->SetFaction(&faction);
+
+  if (!request.follower) {
+    if (request.faction == "FACTION_HERO")
+      enemy->AddAlly(hero);
+    return;
+  }
+
+  CIntelligentPointer ptr(creature);
+  CTCRegionFollower *rf = (CTCRegionFollower *)hero->GetTC(TCI_REGION_FOLLOWER);
+  if (rf)
+    rf->AddFollower(*ptr);
+
+  CTCFollowed *pf = (CTCFollowed *)hero->GetTC(TCI_FOLLOWED);
+  enemy->AddAlly(hero);
+  if (pf)
+    pf->AddFollower(*ptr, 1);
+
+  CCharString brainName((char *)"BRAIN_FOLLOW_PLAYER");
+  CGameDefinitionManager *defManager =
+      CGameDefinitionManager::GetDefinitionManager();
+  int brainIndex = defManager->GetDefGlobalIndexFromName(&brainName);
+  int result[1];
+  result[0] = 0;
+  defManager->GetOpinionPersonalitDef(brainIndex, result);
+  creature->SetNewBrain(result[0]);
+}
+
+static void QueueSpawn(const SpawnRequest &request) {
+  WorldActions::Queue([request](CWorld *) {
+    CThing *hero = Game::Hero();
+    CVector position = request.position;
+    for (int i = 1; i <= request.count; i++) {
+      CThing *creature = CreateCreature(request.id, &position, 0);
+      if (creature && request.advanced && hero)
+        SetUpSpawned(creature, hero, request);
+    }
+  });
+}
+
 static void DrawGuardRespawns(CTCVillage *village) {
   static int nameTypes[8] = {};
   static std::string names[8];
@@ -321,54 +382,7 @@ void FableMenu::DrawCreaturesTab()
         spawnedId = creatureId;
         if (getById(crt_dir, creatureId).second.crash == "1")
           LogWarning("Creature %d is marked as crashing the game", creatureId);
-        for (int i = 1; i <= creatureCount; i++) {
-          CThing *creature = CreateCreature(creatureId, &creaturePosition, 0);
-          if (creature && advanced) {
-            if (playerCharacter) {
-              if (!creature->HasTC(TCI_ENEMY)) {
-                CCharString enemyTC((char *)"CTCEnemy");
-                creature->AddTC(&enemyTC, 0, 0);
-              }
-              CTCEnemy *enemy = (CTCEnemy *)creature->GetTC(TCI_ENEMY);
-              if (!enemy) {
-                LogWarning("Creature %d takes no faction", creatureId);
-                continue;
-              }
-              CCharString faction(szFactionName);
-              enemy->SetFaction(&faction);
-
-              if (playerFollower && playerCharacter) {
-                CIntelligentPointer ptr(creature);
-
-                CTCRegionFollower *rf =
-                    (CTCRegionFollower *)playerCharacter->GetTC(
-                        TCI_REGION_FOLLOWER);
-                if (rf)
-                  rf->AddFollower(*ptr);
-
-                CTCFollowed *pf =
-                    (CTCFollowed *)playerCharacter->GetTC(
-                        TCI_FOLLOWED);
-                enemy->AddAlly(playerCharacter);
-                if (pf)
-                  pf->AddFollower(*ptr, 1);
-
-                CCharString brainName((char *)"BRAIN_FOLLOW_PLAYER");
-                CGameDefinitionManager *defManager =
-                    CGameDefinitionManager::GetDefinitionManager();
-                int brainIndex =
-                    defManager->GetDefGlobalIndexFromName(&brainName);
-                int result[1];
-                result[0] = 0;
-                defManager->GetOpinionPersonalitDef(brainIndex, result);
-                creature->SetNewBrain(result[0]);
-              } else {
-                if (playerCharacter && strcmp(szFactionName, "FACTION_HERO") == 0)
-                  enemy->AddAlly(playerCharacter);
-              }
-            }
-          }
-        }
+        QueueSpawn({creatureId, creatureCount, creaturePosition, advanced, playerFollower, szFactionName});
       }
     }
   }
@@ -515,8 +529,10 @@ void FableMenu::DrawCreaturesTab()
                             "savegame. Continue?")
                 .c_str())) {
       for (auto creature : *creatureList) {
-        if (!IsDeadOrBody(creature))
-          creature->Kill(true);
+        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
+          if (!IsDeadOrBody(creature))
+            creature->Kill(true);
+        });
       }
     }
     ImGui::SameLine();
@@ -525,10 +541,15 @@ void FableMenu::DrawCreaturesTab()
                                       "Teleport All")
                           .c_str())) {
       for (auto creature : *creatureList) {
-        if (IsDeadOrBody(creature) || !playerCharacter) continue;
-        CTCPhysicsStandard *physics =
-            (CTCPhysicsStandard *)creature->GetTC(TCI_PHYSICS);
-        if (physics) physics->SetPosition(playerCharacter->GetPosition());
+        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
+          CThing *hero = Game::Hero();
+          if (!hero || IsDeadOrBody(creature))
+            return;
+          CTCPhysicsStandard *physics =
+              (CTCPhysicsStandard *)creature->GetTC(TCI_PHYSICS);
+          if (physics)
+            physics->SetPosition(hero->GetPosition());
+        });
       }
     }
 

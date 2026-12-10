@@ -128,8 +128,10 @@ void UndoLast() {
     history.pop_back();
     // things that left the region are skipped
     if (RegionThing(last.thing, last.type)) {
-      ThingTransform::Write(last.thing, last.state);
-      Placement::Moved(last.thing, last.type);
+      WorldActions::QueueOnThing(last.thing, [last](CWorld *, CThing *thing) {
+        ThingTransform::Write(thing, last.state);
+        Placement::Moved(thing, last.type);
+      });
       return;
     }
   }
@@ -138,10 +140,15 @@ void UndoLast() {
 void DeletePicked() {
   if (!CanDelete(picked.thing))
     return;
-  LogInfo("Deleting %s", picked.name.c_str());
-  Placement::Deleted(picked.thing);
-  // not Kill(true), that one would record the thing as dead for good
-  picked.thing->Kill(false);
+  WorldActions::QueueOnThing(picked.thing, [name = picked.name](CWorld *, CThing *thing) {
+    // someone may have taken it meanwhile
+    if (!CanDelete(thing))
+      return;
+    LogInfo("Deleting %s", name.c_str());
+    Placement::Deleted(thing);
+    // not Kill(true), that one would record the thing as dead for good
+    thing->Kill(false);
+  });
   history.erase(std::remove_if(history.begin(), history.end(),
                                [](const Undo &undo) { return undo.thing == picked.thing; }),
                 history.end());

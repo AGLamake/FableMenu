@@ -62,7 +62,9 @@ static void DrawExperienceOrbs(CThing *creature) {
   if (CThing::CanSetExperienceOrbs()) {
     bool leaves = creature->LeavesExperienceOrbs();
     if (ImGui::Checkbox(GetLang().ReadString("CrtData", "cd_orbs", "Leaves experience orbs").c_str(), &leaves))
-      creature->SetLeavesExperienceOrbs(leaves);
+      WorldActions::QueueOnThing(creature, [leaves](CWorld *, CThing *creature) {
+        creature->SetLeavesExperienceOrbs(leaves);
+      });
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("CrtData", "cd_orbs_help",
         "Whether this one scatters experience orbs when the hero kills it. Kinds worth no experience leave none either way; the setting is lost when the creature is loaded again.").c_str());
@@ -72,9 +74,16 @@ static void DrawExperienceOrbs(CThing *creature) {
   ImGui::InputInt(GetLang().ReadString("CrtData", "cd_orb_value", "Experience in the orb").c_str(), &experience, 100, 1000);
   ImGui::PopItemWidth();
   experience = (std::max)(1, (std::min)(experience, 1000000));
-  const CVector *position = creature->GetPosition();
-  if (position && ImGui::Button(GetLang().ReadString("CrtData", "cd_orb_create", "Create an orb here").c_str()))
-    script->CreateExperienceOrb(*position, experience);
+  if (creature->GetPosition() &&
+      ImGui::Button(GetLang().ReadString("CrtData", "cd_orb_create", "Create an orb here").c_str())) {
+    const int amount = experience;
+    WorldActions::QueueOnThing(creature, [amount](CWorld *wrld, CThing *creature) {
+      CGameScriptInterface *script = wrld->GetScriptInterface();
+      const CVector *position = creature->GetPosition();
+      if (script && position)
+        script->CreateExperienceOrb(*position, amount);
+    });
+  }
 }
 
 void FableMenu::DrawOpinionCollapse(CThing *creature) {
@@ -205,9 +214,6 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
 
   static float scale = 1.0f;
 
-  CTCGraphicAppearance *ga =
-      (CTCGraphicAppearance *)thing->GetTC(TCI_GRAPHIC_APPEARANCE_NEW);
-
   ImGui::InputFloat(
       GetLang().ReadString("Appearance", "ap_scale", "Scale").c_str(), &scale);
 
@@ -216,17 +222,19 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
               .ReadString("Appearance", "ap_btn_update", "Update##Appearance")
               .c_str(),
           {-FLT_MIN, 0})) {
-    if (ga) {
-      ga->SetAlpha(alpha);
-      ga->SetColor(&acolor.GetUINTColor(), ga);
+    QueueOnTC<CTCGraphicAppearance>(
+        thing, TCI_GRAPHIC_APPEARANCE_NEW,
+        [acolor, hcolor, alpha = alpha, scale = scale, highlight = highlight](CTCGraphicAppearance *ga) mutable {
+          ga->SetAlpha(alpha);
+          ga->SetColor(&acolor.GetUINTColor(), ga);
 
-      if (highlight)
-        ga->SetAsHighlighted(5, 0, &hcolor.GetUINTColor(), 1, 1,
-                             MESH_EFFECT_PRIORITY_SHIELD_SPELL_SPECIAL_OVERRIDE,
-                             ga);
+          if (highlight)
+            ga->SetAsHighlighted(5, 0, &hcolor.GetUINTColor(), 1, 1,
+                                 MESH_EFFECT_PRIORITY_SHIELD_SPELL_SPECIAL_OVERRIDE,
+                                 ga);
 
-      ga->SetScale(scale);
-    }
+          ga->SetScale(scale);
+        });
   }
 
   if (ImGui::Button(GetLang()
@@ -234,8 +242,8 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
                                     "Clear Highlight")
                         .c_str(),
                     {-FLT_MIN, 0})) {
-    if (ga)
-      ga->ClearHighlighted(ga);
+    QueueOnTC<CTCGraphicAppearance>(thing, TCI_GRAPHIC_APPEARANCE_NEW,
+                                    [](CTCGraphicAppearance *ga) { ga->ClearHighlighted(ga); });
   }
 
   CTCLight *light = (CTCLight *)thing->GetTC(TCI_LIGHT);
@@ -255,14 +263,16 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
                 .ReadString("Appearance", "ap_inner_radius", "Inner Radius")
                 .c_str(),
             &innerRadius)) {
-      light->SetInnerRadius(innerRadius);
+      QueueOnTC<CTCLight>(thing, TCI_LIGHT,
+                          [radius = innerRadius](CTCLight *light) { light->SetInnerRadius(radius); });
     }
     if (ImGui::InputFloat(
             GetLang()
                 .ReadString("Appearance", "ap_outer_radius", "Outer Radius")
                 .c_str(),
             &outerRadius)) {
-      light->SetOuterRadius(outerRadius);
+      QueueOnTC<CTCLight>(thing, TCI_LIGHT,
+                          [radius = outerRadius](CTCLight *light) { light->SetOuterRadius(radius); });
     }
     if (ImGui::ColorEdit3(
             GetLang()
@@ -271,15 +281,21 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
             (float *)&lightColor)) {
       CRGBAFloat lcolor = {lightColor.x, lightColor.y, lightColor.z,
                            lightColor.w};
-      light->SetColour(&lcolor.GetUINTColor());
+      QueueOnTC<CTCLight>(thing, TCI_LIGHT, [lcolor](CTCLight *light) mutable {
+        light->SetColour(&lcolor.GetUINTColor());
+      });
     }
+    bool lightActive = light->m_bActive;
     if (ImGui::Checkbox(
             GetLang()
                 .ReadString("Appearance", "ap_enable_light", "Enable Light")
                 .c_str(),
-            &light->m_bActive)) {
-      light->SetOverridden(1);
-      light->SetActive(light->m_bActive);
+            &lightActive)) {
+      QueueOnTC<CTCLight>(thing, TCI_LIGHT, [lightActive](CTCLight *light) {
+        light->m_bActive = lightActive;
+        light->SetOverridden(1);
+        light->SetActive(lightActive);
+      });
     }
   }
 }
@@ -390,13 +406,7 @@ void DrawAnimationCollapse(CThing *thing) {
               .ReadString("Animation", "anim_btn_play", "Play Animation")
               .c_str(),
           {-FLT_MIN, 0})) {
-    CTCScriptedControl *scriptControl =
-        (CTCScriptedControl *)thing->GetTC(TCI_SCRIPTED_CONTROL);
-    if (!scriptControl)
-      return;
-    CTCScriptedControl::CActionBase *animation =
-        (CTCScriptedControl::CActionBase *)GameMalloc(GameSize::PlayAnimation);
-    if (!animation)
+    if (!thing->HasTC(TCI_SCRIPTED_CONTROL))
       return;
 
     std::string animationName;
@@ -409,12 +419,21 @@ void DrawAnimationCollapse(CThing *thing) {
 
     Notifications->SetNotificationTime(2500);
     Notifications->PushNotification("%s", animationName.c_str());
-    CCharString name((char *)animationName.c_str());
-
-    new (animation) CActionPlayAnimation(
-        animation, &name, stayOnLastFrame, looping, numLoops, useMovement,
-        animPriority, 0, waitForAnimToFinish, usePhysics, false, allowLooking);
-    scriptControl->AddAction(animation);
+    QueueOnTC<CTCScriptedControl>(
+        thing, TCI_SCRIPTED_CONTROL,
+        [animationName, lastFrame = stayOnLastFrame, loop = looping, loops = numLoops,
+         movement = useMovement, priority = animPriority, wait = waitForAnimToFinish,
+         physics = usePhysics, look = allowLooking](CTCScriptedControl *scriptControl) {
+          CTCScriptedControl::CActionBase *animation =
+              (CTCScriptedControl::CActionBase *)GameMalloc(GameSize::PlayAnimation);
+          if (!animation)
+            return;
+          CCharString name((char *)animationName.c_str());
+          new (animation) CActionPlayAnimation(
+              animation, &name, lastFrame, loop, loops, movement,
+              priority, 0, wait, physics, false, look);
+          scriptControl->AddAction(animation);
+        });
   }
 }
 
@@ -446,36 +465,33 @@ void FableMenu::DrawActionsCollapse(CThing *thing) {
           GetLang()
               .ReadString("Actions", "act_drop_carried", "Drop Carried")
               .c_str())) {
-    CCreatureAction_DropWeapon *drop =
-        (CCreatureAction_DropWeapon *)GameMalloc(GameSize::CreatureAction);
-    if (!drop)
-      return;
-    // Patch to make it work for swords
-    Patch<char>(0x845D86 + 1, 0x84);
-    new (drop) CCreatureAction_DropWeapon(drop, thing);
+    WorldActions::QueueOnThing(thing, [destroy = destroyDropped](CWorld *, CThing *thing) {
+      CCreatureAction_DropWeapon *drop =
+          (CCreatureAction_DropWeapon *)GameMalloc(GameSize::CreatureAction);
+      if (!drop)
+        return;
+      // Patch to make it work for swords
+      Patch<char>(0x845D86 + 1, 0x84);
+      new (drop) CCreatureAction_DropWeapon(drop, thing);
 
-    thing->SetCurrentAction((CTCBase *)drop);
+      thing->SetCurrentAction((CTCBase *)drop);
 
-    CTCCarrying *carrying = (CTCCarrying *)thing->GetTC(TCI_CARRYING);
-
-    if (carrying) {
-      CThing *primarySlotThing = carrying->GetThingInPrimarySlot();
-
-      if (destroyDropped && primarySlotThing) {
-        if (primarySlotThing->HasTC(TCI_INVENTORY_ITEM)) {
-          CTCInventoryItem *item =
-              (CTCInventoryItem *)primarySlotThing->GetTC(TCI_INVENTORY_ITEM);
+      CTCCarrying *carrying = (CTCCarrying *)thing->GetTC(TCI_CARRYING);
+      CThing *primarySlotThing = carrying ? carrying->GetThingInPrimarySlot() : nullptr;
+      if (destroy && primarySlotThing) {
+        CTCInventoryItem *item =
+            (CTCInventoryItem *)primarySlotThing->GetTC(TCI_INVENTORY_ITEM);
+        if (item)
           item->RemoveFromInventory();
-        }
       }
-    }
+    });
   }
   ImGui::Separator();
   if (ImGui::Button(GetLang()
                         .ReadString("Actions", "act_finish_action",
                                     "Finish Current Action")
                         .c_str())) {
-    thing->FinishCurrentAction();
+    WorldActions::QueueOnThing(thing, [](CWorld *, CThing *thing) { thing->FinishCurrentAction(); });
   }
 }
 
@@ -530,7 +546,9 @@ void FableMenu::DrawPhysicsCollapse(CThing *thing) {
               .ReadString("Physics", "phys_enable_phys", "Enable Physics")
               .c_str(),
           &isPhysicsEnabled)) {
-    physics->EnablePhysics(isPhysicsEnabled);
+    QueueOnTC<CTCPhysicsStandard>(thing, TCI_PHYSICS, [isPhysicsEnabled](CTCPhysicsStandard *physics) {
+      physics->EnablePhysics(isPhysicsEnabled);
+    });
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Physics", "phys_enable_help",
@@ -575,13 +593,13 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
       if (ConfirmButton(
               GetLang().ReadString("ObjData", "od_show", "Show").c_str(),
               limboWarning.c_str())) {
-        object->SetInLimbo(0);
+        WorldActions::QueueOnThing(object, [](CWorld *, CThing *object) { object->SetInLimbo(0); });
       }
       ImGui::SameLine();
       if (ConfirmButton(
               GetLang().ReadString("ObjData", "od_hide", "Hide").c_str(),
               limboWarning.c_str())) {
-        object->SetInLimbo(1);
+        WorldActions::QueueOnThing(object, [](CWorld *, CThing *object) { object->SetInLimbo(1); });
       }
       if (object->HasTC(TCI_STOCK_ITEM) ||
           object->HasTC(TCI_HERO_RECEIVE_ITEMS)) {
@@ -656,7 +674,8 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                     .ReadString("ObjData", "od_remove_owner", "Remove Owner")
                     .c_str(),
                 houseWarning.c_str())) {
-          buyableHouse->Evict();
+          QueueOnTC<CTCBuyableHouse>(object, TCI_BUYABLE_HOUSE,
+                                     [](CTCBuyableHouse *house) { house->Evict(); });
         }
         ImGui::SameLine();
         if (ConfirmButton(
@@ -664,7 +683,8 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                     .ReadString("ObjData", "od_set_rented", "Set Rented")
                     .c_str(),
                 houseWarning.c_str())) {
-          buyableHouse->SetRented(true);
+          QueueOnTC<CTCBuyableHouse>(object, TCI_BUYABLE_HOUSE,
+                                     [](CTCBuyableHouse *house) { house->SetRented(true); });
         }
         ImGui::SameLine();
         if (ConfirmButton(GetLang()
@@ -672,7 +692,8 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                                           "Set Owned By Player")
                               .c_str(),
                           houseWarning.c_str())) {
-          buyableHouse->SetOwnedByPlayer(true);
+          QueueOnTC<CTCBuyableHouse>(object, TCI_BUYABLE_HOUSE,
+                                     [](CTCBuyableHouse *house) { house->SetOwnedByPlayer(true); });
         }
       }
       ImGui::Separator();
@@ -818,7 +839,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                               "Killing characters can break quests and your "
                               "savegame. Continue?")
                   .c_str())) {
-        creature->Kill(true);
+        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) { creature->Kill(true); });
         *isOpen = false;
       }
       ImGui::SameLine();
@@ -847,8 +868,10 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                   .ReadString("Actions", "act_finish_action", "Finish Current Action")
                   .append("##CreatureFinish")
                   .c_str())) {
-        creature->FinishCurrentAction();
-        creature->ClearQueuedActions();
+        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
+          creature->FinishCurrentAction();
+          creature->ClearQueuedActions();
+        });
       }
       DrawMapMark(creature);
       ImGui::Separator();
@@ -863,13 +886,13 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
       if (ConfirmButton(
               GetLang().ReadString("CrtData", "cd_show", "Show").c_str(),
               limboWarning.c_str())) {
-        creature->SetInLimbo(0);
+        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) { creature->SetInLimbo(0); });
       }
       ImGui::SameLine();
       if (ConfirmButton(
               GetLang().ReadString("CrtData", "cd_hide", "Hide").c_str(),
               limboWarning.c_str())) {
-        creature->SetInLimbo(1);
+        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) { creature->SetInLimbo(1); });
       }
       ImGui::SameLine();
       ShowHelpMarker(GetLang().ReadString("CrtData", "cd_limbo_help",
@@ -893,7 +916,10 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           if (ImGui::Checkbox(
                   GetLang().ReadString("CrtData", "cd_can_be_killed", "Can Be Killed").c_str(),
                   &canBeKilled)) {
-            script->EntitySetAsKillable(creature, canBeKilled);
+            WorldActions::QueueOnThing(creature, [canBeKilled](CWorld *wrld, CThing *creature) {
+              if (CGameScriptInterface *script = wrld->GetScriptInterface())
+                script->EntitySetAsKillable(creature, canBeKilled);
+            });
           }
           ImGui::SameLine();
           ShowHelpMarker(GetLang().ReadString("CrtData", "cd_killable_help",
@@ -970,23 +996,23 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                       {-FLT_MIN, 0})
                 : ImGui::Button(setBrain.c_str(), {-FLT_MIN, 0});
         if (setBrainPressed) {
-          ImGui::Text(
-              "%s", GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());
-          ImGui::Separator();
-          CCharString brainName((char *)szBrainNames[brainID]);
-          CGameDefinitionManager *defManager =
-              CGameDefinitionManager::GetDefinitionManager();
+          const char *brain = szBrainNames[brainID];
+          WorldActions::QueueOnThing(creature, [brain](CWorld *, CThing *creature) {
+            CCharString brainName((char *)brain);
+            CGameDefinitionManager *defManager =
+                CGameDefinitionManager::GetDefinitionManager();
 
-          int brainIndex = defManager->GetDefGlobalIndexFromName(&brainName);
+            int brainIndex = defManager->GetDefGlobalIndexFromName(&brainName);
 
-          int brawlik[1];
-          brawlik[0] = 0;
+            int brawlik[1];
+            brawlik[0] = 0;
 
-          defManager->GetOpinionPersonalitDef(brainIndex, brawlik);
+            defManager->GetOpinionPersonalitDef(brainIndex, brawlik);
 
-          creature->SetNewBrain(brawlik[0]);
-          LogInfo("Brain %s set, the creature now has %s", szBrainNames[brainID],
-                  DefName(CreatureBrainDef(creature)).c_str());
+            creature->SetNewBrain(brawlik[0]);
+            LogInfo("Brain %s set, the creature now has %s", brain,
+                    DefName(CreatureBrainDef(creature)).c_str());
+          });
         }
         ImGui::EndDisabled();
 
@@ -1051,16 +1077,16 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                     .ReadString("CrtData", "cd_set_combat", "Set Combat")
                     .c_str(),
                 {-FLT_MIN, 0})) {
-          CGameDefinitionManager *defManager =
-              CGameDefinitionManager::GetDefinitionManager();
-          CCharString combatName((char *)szAttackStyleNames[attackStyleID]);
+          const char *style = szAttackStyleNames[attackStyleID];
+          QueueOnTC<CTCCombat>(creature, TCI_COMBAT, [style](CTCCombat *combat) {
+            CGameDefinitionManager *defManager =
+                CGameDefinitionManager::GetDefinitionManager();
+            CCharString combatName((char *)style);
 
-          int combatType = 0;
-          defManager->GetBrainDef(&combatName, &combatType);
-
-          CTCCombat *combat = (CTCCombat *)creature->GetTC(TCI_COMBAT);
-          if (combat)
+            int combatType = 0;
+            defManager->GetBrainDef(&combatName, &combatType);
             combat->SetCombatType(&combatType);
+          });
         }
         ImGui::EndDisabled();
 
@@ -1131,8 +1157,11 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                       .ReadString("CrtData", "cd_set_faction", "Set Faction")
                       .c_str(),
                   {-FLT_MIN, 0})) {
-            CCharString factionName((char *)szFactions[factionID]);
-            enemy->SetFaction(&factionName);
+            const char *newFaction = szFactions[factionID];
+            QueueOnTC<CTCEnemy>(creature, TCI_ENEMY, [newFaction](CTCEnemy *enemy) {
+              CCharString factionName((char *)newFaction);
+              enemy->SetFaction(&factionName);
+            });
           }
           ImGui::EndDisabled();
         }
@@ -1188,25 +1217,32 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         if (ImGui::Button(GetLang()
                               .ReadString("CrtData", "cd_add_mode", "Add Mode")
                               .c_str())) {
-          modeManager->AddMode(creatureMode);
+          QueueOnTC<CTCCreatureModeManager>(
+              creature, TCI_ENTITY_MODE_MANAGER,
+              [creatureMode](CTCCreatureModeManager *modes) { modes->AddMode(creatureMode); });
         }
         ImGui::SameLine();
         if (ImGui::Button(
                 GetLang()
                     .ReadString("CrtData", "cd_remove_mode", "Remove Mode")
                     .c_str())) {
-          modeManager->RemoveMode(creatureMode);
+          QueueOnTC<CTCCreatureModeManager>(
+              creature, TCI_ENTITY_MODE_MANAGER,
+              [creatureMode](CTCCreatureModeManager *modes) { modes->RemoveMode(creatureMode); });
         }
         if (ImGui::Button(
                 GetLang()
                     .ReadString("CrtData", "cd_reset_modes", "Reset Modes")
                     .c_str(),
                 {-FLT_MIN, 0})) {
-          for (int n = 0; n < IM_ARRAYSIZE(szCreatureModeNames); n++) {
-            if (modeManager->IsModeActive((NCreatureMode::EMode)n))
-              modeManager->RemoveMode((NCreatureMode::EMode)n);
-          }
-          modeManager->SetupDefaultMode();
+          QueueOnTC<CTCCreatureModeManager>(
+              creature, TCI_ENTITY_MODE_MANAGER, [](CTCCreatureModeManager *modes) {
+                for (int n = 0; n < IM_ARRAYSIZE(szCreatureModeNames); n++) {
+                  if (modes->IsModeActive((NCreatureMode::EMode)n))
+                    modes->RemoveMode((NCreatureMode::EMode)n);
+                }
+                modes->SetupDefaultMode();
+              });
         }
         ImGui::EndDisabled();
       }
@@ -1440,10 +1476,12 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                                           "Set As Marryable")
                               .c_str(),
                           {-FLT_MIN, 0})) {
-          if (!creature->HasTC(TCI_WIFE)) {
+          WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
+            if (creature->HasTC(TCI_WIFE))
+              return;
             CCharString tcName((char *)"CTCWife");
             creature->AddTC(&tcName, 0, 0);
-          }
+          });
         }
 
         if (!wife) {
@@ -1453,7 +1491,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         if (ImGui::Button(
                 GetLang().ReadString("CrtData", "cd_marry", "Marry").c_str(),
                 {-FLT_MIN, 0})) {
-          wife->Marry(0);
+          QueueOnTC<CTCWife>(creature, TCI_WIFE, [](CTCWife *wife) { wife->Marry(0); });
         }
 
         bool isSexDisabled = creature->IsChild() && wife;
@@ -1466,7 +1504,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                               .ReadString("CrtData", "cd_have_sex", "Have Sex")
                               .c_str(),
                           {-FLT_MIN, 0})) {
-          wife->HaveSex();
+          QueueOnTC<CTCWife>(creature, TCI_WIFE, [](CTCWife *wife) { wife->HaveSex(); });
         }
 
         if (isSexDisabled) {
@@ -1477,7 +1515,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                               .ReadString("CrtData", "cd_divorce", "Divorce")
                               .c_str(),
                           {-FLT_MIN, 0})) {
-          wife->Divorce();
+          QueueOnTC<CTCWife>(creature, TCI_WIFE, [](CTCWife *wife) { wife->Divorce(); });
         }
 
         if (!wife) {

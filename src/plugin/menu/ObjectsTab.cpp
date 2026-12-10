@@ -69,7 +69,9 @@ void FableMenu::DrawObjectsTab() {
       LogDebug("Creating object %d", objectId);
       if (crashes)
         LogWarning("Object %d is marked as crashing the game", objectId);
-      CreateThing(objectId, &position, 0, 0, 0, "newObj");
+      WorldActions::Queue([id = objectId, at = position](CWorld *) mutable {
+        CreateThing(id, &at, 0, 0, 0, "newObj");
+      });
     }
   }
   if (ImGui::CollapsingHeader(
@@ -99,12 +101,10 @@ void FableMenu::DrawObjectsTab() {
             GetLang()
                 .ReadString("Objects", "obj_unlock_doors", "Unlock All Doors")
                 .c_str())) {
-      std::vector<CThing *> allObjects = GetRegionThings(5);
-      for (auto object : allObjects) {
-        CTCDoor *door = (CTCDoor *)object->GetTC(TCI_DOOR);
-        if (door) {
-          door->Open((CTCAnimationComplex *)1);
-        }
+      for (auto object : GetRegionThings(5)) {
+        if (object->HasTC(TCI_DOOR))
+          QueueOnTC<CTCDoor>(object, TCI_DOOR,
+                             [](CTCDoor *door) { door->Open((CTCAnimationComplex *)1); });
       }
     }
     ImGui::SameLine();
@@ -118,12 +118,9 @@ void FableMenu::DrawObjectsTab() {
                           .c_str(),
                       houseWarning.c_str())) {
       for (auto building : regionBuildings) {
-        CTCBuyableHouse *buyable =
-            (CTCBuyableHouse *)building->GetTC(TCI_BUYABLE_HOUSE);
-
-        if (buyable) {
-          buyable->Evict();
-        }
+        if (building->HasTC(TCI_BUYABLE_HOUSE))
+          QueueOnTC<CTCBuyableHouse>(building, TCI_BUYABLE_HOUSE,
+                                     [](CTCBuyableHouse *house) { house->Evict(); });
       }
     }
     ImGui::SameLine();
@@ -133,12 +130,9 @@ void FableMenu::DrawObjectsTab() {
                 .c_str(),
             houseWarning.c_str())) {
       for (auto building : regionBuildings) {
-        if (building->HasTC(TCI_BUYABLE_HOUSE)) {
-          CTCBuyableHouse *buyable =
-              (CTCBuyableHouse *)building->GetTC(TCI_BUYABLE_HOUSE);
-          if (buyable)
-            buyable->SetOwnedByPlayer(true);
-        }
+        if (building->HasTC(TCI_BUYABLE_HOUSE))
+          QueueOnTC<CTCBuyableHouse>(building, TCI_BUYABLE_HOUSE,
+                                     [](CTCBuyableHouse *house) { house->SetOwnedByPlayer(true); });
       }
     }
     if (buildingCount != 0) {
@@ -199,14 +193,18 @@ void FableMenu::DrawObjectsTab() {
       }
       if (canTakeStockItems) {
         for (CThing *stockItem : stockItems) {
-          CCharString AddToInventory((char *)"CTCActionUsePutInInventory");
-          stockItem->AddTC(&AddToInventory, 0, 0);
+          WorldActions::QueueOnThing(stockItem, [](CWorld *, CThing *stockItem) {
+            CCharString AddToInventory((char *)"CTCActionUsePutInInventory");
+            stockItem->AddTC(&AddToInventory, 0, 0);
+          });
         }
         Patch<char>(0x773538, 0x75);
       } else {
         for (CThing *stockItem : stockItems) {
-          if (stockItem->HasTC(TCI_ON_ACTION_USE))
-            stockItem->RemoveTC(TCI_ON_ACTION_USE);
+          WorldActions::QueueOnThing(stockItem, [](CWorld *, CThing *stockItem) {
+            if (stockItem->HasTC(TCI_ON_ACTION_USE))
+              stockItem->RemoveTC(TCI_ON_ACTION_USE);
+          });
         }
         Patch<char>(0x773538, 0x74);
       }

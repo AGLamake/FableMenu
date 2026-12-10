@@ -274,6 +274,16 @@ bool isPairEmpty(const std::pair<K, V> &pair) {
   return pair.first.empty();
 }
 
+// An action on a component of the thing, from the next world update. Skipped if
+// the thing or the component is gone by then
+template <typename TC, typename Action>
+void QueueOnTC(CThing *thing, ETCInterfaceType type, Action action) {
+  WorldActions::QueueOnThing(thing, [type, action](CWorld *, CThing *thing) mutable {
+    if (TC *component = (TC *)thing->GetTC(type))
+      action(component);
+  });
+}
+
 std::vector<CThing*> GetRegionThings(int type);
 // The thing if it is still in the region's list of that type, else null
 CThing *RegionThing(CThing *thing, int type);
