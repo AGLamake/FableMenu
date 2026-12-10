@@ -365,7 +365,7 @@ void FableMenu::DrawWorldTab() {
       RememberToggle(RT_QUEST_REGIONS, NGlobalConsole::GEnableRegionLockingSaveSystem);
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("World", "world_quest_regions_help",
-        "The game's quest region mode: leaving a quest region is locked and saving goes to a separate system, so saving from the menu is blocked while it is on.").c_str());
+        "On in the normal game: during a quest you are warned before leaving its regions, and a save keeps the hero, but the world as it was when the quest began. Turn it off to leave without a warning and to save the world as it is now. Saving from this menu works only while it is off.").c_str());
     {
       PatchGuard guard(CodePatches::NoRegionBounds);
       if (ImGui::Checkbox(GetLang()

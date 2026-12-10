@@ -24,5 +24,6 @@ namespace NGlobalConsole {
 	static int&  PrimitiveFadeDistance = *(int*)0x1375710;
 	static bool& GCombatStressTestDebug = *(bool*)0x13B86D5;
 	static float& ConsoleOverrideMultiplier = *(float*)0x13BAF18;
+	// on by default, matters between the start and finish screens of a quest
 	static bool& GEnableRegionLockingSaveSystem = *(bool*)0x1375741;
 };
