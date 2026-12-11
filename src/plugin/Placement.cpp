@@ -5,6 +5,7 @@
 #include "BuildGhost.h"
 #include "HeroPreview.h"
 #include "PlacementList.h"
+#include "ReadableText.h"
 #include "ThingTransform.h"
 #include "menu/MenuCommon.h"
 #include "../fable/WorldMap.h"
@@ -65,6 +66,11 @@ ThingTransform::State ToState(const Pose &pose) {
   state.orientation.Forward = CVector(pose.forward[0], pose.forward[1], pose.forward[2]);
   state.orientation.Up = CVector(pose.up[0], pose.up[1], pose.up[2]);
   return state;
+}
+
+void ApplyText(CThing *thing, const Record &record) {
+  if (!record.text.empty() && !ReadableText::Write(thing, record.text))
+    LogWarning("Layout: %s cannot be read, its text is skipped", record.def.c_str());
 }
 
 void Forget() {
@@ -133,8 +139,9 @@ void Apply() {
       applied[i] = 1;
       if (record.action == Action::Move)
         ThingTransform::Write(found->second, ToState(record.pose));
-      else if (CanDelete(found->second))
+      else if (record.action == Action::Delete && CanDelete(found->second))
         found->second->Kill(false);
+      ApplyText(found->second, record);
       continue;
     }
 
@@ -145,8 +152,10 @@ void Apply() {
     if (applied[i])
       continue;
     applied[i] = 1;
-    if (std::find(taken.begin(), taken.end(), record.uid) != taken.end())
+    if (std::find(taken.begin(), taken.end(), record.uid) != taken.end()) {
+      ApplyText(things[record.uid], record);
       continue;
+    }
 
     std::vector<Standing> standing;
     std::vector<uint64_t> uids;
@@ -161,11 +170,13 @@ void Apply() {
     const int index = Find(standing, record.pose);
     if (index >= 0) {
       record.uid = uids[index];
+      ApplyText(things[record.uid], record);
     } else if (!Spawnable(record)) {
       LogWarning("Layout: %s is unknown, skipped", record.def.c_str());
       continue;
     } else if (CThing *thing = BuildGhost::Spawn(record.def, record.creature, ToState(record.pose))) {
       record.uid = Uid(thing);
+      ApplyText(thing, record);
     } else {
       LogWarning("Layout: the game did not create %s", record.def.c_str());
       continue;
@@ -223,6 +234,34 @@ void Deleted(CThing *thing) {
   if (index >= 0 && records[index].action == Action::Create)
     applied.erase(applied.begin() + index);
   Changed(PlacementList::Deleted(records, def, uid));
+}
+
+void TextSet(CThing *thing, const std::string &text, const std::string &original) {
+  // the file is read in developer mode only: a record made before that would replace it
+  if (thing && DeveloperMode())
+    Changed(PlacementList::TextSet(records, DefName(thing), Uid(thing), text, original));
+}
+
+void TextReset(CThing *thing) {
+  if (!thing)
+    return;
+  const std::string def = DefName(thing);
+  const uint64_t uid = Uid(thing);
+  const int index = IndexOf(records, def, uid);
+  const bool only = index >= 0 && records[index].action == Action::Text;
+  if (!PlacementList::TextReset(records, def, uid))
+    return;
+  if (only && index < (int)applied.size())
+    applied.erase(applied.begin() + index);
+  Changed(true);
+}
+
+bool OriginalText(CThing *thing, std::string &original) {
+  const int index = thing && !records.empty() ? IndexOf(records, DefName(thing), Uid(thing)) : -1;
+  if (index < 0 || records[index].text.empty())
+    return false;
+  original = records[index].original;
+  return true;
 }
 
 void Update(CWorld *world) {

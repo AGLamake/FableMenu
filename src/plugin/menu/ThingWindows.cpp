@@ -621,6 +621,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
       }
       DrawMapMark(object);
       DrawContainer(object);
+      DrawReadable(object);
       if (buyableHouse) {
         ImGui::Separator();
         ImGui::Text(

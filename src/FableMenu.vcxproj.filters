@@ -93,6 +93,9 @@
     <ClInclude Include="plugin\Placement.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\ReadableText.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\PlacementList.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -512,6 +515,9 @@
     <ClCompile Include="plugin\Placement.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
+    <ClCompile Include="plugin\ReadableText.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\WorldPick.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
@@ -522,6 +528,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\menu\ContainerSection.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\ReadableSection.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\menu\BuildWindow.cpp">

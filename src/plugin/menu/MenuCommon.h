@@ -361,6 +361,7 @@ void RestoreEffectSwaps();
 // finds the invisible walls around the hero, from the world update
 void UpdateNavWalls();
 void DrawContainer(CThing *object);
+void DrawReadable(CThing *object);
 std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search);
 void GetRegionDeadCreatures(CThingSearchTools* search, std::vector<CThing*> &result);
 void LoadAllDictionaries();

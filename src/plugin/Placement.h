@@ -13,6 +13,10 @@ void Placed(CThing *thing, int type);
 void Moved(CThing *thing, int type);
 // call before the thing is removed
 void Deleted(CThing *thing);
+// The text of a sign; original is what it had. Not kept outside developer mode
+void TextSet(CThing *thing, const std::string &text, const std::string &original);
+void TextReset(CThing *thing);
+bool OriginalText(CThing *thing, std::string &original);
 
 // Once per world update; world is null outside the game
 void Update(CWorld *world);
