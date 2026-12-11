@@ -11,6 +11,7 @@
 #include "../HeroWeapons.h"
 #include "../SpellEffects.h"
 #include "../AbilityTuning.h"
+#include "../GhostCreatures.h"
 #include "../SwordBlast.h"
 #include <unordered_map>
 
@@ -803,6 +804,31 @@ void RestoreEffectSwaps() {
   }
 }
 
+static void DrawGhostCreatures() {
+  const auto &swords = GetLang().ReadString("Abilities", "summon_swords", "Swords");
+  const auto name = [](int i) {
+    return GetLang().ReadString("Abilities", GhostCreatures::creatures[i].key, GhostCreatures::creatures[i].name);
+  };
+  const int current = GhostCreatures::Chosen();
+  const auto pick = [](int creature) {
+    GhostCreatures::Choose(creature);
+    GhostCreatures::Save();
+  };
+  if (ImGui::BeginCombo(GetLang().ReadString("Abilities", "summon", "Who to summon").c_str(),
+                        current < 0 ? swords.c_str() : name(current).c_str(), ImGuiComboFlags_HeightLarge)) {
+    if (ImGui::Selectable(swords.c_str(), current < 0))
+      pick(-1);
+    for (int i = 0; i < GhostCreatures::numCreatures; ++i) {
+      if (ImGui::Selectable(name(i).c_str(), current == i))
+        pick(i);
+    }
+    ImGui::EndCombo();
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Abilities", "summon_help",
+      "Comes instead of the swords, as many and for as long, and fights for the hero. Only when the hero casts the spell. Experimental: save before trying.").c_str());
+}
+
 static void DrawAbilityTuning() {
   using namespace AbilityValues;
   ImGui::SeparatorText(GetLang().ReadString("Abilities", "title", "Ability strength").c_str());
@@ -866,6 +892,8 @@ static void DrawAbilityTuning() {
     }
     ImGui::EndTable();
   }
+  if (AbilityTuning::Summons(ability))
+    DrawGhostCreatures();
   ImGui::BeginDisabled(!AbilityTuning::AnyChosen(ability));
   if (ImGui::Button(GetLang().ReadString("Abilities", "reset", "Restore this ability").c_str()))
     AbilityTuning::Reset(ability);

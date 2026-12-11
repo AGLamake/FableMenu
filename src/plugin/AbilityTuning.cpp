@@ -1,5 +1,6 @@
 #include "AbilityTuning.h"
 
+#include "GhostCreatures.h"
 #include "HeroAbilities.h"
 #include "menu/MenuCommon.h"
 #include "../gui/log.h"
@@ -183,6 +184,7 @@ MakeSwordsFn originalMakeSwords = nullptr;
 
 // the game places one to four swords, by the level
 void __fastcall MakeSwords(unsigned char *ghostSword, int edx) {
+  const GhostCreatures::Call call(ghostSword);
   const int level = *reinterpret_cast<int *>(ghostSword + 0x3c);
   const int count = level >= 0 && level < numLevels ? (int)chosen[swordsParam][level] : 0;
   CThing *caster = *reinterpret_cast<CThing **>(ghostSword + 4);
@@ -362,6 +364,7 @@ void Load() {
       chosen[i][level] = value < params[i].min ? own : Allowed(params[i].min, params[i].limit, value);
     }
   }
+  GhostCreatures::Load();
   if (AnyChosen(-1))
     asked = changed = true;
 }
@@ -415,7 +418,13 @@ void Save(int param, int level) {
   user.WriteString("Abilities", IniKey(param, level).c_str(), text);
 }
 
+bool Summons(int ability) {
+  return ability == GhostSword && usable[swordsParam] && GhostCreatures::Available();
+}
+
 bool AnyChosen(int ability) {
+  if ((ability < 0 || ability == GhostSword) && GhostCreatures::Chosen() >= 0)
+    return true;
   for (int i = 0; i < numParams; ++i)
     if (ability < 0 || params[i].ability == ability)
       for (const auto &value : chosen[i])
@@ -425,6 +434,10 @@ bool AnyChosen(int ability) {
 }
 
 void Reset(int ability) {
+  if ((ability < 0 || ability == GhostSword) && GhostCreatures::Chosen() >= 0) {
+    GhostCreatures::Choose(-1);
+    GhostCreatures::Save();
+  }
   for (int i = 0; i < numParams; ++i) {
     if (ability >= 0 && params[i].ability != ability)
       continue;

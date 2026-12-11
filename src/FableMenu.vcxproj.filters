@@ -252,6 +252,9 @@
     <ClInclude Include="plugin\ItemLimits.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\GhostCreatures.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\AbilityTuning.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -621,6 +624,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ItemLimits.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\GhostCreatures.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\AbilityTuning.cpp">

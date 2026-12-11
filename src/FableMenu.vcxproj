@@ -231,6 +231,7 @@
     <ClInclude Include="plugin\AbilityTuning.h" />
     <ClInclude Include="plugin\ItemLimitRule.h" />
     <ClInclude Include="plugin\ItemLimits.h" />
+    <ClInclude Include="plugin\GhostCreatures.h" />
     <ClInclude Include="plugin\SwordBlast.h" />
     <ClInclude Include="plugin\HeroAbilities.h" />
     <ClInclude Include="plugin\HeroProgress.h" />
@@ -376,6 +377,7 @@
     <ClCompile Include="plugin\SpellEffects.cpp" />
     <ClCompile Include="plugin\AbilityTuning.cpp" />
     <ClCompile Include="plugin\ItemLimits.cpp" />
+    <ClCompile Include="plugin\GhostCreatures.cpp" />
     <ClCompile Include="plugin\SwordBlast.cpp" />
     <ClCompile Include="plugin\HeroAbilities.cpp" />
     <ClCompile Include="plugin\HeroProgress.cpp" />
