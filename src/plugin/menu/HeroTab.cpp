@@ -820,6 +820,7 @@ static void DrawAbilityTuning() {
       GetLang().ReadString("Abilities", "arrows", "Multi Arrow: arrows per shot"),
       GetLang().ReadString("Abilities", "shots", "Multi Arrow: shots"),
       GetLang().ReadString("Abilities", "strikes", "Multi Strike: hits"),
+      GetLang().ReadString("Abilities", "swords", "Ghost Sword: swords"),
       GetLang().ReadString("Abilities", "sword_time", "Ghost Sword: seconds"),
   };
   if (ImGui::BeginTable("##abilitytuning", 1 + numLevels)) {

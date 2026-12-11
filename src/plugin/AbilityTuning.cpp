@@ -14,8 +14,11 @@ namespace {
 constexpr uintptr_t getDef = 0x7CC8E0;
 // CTCMultiStrike::FrameUpdate, the jump taken until the hits are counted
 constexpr uintptr_t strikeJump = 0x7CCF1D;
+// CTCGhostSword::MakeSwordsAppear and AddSword
+constexpr uintptr_t makeSwords = 0x7C5DB0;
+constexpr uintptr_t addSword = 0x7C57C0;
 
-const char *const keys[numKinds] = {"iArrows", "iShots", "iStrikes", "iSwordTime"};
+const char *const keys[numKinds] = {"iArrows", "iShots", "iStrikes", "iSwords", "iSwordTime"};
 
 std::atomic<int> chosen[numKinds][numLevels];
 std::atomic<bool> changed{false}, asked{false}, ready{false}, failed{false};
@@ -26,6 +29,45 @@ int strikesOriginal[numLevels];
 float timeOriginal[numLevels];
 int *arrowsTotal, *arrowsPerShot, *strikes;
 float *swordTime;
+float swordDistance;
+
+using MakeSwordsFn = void(__fastcall *)(unsigned char *, int);
+MakeSwordsFn originalMakeSwords = nullptr;
+
+// the game places one to four swords, by the level
+void __fastcall MakeSwords(unsigned char *ghostSword, int edx) {
+  const int level = *reinterpret_cast<int *>(ghostSword + 0x3c);
+  const int count = level >= 0 && level < numLevels ? chosen[Swords][level].load() : 0;
+  CThing *caster = *reinterpret_cast<CThing **>(ghostSword + 4);
+  if (!count || !caster) {
+    originalMakeSwords(ghostSword, edx);
+    return;
+  }
+  const CVector center = *caster->GetPosition();
+  ThingTransform::State state;
+  if (!ThingTransform::Read(caster, state))
+    state.orientation.Forward = {};
+  for (int i = 0; i < count; ++i) {
+    const Offset offset = SwordOffset(i, count, swordDistance, state.orientation.Forward.X,
+                                      state.orientation.Forward.Y);
+    CVector place = center;
+    place.X += offset.x;
+    place.Y += offset.y;
+    CallMethod<addSword, unsigned char *, const CVector *>(ghostSword, &place);
+  }
+}
+
+bool HookSwords() {
+  auto *entry = reinterpret_cast<void *>(makeSwords);
+  if (MH_CreateHook(entry, reinterpret_cast<void *>(&MakeSwords),
+                    reinterpret_cast<void **>(&originalMakeSwords)) != MH_OK)
+    return false;
+  if (MH_EnableHook(entry) == MH_OK)
+    return true;
+  MH_RemoveHook(entry);
+  originalMakeSwords = nullptr;
+  return false;
+}
 
 unsigned char *AcquireDef(CGameDefinitionManager *defs, const char *def) {
   CCharString name(const_cast<char *>(def));
@@ -45,6 +87,9 @@ bool CodeMatches() {
          Memory::MemEquals(0x7CC56A, {0x8b, 0x7c, 0x81, 0x4c}) &&
          Memory::MemEquals(0x7CCF16, {0x8b, 0x49, 0x78, 0x3b, 0x04, 0x91}) &&
          Memory::MemEquals(strikeJump, {0x75, 0x0c, 0x68, 0x87}) &&
+         Memory::MemEquals(makeSwords, {0x81, 0xec, 0x9c, 0x00, 0x00, 0x00, 0x56, 0x8b, 0xf1}) &&
+         Memory::MemEquals(addSword, {0x55, 0x8b, 0xec, 0x83, 0xe4, 0xf8, 0x83, 0xec, 0x3c}) &&
+         Memory::MemEquals(0x7C5E13, {0xd9, 0x41, 0x54}) &&
          Memory::MemEquals(0x7C5C7F, {0xd8, 0x4c, 0x90, 0x3c});
 }
 
@@ -62,6 +107,9 @@ bool ReadDefs(CGameDefinitionManager *defs) {
   strikes = *reinterpret_cast<int **>(strike + 0x78);
   int *strikesEnd = *reinterpret_cast<int **>(strike + 0x7c);
   swordTime = reinterpret_cast<float *>(sword + 0x3c);
+  swordDistance = *reinterpret_cast<float *>(sword + 0x54);
+  if (!(swordDistance > 0 && swordDistance < 100))
+    return false;
   if (!strikes || strikesEnd - strikes < numLevels)
     return false;
 
@@ -116,6 +164,8 @@ int Original(int kind, int level) {
     return arrowsOriginal[level].total / arrowsOriginal[level].perShot;
   case Strikes:
     return strikesOriginal[level];
+  case Swords:
+    return level + 1;
   default:
     return (int)(timeOriginal[level] + 0.5f);
   }
@@ -161,7 +211,7 @@ void Update(bool loading) {
   if (loading || failed || !asked || !defs)
     return;
   if (!ready) {
-    if (!ReadDefs(defs)) {
+    if (!ReadDefs(defs) || !HookSwords()) {
       failed = true;
       LogWarning("Ability numbers were not found in this Fable.exe");
       return;
