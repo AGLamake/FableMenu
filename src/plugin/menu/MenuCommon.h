@@ -121,6 +121,9 @@ void SetHideAutoSave(bool hide);
 extern bool keepSummonCreature;
 // stops kills from changing the creature of the Summon spell
 void SetKeepSummonCreature(bool keep);
+extern bool rushNoTarget;
+// the hero's Assassin Rush goes straight ahead, not at an enemy
+void SetRushNoTarget(bool on);
 
 // Menu toggles kept in user.ini [Toggles] while bRememberToggles is on.
 // Toggles of a single creature or object are never kept.
@@ -146,6 +149,7 @@ enum eRememberedToggle {
   RT_SKIP_CUTSCENES,
   RT_KEEP_SUMMON_CREATURE,
   RT_NO_ITEM_LIMIT,
+  RT_RUSH_NO_TARGET,
   RT_COUNT
 };
 

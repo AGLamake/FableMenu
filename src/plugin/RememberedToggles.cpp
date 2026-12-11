@@ -107,6 +107,12 @@ void SetKeepSummonCreature(bool keep) {
   keepSummonCreature = CodePatches::Set(CodePatches::KeepSummon, keep) && keep;
 }
 
+bool rushNoTarget = false;
+
+void SetRushNoTarget(bool on) {
+  rushNoTarget = CodePatches::Set(CodePatches::RushNoTarget, on) && on;
+}
+
 void SetHideAutoSave(bool hide) {
   FGlobals::GDoNotCallStartAutoSaveProgress = hide;
   // SaveGameState variable reset
@@ -120,7 +126,8 @@ static const char *const rememberedToggleKeys[RT_COUNT] = {
     "bNoBodyguardsLimit", "bHideAutoSave",     "bHideSheathed",
     "bStopLastGuardTier", "bMinimap",          "bDisplayHUD",
     "bEnemyGodMode",    "bParticles",          "bQuestRegions",
-    "bSkipCutscenes",   "bKeepSummonCreature", "bNoItemLimit"};
+    "bSkipCutscenes",   "bKeepSummonCreature", "bNoItemLimit",
+    "bRushNoTarget"};
 
 static std::atomic<int> rememberedToggles[RT_COUNT];
 static eToggleApplyGate rememberedTogglesGate;
@@ -178,6 +185,7 @@ static bool GetToggle(int id, bool &value) {
   case RT_SKIP_CUTSCENES: value = GameFlow::SkipCutscenes(); return true;
   case RT_KEEP_SUMMON_CREATURE: value = keepSummonCreature; return true;
   case RT_NO_ITEM_LIMIT: value = ItemLimits::Raised(); return true;
+  case RT_RUSH_NO_TARGET: value = rushNoTarget; return true;
   }
   return false;
 }
@@ -232,6 +240,7 @@ void ApplyToggle(int id, bool value, CWorld *wrld) {
   case RT_SKIP_CUTSCENES: GameFlow::SetSkipCutscenes(value); break;
   case RT_KEEP_SUMMON_CREATURE: SetKeepSummonCreature(value); break;
   case RT_NO_ITEM_LIMIT: ItemLimits::Set(value); break;
+  case RT_RUSH_NO_TARGET: SetRushNoTarget(value); break;
   }
 }
 

@@ -843,6 +843,20 @@ static void DrawSummonCreature() {
       "Killing creatures no longer changes who the Summon spell calls: it stays as picked above. Turn off to let the game choose again.").c_str());
 }
 
+static void DrawRushTarget() {
+  bool straight = rushNoTarget;
+  {
+    PatchGuard guard(CodePatches::RushNoTarget);
+    if (ImGui::Checkbox(GetLang().ReadString("Abilities", "rush_no_target", "Do not aim at enemies").c_str(), &straight)) {
+      SetRushNoTarget(straight);
+      RememberToggle(RT_RUSH_NO_TARGET, rushNoTarget);
+    }
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Abilities", "rush_no_target_help",
+      "Always rushes straight ahead, even with an enemy nearby or locked on. Only for the hero.").c_str());
+}
+
 static void DrawAbilityTuning() {
   using namespace AbilityValues;
   ImGui::SeparatorText(GetLang().ReadString("Abilities", "title", "Ability strength").c_str());
@@ -909,6 +923,8 @@ static void DrawAbilityTuning() {
   }
   if (ability == HeroAbilities::summonSpell)
     DrawSummonCreature();
+  if (ability == HeroAbilities::assassinRush)
+    DrawRushTarget();
   if (ability == HeroAbilities::ghostSword && AbilityTuning::CanSummon())
     DrawGhostCreatures();
   ImGui::BeginDisabled(!AbilityTuning::AnyChosen(ability));

@@ -16,6 +16,7 @@ enum Id {
   NoCreatureDecay,
   HideAutoSave,
   KeepSummon,
+  RushNoTarget,
   DropSheathed,
   TakeStockItems,
   ReinitCharacter,
