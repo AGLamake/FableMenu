@@ -12,6 +12,9 @@ struct Entry {
 
 // abilities[i] is EHeroAbility i + 1
 constexpr int numAbilities = 19;
+// the ones that summon
+constexpr int summonSpell = 9;
+constexpr int ghostSword = 14;
 constexpr int numExpressions = 38;
 extern const Entry abilities[numAbilities];
 extern const Entry expressions[numExpressions];

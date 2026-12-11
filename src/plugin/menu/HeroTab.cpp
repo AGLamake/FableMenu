@@ -804,29 +804,97 @@ void RestoreEffectSwaps() {
   }
 }
 
-static void DrawGhostCreatures() {
-  const auto &swords = GetLang().ReadString("Abilities", "summon_swords", "Swords");
-  const auto name = [](int i) {
-    return GetLang().ReadString("Abilities", GhostCreatures::creatures[i].key, GhostCreatures::creatures[i].name);
+// A searchable list of the creatures that do not crash the game. -1 until one
+// is picked, 0 for the first line
+static int CreatureCombo(const char *label, int current, const char *first) {
+  struct Row {
+    int def;
+    std::string name, search;
   };
-  const int current = GhostCreatures::Chosen();
-  const auto pick = [](int creature) {
-    GhostCreatures::Choose(creature);
-    GhostCreatures::Save();
-  };
-  if (ImGui::BeginCombo(GetLang().ReadString("Abilities", "summon", "Who to summon").c_str(),
-                        current < 0 ? swords.c_str() : name(current).c_str(), ImGuiComboFlags_HeightLarge)) {
-    if (ImGui::Selectable(swords.c_str(), current < 0))
-      pick(-1);
-    for (int i = 0; i < GhostCreatures::numCreatures; ++i) {
-      if (ImGui::Selectable(name(i).c_str(), current == i))
-        pick(i);
+  static std::vector<Row> rows;
+  static int generation = -1;
+  if (generation != dictionaryGeneration) {
+    generation = dictionaryGeneration;
+    rows.clear();
+    for (const auto &entry : crt_dir) {
+      const Translation &creature = entry.second;
+      if (creature.crash == "1")
+        continue;
+      const std::string name = creature.translate == creature.original
+          ? creature.original : creature.translate + " [" + creature.original + "]";
+      rows.push_back({atoi(entry.first.c_str()), name, ToLowerUTF8(name.c_str())});
     }
-    ImGui::EndCombo();
+    std::sort(rows.begin(), rows.end(), [](const Row &a, const Row &b) { return a.search < b.search; });
+  }
+
+  std::string preview = first;
+  if (current > 0) {
+    const Translation *creature = getById(crt_dir, current);
+    preview = creature ? creature->translate : std::to_string(current);
+  }
+  int picked = -1;
+  if (!ImGui::BeginCombo(label, preview.c_str(), ImGuiComboFlags_HeightLarge))
+    return picked;
+  static SearchFilter filter;
+  if (ImGui::IsWindowAppearing())
+    ImGui::SetKeyboardFocusHere();
+  filter.Draw("##creaturefilter", -FLT_MIN);
+  std::vector<const Row *> shown;
+  float widest = 0;
+  for (const Row &row : rows) {
+    if (filter.Pass(row.search)) {
+      shown.push_back(&row);
+      widest = (std::max)(widest, ImGui::CalcTextSize(row.name.c_str()).x);
+    }
+  }
+  // the popup is as wide as its rows, and only some of them are drawn
+  ImGui::Dummy({widest, 0});
+  if (ImGui::Selectable(first, current <= 0))
+    picked = 0;
+  ImGuiListClipper clipper;
+  clipper.Begin((int)shown.size());
+  while (clipper.Step()) {
+    for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
+      ImGui::PushID(shown[i]->def);
+      if (ImGui::Selectable(shown[i]->name.c_str(), shown[i]->def == current) && HasDefIndex(shown[i]->def))
+        picked = shown[i]->def;
+      ImGui::PopID();
+    }
+  }
+  ImGui::EndCombo();
+  return picked;
+}
+
+static void DrawGhostCreatures() {
+  const int picked = CreatureCombo(GetLang().ReadString("Abilities", "summon", "Who to summon").c_str(),
+      GhostCreatures::Chosen(), GetLang().ReadString("Abilities", "summon_swords", "Swords").c_str());
+  if (picked >= 0) {
+    GhostCreatures::Choose(picked);
+    GhostCreatures::Save();
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Abilities", "summon_help",
-      "Comes instead of the swords, as many and for as long, and fights for the hero. Only when the hero casts the spell. Experimental: save before trying.").c_str());
+      "Comes instead of the swords, as many and for as long, and fights for the hero. Those who cannot fight only follow. Only when the hero casts the spell. Experimental: save before trying.").c_str());
+}
+
+static void DrawSummonCreature() {
+  // -1 lets the game choose the first creature of the spell
+  int &creature = *(int *)(0x138306C);
+  const int picked = CreatureCombo(GetLang().ReadString("Abilities", "summon", "Who to summon").c_str(),
+      creature, GetLang().ReadString("Abilities", "summon_game", "The game's choice").c_str());
+  if (picked >= 0)
+    creature = picked ? picked : -1;
+  bool keep = keepSummonCreature;
+  {
+    PatchGuard guard(CodePatches::KeepSummon);
+    if (ImGui::Checkbox(GetLang().ReadString("Spell", "spell_keep_summon", "Keep Summon Creature").c_str(), &keep)) {
+      SetKeepSummonCreature(keep);
+      RememberToggle(RT_KEEP_SUMMON_CREATURE, keepSummonCreature);
+    }
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Spell", "spell_keep_summon_help",
+      "Killing creatures no longer changes who the Summon spell calls: it stays as picked above. Turn off to let the game choose again.").c_str());
 }
 
 static void DrawAbilityTuning() {
@@ -835,6 +903,7 @@ static void DrawAbilityTuning() {
   if (AbilityTuning::Failed()) {
     ImGui::TextDisabled("%s", GetLang().ReadString("Spell", "spell_fx_unavailable",
         "Not available in this version of the game.").c_str());
+    DrawSummonCreature();
     return;
   }
   if (!AbilityTuning::Ready())
@@ -892,7 +961,9 @@ static void DrawAbilityTuning() {
     }
     ImGui::EndTable();
   }
-  if (AbilityTuning::Summons(ability))
+  if (ability == HeroAbilities::summonSpell)
+    DrawSummonCreature();
+  if (ability == HeroAbilities::ghostSword && AbilityTuning::CanSummon())
     DrawGhostCreatures();
   ImGui::BeginDisabled(!AbilityTuning::AnyChosen(ability));
   if (ImGui::Button(GetLang().ReadString("Abilities", "reset", "Restore this ability").c_str()))
@@ -1803,39 +1874,6 @@ void FableMenu::DrawHeroTab() {
             GetLang()
                 .ReadString("Spell", "spell_text", "Spell Data")
                 .c_str())) {
-      int &curSummonCreature = *(int *)(0x138306C);
-      ImGui::TextWrapped("%s", GetLang()
-                             .ReadString("Spell", "spell_current",
-                                         "Current Summon Creature ID")
-                             .c_str());
-      ImGui::SameLine();
-      ShowHelpMarker(GetLang()
-                         .ReadString("Spell", "spell_help",
-                                     "You can get desired creature ID from "
-                                     "World->Cretures section.")
-                         .c_str());
-      ImGui::PushItemWidth(-FLT_MIN);
-      // -1 lets the game choose the first creature of the spell
-      int summonCreature = curSummonCreature;
-      if (ImGui::InputInt("##creaturesumid", &summonCreature) &&
-          (summonCreature == -1 || HasDefIndex(summonCreature)))
-        curSummonCreature = summonCreature;
-      ImGui::PopItemWidth();
-      bool keepSummon = keepSummonCreature;
-      {
-        PatchGuard guard(CodePatches::KeepSummon);
-        if (ImGui::Checkbox(GetLang()
-                                .ReadString("Spell", "spell_keep_summon",
-                                            "Keep Summon Creature")
-                                .c_str(),
-                            &keepSummon)) {
-          SetKeepSummonCreature(keepSummon);
-          RememberToggle(RT_KEEP_SUMMON_CREATURE, keepSummonCreature);
-        }
-      }
-      ImGui::SameLine();
-      ShowHelpMarker(GetLang().ReadString("Spell", "spell_keep_summon_help",
-          "Killing creatures no longer changes who the Summon spell calls; the ID above stays as set. Turn off to let the game choose again.").c_str());
       DrawAbilityTuning();
       if (DeveloperMode()) {
         DrawSpellEffects();

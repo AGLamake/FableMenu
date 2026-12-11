@@ -32,8 +32,8 @@ void Choose(int param, int level, float value);
 // to user.ini
 void Save(int param, int level);
 
-// the ability whose creature can be picked, see GhostCreatures.h
-bool Summons(int ability);
+// the Ghost Sword can call a creature, see GhostCreatures.h
+bool CanSummon();
 
 // for one ability, or all of them when it is -1
 bool AnyChosen(int ability);

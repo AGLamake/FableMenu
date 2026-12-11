@@ -418,12 +418,12 @@ void Save(int param, int level) {
   user.WriteString("Abilities", IniKey(param, level).c_str(), text);
 }
 
-bool Summons(int ability) {
-  return ability == GhostSword && usable[swordsParam] && GhostCreatures::Available();
+bool CanSummon() {
+  return usable[swordsParam] && GhostCreatures::Install();
 }
 
 bool AnyChosen(int ability) {
-  if ((ability < 0 || ability == GhostSword) && GhostCreatures::Chosen() >= 0)
+  if ((ability < 0 || ability == GhostSword) && GhostCreatures::Chosen())
     return true;
   for (int i = 0; i < numParams; ++i)
     if (ability < 0 || params[i].ability == ability)
@@ -434,8 +434,8 @@ bool AnyChosen(int ability) {
 }
 
 void Reset(int ability) {
-  if ((ability < 0 || ability == GhostSword) && GhostCreatures::Chosen() >= 0) {
-    GhostCreatures::Choose(-1);
+  if ((ability < 0 || ability == GhostSword) && GhostCreatures::Chosen()) {
+    GhostCreatures::Choose(0);
     GhostCreatures::Save();
   }
   for (int i = 0; i < numParams; ++i) {

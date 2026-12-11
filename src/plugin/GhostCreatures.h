@@ -2,29 +2,18 @@
 
 class CThing;
 
-// Creatures the Ghost Sword spell can call instead of its swords
+// Any creature of the game instead of the swords of the Ghost Sword spell
 namespace GhostCreatures {
 
-struct Creature {
-  const char *def;
-  const char *key;
-  const char *name;
-  // the one the Summon spell gives it, null keeps its own
-  const char *brain;
-};
-
-extern const Creature creatures[];
-extern const int numCreatures;
-
-// -1 for the swords
-void Choose(int creature);
+// index of a creature definition, 0 for the swords
+void Choose(int def);
 int Chosen();
 // user.ini
 void Load();
 void Save();
 
 // false when the game code does not match this Fable.exe
-bool Available();
+bool Install();
 // CTCGhostSword::AddSword makes the chosen creature while this lives, and what
 // it made is set up at the end
 class Call {
@@ -38,7 +27,7 @@ private:
   int Count() const;
 
   unsigned char *sword;
-  int creature = -1;
+  bool active = false;
   int before = 0;
 };
 
