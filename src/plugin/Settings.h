@@ -16,6 +16,12 @@ enum eHotkey {
 	HK_TELEPORT_TO_CAMERA,
 	HK_TOGGLE_HUD,
 	HK_QUICK_SAVE,
+	HK_INFINITE_HEALTH,
+	HK_HERO_JUMP,
+	HK_HERO_SPRINT,
+	HK_ENEMY_GOD_MODE,
+	HK_KILL_MODE,
+	HK_FREE_CAMERA,
 	HK_COUNT
 };
 
@@ -38,8 +44,8 @@ public:
 	bool bUseBuiltInWindowedMode = false;
 	// fullscreen at the desktop resolution, the frontend is not stretched then
 	bool bNativeFullscreen = false;
-	// mouse movement from the Windows cursor, see helper/RemoteMouse.h
-	bool bRemoteMouse = false;
+	// mouse movement from the Windows cursor, see helper/AbsoluteMouse.h
+	bool bAbsoluteMouse = false;
 	// writes debug messages to FableMenu.log too
 	bool bDetailedLog = false;
 	// keeps the chosen menu toggles between launches, see RememberedToggles.h
@@ -69,6 +75,7 @@ public:
 
 
 	eMouseSettings mouse;
+	static constexpr float MAX_MENU_SCALE = 4.0f;
 	float fMenuScale;
 	int iMenuColor = 0;
 	float customMenuColor[3] = { 0.78f, 0.60f, 0.21f };
@@ -88,6 +95,7 @@ public:
 
 };
 
+// created in InitializeASI
 extern eSettingsManager* SettingsMgr;
 
 // English first, then every FableMenu\lang\<code> that has a lang.ini

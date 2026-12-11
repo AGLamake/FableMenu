@@ -14,7 +14,7 @@
     <VCProjectVersion>16.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{571c44e9-2ef2-4a6d-995f-93833d99bc2b}</ProjectGuid>
-    <RootNamespace>ScarfaceMenu</RootNamespace>
+    <RootNamespace>FableMenu</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
     <ProjectName>FableMenu</ProjectName>
   </PropertyGroup>
@@ -60,11 +60,10 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;_CRT_SECURE_NO_WARNINGS;_DEBUG;SCARFACEMENU_EXPORTS;_WINDOWS;_USRDLL;_SILENCE_ALL_MS_EXT_DEPRECATION_WARNINGS;_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_CRT_SECURE_NO_WARNINGS;_DEBUG;_WINDOWS;_USRDLL;_SILENCE_ALL_MS_EXT_DEPRECATION_WARNINGS;_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
       <LanguageStandard>stdcpp14</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -79,9 +78,8 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;NDEBUG;SCARFACEMENU_EXPORTS;_WINDOWS;_USRDLL;_CRT_SECURE_NO_WARNINGS;_SILENCE_ALL_MS_EXT_DEPRECATION_WARNINGS;_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;_CRT_SECURE_NO_WARNINGS;_SILENCE_ALL_MS_EXT_DEPRECATION_WARNINGS;_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <LanguageStandard>stdcpp14</LanguageStandard>
       <ConformanceMode>false</ConformanceMode>
@@ -182,7 +180,9 @@
     <ClInclude Include="gui\notifications.h" />
     <ClInclude Include="helper\eKeyboardMan.h" />
     <ClInclude Include="helper\eMouse.h" />
-    <ClInclude Include="helper\RemoteMouse.h" />
+    <ClInclude Include="helper\InstallHook.h" />
+    <ClInclude Include="helper\AbsoluteMouse.h" />
+    <ClInclude Include="helper\StepTimer.h" />
     <ClInclude Include="minhook\src\buffer.h" />
     <ClInclude Include="minhook\src\hde\hde32.h" />
     <ClInclude Include="minhook\src\hde\hde64.h" />
@@ -190,29 +190,35 @@
     <ClInclude Include="minhook\src\hde\table32.h" />
     <ClInclude Include="minhook\src\hde\table64.h" />
     <ClInclude Include="minhook\src\trampoline.h" />
-    <ClInclude Include="pch.h" />
     <ClInclude Include="Fable.h" />
     <ClInclude Include="plugin\FreeCamera.h" />
+    <ClInclude Include="plugin\LangStrings.h" />
     <ClInclude Include="plugin\Travel.h" />
     <ClInclude Include="plugin\Gizmo.h" />
+    <ClInclude Include="plugin\NavWallGrid.h" />
     <ClInclude Include="plugin\BuildGhost.h" />
     <ClInclude Include="plugin\BuildList.h" />
     <ClInclude Include="plugin\ContainerList.h" />
     <ClInclude Include="plugin\HeroPreview.h" />
     <ClInclude Include="plugin\Placement.h" />
+    <ClInclude Include="plugin\ReadableText.h" />
     <ClInclude Include="plugin\PlacementList.h" />
     <ClInclude Include="plugin\ThingTransform.h" />
     <ClInclude Include="plugin\WorldPick.h" />
     <ClInclude Include="plugin\ItemIcons.h" />
     <ClInclude Include="plugin\DictionaryIndex.h" />
+    <ClInclude Include="plugin\InputLimits.h" />
     <ClInclude Include="plugin\WorldActions.h" />
     <ClInclude Include="plugin\GameFlow.h" />
     <ClInclude Include="plugin\Menu.h" />
     <ClInclude Include="plugin\menu\MenuCommon.h" />
+    <ClInclude Include="plugin\menu\SearchList.h" />
+    <ClInclude Include="plugin\menu\ThingCards.h" />
     <ClInclude Include="plugin\BodyModels.h" />
     <ClInclude Include="plugin\ItemModels.h" />
     <ClInclude Include="plugin\CharacterAppearance.h" />
     <ClInclude Include="plugin\HeroTattoos.h" />
+    <ClInclude Include="plugin\CodePatches.h" />
     <ClInclude Include="helper\FormatCheck.h" />
     <ClInclude Include="plugin\HeroHands.h" />
     <ClInclude Include="plugin\ModelCatalog.h" />
@@ -223,6 +229,16 @@
     <ClInclude Include="plugin\HeroWeapons.h" />
     <ClInclude Include="plugin\EffectSwaps.h" />
     <ClInclude Include="plugin\SpellEffects.h" />
+    <ClInclude Include="plugin\AbilityValues.h" />
+    <ClInclude Include="plugin\AbilityTuning.h" />
+    <ClInclude Include="plugin\ItemLimitRule.h" />
+    <ClInclude Include="plugin\ItemLimits.h" />
+    <ClInclude Include="plugin\BodyguardBrain.h" />
+    <ClInclude Include="plugin\Bodyguards.h" />
+    <ClInclude Include="plugin\HeroSize.h" />
+    <ClInclude Include="plugin\WeaponDamage.h" />
+    <ClInclude Include="plugin\GhostCreatures.h" />
+    <ClInclude Include="plugin\SwordBlast.h" />
     <ClInclude Include="plugin\HeroAbilities.h" />
     <ClInclude Include="plugin\HeroProgress.h" />
     <ClInclude Include="plugin\DefTable.h" />
@@ -231,6 +247,7 @@
     <ClInclude Include="plugin\Settings.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="utils\CsvReader.h" />
+    <ClInclude Include="utils\GameExe.h" />
     <ClInclude Include="utils\ModPaths.h" />
     <ClInclude Include="utils\IniReader.h" />
     <ClInclude Include="utils\MemoryMgr.h" />
@@ -316,16 +333,13 @@
     <ClCompile Include="gui\notifications.cpp" />
     <ClCompile Include="helper\eKeyboardMan.cpp" />
     <ClCompile Include="helper\eMouse.cpp" />
-    <ClCompile Include="helper\RemoteMouse.cpp" />
+    <ClCompile Include="helper\InstallHook.cpp" />
+    <ClCompile Include="helper\AbsoluteMouse.cpp" />
     <ClCompile Include="minhook\src\buffer.c" />
     <ClCompile Include="minhook\src\hde\hde32.c" />
     <ClCompile Include="minhook\src\hde\hde64.c" />
     <ClCompile Include="minhook\src\hook.c" />
     <ClCompile Include="minhook\src\trampoline.c" />
-    <ClCompile Include="pch.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
-    </ClCompile>
     <ClCompile Include="plugin\Database.cpp" />
     <ClCompile Include="plugin\FreeCamera.cpp" />
     <ClCompile Include="plugin\Travel.cpp" />
@@ -333,8 +347,10 @@
     <ClCompile Include="plugin\BuildGhost.cpp" />
     <ClCompile Include="plugin\HeroPreview.cpp" />
     <ClCompile Include="plugin\Placement.cpp" />
+    <ClCompile Include="plugin\ReadableText.cpp" />
     <ClCompile Include="plugin\menu\BuildWindow.cpp" />
     <ClCompile Include="plugin\menu\ContainerSection.cpp" />
+    <ClCompile Include="plugin\menu\ReadableSection.cpp" />
     <ClCompile Include="plugin\WorldPick.cpp" />
     <ClCompile Include="plugin\menu\NavWalls.cpp" />
     <ClCompile Include="plugin\menu\WorldPickMenu.cpp" />
@@ -342,11 +358,16 @@
     <ClCompile Include="plugin\WorldActions.cpp" />
     <ClCompile Include="plugin\GameFlow.cpp" />
     <ClCompile Include="plugin\Menu.cpp" />
+    <ClCompile Include="plugin\Clipboard.cpp" />
+    <ClCompile Include="plugin\Dictionaries.cpp" />
+    <ClCompile Include="plugin\GiveAllItems.cpp" />
+    <ClCompile Include="plugin\RememberedToggles.cpp" />
     <ClCompile Include="plugin\menu\CameraTab.cpp" />
     <ClCompile Include="plugin\menu\CheatsTab.cpp" />
     <ClCompile Include="plugin\menu\CreaturesTab.cpp" />
     <ClCompile Include="plugin\menu\HeroTab.cpp" />
     <ClCompile Include="plugin\menu\ListWindows.cpp" />
+    <ClCompile Include="plugin\menu\SearchList.cpp" />
     <ClCompile Include="plugin\menu\MiscTab.cpp" />
     <ClCompile Include="plugin\menu\ObjectsTab.cpp" />
     <ClCompile Include="plugin\menu\PlayerTab.cpp" />
@@ -356,16 +377,25 @@
     <ClCompile Include="plugin\menu\WorldTab.cpp" />
     <ClCompile Include="plugin\CharacterAppearance.cpp" />
     <ClCompile Include="plugin\HeroTattoos.cpp" />
+    <ClCompile Include="plugin\CodePatches.cpp" />
     <ClCompile Include="plugin\HeroHands.cpp" />
     <ClCompile Include="plugin\MapMarks.cpp" />
     <ClCompile Include="plugin\HeroOutfit.cpp" />
     <ClCompile Include="plugin\NpcWeapons.cpp" />
     <ClCompile Include="plugin\HeroWeapons.cpp" />
     <ClCompile Include="plugin\SpellEffects.cpp" />
+    <ClCompile Include="plugin\AbilityTuning.cpp" />
+    <ClCompile Include="plugin\ItemLimits.cpp" />
+    <ClCompile Include="plugin\Bodyguards.cpp" />
+    <ClCompile Include="plugin\HeroSize.cpp" />
+    <ClCompile Include="plugin\WeaponDamage.cpp" />
+    <ClCompile Include="plugin\GhostCreatures.cpp" />
+    <ClCompile Include="plugin\SwordBlast.cpp" />
     <ClCompile Include="plugin\HeroAbilities.cpp" />
     <ClCompile Include="plugin\HeroProgress.cpp" />
     <ClCompile Include="plugin\Settings.cpp" />
     <ClCompile Include="utils\CsvReader.cpp" />
+    <ClCompile Include="utils\GameExe.cpp" />
     <ClCompile Include="utils\ModPaths.cpp" />
     <ClCompile Include="utils\IniReader.cpp" />
   </ItemGroup>

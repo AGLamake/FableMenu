@@ -1,17 +1,20 @@
 #include "MenuCommon.h"
+#include "SearchList.h"
+#include "DefNames.h"
+#include "ThingCards.h"
+#include "../../fable/GameAccess.h"
 
 void FableMenu::DrawObjectsTab() {
   static CVector position = {};
   static int objectId = 0;
-  static char objectName[512] = {};
   CPlayer *player =
-      CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+      Game::MainPlayer();
 
   if (ImGui::CollapsingHeader(
           GetLang()
               .ReadString("Objects", "obj_spawner_text", "Object Spawner")
               .c_str())) {
-    ImGui::TextWrapped(GetLang()
+    ImGui::TextWrapped("%s", GetLang()
                            .ReadString("Objects", "obj_spawn_position",
                                        "Spawn Position (X | Y | Z)")
                            .c_str());
@@ -23,41 +26,41 @@ void FableMenu::DrawObjectsTab() {
                                       "Get Player Position")
                           .c_str(),
                       {-FLT_MIN, 0})) {
-      if (player && player->GetCharacterThing())
-        position = *player->GetCharacterThing()->GetPosition();
+      ReadPosition(Game::Hero(), position);
     }
 
     ImGui::Text(
-        GetLang().ReadString("Objects", "obj_name", "Object Name").c_str());
+        "%s", GetLang().ReadString("Objects", "obj_name", "Object Name").c_str());
     ImGui::SameLine();
     ShowHelpMarker(GetLang()
                        .ReadString("Objects", "obj_help",
-                                   "Object list is available in Help menu.")
+                                   "Pick from the list: typing searches it. An internal name or an ID can be typed too.")
                        .c_str());
     ImGui::PushItemWidth(-FLT_MIN);
-    ImGui::InputText("##object", objectName, sizeof(objectName));
+    static SearchList objects;
+    const Translation *named = getById(object_dir, objectId);
+    SearchPick pick;
+    if (SearchCombo("##object", named ? named->translate : objectId > 0 ? std::to_string(objectId) : "",
+                    objects.Get([](SearchRows &rows) { AddSearchRows(rows, object_dir); }), objectId, pick, true))
+      objectId = pick.typed ? TypedDef(pick.value) : DefIndex(pick.value.c_str());
     ImGui::PopItemWidth();
-
-    if (ImGui::Button(
-            GetLang().ReadString("Objects", "obj_get_id", "Get ID").c_str(),
-            {-FLT_MIN, 0}))
-      objectId = GetThingID(objectName);
 
     ImGui::InputInt(
         GetLang().ReadString("Objects", "obj_id", "Object ID").c_str(),
         &objectId);
 
-    const bool crashes = objectId > 0 && getById(object_dir, objectId).second.crash == "1";
+    const Translation *object = objectId > 0 ? getById(object_dir, objectId) : nullptr;
+    const bool crashes = object && object->crash == "1";
     if (crashes)
       ImGui::TextColored(
           ImVec4(1.f, 0.3f, 0.3f, 1.f),
-          GetLang()
+          "%s", GetLang()
               .ReadString("Objects", "obj_crash_warning",
                           "This object is known to crash the game!")
               .c_str());
-    if (objectId <= 0)
+    if (!HasDefIndex(objectId))
       ImGui::TextWrapped(
-          GetLang()
+          "%s", GetLang()
               .ReadString("Objects", "obj_invalid_id", "Invalid object ID!")
               .c_str());
     else if (ImGui::Button(
@@ -67,24 +70,35 @@ void FableMenu::DrawObjectsTab() {
       LogDebug("Creating object %d", objectId);
       if (crashes)
         LogWarning("Object %d is marked as crashing the game", objectId);
-      CreateThing(objectId, &position, 0, 0, 0, "newObj");
+      if (!ThingTransform::Valid(position))
+        LogWarning("Object %d is not created, the position is wrong", objectId);
+      else
+        WorldActions::Queue([id = objectId, at = position](CWorld *) mutable {
+          CreateThing(id, &at, 0, 0, 0, "newObj");
+        });
     }
   }
   if (ImGui::CollapsingHeader(
           GetLang()
               .ReadString("Objects", "obj_region_buildings", "Region Buildings")
               .c_str())) {
-    static std::vector<char> objectDataWindowsOpen;
-    std::vector<CThing*> regionBuildings = GetRegionThings(3);
+    static ThingCards<ObjectDataWindow> cards;
+    static DefNameCache buildingNames;
+    static std::vector<CThing *> regionBuildings;
+    GetRegionThings(3, regionBuildings);
+    cards.Keep(regionBuildings);
     size_t buildingCount = regionBuildings.size();
-    CThing *hero = player ? player->GetCharacterThing() : nullptr;
-    CTCHeroStats *heroStats = hero ? (CTCHeroStats *)hero->GetTC(TCI_HERO_STATS) : nullptr;
-    int shopsCount = 0;
-    objectDataWindowsOpen.resize(buildingCount, false);
 
-    for (auto building : regionBuildings) {
-      if (building->HasTC(TCI_SHOP))
-        shopsCount++;
+    // counted again only when the buildings change
+    static std::vector<CThing *> countedBuildings;
+    static int shopsCount = 0;
+    if (countedBuildings != regionBuildings) {
+      countedBuildings = regionBuildings;
+      shopsCount = 0;
+      for (auto building : regionBuildings) {
+        if (building->HasTC(TCI_SHOP))
+          shopsCount++;
+      }
     }
     ImGui::Text(
         GetLang()
@@ -99,16 +113,14 @@ void FableMenu::DrawObjectsTab() {
             GetLang()
                 .ReadString("Objects", "obj_unlock_doors", "Unlock All Doors")
                 .c_str())) {
-      std::vector<CThing *> allObjects = GetRegionThings(5);
-      for (auto object : allObjects) {
-        CTCDoor *door = (CTCDoor *)object->GetTC(TCI_DOOR);
-        if (door) {
-          door->Open((CTCAnimationComplex *)1);
-        }
+      for (auto object : GetRegionThings(5)) {
+        if (object->HasTC(TCI_DOOR) && object->HasTC(TCI_ANIMATION))
+          QueueOnTC<CTCDoor>(object, TCI_DOOR,
+                             [](CTCDoor *door) { door->Open(true); });
       }
     }
     ImGui::SameLine();
-    const std::string houseWarning = GetLang().ReadString(
+    const std::string &houseWarning = GetLang().ReadString(
         "Confirm", "confirm_house",
         "Changing who owns or lives in buildings can break your savegame. "
         "Continue?");
@@ -118,12 +130,9 @@ void FableMenu::DrawObjectsTab() {
                           .c_str(),
                       houseWarning.c_str())) {
       for (auto building : regionBuildings) {
-        CTCBuyableHouse *buyable =
-            (CTCBuyableHouse *)building->GetTC(TCI_BUYABLE_HOUSE);
-
-        if (buyable) {
-          buyable->Evict();
-        }
+        if (building->HasTC(TCI_BUYABLE_HOUSE))
+          QueueOnTC<CTCBuyableHouse>(building, TCI_BUYABLE_HOUSE,
+                                     [](CTCBuyableHouse *house) { house->Evict(); });
       }
     }
     ImGui::SameLine();
@@ -133,56 +142,40 @@ void FableMenu::DrawObjectsTab() {
                 .c_str(),
             houseWarning.c_str())) {
       for (auto building : regionBuildings) {
-        if (building->HasTC(TCI_BUYABLE_HOUSE)) {
-          CTCBuyableHouse *buyable =
-              (CTCBuyableHouse *)building->GetTC(TCI_BUYABLE_HOUSE);
-          if (buyable && heroStats)
-            buyable->SetOwnedByPlayer(heroStats);
-        }
+        if (building->HasTC(TCI_BUYABLE_HOUSE))
+          QueueOnTC<CTCBuyableHouse>(building, TCI_BUYABLE_HOUSE,
+                                     [](CTCBuyableHouse *house) { house->SetOwnedByPlayer(true); });
       }
     }
     if (buildingCount != 0) {
-      int i = 0;
       ImGui::BeginChild("##regionBuildingList",
                         {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
-      for (CThing *object : regionBuildings) {
-        const CDefString defName = object->GetDefName();
-        CCharString buffer;
-        CDefString::GetString(&buffer, defName.tablePos);
-        const char *thingName = buffer.GetStringData();
-        if (!thingName)
-          thingName = "?";
-
-        std::string displayName = thingName;
-        auto result = findValue(building_dir, thingName);
-        if (!isPairEmpty(result)) {
-          displayName = result.second.translate;
+      const std::string openData =
+          GetLang().ReadString("Objects", "obj_open_data", "Open Data");
+      ImGuiListClipper clipper;
+      clipper.Begin((int)buildingCount);
+      while (clipper.Step()) {
+        for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
+          const DefName &name = buildingNames.Get(regionBuildings[i], building_dir);
+          ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
+          ImGui::LabelText("", "%s", name.display.c_str());
+          ImGui::PopStyleColor();
+          ImGui::SameLine();
+          ImGui::PushID(i);
+          if (ImGui::Button(openData.c_str()))
+            cards.Toggle(regionBuildings[i], {true});
+          ImGui::PopID();
         }
-
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
-        ImGui::LabelText("", "%s", displayName.c_str());
-        ImGui::PopStyleColor();
-        ImGui::SameLine();
-        char *isOpen = &objectDataWindowsOpen[i];
-        ImGui::PushID(i);
-        if (ImGui::Button(
-                GetLang()
-                    .ReadString("Objects", "obj_open_data", "Open Data")
-                    .c_str())) {
-          *isOpen = !(*isOpen);
-        }
-        ImGui::PopID();
-
-        char windowTitle[256];
-        snprintf(windowTitle, sizeof(windowTitle), "%s##%d",
-                 displayName.c_str(), i);
-
-        if (*isOpen) {
-          FableMenu::DrawObjectData(windowTitle, object, (bool *)isOpen);
-        }
-        i++;
       }
       ImGui::EndChild();
+
+      // open cards stay while their row is scrolled out
+      cards.ForEach<CThing>([this](CThing *building, auto &card) {
+        const std::string title = CardTitle(
+            buildingNames.Get(building, building_dir).display, "building", card.number);
+        DrawObjectData(title.c_str(), building, card.window);
+        return card.window.isOpen;
+      });
     }
   }
 
@@ -190,17 +183,23 @@ void FableMenu::DrawObjectsTab() {
           GetLang()
               .ReadString("Objects", "obj_region_objects", "Region Objects")
               .c_str())) {
-    static std::vector<char> objectDataWindowsOpen;
-    std::vector<CThing *> allObjects = GetRegionThings(5);
-    size_t objectCount = allObjects.size();
-    objectDataWindowsOpen.resize(objectCount, false);
-    static ImGuiTextFilter filter;
+    static ThingCards<ObjectDataWindow> cards;
+    static std::vector<CThing *> allObjects;
+    GetRegionThings(5, allObjects);
+    cards.Keep(allObjects);
+    static SearchFilter filter;
     static bool canTakeStockItems;
-    if (ImGui::Checkbox(GetLang()
-                            .ReadString("Objects", "obj_can_take_shop",
-                                         "Can Take Shop Items")
-                            .c_str(),
-                        &canTakeStockItems)) {
+    bool stockChanged;
+    {
+      PatchGuard guard(CodePatches::TakeStockItems);
+      stockChanged = ImGui::Checkbox(GetLang()
+                                         .ReadString("Objects", "obj_can_take_shop",
+                                                     "Can Take Shop Items")
+                                         .c_str(),
+                                     &canTakeStockItems);
+    }
+    if (stockChanged) {
+      CodePatches::Set(CodePatches::TakeStockItems, canTakeStockItems);
       std::vector<CThing *> stockItems;
       for (CThing *object : allObjects) {
         if (object->HasTC(TCI_STOCK_ITEM))
@@ -208,16 +207,18 @@ void FableMenu::DrawObjectsTab() {
       }
       if (canTakeStockItems) {
         for (CThing *stockItem : stockItems) {
-          CCharString AddToInventory((char *)"CTCActionUsePutInInventory");
-          stockItem->AddTC(&AddToInventory, 0, 0);
+          WorldActions::QueueOnThing(stockItem, [](CWorld *, CThing *stockItem) {
+            CCharString AddToInventory((char *)"CTCActionUsePutInInventory");
+            stockItem->AddTC(&AddToInventory, 0, 0);
+          });
         }
-        Patch<char>(0x773538, 0x75);
       } else {
         for (CThing *stockItem : stockItems) {
-          if (stockItem->HasTC(TCI_ON_ACTION_USE))
-            stockItem->RemoveTC(TCI_ON_ACTION_USE);
+          WorldActions::QueueOnThing(stockItem, [](CWorld *, CThing *stockItem) {
+            if (stockItem->HasTC(TCI_ON_ACTION_USE))
+              stockItem->RemoveTC(TCI_ON_ACTION_USE);
+          });
         }
-        Patch<char>(0x773538, 0x74);
       }
     }
     ImGui::SameLine();
@@ -225,7 +226,7 @@ void FableMenu::DrawObjectsTab() {
         "Changes how stock items in the current location can be picked up. Switching it off also removes their action-use component; use caution with shops.").c_str());
     ImGui::Separator();
     ImGui::Text(
-        GetLang().ReadString("Objects", "obj_list_search", "Search").c_str());
+        "%s", GetLang().ReadString("Objects", "obj_list_search", "Search").c_str());
     ImGui::PushItemWidth(-FLT_MIN);
     filter.Draw("##rolist");
     ImGui::PopItemWidth();
@@ -243,33 +244,24 @@ void FableMenu::DrawObjectsTab() {
     static int namesGeneration = -1;
     static std::vector<int> shown;
     static std::string shownFilter;
+    static DefNameCache objectNames;
     const bool renamed =
         namedObjects != allObjects || namesGeneration != dictionaryGeneration;
     if (renamed) {
       namedObjects = allObjects;
       namesGeneration = dictionaryGeneration;
       names.clear();
+      // objects come and go, but the names are kept per definition
       for (CThing *object : allObjects) {
-        const CDefString defName = object->GetDefName();
-        CCharString buffer;
-        CDefString::GetString(&buffer, defName.tablePos);
-        const char *thingName = buffer.GetStringData();
-        if (!thingName)
-          thingName = "?";
-
-        std::string displayName = thingName;
-        auto result = findValue(object_dir, thingName);
-        if (!isPairEmpty(result)) {
-          displayName = result.second.translate;
-        }
-        names.push_back({displayName, displayName + " " + thingName});
+        const DefName &name = objectNames.Get(object, object_dir);
+        names.push_back({name.display, name.search});
       }
     }
-    if (renamed || shownFilter != filter.InputBuf) {
-      shownFilter = filter.InputBuf;
+    if (renamed || shownFilter != filter.Text()) {
+      shownFilter = filter.Text();
       shown.clear();
       for (int i = 0; i < (int)names.size(); ++i) {
-        if (PassFilterNoCase(filter, names[i].search.c_str()))
+        if (filter.Pass(names[i].search))
           shown.push_back(i);
       }
     }
@@ -280,7 +272,6 @@ void FableMenu::DrawObjectsTab() {
     clipper.Begin((int)shown.size());
     while (clipper.Step()) {
       for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
-        // the index follows the whole list, so a filter keeps windows on their objects
         const int i = shown[row];
         ImGui::PushStyleColor(ImGuiCol_Text,
                               ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
@@ -289,21 +280,19 @@ void FableMenu::DrawObjectsTab() {
         ImGui::SameLine();
         ImGui::PushID(i);
         if (ImGui::Button(openData.c_str()))
-          objectDataWindowsOpen[i] = !objectDataWindowsOpen[i];
+          cards.Toggle(allObjects[i], {true});
         ImGui::PopID();
       }
     }
 
-    // open windows stay while their row is filtered in, scrolled out or not
-    for (int i : shown) {
-      if (!objectDataWindowsOpen[i])
-        continue;
-      char windowTitle[256];
-      snprintf(windowTitle, sizeof(windowTitle), "%s##%d",
-               names[i].display.c_str(), i);
-      FableMenu::DrawObjectData(windowTitle, allObjects[i],
-                                (bool *)&objectDataWindowsOpen[i]);
-    }
     ImGui::EndChild();
+
+    // open cards stay while their row is scrolled or filtered out
+    cards.ForEach<CThing>([this](CThing *object, auto &card) {
+      const std::string title = CardTitle(
+          objectNames.Get(object, object_dir).display, "object", card.number);
+      DrawObjectData(title.c_str(), object, card.window);
+      return card.window.isOpen;
+    });
   }
 }

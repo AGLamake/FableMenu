@@ -176,7 +176,7 @@ bool RequestExpression(int index) {
   return index >= 0 && index < numExpressions && Queue(Action::LearnExpression, index);
 }
 
-void Update(CThing *hero, bool loading) {
+void Update(CThing *hero, bool loading, bool menuOpen) {
   Request request;
   {
     std::lock_guard<std::mutex> lock(stateMutex);
@@ -186,6 +186,12 @@ void Update(CThing *hero, bool loading) {
       shown = {};
       return;
     }
+  }
+
+  static int framesToRefresh = 0;
+  if (!menuOpen && request.action == Action::None) {
+    framesToRefresh = 0;
+    return;
   }
 
   auto *inventory = IsLive(hero) && CodeMatches()
@@ -201,7 +207,6 @@ void Update(CThing *hero, bool loading) {
     Apply(hero, request);
 
   // Reading the expressions looks up definitions by name, so not every frame
-  static int framesToRefresh = 0;
   if (request.action == Action::None && framesToRefresh-- > 0)
     return;
   framesToRefresh = 15;

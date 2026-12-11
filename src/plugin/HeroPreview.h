@@ -4,8 +4,8 @@
 class CThing;
 class CWorld;
 
-// The model of a creature or an item standing in front of the hero while the
-// menu asks for it
+// The model of a creature standing in front of the hero or of an item hanging
+// in front of the camera while the menu asks for it
 namespace HeroPreview {
 
 // Call every frame while it should be seen; an empty or unsafe name shows nothing

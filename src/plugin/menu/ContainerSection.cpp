@@ -1,5 +1,6 @@
 #include "MenuCommon.h"
 #include "../ContainerList.h"
+#include "../ItemIcons.h"
 
 namespace {
 
@@ -24,18 +25,13 @@ const std::string &ItemName(int def) {
     return found->second;
 
   std::string internal;
-  auto *manager = reinterpret_cast<unsigned char *>(CGameDefinitionManager::GetDefinitionManager());
-  if (manager && def > 0) {
-    auto *begin = *reinterpret_cast<unsigned char **>(manager + 0xa4);
-    auto *end = *reinterpret_cast<unsigned char **>(manager + 0xa8);
-    if (def < (end - begin) / 4) {
-      CDefString defName;
-      CGameDefinitionManager::GetDefinitionManager()->GetDefNameFromGlobalIndex(&defName, def);
-      CCharString buffer;
-      CDefString::GetString(&buffer, defName.tablePos);
-      if (buffer.unk)
-        internal = buffer.GetStringData();
-    }
+  if (HasDefIndex(def)) {
+    CDefString defName;
+    CGameDefinitionManager::GetDefinitionManager()->GetDefNameFromGlobalIndex(&defName, def);
+    CCharString buffer;
+    CDefString::GetString(&buffer, defName.tablePos);
+    if (buffer.unk)
+      internal = buffer.GetStringData();
   }
   std::string shown = internal.empty() ? std::to_string(def) : internal;
   auto translated = findValue(object_dir, internal);
@@ -44,12 +40,23 @@ const std::string &ItemName(int def) {
   return names.emplace(def, shown).first->second;
 }
 
+// only rows on screen load their picture
+void ItemIcon(int def) {
+  const ImVec2 size(ImGui::GetFrameHeight(), ImGui::GetFrameHeight());
+  ItemIcons::Icon icon;
+  if (ImGui::IsRectVisible(size) && ItemIcons::Get(def, icon))
+    ImGui::Image(icon.texture, size, {icon.u0, icon.v0}, {icon.u1, icon.v1});
+  else
+    ImGui::Dummy(size);
+  ImGui::SameLine();
+}
+
 bool StillThere(CThing *object) {
   return (RegionThing(object, 5) || RegionThing(object, 3)) && Items(object);
 }
 
 void AddItem(CThing *object, int def) {
-  WorldActions::Queue([object, def](CWorld *) {
+  WorldActions::QueueOnThing(object, [def](CWorld *, CThing *object) {
     if (!StillThere(object))
       return;
     CCharString scriptName((char *)"");
@@ -59,7 +66,7 @@ void AddItem(CThing *object, int def) {
 }
 
 void RemoveItem(CThing *object, int index, int def) {
-  WorldActions::Queue([object, index, def](CWorld *) {
+  WorldActions::QueueOnThing(object, [index, def](CWorld *, CThing *object) {
     if (!StillThere(object))
       return;
     ContainerList *list = Items(object);
@@ -74,7 +81,7 @@ void RemoveItem(CThing *object, int index, int def) {
 struct Choice {
   std::string label;
   std::string name; // internal
-  std::string search;
+  std::string search; // lower case
   int def;
 };
 
@@ -95,7 +102,7 @@ std::vector<Choice> MakeChoices() {
     std::string label = isPairEmpty(translated) ? item.name : translated.second.translate;
     if (!isPairEmpty(translated) && translated.second.crash == "1")
       label = "(!) " + label;
-    choices.push_back({label, item.name, label + " " + item.name, def});
+    choices.push_back({label, item.name, ToLowerUTF8((label + " " + item.name).c_str()), def});
   }
   std::sort(choices.begin(), choices.end(), [](const Choice &a, const Choice &b) { return a.label < b.label; });
   return choices;
@@ -105,24 +112,40 @@ void DrawAddItem(CThing *object) {
   static std::vector<Choice> choices;
   static int generation = -1;
   static int selected = 0;
-  static ImGuiTextFilter filter;
-  if (generation != dictionaryGeneration) {
+  static SearchFilter filter;
+  static std::vector<int> shown;
+  static std::string shownFilter;
+  const bool rebuilt = generation != dictionaryGeneration;
+  if (rebuilt) {
     choices = MakeChoices();
     generation = dictionaryGeneration;
   }
 
   ImGui::TextUnformatted(GetLang().ReadString("ObjData", "od_item_search", "Search item").c_str());
   filter.Draw("##containersearch", -FLT_MIN);
+  // filtered again only when the search or the names change
+  if (rebuilt || shownFilter != filter.Text()) {
+    shownFilter = filter.Text();
+    shown.clear();
+    for (int i = 0; i < (int)choices.size(); ++i) {
+      if (filter.Pass(choices[i].search))
+        shown.push_back(i);
+    }
+  }
   ImGui::BeginChild("##containerchoices", {0, 160}, true);
-  for (const auto &choice : choices) {
-    if (!PassFilterNoCase(filter, choice.search.c_str()))
-      continue;
-    ImGui::PushID(choice.def);
-    if (ImGui::Selectable(choice.label.c_str(), selected == choice.def))
-      selected = choice.def;
-    if (ImGui::IsItemHovered())
-      ImGui::SetTooltip("%s", choice.name.c_str());
-    ImGui::PopID();
+  ImGuiListClipper clipper;
+  clipper.Begin((int)shown.size());
+  while (clipper.Step()) {
+    for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+      const auto &choice = choices[shown[row]];
+      ImGui::PushID(choice.def);
+      ItemIcon(choice.def);
+      if (ImGui::Selectable(choice.label.c_str(), selected == choice.def))
+        selected = choice.def;
+      if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("%s", choice.name.c_str());
+      ImGui::PopID();
+    }
   }
   ImGui::EndChild();
   ImGui::BeginDisabled(selected <= 0);
@@ -137,8 +160,10 @@ void DrawGold(CThing *object) {
     return;
   // CTCGold::GetGold, it picks the amount from the definition the first time
   int amount = CallMethodAndReturn<int, 0x7CBDC0, unsigned char *>(gold);
-  if (ImGui::InputInt(GetLang().ReadString("ObjData", "od_gold", "Gold").c_str(), &amount) && amount > 0)
-    *reinterpret_cast<int *>(gold + 0xc) = amount;
+  if (LimitedInt(GetLang().ReadString("ObjData", "od_gold", "Gold").c_str(), &amount, 1, InputLimits::maxGold))
+    QueueOnTC<unsigned char>(object, TCI_GOLD, [amount](unsigned char *gold) {
+      *reinterpret_cast<int *>(gold + 0xc) = amount;
+    });
 }
 
 } // namespace
@@ -151,13 +176,12 @@ void DrawContainer(CThing *object) {
   auto *container = object->GetTC(TCI_CONTAINER);
   if (*reinterpret_cast<unsigned int *>(container) == chestVTable) {
     ImGui::Separator();
-    ImGui::Text(GetLang().ReadString("ObjData", "od_chest", "Chest").c_str());
+    ImGui::Text("%s", GetLang().ReadString("ObjData", "od_chest", "Chest").c_str());
     ImGui::Separator();
-    CTCChest *chest = (CTCChest *)container;
     if (ImGui::Button(GetLang().ReadString("ObjData", "od_open", "Open").c_str(), {-FLT_MIN, 0}))
-      chest->Open();
+      QueueOnTC<CTCChest>(object, TCI_CONTAINER, [](CTCChest *chest) { chest->Open(); });
     if (ImGui::Button(GetLang().ReadString("ObjData", "od_close", "Close").c_str(), {-FLT_MIN, 0}))
-      chest->Close();
+      QueueOnTC<CTCChest>(object, TCI_CONTAINER, [](CTCChest *chest) { chest->Close(); });
   }
 
   if (!ImGui::CollapsingHeader(GetLang().ReadString("ObjData", "od_contents", "Contents").c_str()))
@@ -177,7 +201,7 @@ void DrawContainer(CThing *object) {
     return;
   }
   if (!count)
-    ImGui::TextWrapped(GetLang()
+    ImGui::TextWrapped("%s", GetLang()
                            .ReadString("ObjData", "od_contents_empty",
                                        "The list is empty. The game may give random loot instead.")
                            .c_str());
@@ -187,6 +211,7 @@ void DrawContainer(CThing *object) {
     if (ImGui::SmallButton(GetLang().ReadString("ObjData", "od_item_remove", "Remove").c_str()))
       RemoveItem(object, i, def);
     ImGui::SameLine();
+    ItemIcon(def);
     ImGui::TextUnformatted(ItemName(def).c_str());
     ImGui::PopID();
   }

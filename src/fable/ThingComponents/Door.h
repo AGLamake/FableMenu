@@ -1,9 +1,9 @@
 #pragma once
 
 class CThing;
-class CTCAnimationComplex;
 
 class CTCDoor {
 public:
-	void Open(CTCAnimationComplex* set_physics_mesh);
+	// only for a thing with TCI_ANIMATION, the game takes it for granted
+	void Open(bool set_physics_mesh);
 };

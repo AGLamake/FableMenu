@@ -1,5 +1,5 @@
 #pragma once
-#include <iostream>
+#include <cstdio>
 #include <Windows.h>
 #include "utils\MemoryMgr.h"
 
@@ -50,4 +50,3 @@ static Ret CallMethodAndReturn(C _this, Args... args) {
 	return reinterpret_cast<Ret(__thiscall *)(C, Args...)>(address)(_this, args...);
 }
 
-using namespace Memory::VP;

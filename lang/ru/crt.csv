@@ -202,7 +202,7 @@ CREATURE_HERO_TEMPLATE,СБОЙ,СБОЙ (вылетает игра)
 CREATURE_HERO_HUMAN_BASE,СБОЙ,СБОЙ (вылетает игра)
 CREATURE_HERO,Герой Оуквэйла,NPC
 CREATURE_HERO_TRAINING,Герой Оуквэйла (гильдеец),NPC
-CREATURE_HERO_CHILD,Герой Оуквэйла (ребенок),NPC
+CREATURE_HERO_CHILD,Герой Оуквэйла (ребёнок),NPC
 CREATURE_HERO_BALVERINE,Оборотень (присевший),NPC
 CREATURE_NEW_CHICKEN_01,Курица,Без дополнительных функций
 CREATURE_NEW_CHICKEN_02,Курица,Без дополнительных функций
@@ -291,7 +291,7 @@ CREATURE_BANDIT_CAMP_VILLAGER_GAME_MASTER,"Беннис (профессиона�
 CREATURE_HERO_FATHER,Бром (отец Героя),NPC
 CREATURE_BEGGAR_01,Бомж со Смотровой площади,NPC
 CREATURE_FEARLESS_MAN,Перещуп,NPC
-CREATURE_PRISONER,Заключенный (которого ведут на Плаху),NPC
+CREATURE_PRISONER,Заключённый (которого ведут на Плаху),NPC
 CREATURE_PRISON_GUARD_TORTURER,"Стражник (из тюрьмы, без оружия)",NPC
 CREATURE_PRISON_GUARD,Стражник (из тюрьмы),NPC
 CREATURE_PRISON_GUARD_SMALL,Стражник (из тюрьмы),NPC
@@ -301,8 +301,8 @@ CREATURE_SCARLET_ROBE,Скарлетт Роуб,NPC
 CREATURE_SCARLET_ROBE_GHOST,Скарлетт Роуб (призрак),NPC
 CREATURE_SCARLET_ROBE_JOB,Скарлетт Роуб (высокая),NPC
 CREATURE_SISTER,Тереза,NPC
-CREATURE_YOUNG_SISTER,Тереза (ребенок),NPC
-CREATURE_YOUNG_HERO,Герой Оуквэйла (ребенок),NPC
+CREATURE_YOUNG_SISTER,Тереза (ребёнок),NPC
+CREATURE_YOUNG_HERO,Герой Оуквэйла (ребёнок),NPC
 CREATURE_LADY_GREY,Леди Грей,NPC
 CREATURE_LADY_GREYS_SISTER,Аманда Грей,NPC
 CREATURE_BODY_GUARD,Телохранитель (сильный злой),NPC
@@ -347,9 +347,9 @@ CREATURE_CONDEMNED_MAN,Торговец (с усами),NPC
 CREATURE_GUARD,Стражник (синий),NPC
 CREATURE_BS_GUARD_RED,Стражник (бордовый),NPC
 CREATURE_MURDER_TWIST_GUARD,Стражник (бордовый),NPC
-CREATURE_BS_GUARD_BLACK,Стражник (черный),NPC
-CREATURE_MURDER_TWIST_SHERIFF,Стражник (черный),NPC
-CREATURE_GUILDMASTER_BODYGUARD,Стражник (черный),NPC
+CREATURE_BS_GUARD_BLACK,Стражник (чёрный),NPC
+CREATURE_MURDER_TWIST_SHERIFF,Стражник (чёрный),NPC
+CREATURE_GUILDMASTER_BODYGUARD,Стражник (чёрный),NPC
 CREATURE_KNOTHOLE_CHIEFS_GUARD,Стражник (бордовый),NPC
 CREATURE_BOWERSTONE_BARD,Роббин (бард),NPC
 CREATURE_BS_VILLAGER_INNKEEPER,Трактирщик,NPC
@@ -362,8 +362,8 @@ CREATURE_BOWERSTONE_SMITH,СБОЙ,СБОЙ (вылетает игра)
 CREATURE_BS_VILLAGER_MALE,Мужчина из Бауэрстоуна,NPC
 CREATURE_BS_VILLAGER_FEMALE,Женщина из Бауэрстоуна,NPC
 CREATURE_CAGED_VILLAGER_FEMALE,Девушка (пленница),NPC
-CREATURE_BS_VILLAGER_BOY,Мальчик (ребенок),NPC
-CREATURE_BS_VILLAGER_GIRL,Девочка (ребенок),NPC
+CREATURE_BS_VILLAGER_BOY,Мальчик (ребёнок),NPC
+CREATURE_BS_VILLAGER_GIRL,Девочка (ребёнок),NPC
 CREATURE_BS_VILLAGER_DEAD_MALE,Мужчина (не прозрачный призрак),NPC
 CREATURE_BS_VILLAGER_MARKET_TRADER,Житель Бауэрстоуна,NPC
 CREATURE_BS_VILLAGER_GREENGROCER,Житель Бауэрстоуна,NPC

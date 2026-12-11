@@ -40,18 +40,20 @@ void FableMenu::DrawSettings() {
   switch (settingID) {
   case MENU:
     ImGui::TextWrapped(
-        GetLang()
+        "%s", GetLang()
             .ReadString("MenuMain", "stn_menu_text",
                         "All user settings are saved to FableMenu\\user.ini.")
             .c_str());
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("MenuMain", "stn_menu_scale", "Menu Scale")
                     .c_str());
     ImGui::PushItemWidth(-FLT_MIN);
     ImGui::InputFloat("##", &SettingsMgr->fMenuScale);
     // the same lower bound as when the settings are read
-    if (SettingsMgr->fMenuScale < 1.0f)
+    if (!(SettingsMgr->fMenuScale >= 1.0f))
       SettingsMgr->fMenuScale = 1.0f;
+    else if (SettingsMgr->fMenuScale > SettingsMgr->MAX_MENU_SCALE)
+      SettingsMgr->fMenuScale = SettingsMgr->MAX_MENU_SCALE;
     ImGui::PopItemWidth();
 
     {
@@ -61,7 +63,7 @@ void FableMenu::DrawSettings() {
           GetLang().ReadString("MenuMain", "stn_color_green", "Green"),
           GetLang().ReadString("MenuMain", "stn_color_purple", "Purple"),
           GetLang().ReadString("MenuMain", "stn_color_custom", "Custom")};
-      ImGui::Text(GetLang().ReadString("MenuMain", "stn_menu_color", "Menu Color").c_str());
+      ImGui::Text("%s", GetLang().ReadString("MenuMain", "stn_menu_color", "Menu Color").c_str());
       ImGui::PushItemWidth(-FLT_MIN);
       if (ImGui::BeginCombo("##menu_color", colors[SettingsMgr->iMenuColor].c_str())) {
         for (int i = 0; i < IM_ARRAYSIZE(colors); i++) {
@@ -82,7 +84,7 @@ void FableMenu::DrawSettings() {
         GUIImplementationDX9::ApplyMenuColor();
       }
 
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("MenuMain", "stn_menu_language", "Language")
                     .c_str());
     {
@@ -111,6 +113,28 @@ void FableMenu::DrawSettings() {
       } else
         listOpen = false;
       ImGui::PopItemWidth();
+
+      if (ImGui::Button(GetLang()
+                            .ReadString("MenuMain", "stn_reload_language",
+                                        "Reload Translation")
+                            .c_str())) {
+        GetLang().SetLanguage(SettingsMgr->language);
+        LoadAllDictionaries();
+        languages = FindLanguages();
+        Notifications->SetNotificationTime(2500);
+        Notifications->PushNotification(
+            "%s", GetLang()
+                .ReadString("MenuMain", "stn_reload_language_done",
+                            "Translation reloaded")
+                .c_str());
+      }
+      ImGui::SameLine();
+      ShowHelpMarker(
+          GetLang()
+              .ReadString("MenuMain", "stn_reload_language_help",
+                          "Reads lang.ini, the name lists and the list of "
+                          "languages from the disk again.")
+              .c_str());
     }
     ImGui::Separator();
     if (ImGui::Checkbox(GetLang()
@@ -149,13 +173,13 @@ void FableMenu::DrawSettings() {
     break;
   case INI: {
     ImGui::TextWrapped(
-        GetLang()
+        "%s", GetLang()
             .ReadString("INI", "stn_ini_text",
                         "Window, update rate and slow motion settings require a restart. "
                         "The detailed log applies when saved.")
             .c_str());
     ImGui::LabelText(
-        "##", GetLang().ReadString("INI", "stn_ini_core", "Core").c_str());
+        "##", "%s", GetLang().ReadString("INI", "stn_ini_core", "Core").c_str());
     ImGui::Separator();
     ImGui::Checkbox(
         GetLang()
@@ -206,7 +230,7 @@ void FableMenu::DrawSettings() {
     if (m_bPressingKey)
       ImGui::TextColored(
           ImVec4(0.f, 1.f, 0.3f, 1.f),
-          GetLang()
+          "%s", GetLang()
               .ReadString("Keys", "keys_press_key", "Press a key!")
               .c_str());
 
@@ -225,7 +249,7 @@ void FableMenu::DrawSettings() {
 
     ImGui::Separator();
     ImGui::LabelText("##",
-                     GetLang().ReadString("Keys", "keys_core", "Core").c_str());
+                     "%s", GetLang().ReadString("Keys", "keys_core", "Core").c_str());
     ImGui::Separator();
     KeyBind(&SettingsMgr->iMenuOpenKey,
             GetLang()
@@ -234,14 +258,14 @@ void FableMenu::DrawSettings() {
             "menu");
     ImGui::Separator();
     ImGui::LabelText(
-        "##", GetLang().ReadString("Keys", "keys_camera", "Camera").c_str());
+        "##", "%s", GetLang().ReadString("Keys", "keys_camera", "Camera").c_str());
     ImGui::Separator();
 
     KeyBind(&SettingsMgr->iFreeCameraKeyForward,
             GetLang().ReadString("Keys", "keys_forward", "Forward").c_str(),
             "x_plus");
     KeyBind(&SettingsMgr->iFreeCameraKeyBack,
-            GetLang().ReadString("Keys", "keys_back", "Bacj").c_str(),
+            GetLang().ReadString("Keys", "keys_back", "Back").c_str(),
             "x_minus");
     KeyBind(&SettingsMgr->iFreeCameraKeyLeft,
             GetLang().ReadString("Keys", "keys_left", "Left").c_str(),
@@ -257,7 +281,7 @@ void FableMenu::DrawSettings() {
 
     ImGui::Separator();
     ImGui::LabelText(
-        "##", GetLang()
+        "##", "%s", GetLang()
                   .ReadString("Keys", "keys_actions_keys", "Actions Keys")
                   .c_str());
     ImGui::Separator();
@@ -266,7 +290,7 @@ void FableMenu::DrawSettings() {
                 "jump_action", GAME_ACTION_JUMP);
     ImGui::Separator();
     ImGui::LabelText(
-        "##", GetLang().ReadString("Keys", "keys_hotkeys", "Hotkeys").c_str());
+        "##", "%s", GetLang().ReadString("Keys", "keys_hotkeys", "Hotkeys").c_str());
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("Keys", "keys_hotkeys_help",
         "Work while playing, with the menu open or closed. Not assigned by default; a key already used by the menu, the free camera, jump or another hotkey can't be chosen.").c_str());
@@ -292,6 +316,24 @@ void FableMenu::DrawSettings() {
     HotkeyBind(&SettingsMgr->iHotkeys[HK_QUICK_SAVE],
                GetLang().ReadString("Hotkeys", "hotkey_quick_save", "Save to AutoSave").c_str(),
                "hk_save");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_INFINITE_HEALTH],
+               GetLang().ReadString("Misc", "misc_inf_health", "Infinite Health").c_str(),
+               "hk_health");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_HERO_JUMP],
+               GetLang().ReadString("Misc", "misc_hero_jump", "Enable Hero Jump").c_str(),
+               "hk_jump");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_HERO_SPRINT],
+               GetLang().ReadString("Misc", "misc_hero_sprint", "Enable Hero Sprint").c_str(),
+               "hk_sprint");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_ENEMY_GOD_MODE],
+               GetLang().ReadString("World", "world_enemy_god_mode", "Enemy God Mode").c_str(),
+               "hk_enemygod");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_KILL_MODE],
+               GetLang().ReadString("World", "world_kill_mode", "Kill Mode").c_str(),
+               "hk_killmode");
+    HotkeyBind(&SettingsMgr->iHotkeys[HK_FREE_CAMERA],
+               GetLang().ReadString("Camera", "cam_free_camera", "Free Camera").c_str(),
+               "hk_freecam");
     ImGui::Separator();
 
     if (m_bPressingKey) {
@@ -304,7 +346,7 @@ void FableMenu::DrawSettings() {
               GetLang()
                   .ReadString("Keys", "keys_in_use", "%s is already in use!")
                   .c_str(),
-              eKeyboardMan::KeyToString(result));
+              eKeyboardMan::KeyToString(result).c_str());
         } else
           *m_pCurrentVarToChange = result;
         m_bPressingKey = false;
@@ -313,11 +355,11 @@ void FableMenu::DrawSettings() {
     break;
   case MOUSE:
     ImGui::TextWrapped(
-        GetLang()
+        "%s", GetLang()
             .ReadString("MenuMain", "stn_menu_text",
                         "All user settings are saved to FableMenu\\user.ini.")
             .c_str());
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("Mouse", "mouse_sensitivity", "Sensitivity")
                     .c_str());
     ImGui::PushItemWidth(-FLT_MIN);
@@ -330,10 +372,10 @@ void FableMenu::DrawSettings() {
         GetLang().ReadString("Mouse", "mouse_invert_y", "Invert Y").c_str(),
         &SettingsMgr->mouse.invert_y);
     ImGui::Checkbox(
-        GetLang().ReadString("Mouse", "mouse_remote", "Absolute mouse (remote access)").c_str(),
-        &SettingsMgr->bRemoteMouse);
+        GetLang().ReadString("Mouse", "mouse_absolute", "Absolute mouse").c_str(),
+        &SettingsMgr->bAbsoluteMouse);
     ImGui::SameLine();
-    ShowHelpMarker(GetLang().ReadString("Mouse", "mouse_remote_help",
+    ShowHelpMarker(GetLang().ReadString("Mouse", "mouse_absolute_help",
         "For a mouse that reports a screen position instead of movement: remote access, virtual machines, tablets. Without it the mouse runs away in the game and the free camera. Press Save and restart the game.").c_str());
     break;
   default:
@@ -365,8 +407,8 @@ void FableMenu::DrawSettings() {
 void FableMenu::DrawKeyBind(const char *name, int *var) {
   ImGui::SameLine();
 
-  static char butName[256] = {};
-  sprintf(butName, "%s##key%s", eKeyboardMan::KeyToString(*var), name);
+  char butName[256];
+  snprintf(butName, sizeof(butName), "%s##key%s", eKeyboardMan::KeyToString(*var).c_str(), name);
   if (ImGui::Button(butName)) {
     m_bPressingKey = true;
     m_pCurrentVarToChange = var;
@@ -375,41 +417,47 @@ void FableMenu::DrawKeyBind(const char *name, int *var) {
 
 void FableMenu::GameKeyBind(int *var, const char *bindName, const char *name,
                             EGameAction action) {
+  // only when our key changes, the first time the page is open included
+  static std::map<const int *, int> written;
+  auto last = written.find(var);
   CUserProfileManager *profile = CUserProfileManager::Get();
-  CActionInputControl input;
-  profile->GetAssignedInputForAction(
-      action, !FGlobals::GUsePassiveAggressiveMode, &input);
+  if (!profile) {
+    static bool logged = false;
+    if (!logged)
+      LogWarning("No user profile yet, the game's keys stay as they are");
+    logged = true;
+  } else if (last == written.end() || last->second != *var) {
+    written[var] = *var;
+    CActionInputControl input;
+    profile->GetAssignedInputForAction(
+        action, !FGlobals::GUsePassiveAggressiveMode, &input);
 
-  if (gameKeyCodes[input.KeyboardKey] != *var) {
     EInputKey key = eKeyboardMan::GetInputFromVKKeyCode(*var);
-
-    if (key) {
+    const bool known = (unsigned)input.KeyboardKey < IM_ARRAYSIZE(gameKeyCodes);
+    if (key && (!known || gameKeyCodes[input.KeyboardKey] != *var))
       profile->SetAssignedInputKeyboard(action, key,
                                         !FGlobals::GUsePassiveAggressiveMode);
-    }
-  } else {
-    *var = gameKeyCodes[input.KeyboardKey];
   }
 
-  ImGui::LabelText("", bindName);
+  ImGui::LabelText("", "%s", bindName);
   DrawKeyBind(name, var);
 }
 
 void FableMenu::KeyBind(int *var, const char *bindName, const char *name) {
-  ImGui::LabelText("", bindName);
+  ImGui::LabelText("", "%s", bindName);
   DrawKeyBind(name, var);
 }
 
 void FableMenu::HotkeyBind(int *var, const char *bindName, const char *name) {
-  ImGui::LabelText("", bindName);
+  ImGui::LabelText("", "%s", bindName);
   ImGui::SameLine();
 
-  char butName[256];
-  snprintf(butName, sizeof(butName), "%s##key%s",
-           *var ? eKeyboardMan::KeyToString(*var)
-                : GetLang().ReadString("Keys", "keys_not_set", "Not set").c_str(),
-           name);
-  if (ImGui::Button(butName)) {
+  // the translation may be long, the id after it must not be cut off
+  const std::string butName =
+      (*var ? eKeyboardMan::KeyToString(*var)
+            : GetLang().ReadString("Keys", "keys_not_set", "Not set")) +
+      "##key" + name;
+  if (ImGui::Button(butName.c_str())) {
     m_bPressingKey = true;
     m_pCurrentVarToChange = var;
   }

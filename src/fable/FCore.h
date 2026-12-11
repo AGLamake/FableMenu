@@ -116,6 +116,34 @@ public:
 	CRGBAColour GetUINTColor();
 };
 
+// A std::list as the game stores it: pointer to the sentinel node and a count
+template <class T>
+struct GameList {
+	struct Node {
+		Node* next;
+		Node* prev;
+		T value;
+	};
+	Node* head;
+	size_t size;
+};
+
+// Walks a game list from its sentinel, stops after limit nodes in case the list is damaged.
+// The callback gets each non-null value; a false result ends the walk.
+template <class T, class Callback>
+void ForEachInList(const GameList<T>* list, int limit, Callback callback)
+{
+	if (!list || !list->head)
+		return;
+	const typename GameList<T>::Node* head = list->head;
+	const typename GameList<T>::Node* node = head->next;
+	for (int count = 0; node && node != head && count < limit; ++count, node = node->next)
+	{
+		if (node->value && !callback(node->value))
+			return;
+	}
+}
+
 class CWideString
 {
 public:
@@ -123,7 +151,10 @@ public:
 	wchar_t* str;
 	CWideString(wchar_t* string);
 	CWideString();
-	
+	~CWideString();
+	CWideString(const CWideString&) = delete;
+	CWideString& operator=(const CWideString&) = delete;
+
 	wchar_t* GetWideStringData();
 };
 
@@ -133,6 +164,9 @@ public:
 	char* str;
 	CCharString(char* _str);
 	CCharString();
+	~CCharString();
+	CCharString(const CCharString&) = delete;
+	CCharString& operator=(const CCharString&) = delete;
 
 	char* GetStringData();
 };
@@ -145,3 +179,11 @@ public:
 };
 
 CBaseClass* GameMalloc(unsigned int size);
+
+// Sizes of the game's own objects, as the game allocates them in Fable.exe: the
+// constructors write up to these offsets. A creature action is the 0xA8 bytes of
+// CCreatureActionBase and, for most, a pointer after them; the margin is free
+namespace GameSize {
+constexpr unsigned int PlayAnimation = 0x28;
+constexpr unsigned int CreatureAction = 200;
+}

@@ -1,13 +1,12 @@
 #include "MenuCommon.h"
+#include "SearchList.h"
+#include "../../fable/GameAccess.h"
 
 void FableMenu::DrawPlayerTab() {
-  CThing *t = CMainGameComponent::Get()
-                  ->GetPlayerManager()
-                  ->GetMainPlayer()
-                  ->GetCharacterThing();
+  CPlayer *plr = Game::MainPlayer();
+  CThing *t = plr ? plr->GetCharacterThing() : nullptr;
   if (!t)
     return;
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
 
 #ifdef _DEBUG
   ImGui::SetWindowFontScale(0.85f);
@@ -27,15 +26,23 @@ void FableMenu::DrawPlayerTab() {
 
   if (ImGui::CollapsingHeader(
           GetLang().ReadString("Player", "player_modes", "Modes").c_str())) {
-    std::list<enum EPlayerMode> playerModes = plr->m_lPlayerModes;
+    // the game's own list, read in place
+    std::vector<EPlayerMode> playerModes;
+    if (auto *head = plr->m_lPlayerModes.head) {
+      auto *node = head->next;
+      for (int count = 0; node && node != head && count < 64;
+           ++count, node = node->next)
+        playerModes.push_back(node->value);
+    }
     int removeID = 0;
 
     ImGui::BeginChild("#mlist", {0, -ImGui::GetFrameHeightWithSpacing() - 200},
                       true);
     for (EPlayerMode mode : playerModes) {
-      auto result = findValue(player_modes_dir, szPlayerModeNames[mode]);
-      std::string displayText =
-          result.second.translate; //  + " (" + result.second.original + ")";
+      // the name of a mode the menu knows, the number of any other
+      std::string displayText = std::to_string((int)mode);
+      if ((unsigned)mode < NUM_PLAYER_MODE_NAMES)
+        displayText = findValue(player_modes_dir, szPlayerModeNames[mode]).second.translate;
       ImGui::LabelText("", "%s", displayText.c_str());
 
       if (playerModes.size() > 1) {
@@ -45,7 +52,10 @@ void FableMenu::DrawPlayerTab() {
                 GetLang()
                     .ReadString("Player", "player_button_remove", "Remove")
                     .c_str())) {
-          plr->RemoveMode(mode);
+          WorldActions::Queue([mode](CWorld *) {
+            if (CPlayer *plr = Game::MainPlayer())
+              plr->RemoveMode(mode);
+          });
         }
         ImGui::PopID();
         removeID++;
@@ -53,34 +63,24 @@ void FableMenu::DrawPlayerTab() {
     }
     ImGui::EndChild();
     static int modeID = 0;
+    const Translation *mode = getById(player_modes_dir, modeID);
 
-    if (ImGui::BeginCombo(
-            GetLang()
-                .ReadString("Player", "player_mode_name", "Mode Name")
-                .c_str(),
-            getById(player_modes_dir, modeID).second.translate.c_str())) {
-      for (auto &pair : player_modes_dir) {
-        const std::string key = pair.first;
-        int intKey = std::stoi(key);
-        const std::string display_text =
-            pair.second.translate; // + " [" + pair.second.original + "]";
-        bool is_selected = (modeID == intKey);
-        if (ImGui::Selectable(display_text.c_str(), is_selected)) {
-          modeID = intKey;
-        }
-        if (is_selected) {
-          ImGui::SetItemDefaultFocus();
-        }
-      }
-      ImGui::EndCombo();
-    }
+    static SearchList modes;
+    SearchPick pick;
+    if (SearchCombo(GetLang().ReadString("Player", "player_mode_name", "Mode Name").c_str(),
+                    mode ? mode->translate : "",
+                    modes.Get([](SearchRows &rows) { AddSearchRows(rows, player_modes_dir); }), modeID, pick))
+      modeID = pick.id;
 
     if (ImGui::Button(
             GetLang()
                 .ReadString("Player", "player_button_add_mode", "Add Mode")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      plr->AddMode((EPlayerMode)modeID, 0);
+      WorldActions::Queue([mode = (EPlayerMode)modeID](CWorld *) {
+        if (CPlayer *plr = Game::MainPlayer())
+          plr->AddMode(mode, 0);
+      });
     }
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("Player", "player_modes_help",
@@ -94,11 +94,16 @@ void FableMenu::DrawPlayerTab() {
                                         "Aggressive Mode")
                             .c_str(),
                         &aggressiveMode)) {
-      if (!FGlobals::GUsePassiveAggressiveMode) {
-        FGlobals::GUsePassiveAggressiveMode = 1;
-      }
+      WorldActions::Queue([on = aggressiveMode](CWorld *) {
+        CPlayer *plr = Game::MainPlayer();
+        if (!plr)
+          return;
+        if (!FGlobals::GUsePassiveAggressiveMode) {
+          FGlobals::GUsePassiveAggressiveMode = 1;
+        }
 
-      plr->SetAgressiveMode(aggressiveMode);
+        plr->SetAgressiveMode(on);
+      });
     }
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("Player", "player_aggressive_help",
@@ -108,21 +113,19 @@ void FableMenu::DrawPlayerTab() {
           GetLang()
               .ReadString("Player", "player_actions", "Actions")
               .c_str())) {
-    DrawActionsCollapse(plr->GetCharacterThing());
+    DrawActionsCollapse(t);
   }
   if (ImGui::CollapsingHeader(
           GetLang()
               .ReadString("Player", "player_character", "Character")
               .c_str())) {
-    static bool manualInput = false;
     static bool uninitPlayerCharacter = true;
     static bool playerCharacterDefinitionError = false;
-    static int characterID = 0;
-    static char selectedPlayerDefManually[256];
+    static std::string playerDef = "CREATURE_HERO";
 
     if (playerCharacterDefinitionError) {
       ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
-                         GetLang()
+                         "%s", GetLang()
                              .ReadString("Player", "player_invalid_character",
                                          "Invalid character definition")
                              .c_str());
@@ -132,48 +135,14 @@ void FableMenu::DrawPlayerTab() {
         "CREATURE_HERO", "CREATURE_HERO_BALVERINE", "CREATURE_HERO_TRAINING",
         "CREATURE_HERO_CHILD"};
 
-    if (!manualInput) {
-      std::string currentDisplay = playerCharacterDefs[characterID];
-      auto result = findValue(crt_dir, playerCharacterDefs[characterID]);
-      if (!isPairEmpty(result)) {
-        currentDisplay = result.second.translate;
-      }
+    SearchPick pick;
+    if (SearchCombo(GetLang().ReadString("Player", "player_character_definition", "Character Definition").c_str(),
+                    ListName(crt_dir, playerDef), [](SearchRows &rows) {
+                      for (const char *def : playerCharacterDefs)
+                        AddSearchRow(rows, 0, ListName(crt_dir, def), def);
+                    }, -1, pick, true))
+      playerDef = pick.value;
 
-      if (ImGui::BeginCombo(GetLang()
-                                .ReadString("Player",
-                                            "player_character_definition",
-                                            "Character Definition")
-                                .c_str(),
-                            currentDisplay.c_str())) {
-        for (int n = 0; n < IM_ARRAYSIZE(playerCharacterDefs); n++) {
-          std::string displayText = playerCharacterDefs[n];
-          auto result2 = findValue(crt_dir, playerCharacterDefs[n]);
-          if (!isPairEmpty(result2)) {
-            displayText = result2.second.translate;
-          }
-
-          bool is_selected = (characterID == n);
-          if (ImGui::Selectable(displayText.c_str(), is_selected))
-            characterID = n;
-          if (is_selected)
-            ImGui::SetItemDefaultFocus();
-        }
-        ImGui::EndCombo();
-      }
-    } else {
-      ImGui::InputText(GetLang()
-                           .ReadString("Player", "player_character_definition",
-                                       "Character Definition")
-                           .c_str(),
-                       selectedPlayerDefManually,
-                       sizeof(selectedPlayerDefManually));
-    }
-
-    ImGui::Checkbox(GetLang()
-                        .ReadString("Player", "player_manual_input",
-                                    "Manual Input##plrmode")
-                        .c_str(),
-                    &manualInput);
     ImGui::SameLine();
     ShowWarnMarker(
         GetLang()
@@ -188,49 +157,53 @@ void FableMenu::DrawPlayerTab() {
         &uninitPlayerCharacter);
     ImGui::InputFloat3(
         GetLang()
-            .ReadString("Player", "player_respawn_position", "Repawn Position")
+            .ReadString("Player", "player_respawn_position", "Respawn Position")
             .c_str(),
         &FGlobals::GOverridePlayerStartPos->X);
     if (ImGui::Button(GetLang()
                           .ReadString("Player", "player_get_position",
                                       "Get Player Position")
                           .c_str())) {
-      *FGlobals::GOverridePlayerStartPos =
-          *plr->GetCharacterThing()->GetPosition();
+      ReadPosition(t, *FGlobals::GOverridePlayerStartPos);
     }
+    PatchGuard guard(CodePatches::ReinitCharacter);
     if (ImGui::Button(
             GetLang()
                 .ReadString("Player", "player_button_respawn", "Respawn Hero")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      if (!FGlobals::GOverridePlayerStartPosFromConsole) {
-        FGlobals::GOverridePlayerStartPosFromConsole = 1;
-      }
+      const std::string definition = playerDef;
 
-      FGlobals::GUseRubbishMovementMethod = characterID != 1;
-
-      CCharString defName(manualInput
-                              ? selectedPlayerDefManually
-                              : (char *)playerCharacterDefs[characterID]);
-
-      // unknown names come back as -1
-      if (CGameDefinitionManager::GetDefinitionManager()
-              ->GetDefGlobalIndexFromName(&defName) <= 0) {
+      if (DefIndex(definition.c_str()) <= 0) {
         playerCharacterDefinitionError = true;
         return;
       } else {
         playerCharacterDefinitionError = false;
       }
 
-      if (uninitPlayerCharacter) {
-        plr->UninitCharacter();
-      }
+      // the old hero must not be left half removed, so all of it in one action;
+      // the queue drops it if the world is loading
+      WorldActions::Queue([definition, uninit = uninitPlayerCharacter,
+                           rubbishMovement = playerDef != "CREATURE_HERO_BALVERINE"](CWorld *) {
+        CPlayer *plr = Game::MainPlayer();
+        if (!plr || !CodePatches::Set(CodePatches::ReinitCharacter, !uninit))
+          return;
+        if (!FGlobals::GOverridePlayerStartPosFromConsole) {
+          FGlobals::GOverridePlayerStartPosFromConsole = 1;
+        }
 
-      Patch(0x48A0A6, {{(unsigned char)((BYTE)!uninitPlayerCharacter + 0x74)}});
+        FGlobals::GUseRubbishMovementMethod = rubbishMovement;
 
-      plr->InitCharacterAs(&defName);
-      plr->AddMode(PLAYER_MODE_VIEW_HERO, 0);
-      plr->RemoveMode(PLAYER_MODE_VIEW_HERO);
+        if (uninit) {
+          plr->UninitCharacter();
+        }
+
+        CCharString defName((char *)definition.c_str());
+        plr->InitCharacterAs(&defName);
+        CodePatches::Set(CodePatches::ReinitCharacter, false);
+        plr->AddMode(PLAYER_MODE_VIEW_HERO, 0);
+        plr->RemoveMode(PLAYER_MODE_VIEW_HERO);
+      });
     }
   }
 }

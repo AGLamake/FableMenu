@@ -11,6 +11,8 @@
 std::string GetPluginDir();
 // GetPluginDir() + MOD_FOLDER
 std::string GetModDir();
+// the same in UTF-8, for ImGui
+std::string GetModDirUTF8();
 // lang.ini of a language, relative to the plugin folder
 std::string GetLangIniName(const std::string &code);
 

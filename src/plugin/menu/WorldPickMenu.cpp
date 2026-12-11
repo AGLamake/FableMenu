@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 #include "../BuildGhost.h"
 #include "../Gizmo.h"
 #include "../HeroPreview.h"
@@ -23,11 +24,13 @@ struct Picked {
   CThing *thing = nullptr;
   int type = 0;
   std::string name;
+  // for the button, deleting checks it again
+  bool deletable = false;
 };
 
 Picked picked;
 FableMenu::CreatureDataWindow pickedCreature;
-bool pickedObjectOpen = false;
+FableMenu::ObjectDataWindow pickedObject;
 
 enum class Mode { Move, Rotate };
 
@@ -84,15 +87,18 @@ bool ToMenu(const WorldPick::Camera &camera, CThing *thing, WorldPick::Point &ou
   return true;
 }
 
-void Select(CThing *thing, int type) {
+// Without its own card when the thing already has one open from a list
+void Select(CThing *thing, int type, bool card = true) {
   picked.thing = thing;
   picked.type = type;
   picked.name = ThingName(picked.thing, picked.type);
+  picked.deletable = CanDelete(picked.thing);
   ThingTransform::LogPhysics(picked.thing);
   pickedCreature = {};
   pickedCreature.creature = picked.type == 1 ? picked.thing : nullptr;
-  pickedCreature.isOpen = picked.type == 1;
-  pickedObjectOpen = picked.type != 1;
+  pickedCreature.isOpen = card && picked.type == 1;
+  pickedObject = {};
+  pickedObject.isOpen = card && picked.type != 1;
 }
 
 void Pick(const WorldPick::Camera &camera) {
@@ -127,8 +133,10 @@ void UndoLast() {
     history.pop_back();
     // things that left the region are skipped
     if (RegionThing(last.thing, last.type)) {
-      ThingTransform::Write(last.thing, last.state);
-      Placement::Moved(last.thing, last.type);
+      WorldActions::QueueOnThing(last.thing, [last](CWorld *, CThing *thing) {
+        ThingTransform::Write(thing, last.state);
+        Placement::Moved(thing, last.type);
+      });
       return;
     }
   }
@@ -137,10 +145,15 @@ void UndoLast() {
 void DeletePicked() {
   if (!CanDelete(picked.thing))
     return;
-  LogInfo("Deleting %s", picked.name.c_str());
-  Placement::Deleted(picked.thing);
-  // not Kill(true), that one would record the thing as dead for good
-  picked.thing->Kill(false);
+  WorldActions::QueueOnThing(picked.thing, [name = picked.name](CWorld *, CThing *thing) {
+    // someone may have taken it meanwhile
+    if (!CanDelete(thing))
+      return;
+    LogInfo("Deleting %s", name.c_str());
+    Placement::Deleted(thing);
+    // not Kill(true), that one would record the thing as dead for good
+    thing->Kill(false);
+  });
   history.erase(std::remove_if(history.begin(), history.end(),
                                [](const Undo &undo) { return undo.thing == picked.thing; }),
                 history.end());
@@ -201,6 +214,8 @@ void Apply(const ThingTransform::State &state) {
 
 // A value typed into the transform window
 void Enter(const ThingTransform::State &before, const ThingTransform::State &state) {
+  if (!ThingTransform::Valid(state))
+    return;
   Remember(before);
   if (ThingTransform::Write(picked.thing, state))
     Placement::Moved(picked.thing, picked.type);
@@ -354,13 +369,12 @@ bool DrawGizmo(const Gizmo::View &view, CThing *thing) {
 void DrawGizmoWindow() {
   ImGui::SetNextWindowSize(ImVec2(320, 0), ImGuiCond_FirstUseEver);
   const std::string title = GetLang().ReadString("Gizmo", "title", "Transform") + "##gizmo";
-  if (!ImGui::Begin(title.c_str())) {
+  if (!ImGui::Begin(title.c_str(), nullptr, ImGuiWindowFlags_NoFocusOnAppearing)) {
     ImGui::End();
     return;
   }
   ImGui::TextUnformatted(picked.name.c_str());
-  const bool deletable = CanDelete(picked.thing);
-  ImGui::BeginDisabled(!deletable);
+  ImGui::BeginDisabled(!picked.deletable);
   const bool remove = ImGui::Button(GetLang().ReadString("Gizmo", "delete", "Delete (Del)").c_str());
   ImGui::EndDisabled();
   ImGui::SameLine();
@@ -372,7 +386,7 @@ void DrawGizmoWindow() {
     return;
   }
   if (!ThingTransform::CanWrite(picked.thing)) {
-    ImGui::TextWrapped(GetLang().ReadString("Gizmo", "cannot_move", "This thing cannot be moved here.").c_str());
+    ImGui::TextWrapped("%s", GetLang().ReadString("Gizmo", "cannot_move", "This thing cannot be moved here.").c_str());
     ImGui::End();
     return;
   }
@@ -449,7 +463,7 @@ void DrawGizmoOptions(CThing *thing) {
   ImGui::RadioButton(GetLang().ReadString("Gizmo", "rotate", "Rotate (E)").c_str(), &mode, (int)Mode::Rotate);
   ImGui::EndDisabled();
   if (!turns)
-    ImGui::TextWrapped(GetLang().ReadString("Gizmo", "move_only", "This thing can be moved but not turned.").c_str());
+    ImGui::TextWrapped("%s", GetLang().ReadString("Gizmo", "move_only", "This thing can be moved but not turned.").c_str());
   if (mode != (int)gizmo.mode)
     drag.axis = -1;
   gizmo.mode = (Mode)mode;
@@ -470,7 +484,7 @@ void DrawGizmoOptions(CThing *thing) {
 
 // The hero and whatever someone holds or wears stay
 bool CanDelete(CThing *thing) {
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CPlayer *plr = Game::MainPlayer();
   CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
   CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
   if (!defs || thing == hero)
@@ -499,6 +513,21 @@ void SelectThing(CThing *thing, int type) {
     if (RegionThing(thing, other))
       type = other;
   Select(thing, type);
+}
+
+void CardFocused(CThing *thing, bool &wasFocused) {
+  const bool focused = ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
+  const bool got = focused && !wasFocused;
+  wasFocused = focused;
+  if (!got || !FreeCamera::EditorMode() || thing == picked.thing || thing == HeroPreview::Thing() ||
+      BuildGhost::Thing() || drag.axis >= 0)
+    return;
+  for (int type : pickTypes) {
+    if (RegionThing(thing, type)) {
+      Select(thing, type, false);
+      return;
+    }
+  }
 }
 
 // Editor camera only: a click in the world (not on a menu window) takes the
@@ -557,6 +586,6 @@ void FableMenu::DrawWorldPick() {
   const std::string title = picked.name + "##picked";
   if (picked.type == 1)
     DrawCreatureData(title.c_str(), pickedCreature);
-  else if (pickedObjectOpen)
-    DrawObjectData(title.c_str(), picked.thing, &pickedObjectOpen);
+  else if (pickedObject.isOpen)
+    DrawObjectData(title.c_str(), picked.thing, pickedObject);
 }

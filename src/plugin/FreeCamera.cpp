@@ -1,4 +1,5 @@
 #include "FreeCamera.h"
+#include "../helper/StepTimer.h"
 #include "..\Fable.h"
 #include "..\helper\eMouse.h"
 #include "..\gui\gui_impl_dx9.h"
@@ -13,11 +14,11 @@ std::atomic<int> FreeCamera::ms_nWheel{0};
 
 static float round_angle(float angle)
 {
-	if (angle < 0.0 || angle >= 1.0)
+	if (angle < 0.0f || angle >= 1.0f)
 	{
-		angle = fmod(angle, 1.0);
-		if (angle < 0.0)
-			angle = angle + 1.0;
+		angle = fmodf(angle, 1.0f);
+		if (angle < 0.0f)
+			angle = angle + 1.0f;
 	}
 	return angle;
 }
@@ -42,9 +43,9 @@ void FreeCamera::UpdateRotation()
 
 	CVector pos = TheCamera->pos;
 
-	float x_rot = eMouse::GetDeltaX() / 360.0 / 2.0 + xy;
+	float x_rot = eMouse::GetDeltaX() / 360.0f / 2.0f + xy;
 
-	float y_rot = yz - (eMouse::GetDeltaY() / 360.0 / 2.0);
+	float y_rot = yz - (eMouse::GetDeltaY() / 360.0f / 2.0f);
 
 	x_rot = round_angle(x_rot);
 	y_rot = round_angle(y_rot);
@@ -65,15 +66,26 @@ void FreeCamera::UpdateRotation()
 	TheCamera->PointAt(&result);
 }
 
+static bool KeyDown(int key)
+{
+	return key > 0 && (GetAsyncKeyState(key) & 0x8000) != 0;
+}
+
 void FreeCamera::UpdateMovement()
 {
+	static StepTimer timer;
+	const float delta = timer.Step();
+
+	// keys pressed in another window, or typed into a text field, are not for the camera
+	if (!IsWindowFocused() || (GetMenu().m_bIsActive && ImGui::GetIO().WantTextInput))
+		return;
+
 	Matrix matrix = TheCamera->GetMatrix();
 
 	CVector fwd = matrix.forward;
 	CVector strafe = matrix.right;
 	CVector up = matrix.up;
 
-	float delta = GUIImplementationDX9::GetDeltaTime();
 	float speed = GetMenu().m_fFreeCamSpeed;
 
 	if (EditorMode())
@@ -83,23 +95,21 @@ void FreeCamera::UpdateMovement()
 		// the wheel scrolls the menu when the cursor is over it
 		if (wheel && !(menuOpen && ImGui::GetIO().WantCaptureMouse))
 			GetMenu().m_fFreeCamSpeed = speed = EditorCamera::WheelSpeed(speed, wheel);
-		if (menuOpen && ImGui::GetIO().WantTextInput)
-			return;
-		speed = EditorCamera::MoveSpeed(speed, (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
+		speed = EditorCamera::MoveSpeed(speed, KeyDown(VK_SHIFT));
 	}
 
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyForward))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyForward))
 		GetMenu().camPos += fwd * speed * delta * 1;
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyBack))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyBack))
 		GetMenu().camPos += fwd * speed * delta * -1;
 
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyLeft))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyLeft))
 		GetMenu().camPos += strafe * speed * delta * -1;
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyRight))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyRight))
 		GetMenu().camPos += strafe * speed * delta * 1;
 
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyUp))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyUp))
 		GetMenu().camPos += up * speed * delta * 1;
-	if (GetAsyncKeyState(SettingsMgr->iFreeCameraKeyDown))
+	if (KeyDown(SettingsMgr->iFreeCameraKeyDown))
 		GetMenu().camPos += up * speed * delta * -1;
 }

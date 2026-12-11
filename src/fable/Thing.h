@@ -71,6 +71,7 @@ public:
     CTCBase* AddTC(CCharString* name, int voverride, int pparams_base);
     bool HasTC(ETCInterfaceType id);
     void RemoveTC(ETCInterfaceType id);
+    // null if the thing has no physics
     CVector* GetPosition();
     static int GetThingID(char* name);
     ECreatureType GetCreatureType();
@@ -104,6 +105,10 @@ public:
 };
 
 int GetThingID(char* name);
+
+// Offsets as in the Steam Fable.exe (CGameScriptInterface::EntitySetMaxHealth)
+static_assert(offsetof(CThing, m_fMaxHealth) == 0xB0, "CThing layout");
+static_assert(offsetof(CThing, m_fHealth) == 0xB4, "CThing layout");
 
 CThing* __fastcall CreateThing(int id, CVector* pos, int plr, int unk, int unk2, char* name);
 CThing* __fastcall CreateCreature(int id, CVector* pos, int plr);

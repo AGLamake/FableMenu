@@ -4,6 +4,7 @@
 #include "CharacterAppearance.h"
 #include "GameFlow.h"
 #include "../gui/log.h"
+#include "../helper/InstallHook.h"
 #include <atomic>
 #include <cstring>
 
@@ -52,6 +53,13 @@ const Look shields[] = {
 };
 const int numShields = sizeof(shields) / sizeof(shields[0]);
 
+// shown the same way: the objects themselves count as weapons in a hand
+const Look props[] = {
+    {8046, "ap_prop_lute", "Lute"},       // OBJECT_LUTE
+    {8047, "ap_prop_pan", "Frying Pan"},  // OBJECT_FRYING_PAN
+};
+const int numProps = sizeof(props) / sizeof(props[0]);
+
 namespace {
 
 // frames the hands have to stay free before the item comes back
@@ -92,13 +100,12 @@ std::atomic<CTCCarrying *> heroCarrying{nullptr};
 using PutThingFn = void(__thiscall *)(CTCCarrying *, CThing *, int, bool);
 PutThingFn originalPutThing = nullptr;
 
+using ReturnItemFn = int(__thiscall *)(void *);
+ReturnItemFn originalReturnItem = nullptr;
+
 void SetStatus(Status value) { status.store(static_cast<int>(value)); }
 
-CThing *Hero() {
-  CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
-  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
-  return plr ? plr->GetCharacterThing() : nullptr;
-}
+CThing *Hero() { return Game::Hero(); }
 
 CTCCarrying *HeroCarrying() {
   CThing *hero = Hero();
@@ -153,6 +160,14 @@ void __fastcall PutThing(CTCCarrying *carrying, void *, CThing *thing, int slot,
       Release(carrying);
   }
   originalPutThing(carrying, thing, slot, setUpWeapon);
+}
+
+// Gives an item back to the inventory it came from. Drawing a weapon does that to
+// whatever is in the hand without checking that there is an inventory.
+int __fastcall ReturnItem(void *item) {
+  if (!*reinterpret_cast<void **>(static_cast<char *>(item) + 0x10))
+    return 0;
+  return originalReturnItem(item);
 }
 
 void BeforeSave() {
@@ -265,6 +280,15 @@ bool UpdateLook(CThing *thing, unsigned int mesh) {
 }
 
 } // namespace
+
+void GuardItems() {
+  if (!Memory::MemEquals(0x5D8E50, {0x8b, 0xc1, 0x8b, 0x48, 0x10, 0x8b, 0x40, 0x04, 0x8b, 0x11})) {
+    LogWarning("Item code does not match this Fable.exe");
+    return;
+  }
+  ::InstallHook("ReturnItem", reinterpret_cast<void *>(0x5D8E50), reinterpret_cast<void *>(&ReturnItem),
+                reinterpret_cast<void **>(&originalReturnItem));
+}
 
 void Request(int item) {
   if (item >= numItems)

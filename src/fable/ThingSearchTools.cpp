@@ -1,12 +1,12 @@
 #include "ThingSearchTools.h"
 #include "../core.h"
 
-std::list<CThing*>* CThingSearchTools::PeekTypeList(int type)
+FableList* CThingSearchTools::PeekTypeList(int type)
 {
-	return CallMethodAndReturn<std::list<CThing*>*, 0x49C780, CThingSearchTools*, int>(this, type);
+	return CallMethodAndReturn<FableList*, 0x49C780, CThingSearchTools*, int>(this, type);
 }
 
-std::list<CThing*>* CThingSearchTools::PeekClassList()
+FableList* CThingSearchTools::PeekClassList()
 {
-    return CallMethodAndReturn<std::list<CThing*>*, 0x49C770, CThingSearchTools*>(this);
+    return CallMethodAndReturn<FableList*, 0x49C770, CThingSearchTools*>(this);
 }

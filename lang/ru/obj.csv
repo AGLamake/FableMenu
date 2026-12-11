@@ -162,14 +162,14 @@ CREATURE_GENERATOR_WASP_NEST_01,Осиное гнездо,Ландшафт (не
 CREATURE_GENERATOR_TEST_BED_01,Кровать,Ландшафт (не поднять)
 UNDEAD_GENERATOR,Ничего не появляется,"Ничего не появляется, сбоя нет"
 OBJECT_AMBIENT_BIRD_SPARROW,Воробей (взлетает),Ландшафт (не поднять)
-CREATURE_SPIDER_HAIRY_BLACK,Паук (черный),Ландшафт (не поднять)
+CREATURE_SPIDER_HAIRY_BLACK,Паук (чёрный),Ландшафт (не поднять)
 CREATURE_SPIDER_HAIRY_BROWN,Паук (серый),Ландшафт (не поднять)
 CREATURE_SPIDER_HAIRY_REDSPOT,Паук (с красными лапами),Ландшафт (не поднять)
 CREATURE_SPIDER_HAIRY_WHITE,Паук (белый),Ландшафт (не поднять)
 CREATURE_SPIDER_HAIRY_WHITESPOT,Паук (с белым пятном),Ландшафт (не поднять)
 CREATURE_BEETLE_REDSPOT,Жук (красный),Ландшафт (не поднять)
 CREATURE_BEETLE_BROWN,Жук (коричневый),Ландшафт (не поднять)
-CREATURE_BEETLE_BLACK,Жук (черный),Ландшафт (не поднять)
+CREATURE_BEETLE_BLACK,Жук (чёрный),Ландшафт (не поднять)
 CREATURE_BEETLE_GREENSPOT,Жук (с зеленым пятном),Ландшафт (не поднять)
 OBJECT_JACK_OF_BLADES_SHIELD,Ничего не появляется,"Ничего не появляется, сбоя нет"
 OBJECT_MINION_WARDOG,Статуя миньона,Ландшафт (не поднять)
@@ -613,8 +613,8 @@ OBJECT_BHF_DOOR_HKC_LEVEL_04,Коричневая дверь (можно сло�
 OBJECT_BHF_DOOR_SS_LEVEL_02,Дверь заснеженная (можно сломать) 1,Ландшафт (не поднять)
 OBJECT_BHF_DOOR_SS_LEVEL_03,Дверь заснеженная (можно сломать) 2,Ландшафт (не поднять)
 OBJECT_BHF_DOOR_SS_LEVEL_04,Дверь заснеженная (можно сломать) 3,Ландшафт (не поднять)
-OBJECT_BHF_TABLELAMP_LIT_LEVEL_01,Свет 1 (лучше еще проверить),Ландшафт (не поднять)
-OBJECT_BHF_TABLELAMP_UNLIT_LEVEL_01,Свет 2 (лучше еще проверить),Ландшафт (не поднять)
+OBJECT_BHF_TABLELAMP_LIT_LEVEL_01,Свет 1 (лучше ещё проверить),Ландшафт (не поднять)
+OBJECT_BHF_TABLELAMP_UNLIT_LEVEL_01,Свет 2 (лучше ещё проверить),Ландшафт (не поднять)
 OBJECT_BHF_TABLELAMP_LIT_LEVEL_02,Свеча 1,Ландшафт (не поднять)
 OBJECT_BHF_TABLELAMP_UNLIT_LEVEL_02,Свеча 2,Ландшафт (не поднять)
 OBJECT_BHF_TABLELAMP_LIT_LEVEL_03,Лампа 1,Ландшафт (не поднять)
@@ -672,107 +672,107 @@ OBJECT_HERO_TASHSMALL_01,«Небольшие усы»,Ландшафт (не п
 OBJECT_HERO_TASHSMITH_01,«Усы Гегемона»,Ландшафт (не поднять)
 OBJECT_HERO_BOOTS,Крестьянские башмаки,Одежда
 OBJECT_HERO_BOOTS_GOOD,Светлые крестьянские башмаки,Одежда
-OBJECT_HERO_BOOTS_EVIL,Темные крестьянские башмаки,Одежда
+OBJECT_HERO_BOOTS_EVIL,Тёмные крестьянские башмаки,Одежда
 OBJECT_HERO_BOOTS_STEALTH,Сапоги ассасина,Одежда
 OBJECT_HERO_BOOTS_STEALTH_RED,Сапоги Огненного ассасина,Одежда
 OBJECT_HERO_BOOTS_PLATINUM,Боевые сапоги Архона,Одежда
 OBJECT_HERO_BOOTS_ARMOUR,Латные сапоги,Одежда
 OBJECT_HERO_BOOTS_BANDITCAMP,Разбойничьи сапоги,Одежда
-OBJECT_HERO_BOOTS_ARMOUR_EVIL,Темные латные сапоги,Одежда
+OBJECT_HERO_BOOTS_ARMOUR_EVIL,Тёмные латные сапоги,Одежда
 OBJECT_HERO_BOOTS_ARMOUR_GOOD,Светлые латные сапоги,Одежда
 OBJECT_HERO_BOOTS_WILLROBE,Волшебные башмаки,Одежда
 OBJECT_HERO_BOOTS_WILLROBE_GOOD,Светлые волшебные башмаки,Одежда
-OBJECT_HERO_BOOTS_WILLROBE_EVIL,Темные волшебные башмаки,Одежда
+OBJECT_HERO_BOOTS_WILLROBE_EVIL,Тёмные волшебные башмаки,Одежда
 OBJECT_HERO_BOOTS_LEATHERARMOUR,Кожаные сапоги,Одежда
 OBJECT_HERO_BOOTS_LEATHERARMOUR_GOOD,Светлые кожаные сапоги,Одежда
-OBJECT_HERO_BOOTS_LEATHERARMOUR_EVIL,Темные кожаные сапоги,Одежда
+OBJECT_HERO_BOOTS_LEATHERARMOUR_EVIL,Тёмные кожаные сапоги,Одежда
 OBJECT_HERO_BOOTS_GUARD,Сапоги стражника,Одежда
 OBJECT_HERO_BOOTS_APPRENTICE,Ученические сапоги,Одежда
 OBJECT_HERO_BOOTS_CHAINMAIL,Кольчужные сапоги,Одежда
 OBJECT_HERO_BOOTS_CHAINMAIL_GOOD,Светлые кольчужные сапоги,Одежда
-OBJECT_HERO_BOOTS_CHAINMAIL_EVIL,Темные кольчужные сапоги,Одежда
+OBJECT_HERO_BOOTS_CHAINMAIL_EVIL,Тёмные кольчужные сапоги,Одежда
 OBJECT_HERO_NO_BOOTS,Босиком,Одежда
 OBJECT_HERO_TROUSERS,Крестьянские штаны,Одежда
 OBJECT_HERO_TROUSERS_GOOD,Светлые крестьянские штаны,Одежда
-OBJECT_HERO_TROUSERS_EVIL,Темные крестьянские штаны,Одежда
+OBJECT_HERO_TROUSERS_EVIL,Тёмные крестьянские штаны,Одежда
 OBJECT_HERO_TROUSERS_STEALTH,Штаны ассасина,Одежда
 OBJECT_HERO_TROUSERS_STEALTH_RED,Штаны Огненного ассасина,Одежда
 OBJECT_HERO_TROUSERS_PLATINUM,Боевые поножи Архона,Одежда
 OBJECT_HERO_TROUSERS_ARMOUR,Латные поножи,Одежда
 OBJECT_HERO_TROUSERS_BANDITCAMP,Разбойничьи штаны,Одежда
-OBJECT_HERO_TROUSERS_ARMOUR_EVIL,Темные латные поножи,Одежда
+OBJECT_HERO_TROUSERS_ARMOUR_EVIL,Тёмные латные поножи,Одежда
 OBJECT_HERO_TROUSERS_ARMOUR_GOOD,Светлые латные поножи,Одежда
 OBJECT_HERO_TROUSERS_WILLROBE,Мантия мага (низ),Одежда
 OBJECT_HERO_TROUSERS_WILLROBE_GOOD,Мантия светлого мага (низ),Одежда
 OBJECT_HERO_TROUSERS_WILLROBE_EVIL,Мантия темного мага (низ),Одежда
 OBJECT_HERO_TROUSERS_LEATHERARMOUR,Кожаные штаны,Одежда
 OBJECT_HERO_TROUSERS_LEATHERARMOUR_GOOD,Светлые кожаные штаны,Одежда
-OBJECT_HERO_TROUSERS_LEATHERARMOUR_EVIL,Темные кожаные штаны,Одежда
+OBJECT_HERO_TROUSERS_LEATHERARMOUR_EVIL,Тёмные кожаные штаны,Одежда
 OBJECT_HERO_TROUSERS_GUARD,Штаны стражника,Одежда
 OBJECT_HERO_TROUSERS_APPRENTICE,Ученические штаны,Одежда
 OBJECT_HERO_TROUSERS_CHAINMAIL,Кольчужные штаны,Одежда
 OBJECT_HERO_TROUSERS_CHAINMAIL_GOOD,Светлые кольчужные штаны,Одежда
-OBJECT_HERO_TROUSERS_CHAINMAIL_EVIL,Темные кольчужные штаны,Одежда
+OBJECT_HERO_TROUSERS_CHAINMAIL_EVIL,Тёмные кольчужные штаны,Одежда
 OBJECT_HERO_TROUSERS_DRESS,Юбка,Одежда
 OBJECT_HERO_TROUSERS_DRESS_GOOD,Светлая юбка,Одежда
-OBJECT_HERO_TROUSERS_DRESS_EVIL,Темная юбка,Одежда
+OBJECT_HERO_TROUSERS_DRESS_EVIL,Тёмная юбка,Одежда
 OBJECT_HERO_NO_TROUSERS,Штанов нет!,Одежда
 OBJECT_HERO_SHIRT,Крестьянская рубаха,Одежда
 OBJECT_HERO_SHIRT_GOOD,Светлая крестьянская рубаха,Одежда
-OBJECT_HERO_SHIRT_EVIL,Темная крестьянская рубаха,Одежда
+OBJECT_HERO_SHIRT_EVIL,Тёмная крестьянская рубаха,Одежда
 OBJECT_HERO_SHIRT_STEALTH,Рубаха ассасина,Одежда
 OBJECT_HERO_SHIRT_STEALTH_RED,Куртка Огненного ассасина,Одежда
 OBJECT_HERO_SHIRT_PLATINUM,Боевая кираса Архона,Одежда
 OBJECT_HERO_SHIRT_ARMOUR,Латный доспех,Одежда
 OBJECT_HERO_SHIRT_BANDITCAMP,Разбойничья куртка,Одежда
-OBJECT_HERO_SHIRT_ARMOUR_EVIL,Темный латный доспех,Одежда
+OBJECT_HERO_SHIRT_ARMOUR_EVIL,Тёмный латный доспех,Одежда
 OBJECT_HERO_SHIRT_ARMOUR_GOOD,Светлый латный доспех,Одежда
 OBJECT_HERO_SHIRT_WILLROBE,Мантия мага (верх),Одежда
 OBJECT_HERO_SHIRT_WILLROBE_GOOD,Мантия светлого мага (верх),Одежда
 OBJECT_HERO_SHIRT_WILLROBE_EVIL,Мантия темного мага (верх),Одежда
 OBJECT_HERO_SHIRT_LEATHERARMOUR,Кожаный доспех,Одежда
 OBJECT_HERO_SHIRT_LEATHERARMOUR_GOOD,Светлый кожаный доспех,Одежда
-OBJECT_HERO_SHIRT_LEATHERARMOUR_EVIL,Темный кожаный доспех,Одежда
+OBJECT_HERO_SHIRT_LEATHERARMOUR_EVIL,Тёмный кожаный доспех,Одежда
 OBJECT_HERO_SHIRT_GUARD,Куртка стражника,Одежда
 OBJECT_HERO_SHIRT_APPRENTICE_HOODUP,Ученическая куртка с капюшоном,Одежда
 OBJECT_HERO_SHIRT_APPRENTICE,Ученическая куртка,Одежда
 OBJECT_HERO_SHIRT_CHAINMAIL,Кольчужная рубаха,Одежда
 OBJECT_HERO_SHIRT_CHAINMAIL_GOOD,Светлая кольчужная рубаха,Одежда
-OBJECT_HERO_SHIRT_CHAINMAIL_EVIL,Темная кольчужная рубаха,Одежда
+OBJECT_HERO_SHIRT_CHAINMAIL_EVIL,Тёмная кольчужная рубаха,Одежда
 OBJECT_HERO_SHIRT_DRESS,Блузка,Одежда
 OBJECT_HERO_SHIRT_DRESS_GOOD,Светлая блузка,Одежда
-OBJECT_HERO_SHIRT_DRESS_EVIL,Темная блузка,Одежда
+OBJECT_HERO_SHIRT_DRESS_EVIL,Тёмная блузка,Одежда
 OBJECT_HERO_NO_SHIRT,Обнажен по пояс,Одежда
 OBJECT_HERO_GLOVES,Крестьянские рукавицы,Одежда
 OBJECT_HERO_GLOVES_GOOD,Светлые крестьянские рукавицы,Одежда
-OBJECT_HERO_GLOVES_EVIL,Темные крестьянские рукавицы,Одежда
+OBJECT_HERO_GLOVES_EVIL,Тёмные крестьянские рукавицы,Одежда
 OBJECT_HERO_GLOVES_STEALTH,Перчатки ассасина,Одежда
 OBJECT_HERO_GLOVES_STEALTH_RED,Рукавицы Огненного ассасина,Одежда
 OBJECT_HERO_GLOVES_PLATINUM,Боевые рукавицы Архона,Одежда
 OBJECT_HERO_GLOVES_ARMOUR,Латные перчатки,Одежда
 OBJECT_HERO_GLOVES_BANDITCAMP,Разбойничьи рукавицы,Одежда
-OBJECT_HERO_GLOVES_ARMOUR_EVIL,Темные латные перчатки,Одежда
+OBJECT_HERO_GLOVES_ARMOUR_EVIL,Тёмные латные перчатки,Одежда
 OBJECT_HERO_GLOVES_ARMOUR_GOOD,Светлые латные перчатки,Одежда
 OBJECT_HERO_GLOVES_WILLROBE,Волшебные перчатки,Одежда
 OBJECT_HERO_GLOVES_WILLROBE_GOOD,Светлые волшебные перчатки,Одежда
-OBJECT_HERO_GLOVES_WILLROBE_EVIL,Темные волшебные перчатки,Одежда
+OBJECT_HERO_GLOVES_WILLROBE_EVIL,Тёмные волшебные перчатки,Одежда
 OBJECT_HERO_GLOVES_LEATHERARMOUR,Кожаные перчатки,Одежда
 OBJECT_HERO_GLOVES_LEATHERARMOUR_GOOD,Светлые кожаные перчатки,Одежда
-OBJECT_HERO_GLOVES_LEATHERARMOUR_EVIL,Темные кожаные перчатки,Одежда
+OBJECT_HERO_GLOVES_LEATHERARMOUR_EVIL,Тёмные кожаные перчатки,Одежда
 OBJECT_HERO_GLOVES_GUARD,Рукавицы стражника,Одежда
 OBJECT_HERO_GLOVES_APPRENTICE,Ученические рукавицы,Одежда
 OBJECT_HERO_GLOVES_CHAINMAIL,Кольчужные перчатки,Одежда
 OBJECT_HERO_GLOVES_CHAINMAIL_GOOD,Светлые кольчужные перчатки,Одежда
-OBJECT_HERO_GLOVES_CHAINMAIL_EVIL,Темные кольчужные перчатки,Одежда
+OBJECT_HERO_GLOVES_CHAINMAIL_EVIL,Тёмные кольчужные перчатки,Одежда
 OBJECT_HERO_GLOVES_DRESS,Перчатки,Одежда
 OBJECT_HERO_GLOVES_DRESS_GOOD,Светлые перчатки,Одежда
-OBJECT_HERO_GLOVES_DRESS_EVIL,Темные перчатки,Одежда
+OBJECT_HERO_GLOVES_DRESS_EVIL,Тёмные перчатки,Одежда
 OBJECT_HERO_NO_GLOVES,Голые руки,Одежда
 OBJECT_HERO_HAT_BANDITCAMP,Разбойничья бандана,Одежда
 OBJECT_HERO_HAT_PIMP,Сутенерская шляпа,Одежда
 OBJECT_HERO_HAT_JOB_MASK,Маска Джека-из-Тени,Одежда
 OBJECT_HERO_HAT_WIZARD,Волшебная шляпа,Одежда
-OBJECT_HERO_HAT_WIZARD_EVIL,Темная волшебная шляпа,Одежда
+OBJECT_HERO_HAT_WIZARD_EVIL,Тёмная волшебная шляпа,Одежда
 OBJECT_HERO_HAT_WIZARD_GOOD,Светлая волшебная шляпа,Одежда
 OBJECT_HERO_HAT_CHICKEN,Курий Шлем,Одежда
 OBJECT_HERO_HAT_FISHERMAN,Рыбачья шляпа,Одежда
@@ -783,7 +783,7 @@ OBJECT_HERO_HELMET_DEMONIC_HELM,Шлем воина-беса,Одежда
 OBJECT_HERO_HELMET_DEMONIC_HELM_GOOD,Шлем святого воина,Одежда
 OBJECT_HERO_HELMET_CHAINMAIL,Кольчужный шлем,Одежда
 OBJECT_HERO_HELMET_CHAINMAIL_GOOD,Светлый кольчужный шлем,Одежда
-OBJECT_HERO_HELMET_CHAINMAIL_EVIL,Темный кольчужный шлем,Одежда
+OBJECT_HERO_HELMET_CHAINMAIL_EVIL,Тёмный кольчужный шлем,Одежда
 OBJECT_HERO_NO_HAT,Ничегошеньки,Одежда
 OBJECT_HERO_HORNS,Бандана,Ландшафт (не поднять)
 OBJECT_CHAPEL_EVIL_FONT,Чаша для пожертвований,Ландшафт (не поднять)
@@ -839,7 +839,7 @@ OBJECT_BORDELLO_LAMP_UNLIT_01,Фонарный столб,Ландшафт (не
 OBJECT_BORDELLO_SCONCE_01,Подсвечник,Ландшафт (не поднять)
 OBJECT_BORDELLO_SCONCE_OFF_01,Подсвечник,Ландшафт (не поднять)
 OBJECT_BORDELLO_TABLE_01,Стол со стульями,Ландшафт (не поднять)
-OBJECT_BORDELLO_ROPEFENCE_01,Ограда с веревкой,Ландшафт (не поднять)
+OBJECT_BORDELLO_ROPEFENCE_01,Ограда с верёвкой,Ландшафт (не поднять)
 OBJECT_BORDELLO_ROPEFENCE_POST_01,Деревянный кол,Ландшафт (не поднять)
 OBJECT_SPOOKY_WOOD_HOLLOW_TREE,Огромное дерево,Ландшафт (не поднять)
 OBJECT_SPOOKY_WOOD_BURROW_01,Корни дерева,Ландшафт (не поднять)
@@ -917,7 +917,7 @@ OBJECT_EXPRESSION_COSSACK_DUMMY,«Казачок»,Жесты [не заспау
 OBJECT_EXPRESSION_AIR_GUITAR_DUMMY,«Рок-звезда»,Жесты [не заспаунить через FableMenu]
 OBJECT_EXPRESSION_BALLET_DUMMY,«Балет»,Жесты [не заспаунить через FableMenu]
 OBJECT_EXPRESSION_SATURDAY_NIGHT_FEVER_DUMMY,«Диско»,Жесты [не заспаунить через FableMenu]
-OBJECT_EXPRESSION_TAP_DUMMY,«Чечетка»,Жесты [не заспаунить через FableMenu]
+OBJECT_EXPRESSION_TAP_DUMMY,«Чечётка»,Жесты [не заспаунить через FableMenu]
 OBJECT_EXPRESSION_Y_DUMMY,«Йерон»,Жесты [не заспаунить через FableMenu]
 OBJECT_EXPRESSION_M_DUMMY,«Морик»,Жесты [не заспаунить через FableMenu]
 OBJECT_EXPRESSION_C_DUMMY,«Кальран»,Жесты [не заспаунить через FableMenu]
@@ -1051,7 +1051,7 @@ OBJECT_QUEST_CARD_CHAPEL_OF_EVIL,Карточка с заданием «Капи
 OBJECT_QUEST_CARD_DRAGON_BOSS,Карточка с заданием «Последняя битва»,Ландшафт (не поднять)
 OBJECT_QUEST_CARD_EASY_PICKINGS,Карточка с заданием «Легкие денежки»,Ландшафт (не поднять)
 OBJECT_QUEST_CARD_FISHERMAN,Карточка с заданием «Курс молодого рыбака»,Ландшафт (не поднять)
-OBJECT_QUEST_CARD_GHOST_GRANNY_NECKLACE,Карточка с заданием «Бабка-призрак и ее ожерелье»,Ландшафт (не поднять)
+OBJECT_QUEST_CARD_GHOST_GRANNY_NECKLACE,Карточка с заданием «Бабка-призрак и её ожерелье»,Ландшафт (не поднять)
 OBJECT_QUEST_CARD_ASSASSIN_ATTACKS,Карточка с заданием «Назойливые ассасины»,Ландшафт (не поднять)
 OBJECT_QUEST_CARD_TEMPLE_OF_LIGHT,Карточка с заданием «Храм Аво»,Ландшафт (не поднять)
 OBJECT_QUEST_CARD_HIDDEN_BOOTY,Карточка с заданием «Клад»,Ландшафт (не поднять)
@@ -1120,7 +1120,7 @@ OBJECT_COFFIN_DIRTY_CLOSED_01,Гроб закрытый с изображени�
 OBJECT_COFFIN_DIRTY_OPEN_01_A,Гроб открытый,Ландшафт (не поднять)
 OBJECT_COFFIN_DIRTY_OPEN_01_B,Гроб с чутка откинутой крышкой,Ландшафт (не поднять)
 OBJECT_COFFIN_DIRTY_OPEN_01_C,Гроб с сильно откинутой крышкой набок,Ландшафт (не поднять)
-OBJECT_COFFIN_DIRTY_OPEN_02,Гроб с сильно откинутой крышкой вперед,Ландшафт (не поднять)
+OBJECT_COFFIN_DIRTY_OPEN_02,Гроб с сильно откинутой крышкой вперёд,Ландшафт (не поднять)
 OBJECT_COFFIN_DIRTY_CLOSED_02,Гроб закрытый с изображением меча,Ландшафт (не поднять)
 OBJECT_COBWEB,Паутина,Ландшафт (не поднять)
 OBJECT_PAVING_SLAB_01,Каменная плитка,Ландшафт (не поднять)
@@ -1237,7 +1237,7 @@ OBJECT_HERO_TITLE_PALADIN,Паладин,Титул (имя) [не заспау�
 OBJECT_HERO_TITLE_DRUID,Друид,Титул (имя) [не заспаунить через FableMenu]
 OBJECT_HERO_TITLE_RANGER,Следопыт,Титул (имя) [не заспаунить через FableMenu]
 OBJECT_HERO_TITLE_RUNEMASTER,Повелитель Рун,Титул (имя) [не заспаунить через FableMenu]
-OBJECT_HERO_TITLE_HOOD,Черный Плащ,Титул (имя) [не заспаунить через FableMenu]
+OBJECT_HERO_TITLE_HOOD,Чёрный Плащ,Титул (имя) [не заспаунить через FableMenu]
 OBJECT_HERO_TITLE_GLADIATOR,Гладиатор,Титул (имя) [не заспаунить через FableMenu]
 OBJECT_HERO_TITLE_SABRE,Клинок,Титул (имя) [не заспаунить через FableMenu]
 OBJECT_HERO_TITLE_ARROWDODGER,Ловкач,Титул (имя) [не заспаунить через FableMenu]
@@ -1332,7 +1332,7 @@ OBJECT_GUILD_SHOP_COUNTER_06,Полка 2,Ландшафт (не поднять)
 OBJECT_GUILD_SIGN_DININGROOM_01,Знак с изображёнными на нём столовыми приборами,Ландшафт (не поднять)
 OBJECT_GUILD_SIGN_LIBRARY_01,Знак с изображённой на нём книгой,Ландшафт (не поднять)
 OBJECT_GUILD_SIGN_MAPROOM_01,Знак с изображённой на нём картой,Ландшафт (не поднять)
-OBJECT_GUILD_SIGN_MAZE_01,Знак с непонятно чем на нём изображенным,Ландшафт (не поднять)
+OBJECT_GUILD_SIGN_MAZE_01,Знак с непонятно чем на нём изображённым,Ландшафт (не поднять)
 OBJECT_GUILD_SIGN_QUARTERS_01,Знак с изображённой на нём кроватью,Ландшафт (не поднять)
 OBJECT_GUILD_SIGN_SHOP_01,Знак с изображённым на нём подарком,Ландшафт (не поднять)
 OBJECT_GUILD_GATE_GATE,Врата (используемые),Ландшафт (не поднять)
@@ -1549,108 +1549,108 @@ OBJECT_BOOK_RAISE_SCARINESS,«Глаза убийцы»,Книги
 OBJECT_BOOK_REDUCE_SEXINESS,«Настольная книга урода»,Книги
 OBJECT_BOOK_REDUCE_AGREEABILITY,«Книга пускающего ветра»,Книги
 OBJECT_BOOK_REDUCE_SCARINESS,«Ты не такой уж злобный урод»,Книги
-OBJECT_HAIRCUT_CARD_01,«Нормальная стрижка»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_HAIRCUT_CARD_SHAVED,«Каприз»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_HAIRCUT_CARD_SHORT,«Короткая стрижка»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_HAIRCUT_CARD_MOP,«Под горшок»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_HAIRCUT_CARD_PONYTAIL,«Хвост»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_HAIRCUT_CARD_06,«Молодежный стиль»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_HAIRCUT_CARD_07,«Боевой ирокез»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_HAIRCUT_CARD_08,«Косички»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_HAIRCUT_CARD_BALD,«Лысый череп»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_BEARD_CARD_01,«Нормальная борода»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_BEARD_CARD_02,«Стандартная борода»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_BEARD_CARD_03,«Обычная борода»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_BEARD_CARD_04,«Бакенбарды»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_BEARD_CARD_05,«Длинная борода»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_BEARD_CARD_06,«Небольшая бородка»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_BEARD_CARD_07,«Борода полоской»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_BEARD_CARD_08,«Бродяжья борода»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_BEARD_CARD_09,«Большая борода»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_BEARD_CARD_CLEAN_SHAVEN,«Чисто выбритое лицо»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TASH_CARD_01,«Усы Гегемона»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TASH_CARD_02,«Купеческие усы»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TASH_CARD_03,«Могучие усы»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TASH_CARD_04,«Шерифские усы»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TASH_CARD_05,«Заморские усы»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TASH_CARD_06,«Небольшие усы»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_REMOVE_ALL_TATTOOS,Сведение татуировок,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_CHEST_01,«Черная воронка»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_CHEST_02,«Череп оборотня»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_CHEST_03,«Крылья карлана»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_CHEST_04,«Грифон»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_CHEST_CUSTOM_01,Авторская татуировка для груди,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_BACK_CUSTOM_01,Авторская татуировка для спины,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_BACK_01,«Голова Фириса»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_BACK_02,«Смертевран»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_BACK_03,«Плечи Хариона»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_ARMS_CUSTOM_01,Авторская татуировка для рук,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_ARMS_01,«Руки Тал'ин»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_ARMS_02,«Руки Морского Хаоса»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_ARMS_03,«Руки Хариона»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_LEGS_CUSTOM_01,Авторская татуировка для ног,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_LEGS_01,«Ноги Тал'ин»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_LEGS_02,«Ноги Морского Хаоса»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_FACE_CUSTOM_01,Авторская татуировка для лица,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_FACE_01,«Спираль безумия»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_FACE_02,«Осенние листья»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_FACE_03,«Сомрун»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_BS_BACK_01,«Огненная обезьяна»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_BS_BACK_02,«Урожай»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_BS_BACK_03,«Золотой урожай»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_ARMS_01,«Наруч»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_BACK_01,«Очи Аво»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_BACK_02,«Очи Скорма»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_BACK_03,«Четверка пик»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_BACK_04,«Ночь Корона»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_BACK_05,«Заря Корона»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_BACK_06,«Закат Корона»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_FACE_01,«Стрела»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_FACE_02,«Маска Корона»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_FACE_03,«Утопленник»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_FACE_04,«Личина Корона»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_FACE_05,«Двойная стрела»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_FACE_06,«Острый язык»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_TORSO_01,«Рождество Корона»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_TORSO_02,«Вершина Руона»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_TORSO_03,«Фаллос»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_TORSO_04,«Криндон»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_TORSO_05,«Лоно»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_TORSO_06,«Волна Корона»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_HC_TORSO_07,«Доблесть»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHG_CHEST_01,«Грифонит»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHGWAR_CHEST_01,«Спираль Ярости-II»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHGWAR_CHEST_02,«Череп Ярости-II»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHGWAR_CHEST_03,«Пламя Ярости-II»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHG_BACK_01,«Доргон»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHGWAR_BACK_01,«Спираль Ярости»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHGWAR_BACK_02,«Череп Ярости»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHGWAR_BACK_03,«Пламя Ярости»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHG_ARMS_01,«Алая вдова»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHGWAR_ARMS_01,«Дитя Ярости»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHG_LEGS_01,«Ядовитая паутина»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHGWAR_LEGS_01,«Война Ярости»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHG_FACE_01,«Оскал»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHGWAR_FACE_01,«Знаки Ярости»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHGWAR_FACE_02,«Скорбь Ярости»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_KHGWAR_FACE_03,«Завиток Ярости»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_CHEST_BBB,«Синяя коробка-II»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_BACK_BBB,«Синяя коробка»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_CHEST_LH,«Голова льва»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_BACK_LH,«Голова льва»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_BACK_BALVERINE,«Оборотень»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_BACK_DRAGON,«Дракон»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_SS_FACE_01,«Белогорский пращник»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_SS_FACE_02,«Белогорский полководец»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_SS_FACE_03,«Белогорский мечник»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_SS_FACE_04,«Белогорский копейщик»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_SS_FACE_05,«Белогорский секирщик»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_SS_FACE_06,«Белогорский лучник»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_SS_FACE_07,«Белогорский арбалетчик»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_SS_FACE_08,«Белогорский генерал»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_SS_FACE_BLACKSMITH,«Белогорский кузнец»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_SS_FACE_GUARD,«Белогорский стражник»,"Модные открытки (прически, бороды, усы, татуировки)"
-OBJECT_TATTOO_CARD_SS_FACE_INNKEEPER,«Белогорский трактирщик»,"Модные открытки (прически, бороды, усы, татуировки)"
+OBJECT_HAIRCUT_CARD_01,«Нормальная стрижка»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_HAIRCUT_CARD_SHAVED,«Каприз»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_HAIRCUT_CARD_SHORT,«Короткая стрижка»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_HAIRCUT_CARD_MOP,«Под горшок»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_HAIRCUT_CARD_PONYTAIL,«Хвост»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_HAIRCUT_CARD_06,«Молодежный стиль»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_HAIRCUT_CARD_07,«Боевой ирокез»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_HAIRCUT_CARD_08,«Косички»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_HAIRCUT_CARD_BALD,«Лысый череп»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_BEARD_CARD_01,«Нормальная борода»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_BEARD_CARD_02,«Стандартная борода»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_BEARD_CARD_03,«Обычная борода»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_BEARD_CARD_04,«Бакенбарды»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_BEARD_CARD_05,«Длинная борода»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_BEARD_CARD_06,«Небольшая бородка»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_BEARD_CARD_07,«Борода полоской»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_BEARD_CARD_08,«Бродяжья борода»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_BEARD_CARD_09,«Большая борода»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_BEARD_CARD_CLEAN_SHAVEN,«Чисто выбритое лицо»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TASH_CARD_01,«Усы Гегемона»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TASH_CARD_02,«Купеческие усы»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TASH_CARD_03,«Могучие усы»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TASH_CARD_04,«Шерифские усы»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TASH_CARD_05,«Заморские усы»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TASH_CARD_06,«Небольшие усы»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_REMOVE_ALL_TATTOOS,Сведение татуировок,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_CHEST_01,«Черная воронка»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_CHEST_02,«Череп оборотня»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_CHEST_03,«Крылья карлана»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_CHEST_04,«Грифон»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_CHEST_CUSTOM_01,Авторская татуировка для груди,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_BACK_CUSTOM_01,Авторская татуировка для спины,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_BACK_01,«Голова Фириса»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_BACK_02,«Смертевран»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_BACK_03,«Плечи Хариона»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_ARMS_CUSTOM_01,Авторская татуировка для рук,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_ARMS_01,«Руки Тал'ин»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_ARMS_02,«Руки Морского Хаоса»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_ARMS_03,«Руки Хариона»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_LEGS_CUSTOM_01,Авторская татуировка для ног,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_LEGS_01,«Ноги Тал'ин»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_LEGS_02,«Ноги Морского Хаоса»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_FACE_CUSTOM_01,Авторская татуировка для лица,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_FACE_01,«Спираль безумия»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_FACE_02,«Осенние листья»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_FACE_03,«Сомрун»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_BS_BACK_01,«Огненная обезьяна»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_BS_BACK_02,«Урожай»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_BS_BACK_03,«Золотой урожай»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_ARMS_01,«Наруч»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_BACK_01,«Очи Аво»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_BACK_02,«Очи Скорма»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_BACK_03,«Четверка пик»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_BACK_04,«Ночь Корона»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_BACK_05,«Заря Корона»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_BACK_06,«Закат Корона»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_FACE_01,«Стрела»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_FACE_02,«Маска Корона»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_FACE_03,«Утопленник»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_FACE_04,«Личина Корона»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_FACE_05,«Двойная стрела»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_FACE_06,«Острый язык»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_TORSO_01,«Рождество Корона»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_TORSO_02,«Вершина Руона»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_TORSO_03,«Фаллос»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_TORSO_04,«Криндон»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_TORSO_05,«Лоно»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_TORSO_06,«Волна Корона»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_HC_TORSO_07,«Доблесть»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHG_CHEST_01,«Грифонит»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHGWAR_CHEST_01,«Спираль Ярости-II»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHGWAR_CHEST_02,«Череп Ярости-II»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHGWAR_CHEST_03,«Пламя Ярости-II»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHG_BACK_01,«Доргон»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHGWAR_BACK_01,«Спираль Ярости»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHGWAR_BACK_02,«Череп Ярости»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHGWAR_BACK_03,«Пламя Ярости»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHG_ARMS_01,«Алая вдова»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHGWAR_ARMS_01,«Дитя Ярости»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHG_LEGS_01,«Ядовитая паутина»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHGWAR_LEGS_01,«Война Ярости»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHG_FACE_01,«Оскал»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHGWAR_FACE_01,«Знаки Ярости»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHGWAR_FACE_02,«Скорбь Ярости»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_KHGWAR_FACE_03,«Завиток Ярости»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_CHEST_BBB,«Синяя коробка-II»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_BACK_BBB,«Синяя коробка»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_CHEST_LH,«Голова льва»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_BACK_LH,«Голова льва»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_BACK_BALVERINE,«Оборотень»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_BACK_DRAGON,«Дракон»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_SS_FACE_01,«Белогорский пращник»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_SS_FACE_02,«Белогорский полководец»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_SS_FACE_03,«Белогорский мечник»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_SS_FACE_04,«Белогорский копейщик»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_SS_FACE_05,«Белогорский секирщик»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_SS_FACE_06,«Белогорский лучник»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_SS_FACE_07,«Белогорский арбалетчик»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_SS_FACE_08,«Белогорский генерал»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_SS_FACE_BLACKSMITH,«Белогорский кузнец»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_SS_FACE_GUARD,«Белогорский стражник»,"Модные открытки (причёски, бороды, усы, татуировки)"
+OBJECT_TATTOO_CARD_SS_FACE_INNKEEPER,«Белогорский трактирщик»,"Модные открытки (причёски, бороды, усы, татуировки)"
 OBJECT_CHUNK_BASE,Ничего не появляется,"Ничего не появляется, сбоя нет"
 OBJECT_IRON_CHUNK,Кусок железа,Прочее
 OBJECT_STEEL_CHUNK,Кусок стали,Прочее
@@ -1852,9 +1852,9 @@ OBJECT_ORCHARD_FARM_GEM,Рубин (огромный),Ландшафт (не п�
 OBJECT_ORCHARD_FARM_SMALLER_GEM,Рубин (большой),Ландшафт (не поднять)
 OBJECT_GEMSTONE_SAPPHIRE_01,Сапфир,Ландшафт (не поднять)
 OBJECT_MUSHROOM_PICKED_BROWN_01,Гриб (коричневый),Ландшафт (не поднять)
-OBJECT_MUSHROOM_PICKED_GREEN_01,Гриб (зеленый),Ландшафт (не поднять)
+OBJECT_MUSHROOM_PICKED_GREEN_01,Гриб (зелёный),Ландшафт (не поднять)
 OBJECT_MUSHROOM_PICKED_RED_01,Гриб (красный),Ландшафт (не поднять)
-OBJECT_MUSHROOM_PICKED_YELLOW_01,Гриб (желтый),Ландшафт (не поднять)
+OBJECT_MUSHROOM_PICKED_YELLOW_01,Гриб (жёлтый),Ландшафт (не поднять)
 OBJECT_PERFUME_BOTTLE_BLACK_01,Банка с духами (черная),Ландшафт (не поднять)
 OBJECT_PERFUME_BOTTLE_RED_01,Банка с духами (красная),Ландшафт (не поднять)
 OBJECT_PERFUME_BOTTLE_YELLOW_01,Банка с духами (желтая),Ландшафт (не поднять)
@@ -2158,7 +2158,7 @@ OBJECT_DRAGON_BANNER_03,Драконий флаг (узкий),Ландшафт 
 OBJECT_NW_CHEST_OPENABLE,Сундук (можно открыть),Ландшафт (не поднять)
 OBJECT_NW_TELEPORTER_GRIFFONS_01,Постамент телепорта с Гриффонами без головы,Ландшафт (не поднять)
 OBJECT_DRAGON_TOWER_CENTRE_01,Круг из Причуды Архона,Ландшафт (не поднять)
-OBJECT_DEAD_FATHER_01,Мертвое тело отца Героя с клинком в сердце,Ландшафт (не поднять)
+OBJECT_DEAD_FATHER_01,Мёртвое тело отца Героя с клинком в сердце,Ландшафт (не поднять)
 OBJECT_OAKVALE_SHIP_TRADER_01,Корабль из Оуквэйла,Ландшафт (не поднять)
 OBJECT_OAKVALE_PIER_LARGE,Причал Оуквэйла (огромный),Ландшафт (не поднять)
 OBJECT_OAKVALE_PIER_MEDIUM,Причал Оуквэйла (средний),Ландшафт (не поднять)
@@ -2440,7 +2440,7 @@ OBJECT_EVILDOOR_02,Мрачная дверь,Ландшафт (не поднят
 OBJECT_EVILDOOR_03,Мрачная дверь,Ландшафт (не поднять)
 OBJECT_EVILDOOR_04,Мрачная дверь,Ландшафт (не поднять)
 OBJECT_EVILDOOR_05,Мрачная дверь,Ландшафт (не поднять)
-OBJECT_SW_SILVER_BIRCH_01,Береза (зеленая листва),Ландшафт (не поднять)
+OBJECT_SW_SILVER_BIRCH_01,Береза (зелёная листва),Ландшафт (не поднять)
 OBJECT_SW_SILVER_BIRCH_02,Береза (желтая листва),Ландшафт (не поднять)
 OBJECT_SW_SILVER_BIRCH_03,Береза (оранжевая листва),Ландшафт (не поднять)
 OBJECT_SW_SILVER_BIRCH_SAPLING_01,Береза (без листвы),Ландшафт (не поднять)
@@ -2615,7 +2615,7 @@ OBJECT_BLOCKING_DOOR,Закрытая дверь (светится синим),�
 OBJECT_BLOCKING_DOUBLE_DOOR,Закрытая дверь с окном (светится синим),Ландшафт (не поднять)
 OBJECT_LOCKABLE_DOOR,Закрытая дверь с окном (светится синим),Ландшафт (не поднять)
 OBJECT_CRATE_MOVEABLE,Деревянный ящик,Ландшафт (не поднять)
-OBJECT_KNOTHOLE_LOG_MOVEABLE,Тексутры бревен,Ландшафт (не поднять)
+OBJECT_KNOTHOLE_LOG_MOVEABLE,Тексутры брёвен,Ландшафт (не поднять)
 OBJECT_TAVERN_TABLE_2_STOOLS,Стол таверны с 2 табуретами,Ландшафт (не поднять)
 OBJECT_TAVERN_TABLE_3_STOOLS,Стол таверны с 3 табуретами,Ландшафт (не поднять)
 OBJECT_TAVERN_TABLE_4_STOOLS,Стол таверны с 4 табуретами,Ландшафт (не поднять)
@@ -2646,8 +2646,8 @@ OBJECT_PIE_APPLE_QUARTER_01,Кусок яблочного пирога,Ланд�
 OBJECT_PIE_BLUEBERRY_QUARTER_01,Кусок черничного пирога,Ландшафт (не поднять)
 OBJECT_PIE_REDCURRANT_QUARTER_01,Кусок клубничного пирога,Ландшафт (не поднять)
 OBJECT_BOTTLE_01,Бутылка прозрачная стеклянная,Ландшафт (не поднять)
-OBJECT_BOTTLE_02,Бутылка зеленая лежит,Ландшафт (не поднять)
-OBJECT_BOTTLE_BANDIT_01,Бутылка зеленая стоит,Ландшафт (не поднять)
+OBJECT_BOTTLE_02,Бутылка зелёная лежит,Ландшафт (не поднять)
+OBJECT_BOTTLE_BANDIT_01,Бутылка зелёная стоит,Ландшафт (не поднять)
 OBJECT_CLEANING_CLOTH_01,Чистящая ткань,Ландшафт (не поднять)
 OBJECT_STEWPOT_01,Кастрюля с ручкой,Ландшафт (не поднять)
 OBJECT_SPOON_01,Большая ложка,Ландшафт (не поднять)

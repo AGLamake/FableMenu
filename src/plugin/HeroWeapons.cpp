@@ -112,6 +112,14 @@ Status Equip(CThing *hero, const Weapon &weapon) {
 
 } // namespace
 
+CThing *Active(CThing *hero, bool ranged) {
+  static const bool known = CodeMatches();
+  auto *inventory = known && hero ? (CTCInventoryBase *)hero->GetTC(TCI_INVENTORY_WEAPONS) : nullptr;
+  CThing *weapon = inventory ? ActiveWeapon(inventory, ranged) : nullptr;
+  // one that is being removed is of no use
+  return weapon && !(reinterpret_cast<unsigned char *>(weapon)[0x91] & 1) ? weapon : nullptr;
+}
+
 void Request(int weapon) {
   if (weapon < 0 || weapon >= numWeapons)
     return;
@@ -139,9 +147,7 @@ void Update(CWorld *wrld) {
     SetStatus(Status::Unavailable);
     return;
   }
-  CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
-  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
-  CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
+  CThing *hero = Game::Hero();
   if (!hero || !hero->isThingAlive())
     return;
   const Status result = Equip(hero, weapons[weapon]);

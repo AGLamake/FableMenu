@@ -26,7 +26,14 @@ struct Look {
 extern const Look shields[];
 extern const int numShields;
 
+extern const Look props[];
+extern const int numProps;
+
 enum class Status { Off, Shown, Waiting, Failed, Unavailable };
+
+// Call once at the start: things in a hand that came from no inventory, also
+// those given to other characters
+void GuardItems();
 
 // -1 removes the item
 void Request(int item);

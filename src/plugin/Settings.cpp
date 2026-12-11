@@ -4,7 +4,7 @@
 #include "../gui/log.h"
 #include <algorithm>
 
-eSettingsManager* SettingsMgr = new eSettingsManager;
+eSettingsManager* SettingsMgr = nullptr;
 
 static const char* const hotkeyNames[HK_COUNT] = {
 	"iHotkeyHeroGodMode",
@@ -13,6 +13,12 @@ static const char* const hotkeyNames[HK_COUNT] = {
 	"iHotkeyTeleportToCamera",
 	"iHotkeyToggleHUD",
 	"iHotkeyQuickSave",
+	"iHotkeyInfiniteHealth",
+	"iHotkeyHeroJump",
+	"iHotkeyHeroSprint",
+	"iHotkeyEnemyGodMode",
+	"iHotkeyKillMode",
+	"iHotkeyFreeCamera",
 };
 
 static bool LanguageExists(const std::string& code)
@@ -36,7 +42,9 @@ eSettingsManager::eSettingsManager()
 	iDefaultY = ini.ReadInteger("Settings", "iDefaultYRes", 768);
 	bDetailedLog = ini.ReadBoolean("Settings", "bDetailedLog", false);
 	bNativeFullscreen = ini.ReadBoolean("Settings", "bNativeFullscreen", false);
-	bRemoteMouse = ini.ReadBoolean("Settings", "bRemoteMouse", false);
+	// bRemoteMouse is its older name
+	bAbsoluteMouse = ini.ReadBoolean("Settings", "bAbsoluteMouse",
+		ini.ReadBoolean("Settings", "bRemoteMouse", false));
 
 	iFreeCameraKeyForward = user.ReadInteger("Settings", "iFreeCameraKeyForward", 0xFF);
 	if (iFreeCameraKeyForward == 0xFF)
@@ -91,11 +99,24 @@ eSettingsManager::eSettingsManager()
 	bMarkSelected = user.ReadBoolean("Editor", "bMarkSelected", false);
 	iCameraMode = user.ReadInteger("Editor", "iCameraMode", -1);
 
-	if (fMenuScale < 1.0f)
+	// bad values in the ini are brought back to what the game and the menu can take
+	if (!(fMenuScale >= 1.0f))
 		fMenuScale = 1.0f;
+	else if (fMenuScale > MAX_MENU_SCALE)
+		fMenuScale = MAX_MENU_SCALE;
+	if (iMenuOpenKey < 1 || iMenuOpenKey >= 0xFF)
+		iMenuOpenKey = VK_OEM_3;
+	if (iOverwriteConstantFPS < 1 || iOverwriteConstantFPS > 240)
+		iOverwriteConstantFPS = 15;
+	if (iDefaultX < 320 || iDefaultX > 16384)
+		iDefaultX = 1024;
+	if (iDefaultY < 240 || iDefaultY > 16384)
+		iDefaultY = 768;
 
 
 	mouse.sens = user.ReadFloat("Mouse", "Sensitivity", 2.0f);
+	if (!(mouse.sens >= 0.0f && mouse.sens <= 10.0f))
+		mouse.sens = 2.0f;
 	mouse.invert_y = user.ReadBoolean("Mouse", "InvertY", true);
 	mouse.invert_x = user.ReadBoolean("Mouse", "InvertX", false);
 
@@ -124,7 +145,7 @@ void eSettingsManager::SaveSettings()
 	ini.WriteInteger("Settings", "iDefaultYRes", iDefaultY);
 	ini.WriteBoolean("Settings", "bDetailedLog", bDetailedLog);
 	ini.WriteBoolean("Settings", "bNativeFullscreen", bNativeFullscreen);
-	ini.WriteBoolean("Settings", "bRemoteMouse", bRemoteMouse);
+	ini.WriteBoolean("Settings", "bAbsoluteMouse", bAbsoluteMouse);
 	for (int i = 0; i < HK_COUNT; i++)
 		ini.WriteInteger("Hotkeys", (char*)hotkeyNames[i], iHotkeys[i]);
 
@@ -143,7 +164,7 @@ void eSettingsManager::SaveSettings()
 	user.WriteFloat("Mouse", "Sensitivity", mouse.sens);
 	user.WriteBoolean("Mouse", "InvertY", mouse.invert_y);
 	user.WriteBoolean("Mouse", "InvertX", mouse.invert_x);
-	SaveLanguage();
+	user.WriteString("Settings", "Language", (char*)language.c_str());
 	eLog::SetDetailed(bDetailedLog);
 	LogInfo("Settings saved");
 }

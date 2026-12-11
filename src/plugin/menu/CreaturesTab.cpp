@@ -1,5 +1,10 @@
 #include "MenuCommon.h"
+#include "SearchList.h"
+#include "DefNames.h"
+#include "ThingCards.h"
+#include "../../fable/GameAccess.h"
 #include "../HeroPreview.h"
+#include "../Bodyguards.h"
 
 bool previewCreatures = false;
 
@@ -12,7 +17,7 @@ void DrawCreaturePreviewToggle() {
 
 // the game can't raise NPCs, so spawn the same one where the body lies
 static void ReplaceDeadCreature(CThing *body) {
-  WorldActions::Queue([body](CWorld *wrld) {
+  WorldActions::QueueOnThing(body, [](CWorld *wrld, CThing *body) {
     const auto bodies = GetRegionDeadCreatures(wrld->GetThingSearchTools());
     if (std::find(bodies.begin(), bodies.end(), body) == bodies.end())
       return;
@@ -22,12 +27,60 @@ static void ReplaceDeadCreature(CThing *body) {
     CDefString::GetString(&buffer, defName.tablePos);
     char *name = buffer.unk ? buffer.GetStringData() : nullptr;
     const int id = name ? GetThingID(name) : 0;
-    CVector position = *body->GetPosition();
-    CThing *creature = id > 0 ? CreateCreature(id, &position, 0) : nullptr;
+    CVector position;
+    CThing *creature = id > 0 && ReadPosition(body, position) ? CreateCreature(id, &position, 0) : nullptr;
     if (creature)
       body->Kill(false);
     else
       LogWarning("Unable to replace a dead creature (id %d)", id);
+  });
+}
+
+struct SpawnRequest {
+  int id;
+  int count;
+  CVector position;
+  bool advanced;
+  bool follower;
+  std::string faction;
+};
+
+// The faction, and the hero's company for a follower
+static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &request) {
+  if (!creature->HasTC(TCI_ENEMY)) {
+    CCharString enemyTC((char *)"CTCEnemy");
+    creature->AddTC(&enemyTC, 0, 0);
+  }
+  CTCEnemy *enemy = (CTCEnemy *)creature->GetTC(TCI_ENEMY);
+  if (!enemy) {
+    LogWarning("Creature %d takes no faction", request.id);
+    return;
+  }
+  CCharString faction((char *)request.faction.c_str());
+  enemy->SetFaction(&faction);
+
+  if (!request.follower) {
+    if (request.faction == "FACTION_HERO")
+      enemy->AddAlly(hero);
+    return;
+  }
+
+  Bodyguards::Add(creature);
+}
+
+static void QueueSpawn(const SpawnRequest &request) {
+  if (!ThingTransform::Valid(request.position)) {
+    LogWarning("Creature %d is not spawned, the position is wrong", request.id);
+    return;
+  }
+  WorldActions::Queue([request](CWorld *) {
+    CThing *hero = Game::Hero();
+    CVector position = request.position;
+    for (int i = 1; i <= request.count; i++) {
+      CThing *creature = CreateCreature(request.id, &position, 0);
+      if (creature && request.advanced && hero)
+        SetUpSpawned(creature, hero, request);
+    }
   });
 }
 
@@ -136,18 +189,26 @@ static void DrawGuardRespawns(CTCVillage *village) {
                      .c_str());
 }
 
+static bool PassesFilter(CThing *creature, int filter) {
+  switch (filter) {
+  case 0: return creature->GetCreatureType() == NOT_HUMAN;
+  case 1: return creature->GetCreatureType() == HUMAN_CHILD;
+  case 2: return creature->GetCreatureType() == HUMAN_ADULT;
+  case 3: return creature->GetCreatureType() == HUMAN_ELDERLY;
+  case 4: return creature->HasTC(TCI_BANDIT);
+  case 5: return creature->HasTC(TCI_GUARD);
+  case 6: return creature->HasTC(TCI_SHOP_KEEPER);
+  case 7: return creature->HasTC(TCI_HERO);
+  }
+  return false;
+}
+
 void FableMenu::DrawCreaturesTab()
 {
-    CMainGameComponent* mgc = CMainGameComponent::Get();
-    if (!mgc || !mgc->GetWorld()) return;
+    if (!Game::World()) return;
 
-    CPlayer* plr = mgc->GetPlayerManager()->GetMainPlayer();
-    CThing* playerCharacter = plr ? plr->GetCharacterThing() : nullptr;
+    CThing* playerCharacter = Game::Hero();
 
-    std::vector<CThing*> regionCreatures = GetRegionThings(1);
-
-  static char creatureName[512] = {};
-  static char creatureNote[512] = {};
   static CVector creaturePosition = {};
   static int creatureId;
   static int creatureCount = 1;
@@ -158,7 +219,7 @@ void FableMenu::DrawCreaturesTab()
           GetLang()
               .ReadString("Creatures", "creature_text", "Creature Spawner")
               .c_str())) {
-    ImGui::TextWrapped(GetLang()
+    ImGui::TextWrapped("%s", GetLang()
                            .ReadString("Creatures", "creature_position",
                                        "Spawn Position (X | Y | Z)")
                            .c_str());
@@ -171,8 +232,7 @@ void FableMenu::DrawCreaturesTab()
                                       "Get Player Position")
                           .c_str(),
                       {-FLT_MIN, 0})) {
-      if (plr)
-        creaturePosition = *playerCharacter->GetPosition();
+      ReadPosition(playerCharacter, creaturePosition);
     }
 
     ImGui::Checkbox(GetLang()
@@ -189,48 +249,17 @@ void FableMenu::DrawCreaturesTab()
                       &creatureId);
 
       ImGui::TextWrapped(
-          GetLang()
+          "%s", GetLang()
               .ReadString("Creatures", "creature_faction", "Faction")
               .c_str());
       ImGui::PushItemWidth(-FLT_MIN);
 
-      static int selectedFactionIndex = 0;
-      std::vector<std::string> factionOriginalList;
-      std::vector<std::string> factionTranslateList;
-
-      for (const auto &pair : factions_dir) {
-        factionOriginalList.push_back(pair.first);
-        factionTranslateList.push_back(pair.second.translate);
-      }
-
-      std::string currentDisplay;
-      for (size_t i = 0; i < factionOriginalList.size(); i++) {
-        if (factionOriginalList[i] == szFactionName) {
-          currentDisplay = factionTranslateList[i];
-          selectedFactionIndex = i;
-          break;
-        }
-      }
-      if (currentDisplay.empty() && !factionOriginalList.empty()) {
-        currentDisplay = factionTranslateList[0];
-        strcpy_s(szFactionName, sizeof(szFactionName),
-                 factionOriginalList[0].c_str());
-        selectedFactionIndex = 0;
-      }
-
-      if (ImGui::BeginCombo("##faclist", currentDisplay.c_str())) {
-        for (size_t n = 0; n < factionOriginalList.size(); n++) {
-          bool is_selected = (szFactionName == factionOriginalList[n]);
-          if (ImGui::Selectable(factionTranslateList[n].c_str(), is_selected)) {
-            strcpy_s(szFactionName, sizeof(szFactionName),
-                     factionOriginalList[n].c_str());
-            selectedFactionIndex = n;
-          }
-          if (is_selected)
-            ImGui::SetItemDefaultFocus();
-        }
-        ImGui::EndCombo();
-      }
+      static SearchList factions;
+      SearchPick faction;
+      if (SearchCombo("##faclist", ListName(factions_dir, szFactionName),
+                      factions.Get([](SearchRows &rows) { AddSearchRows(rows, factions_dir); }),
+                      -1, faction))
+        strcpy_s(szFactionName, sizeof(szFactionName), faction.value.c_str());
       ImGui::PopItemWidth();
       ImGui::Checkbox(GetLang()
                           .ReadString("Creatures", "creature_as_follower",
@@ -247,57 +276,42 @@ void FableMenu::DrawCreaturesTab()
               .c_str());
       ImGui::Separator();
     }
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("Creatures", "creature_name", "Creature Name")
                     .c_str());
     ImGui::SameLine();
     ShowHelpMarker(GetLang()
                        .ReadString("Creatures", "create_help_list",
-                                   "Creature list is available in Help menu.")
+                                   "Pick from the list: typing searches it. An internal name or an ID can be typed too.")
                        .c_str());
     ImGui::PushItemWidth(-FLT_MIN);
-    ImGui::InputText("##creature", creatureName, sizeof(creatureName));
-
+    static SearchList creatures;
+    const Translation *named = getById(crt_dir, creatureId);
+    SearchPick pick;
+    if (SearchCombo("##creature", named ? named->translate : creatureId > 0 ? std::to_string(creatureId) : "",
+                    creatures.Get([](SearchRows &rows) { AddSearchRows(rows, crt_dir); }), creatureId, pick, true))
+      creatureId = pick.typed ? TypedDef(pick.value) : DefIndex(pick.value.c_str());
     ImGui::PopItemWidth();
-
-    if (ButtonAutoSize(GetLang()
-                           .ReadString("Creatures", "create_paste", "Paste")
-                           .c_str())) {
-      std::string clip = GetClipboardText();
-      strncpy_s(creatureName, sizeof(creatureName), clip.c_str(), _TRUNCATE);
-
-      CGameDefinitionManager *defManager =
-          CGameDefinitionManager::GetDefinitionManager();
-      CCharString ccsCreatureName((char *)creatureName);
-      creatureId = defManager->GetDefGlobalIndexFromName(&ccsCreatureName);
-    }
-    ImGui::SameLine();
-    if (ButtonAutoSize(GetLang()
-                           .ReadString("Creatures", "creature_get_id", "Get ID")
-                           .c_str())) {
-      CGameDefinitionManager *defManager =
-          CGameDefinitionManager::GetDefinitionManager();
-      CCharString ccsCreatureName((char *)creatureName);
-      creatureId = defManager->GetDefGlobalIndexFromName(&ccsCreatureName);
-    }
 
     ImGui::InputInt(
         GetLang().ReadString("Creatures", "creature_id", "Creature ID").c_str(),
         &creatureId);
-    if (creatureId <= 0)
-      ImGui::TextWrapped(GetLang()
+    if (!HasDefIndex(creatureId))
+      ImGui::TextWrapped("%s", GetLang()
                              .ReadString("Creatures", "creature_invalid_id",
                                          "Invalid creature ID!")
                              .c_str());
     else {
-      ImGui::InputInt(
+      LimitedInt(
           GetLang().ReadString("Creatures", "creature_count", "Count").c_str(),
-          &creatureCount);
+          &creatureCount, 1, InputLimits::maxSpawned);
 
-      if (getById(crt_dir, creatureId).second.crash == "1") {
+      const Translation *creature = getById(crt_dir, creatureId);
+      const bool crashes = creature && creature->crash == "1";
+      if (crashes) {
         ImGui::TextColored(
             ImVec4(1.f, 0.3f, 0.3f, 1.f),
-            GetLang()
+            "%s", GetLang()
                 .ReadString(
                     "Creatures", "creature_crash_warning",
                     "This creature is known to cause crashes when spawned!")
@@ -310,7 +324,7 @@ void FableMenu::DrawCreaturesTab()
       if (spawnedId != creatureId)
         spawnedId = 0;
       if (previewCreatures && !spawnedId)
-        HeroPreview::Show(getById(crt_dir, creatureId).second.original, true);
+        HeroPreview::Show(creature ? creature->original : std::string(), true);
 
       if (ImGui::Button(
               GetLang()
@@ -319,56 +333,9 @@ void FableMenu::DrawCreaturesTab()
               {-FLT_MIN, 0})) {
         LogDebug("Spawning creature %d x%d", creatureId, creatureCount);
         spawnedId = creatureId;
-        if (getById(crt_dir, creatureId).second.crash == "1")
+        if (crashes)
           LogWarning("Creature %d is marked as crashing the game", creatureId);
-        for (int i = 1; i <= creatureCount; i++) {
-          CThing *creature = CreateCreature(creatureId, &creaturePosition, 0);
-          if (creature && advanced) {
-            if (plr) {
-              if (!creature->HasTC(TCI_ENEMY)) {
-                CCharString enemyTC((char *)"CTCEnemy");
-                creature->AddTC(&enemyTC, 0, 0);
-              }
-              CTCEnemy *enemy = (CTCEnemy *)creature->GetTC(TCI_ENEMY);
-              if (!enemy) {
-                LogWarning("Creature %d takes no faction", creatureId);
-                continue;
-              }
-              CCharString faction(szFactionName);
-              enemy->SetFaction(&faction);
-
-              if (playerFollower) {
-                CIntelligentPointer ptr(creature);
-
-                CTCRegionFollower *rf =
-                    (CTCRegionFollower *)plr->GetCharacterThing()->GetTC(
-                        TCI_REGION_FOLLOWER);
-                if (rf)
-                  rf->AddFollower(*ptr);
-
-                CTCFollowed *pf =
-                    (CTCFollowed *)plr->GetCharacterThing()->GetTC(
-                        TCI_FOLLOWED);
-                enemy->AddAlly(plr->GetCharacterThing());
-                if (pf)
-                  pf->AddFollower(*ptr, 1);
-
-                CCharString brainName((char *)"BRAIN_FOLLOW_PLAYER");
-                CGameDefinitionManager *defManager =
-                    CGameDefinitionManager::GetDefinitionManager();
-                int brainIndex =
-                    defManager->GetDefGlobalIndexFromName(&brainName);
-                int result[1];
-                result[0] = 0;
-                defManager->GetOpinionPersonalitDef(brainIndex, result);
-                creature->SetNewBrain(result[0]);
-              } else {
-                if (strcmp(szFactionName, "FACTION_HERO") == 0)
-                  enemy->AddAlly(plr->GetCharacterThing());
-              }
-            }
-          }
-        }
+        QueueSpawn({creatureId, creatureCount, creaturePosition, advanced, playerFollower, szFactionName});
       }
     }
   }
@@ -376,19 +343,28 @@ void FableMenu::DrawCreaturesTab()
           GetLang()
               .ReadString("Creatures", "creature_region", "Region Creatures")
               .c_str())) {
+    // Read every frame, the game may delete a creature at any moment
+    static std::vector<CThing *> regionCreatures;
+    static std::vector<CThing *> bodies;
     static std::vector<CThing *> filteredCreatures;
-    static std::vector<CreatureDataWindow> creatureDataWindows;
+    static ThingCards<CreatureDataWindow> cards;
+    static DefNameCache creatureNames;
     static bool displayCreatureFilterOptions;
     static int filteredType = -1;
 
-    CThingSearchTools* search = mgc->GetWorld()->GetThingSearchTools();
-    const std::vector<CThing *> bodies = GetRegionDeadCreatures(search);
-    for (CThing* body : bodies) {
-      if (std::find(regionCreatures.begin(), regionCreatures.end(), body) == regionCreatures.end())
-        regionCreatures.push_back(body);
+    GetRegionThings(1, regionCreatures);
+    GetRegionDeadCreatures(Game::World()->GetThingSearchTools(), bodies);
+    if (!bodies.empty()) {
+      static std::vector<CThing *> sorted;
+      sorted = regionCreatures;
+      std::sort(sorted.begin(), sorted.end());
+      for (CThing *body : bodies) {
+        if (!std::binary_search(sorted.begin(), sorted.end(), body))
+          regionCreatures.push_back(body);
+      }
     }
-    std::vector<CThing*>* creatureList = nullptr;
-    filteredCreatures.clear();
+    cards.Keep(regionCreatures);
+    const std::vector<CThing *> *creatureList = nullptr;
 
     size_t creaturesInLocation = regionCreatures.size();
     ImGui::Text(GetLang().ReadString("Creatures", "creature_in_region", "Creatures In Location: %d").c_str(), creaturesInLocation);
@@ -400,43 +376,20 @@ void FableMenu::DrawCreaturesTab()
     }
     else
     {
-        for (CThing* t : regionCreatures) {
-        if (IsDeadOrBody(t)) continue;
-        switch (filteredType) {
-        case 0:
-          if (t->GetCreatureType() == NOT_HUMAN)
-            filteredCreatures.push_back(t);
-          break;
-        case 1:
-          if (t->GetCreatureType() == HUMAN_CHILD)
-            filteredCreatures.push_back(t);
-          break;
-        case 2:
-          if (t->GetCreatureType() == HUMAN_ADULT)
-            filteredCreatures.push_back(t);
-          break;
-        case 3:
-          if (t->GetCreatureType() == HUMAN_ELDERLY)
-            filteredCreatures.push_back(t);
-          break;
-        case 4:
-          if (t->HasTC(TCI_BANDIT))
-            filteredCreatures.push_back(t);
-          break;
-        case 5:
-          if (t->HasTC(TCI_GUARD))
-            filteredCreatures.push_back(t);
-          break;
-        case 6:
-          if (t->HasTC(TCI_SHOP_KEEPER))
-            filteredCreatures.push_back(t);
-          break;
-        case 7:
-          if (t->HasTC(TCI_HERO))
-            filteredCreatures.push_back(t);
-          break;
-        default:
-          break;
+      // Filtered again when the creatures change, and now and then because
+      // one can die or turn into a guard without leaving the list
+      static std::vector<CThing *> filteredFrom;
+      static int filteredBy = -1;
+      static int filteredFrame = 0;
+      const int frame = ImGui::GetFrameCount();
+      if (filteredFrom != regionCreatures || filteredBy != filteredType || frame - filteredFrame >= 30) {
+        filteredFrom = regionCreatures;
+        filteredBy = filteredType;
+        filteredFrame = frame;
+        filteredCreatures.clear();
+        for (CThing *creature : regionCreatures) {
+          if (!IsDeadOrBody(creature) && PassesFilter(creature, filteredType))
+            filteredCreatures.push_back(creature);
         }
       }
       creatureList = &filteredCreatures;
@@ -503,7 +456,6 @@ void FableMenu::DrawCreaturesTab()
     }
 
     size_t creatureNumber = creatureList ? creatureList->size() : 0;
-    creatureDataWindows.resize(creatureNumber);
 
     if (ConfirmButton(
             GetLang()
@@ -515,8 +467,10 @@ void FableMenu::DrawCreaturesTab()
                             "savegame. Continue?")
                 .c_str())) {
       for (auto creature : *creatureList) {
-        if (!IsDeadOrBody(creature))
-          creature->Kill(true);
+        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
+          if (!IsDeadOrBody(creature))
+            creature->Kill(true);
+        });
       }
     }
     ImGui::SameLine();
@@ -524,64 +478,53 @@ void FableMenu::DrawCreaturesTab()
                           .ReadString("CreatureFilter", "filter_teleport_all",
                                       "Teleport All")
                           .c_str())) {
-      for (auto creature : *creatureList) {
-        if (IsDeadOrBody(creature) || !playerCharacter) continue;
-        CTCPhysicsStandard *physics =
-            (CTCPhysicsStandard *)creature->GetTC(TCI_PHYSICS);
-        if (physics) physics->SetPosition(playerCharacter->GetPosition());
+      CVector position;
+      if (ReadPosition(Game::Hero(), position)) {
+        for (auto creature : *creatureList) {
+          if (!IsDeadOrBody(creature) && ThingTransform::CanWrite(creature))
+            QueueMove(creature, position);
+        }
       }
     }
 
     if (creatureNumber != 0) {
-      int i = 0;
       ImGui::BeginChild("##regionCreatureList",
                         {0, -ImGui::GetFrameHeightWithSpacing() + 400}, true);
-      for (CThing *creature : *creatureList) {
-        CDefString defName;
-        CallMethod<0x4C7CC0, CThing*, CDefString*>(creature, &defName);
-        CCharString buffer;
-        CDefString::GetString(&buffer, defName.tablePos);
-        const char *charDefName = buffer.unk ? buffer.GetStringData() : nullptr;
-        if (!charDefName) charDefName = "Unknown";
+      const std::string &openData =
+          GetLang().ReadString("CreatureFilter", "filter_open_data", "Open Data");
+      const std::string &deadLabel =
+          GetLang().ReadString("CreatureFilter", "filter_dead", "Dead");
+      ImGuiListClipper clipper;
+      clipper.Begin((int)creatureNumber);
+      while (clipper.Step()) {
+        for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
+          CThing *creature = (*creatureList)[i];
+          const DefName &creatureName = creatureNames.Get(creature, crt_dir, "Unknown");
+          const char *thingName = creatureName.display.c_str();
 
-        const char *thingName;
+          ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
+          ImGui::PushItemWidth(420.f);
+          const bool dead = IsDeadOrBody(creature);
+          if (dead)
+            ImGui::LabelText("", "%s (%s)", thingName, deadLabel.c_str());
+          else
+            ImGui::LabelText("", "%s", thingName);
+          ImGui::PopStyleColor();
+          ImGui::PopItemWidth();
 
-        auto trnslate = findValue(crt_dir, charDefName);
-        if (!isPairEmpty(trnslate)) {
-          thingName = trnslate.second.translate.c_str();
-        } else {
-          thingName = (const char *)charDefName;
-          ;
-        }
-
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.15f, 0.75f, 0.35f, 1.0f));
-        ImGui::PushItemWidth(420.f);
-        const bool dead = IsDeadOrBody(creature);
-        if (dead) {
-          ImGui::LabelText("", "%s (%s)", thingName,
-                           GetLang().ReadString("CreatureFilter", "filter_dead", "Dead").c_str());
-        } else {
-          ImGui::LabelText("", "%s", thingName);
-        }
-        ImGui::PopStyleColor();
-        ImGui::PopItemWidth();
-        auto &window = creatureDataWindows[i];
-        if (window.creature != creature) {
-          window = {creature, false};
-        }
-        if (dead) {
-          window.isOpen = false;
-          if (std::find(bodies.begin(), bodies.end(), creature) != bodies.end()) {
+          ImGui::PushID(i);
+          if (!dead) {
             ImGui::SameLine();
-            ImGui::PushID(i);
-            const bool crashes =
-                !isPairEmpty(trnslate) && trnslate.second.crash == "1";
+            if (ImGui::Button(openData.c_str()))
+              cards.Toggle(creature, {creature, true});
+          } else if (std::find(bodies.begin(), bodies.end(), creature) != bodies.end()) {
+            ImGui::SameLine();
             std::string question = GetLang().ReadString(
                 "Confirm", "confirm_replace_dead",
                 "The body is removed and a new creature of the same "
                 "kind appears. Its quests, home and marriage do not "
                 "come back. Continue?");
-            if (crashes)
+            if (creatureName.crashes)
               question = GetLang().ReadString("Creatures", "creature_crash_warning",
                                               "This creature is known to cause crashes when spawned!") +
                          "\n" + question;
@@ -592,70 +535,61 @@ void FableMenu::DrawCreaturesTab()
                         .c_str(),
                     question.c_str()))
               ReplaceDeadCreature(creature);
-            ImGui::PopID();
           }
-          ++i;
-          continue;
+          ImGui::PopID();
         }
-        ImGui::SameLine();
-        ImGui::PushID(i);
-        if (ImGui::Button(GetLang()
-                              .ReadString("CreatureFilter", "filter_open_data",
-                                          "Open Data")
-                              .c_str())) {
-          window.isOpen = !window.isOpen;
-        }
-        ImGui::PopID();
-
-        char windowTitle[256];
-        snprintf(windowTitle, sizeof(windowTitle), "%s##%d", thingName, i);
-
-        if (window.isOpen) {
-          DrawCreatureData(windowTitle, window);
-        }
-        i++;
       }
       ImGui::EndChild();
     } else {
       ImGui::Separator();
       ImGui::TextColored({1.f, 0.3f, 0.3f, 1.f},
-                         GetLang()
+                         "%s", GetLang()
                              .ReadString("CreatureFilter",
                                          "filter_no_creatures",
                                          "No creatures to display")
                              .c_str());
     }
+
+    // a card stays open while the filter hides its creature
+    cards.ForEach<CThing>([this](CThing *creature, auto &card) {
+      if (IsDeadOrBody(creature))
+        return false;
+      const std::string title = CardTitle(
+          creatureNames.Get(creature, crt_dir, "Unknown").display, "creature", card.number);
+      DrawCreatureData(title.c_str(), card.window);
+      return card.window.isOpen;
+    });
   }
   if (ImGui::CollapsingHeader(
           GetLang()
               .ReadString("Village", "village_text", "Village Data")
               .c_str())) {
-    CTCVillage *village = CMainGameComponent::Get()
-                              ->GetPlayerManager()
-                              ->GetMainPlayer()
-                              ->GetPNearestTCVillage();
+    CPlayer *villagePlayer = Game::MainPlayer();
+    CTCVillage *village =
+        villagePlayer ? villagePlayer->GetPNearestTCVillage() : nullptr;
 
-    static char villagerDef[256];
+    static std::string villagerDef;
     static bool disableVillager = true;
     static bool toggleGuardVillagers = true;
 
     if (!village) {
       ImGui::TextColored(
           {1.f, 0.3f, 0.3f, 1.f},
-          GetLang()
+          "%s", GetLang()
               .ReadString("Village", "village_no_village", "No Village")
               .c_str());
       return;
     }
 
-    ImGui::InputText(GetLang()
-                         .ReadString("Village", "village_villager_def",
-                                     "Villager Definition")
-                         .c_str(),
-                     villagerDef, sizeof(villagerDef));
+    static SearchList villagers;
+    SearchPick villager;
+    if (SearchCombo(GetLang().ReadString("Village", "village_villager_def", "Villager Definition").c_str(),
+                    ListName(crt_dir, villagerDef),
+                    villagers.Get([](SearchRows &rows) { AddSearchRows(rows, crt_dir); }), -1, villager, true))
+      villagerDef = villager.value;
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("Village", "village_definition_help",
-        "Enter an internal villager definition name, not the displayed name. Changes affect village members of that definition.").c_str());
+        "Pick a villager definition or type its internal name. Changes affect village members of that definition.").c_str());
 
     if (ImGui::Button(
             (const char *)(disableVillager
@@ -669,8 +603,15 @@ void FableMenu::DrawCreaturesTab()
                                                  "village_enable_villager",
                                                  "Enable Villager")
                                      .c_str()))) {
-      CCharString defName(villagerDef);
-      village->EnableVillagerDefTypes(!disableVillager, &defName);
+      const bool enable = !disableVillager;
+      const std::string def = villagerDef;
+      WorldActions::Queue([enable, def](CWorld *) {
+        CTCVillage *nearest = NearestVillage();
+        if (!nearest)
+          return;
+        CCharString defName(const_cast<char *>(def.c_str()));
+        nearest->EnableVillagerDefTypes(enable, &defName);
+      });
 
       disableVillager = !disableVillager;
     }
@@ -686,19 +627,27 @@ void FableMenu::DrawCreaturesTab()
                 .ReadString("Village", "village_enable_guards", "Enable Guards")
                 .c_str(),
             &toggleGuardVillagers)) {
-      village->EnableGuards(toggleGuardVillagers);
+      const bool enable = toggleGuardVillagers;
+      WorldActions::Queue([enable](CWorld *) {
+        if (CTCVillage *nearest = NearestVillage())
+          nearest->EnableGuards(enable);
+      });
     }
     if (ImGui::Button(
             GetLang()
                 .ReadString("Village", "village_clear_crimes", "Clear Crimes")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      village->ClearCrimes();
+      WorldActions::Queue([](CWorld *) {
+        if (CTCVillage *nearest = NearestVillage())
+          nearest->ClearCrimes();
+      });
     }
 
     CThing *villageThing = ((CTCBase *)village)->m_pParentThing;
+    CWorld *villageWorld = Game::World();
     CGameScriptInterface *script =
-        CMainGameComponent::Get()->GetWorld()->GetScriptInterface();
+        villageWorld ? villageWorld->GetScriptInterface() : nullptr;
     if (villageThing && script) {
       ImGui::Separator();
       static int villageAttitude = VILLAGE_ATTITUDE_NEUTRAL;
@@ -706,6 +655,19 @@ void FableMenu::DrawCreaturesTab()
           GetLang().ReadString("Village", "village_attitude_neutral", "Neutral"),
           GetLang().ReadString("Village", "village_attitude_hostile", "Hostile"),
           GetLang().ReadString("Village", "village_attitude_friendly", "Friendly")};
+      const int stance = village->GetStanceToHero();
+      if (stance >= 0 && stance < IM_ARRAYSIZE(attitudeNames))
+        ImGui::Text("%s: %s", GetLang()
+                        .ReadString("Village", "village_attitude_now",
+                                    "Attitude now")
+                        .c_str(),
+                    attitudeNames[stance].c_str());
+      if (village->IsHeroWanted())
+        ImGui::TextColored({1.f, 0.3f, 0.3f, 1.f}, "%s",
+                           GetLang()
+                               .ReadString("Village", "village_hero_wanted",
+                                           "The hero is wanted here")
+                               .c_str());
       ImGui::SetNextItemWidth(12 * ImGui::GetFontSize());
       if (ImGui::BeginCombo(GetLang()
                                 .ReadString("Village", "village_attitude",
@@ -719,7 +681,7 @@ void FableMenu::DrawCreaturesTab()
         ImGui::EndCombo();
       }
       ImGui::SameLine();
-      const std::string villageWarning = GetLang().ReadString(
+      const std::string &villageWarning = GetLang().ReadString(
           "Confirm", "confirm_village",
           "This changes the whole village and stays in your savegame. "
           "Continue?");
@@ -756,7 +718,10 @@ void FableMenu::DrawCreaturesTab()
                 .ReadString("Village", "village_limbo", "Village Limbo")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      village->SetVillageLimbo(1);
+      WorldActions::Queue([](CWorld *) {
+        if (CTCVillage *nearest = NearestVillage())
+          nearest->SetVillageLimbo(1);
+      });
     }
     DrawGuardRespawns(village);
   }

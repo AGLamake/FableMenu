@@ -54,11 +54,7 @@ bool InstallSaveHook() {
   return !failed;
 }
 
-CThing *Hero() {
-  CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
-  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
-  return plr ? plr->GetCharacterThing() : nullptr;
-}
+CThing *Hero() { return Game::Hero(); }
 
 bool IsActiveThing(const CThing *thing) {
   const unsigned char flags = reinterpret_cast<const unsigned char *>(thing)[0x91];
@@ -82,23 +78,6 @@ bool EnemiesNearby(CThing *hero) {
   return false;
 }
 
-SaveBlock CheckSave(CWorld *wrld) {
-  CGameScriptInterface *script = wrld->GetScriptInterface();
-  CThing *hero = Hero();
-  if (!script || !hero || !hero->isThingAlive())
-    return SaveBlock::NoHero;
-  // with this switch the game writes into the player's current slot instead
-  if (*(bool *)0x1375741)
-    return SaveBlock::OtherSaveMode;
-  if (!script->IsSavingEnabled())
-    return SaveBlock::Disabled;
-  if (script->IsInCutscene() || script->IsCameraInScriptedMode())
-    return SaveBlock::Cutscene;
-  if (EnemiesNearby(hero))
-    return SaveBlock::Enemies;
-  return SaveBlock::None;
-}
-
 void Save(CWorld *wrld, bool checkPoint) {
   const SaveBlock block = CheckSave(wrld);
   lastSaveBlock.store(static_cast<int>(block));
@@ -113,32 +92,44 @@ void Save(CWorld *wrld, bool checkPoint) {
 
 void OpenBeds(CWorld *wrld) {
   CThingSearchTools *search = wrld->GetThingSearchTools();
-  auto *list = search ? reinterpret_cast<FableList *>(search->PeekClassList()) : nullptr;
-  if (!list || !list->head)
-    return;
-
   int opened = 0, total = 0;
-  FableList::Node *head = list->head;
-  FableList::Node *node = head->next;
-  for (int count = 0; node && node != head && count < 100000; ++count, node = node->next) {
-    CThing *thing = node->value;
-    if (!thing || !IsActiveThing(thing) || !thing->HasTC(TCI_BED))
-      continue;
+  ForEachInList(search ? search->PeekClassList() : nullptr, 100000, [&](CThing *thing) {
+    if (!IsActiveThing(thing) || !thing->HasTC(TCI_BED))
+      return true;
     auto *bed = reinterpret_cast<CTCBed *>(thing->GetTC(TCI_BED));
     if (!bed)
-      continue;
+      return true;
     ++total;
     if (!bed->m_bAvailable) {
       bed->m_bAvailable = true;
       ++opened;
     }
-  }
+    return true;
+  });
   totalBeds.store(total);
   openedBeds.store(opened);
   LogInfo("Beds: %d opened, %d total", opened, total);
 }
 
 } // namespace
+
+SaveBlock CheckSave(CWorld *wrld) {
+  CGameScriptInterface *script = wrld->GetScriptInterface();
+  CThing *hero = Hero();
+  if (!script || !hero || !hero->isThingAlive())
+    return SaveBlock::NoHero;
+  // the game saves the world as it was when the quest began
+  CQuestManager *quests = CQuestManager::Get();
+  if (quests && quests->IsBetweenQuestStartAndFinishScreens())
+    return SaveBlock::Quest;
+  if (!script->IsSavingEnabled())
+    return SaveBlock::Disabled;
+  if (script->IsInCutscene() || script->IsCameraInScriptedMode())
+    return SaveBlock::Cutscene;
+  if (EnemiesNearby(hero))
+    return SaveBlock::Enemies;
+  return SaveBlock::None;
+}
 
 bool Request(Action action) {
   int expected = 0;
@@ -170,7 +161,7 @@ bool WatchSaves(void (*beforeSave)()) {
 }
 void SetSkipCutscenes(bool skip) { skipCutscenes.store(skip); }
 
-void Update(CWorld *wrld) {
+void Update(CWorld *wrld, bool menuOpen) {
   static int frame = 0;
   if (!wrld || wrld->isLoadRegion() || wrld->isLoadSave()) {
     saveBlock.store(static_cast<int>(SaveBlock::Loading));
@@ -197,7 +188,10 @@ void Update(CWorld *wrld) {
     frame = 0;
   }
 
-  if (frame++ % checkInterval == 0)
+  // checked again as soon as the menu opens
+  if (!menuOpen)
+    frame = 0;
+  else if (frame++ % checkInterval == 0)
     saveBlock.store(static_cast<int>(CheckSave(wrld)));
 }
 

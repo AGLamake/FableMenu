@@ -1,6 +1,28 @@
 #include "dx9hook.h"
-#include "../helper/RemoteMouse.h"
+#include "../helper/InstallHook.h"
+#include "../helper/AbsoluteMouse.h"
 #include "../plugin/Settings.h"
+
+// Device used only to read the vtable, everything goes away with it.
+struct ProbeDevice
+{
+	IDirect3D9* d3d9 = nullptr;
+	IDirect3DDevice9* device = nullptr;
+	HWND window = nullptr;
+	ATOM windowClass = 0;
+
+	~ProbeDevice()
+	{
+		if (device)
+			device->Release();
+		if (d3d9)
+			d3d9->Release();
+		if (window)
+			DestroyWindow(window);
+		if (windowClass)
+			UnregisterClassW((LPCWSTR)windowClass, GetModuleHandleW(nullptr));
+	}
+};
 
 DX9Hook::DX9Hook()
 {
@@ -8,64 +30,47 @@ DX9Hook::DX9Hook()
 	resetOriginalPtr = 0;
 	endScenePtr = 0;
 	endSceneOriginalPtr = 0;
+	presentPtr = 0;
+	presentOriginalPtr = 0;
 }
 
 DX9Hook::~DX9Hook()
 {
 	MH_DisableHook((void*)resetPtr);
 	MH_DisableHook((void*)endScenePtr);
+	MH_DisableHook((void*)presentPtr);
 }
 
 bool DX9Hook::Initialize()
 {
 	LogInfo("Init");
 	HWND hWnd = GetDesktopWindow();
+	ProbeDevice probe;
 
-	IDirect3D9* d3d9 = nullptr;
-	LPDIRECT3DDEVICE9 device = nullptr;
-
-
-	bool isDX9Loaded = false;
-	auto hDX9 = GetModuleHandleW(L"d3d9.dll");
-	if (!hDX9)
-		hDX9 = LoadLibraryW(L"d3d9.dll");
-	else
-		isDX9Loaded = true;
-
-	if (!hDX9 && !isDX9Loaded)
+	auto create = originalDirect3DCreate9;
+	if (!create)
 	{
-		LogError("Failed to obtain d3d9.dll! Error code: %d", GetLastError());
-		return false;
+		HMODULE hDX9 = LoadLibraryW(L"d3d9.dll");
+		if (!hDX9)
+		{
+			LogError("Failed to obtain d3d9.dll! Error code: %d", GetLastError());
+			return false;
+		}
+
+		create = (decltype(create))GetProcAddress(hDX9, "Direct3DCreate9");
+		if (!create)
+		{
+			LogError("Failed to obtain Direct3DCreate9! Error code: %d", GetLastError());
+			return false;
+		}
 	}
 
-	auto pDirect3DCreate9 = GetProcAddress(hDX9, "Direct3DCreate9");
-	if (pDirect3DCreate9 == NULL)
-	{
-		LogError("Failed to obtain Direct3DCreate9! Error code: %d", GetLastError());
-		return false;
-	}
-
-
-	d3d9 = ((IDirect3D9*(WINAPI*)(UINT))(pDirect3DCreate9))(D3D_SDK_VERSION);
-
-	if (!d3d9)
+	probe.d3d9 = create(D3D_SDK_VERSION);
+	if (!probe.d3d9)
 	{
 		LogError("Failed to create D3D9.");
 		return false;
 	}
-
-
-	D3DDISPLAYMODE displayMode;
-	ZeroMemory(&displayMode, sizeof(D3DDISPLAYMODE));
-
-	HRESULT hResult = d3d9->GetAdapterDisplayMode(D3DADAPTER_DEFAULT, &displayMode);
-
-	if (FAILED(hResult))
-	{
-		LogError("Failed to get default display mode. Error code: 0x%X", hResult);
-		return false;
-	}
-
 
 	D3DPRESENT_PARAMETERS params;
 	ZeroMemory(&params, sizeof(D3DPRESENT_PARAMETERS));
@@ -83,10 +88,9 @@ bool DX9Hook::Initialize()
 	params.FullScreen_RefreshRateInHz = 0;
 	params.PresentationInterval = 0;
 
-	hResult = d3d9->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_NULLREF, hWnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_DISABLE_DRIVER_MANAGEMENT, &params, &device);
+	HRESULT hResult = probe.d3d9->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_NULLREF, hWnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_DISABLE_DRIVER_MANAGEMENT, &params, &probe.device);
 
 	// wrappers such as dgVoodoo2 have no null device, a real one on a hidden window gives the same vtable
-	HWND dummyWnd = nullptr;
 	if (FAILED(hResult))
 	{
 		LogWarning("No NULLREF device (0x%X), trying HAL", hResult);
@@ -94,25 +98,22 @@ bool DX9Hook::Initialize()
 		wc.lpfnWndProc = DefWindowProcW;
 		wc.hInstance = GetModuleHandleW(nullptr);
 		wc.lpszClassName = L"FableMenuDX9Probe";
-		RegisterClassExW(&wc);
-		dummyWnd = CreateWindowExW(0, wc.lpszClassName, L"", WS_OVERLAPPEDWINDOW, 0, 0, 64, 64, nullptr, nullptr, wc.hInstance, nullptr);
-		if (dummyWnd)
+		probe.windowClass = RegisterClassExW(&wc);
+		probe.window = CreateWindowExW(0, wc.lpszClassName, L"", WS_OVERLAPPEDWINDOW, 0, 0, 64, 64, nullptr, nullptr, wc.hInstance, nullptr);
+		if (probe.window)
 		{
-			params.hDeviceWindow = dummyWnd;
-			hResult = d3d9->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, dummyWnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_DISABLE_DRIVER_MANAGEMENT, &params, &device);
+			params.hDeviceWindow = probe.window;
+			hResult = probe.d3d9->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, probe.window, D3DCREATE_SOFTWARE_VERTEXPROCESSING | D3DCREATE_DISABLE_DRIVER_MANAGEMENT, &params, &probe.device);
 		}
 	}
 
-	if (FAILED(hResult))
+	if (FAILED(hResult) || !probe.device)
 	{
 		LogError("Failed to create D3D9 device. Error code: 0x%X", hResult);
-		d3d9->Release();
-		if (dummyWnd)
-			DestroyWindow(dummyWnd);
 		return false;
 	}
 
-	uintptr_t* vTable = *(uintptr_t**)(device);
+	uintptr_t* vTable = *(uintptr_t**)(probe.device);
 
 	if (vTable == nullptr)
 	{
@@ -120,25 +121,20 @@ bool DX9Hook::Initialize()
 		return false;
 	}
 
-	endScenePtr = vTable[42];
 	resetPtr = vTable[16];
+	presentPtr = vTable[17];
+	endScenePtr = vTable[42];
 
 	LogDebug("D3D9 vTable: 0x%p", vTable);
 	LogDebug("D3D9 EndScene: 0x%p", endScenePtr);
 	LogDebug("D3D9 Reset: 0x%p", resetPtr);
+	LogDebug("D3D9 Present: 0x%p", presentPtr);
 
-	assert(resetPtr);
-	assert(endScenePtr);
-
-
-	MH_Initialize();
-
-	d3d9->Release();
-	device->Release();
-	device = nullptr;
-	d3d9 = nullptr;
-	if (dummyWnd)
-		DestroyWindow(dummyWnd);
+	if (!endScenePtr || !resetPtr)
+	{
+		LogError("Empty D3D9 vTable!");
+		return false;
+	}
 
 	LogInfo("Finished");
 	return true;
@@ -148,31 +144,15 @@ bool DX9Hook::Enable()
 {
 	LogInfo("Init");
 
-	MH_STATUS s = MH_CreateHook((void*)endScenePtr, EndScene, (void**)&endSceneOriginalPtr);
-
-	if (s == MH_OK)
-	{
-		LogInfo("EndScene hooked!");
-		MH_EnableHook((void*)endScenePtr);
-	}
-	else
-	{
-		LogError("Failed to hook EndScene! Error code: (MH)%d", s);
+	// Reset goes first, a reset must not miss what the menu creates in EndScene
+	if (!InstallHook("Reset", (void*)resetPtr, Reset, (void**)&resetOriginalPtr))
 		return false;
-	}
 
-	s = MH_CreateHook((void*)resetPtr, Reset, (void**)&resetOriginalPtr);
-
-	if (s == MH_OK)
-	{
-		LogInfo("Reset hooked!");
-		MH_EnableHook((void*)resetPtr);
-	}
-	else
-	{
-		LogError("Failed to hook Reset! Error code: (MH)%d", s);
+	if (!InstallHook("EndScene", (void*)endScenePtr, EndScene, (void**)&endSceneOriginalPtr))
 		return false;
-	}
+
+	// only tells where a frame ends, the menu works without it
+	InstallHook("Present", (void*)presentPtr, Present, (void**)&presentOriginalPtr);
 
 	LogInfo("Finished");
 	return true;
@@ -180,12 +160,8 @@ bool DX9Hook::Enable()
 
 DX9Hook* DX9Hook::Get()
 {
-	static DX9Hook* gD3D9Hook = nullptr;
-
-	if (gD3D9Hook == nullptr)
-		gD3D9Hook = new DX9Hook();
-
-	assert(gD3D9Hook != nullptr);
+	// both the hook thread and the game come here
+	static DX9Hook* gD3D9Hook = new DX9Hook();
 
 	return gD3D9Hook;
 }
@@ -200,27 +176,64 @@ uintptr_t DX9Hook::GetResetAddress()
 	return resetOriginalPtr;
 }
 
+uintptr_t DX9Hook::GetPresentAddress()
+{
+	return presentOriginalPtr;
+}
+
 void DX9Hook::OnEndScene(LPDIRECT3DDEVICE9 pDevice)
 {
 	GUIImplementationDX9::OnEndScene(pDevice);
 }
 
-void FitFullscreenBackBuffer(D3DPRESENT_PARAMETERS* params)
+static bool HasDisplayMode(IDirect3D9* d3d, UINT adapter, D3DFORMAT format, UINT width, UINT height, UINT rate)
+{
+	const UINT count = d3d->GetAdapterModeCount(adapter, format);
+	for (UINT i = 0; i < count; i++)
+	{
+		D3DDISPLAYMODE mode;
+		if (SUCCEEDED(d3d->EnumAdapterModes(adapter, format, i, &mode)) &&
+		    mode.Width == width && mode.Height == height && mode.RefreshRate == rate)
+			return true;
+	}
+	return false;
+}
+
+void FitFullscreenBackBuffer(IDirect3D9* d3d, UINT adapter, D3DPRESENT_PARAMETERS* params)
 {
 	if (!SettingsMgr->bNativeFullscreen || !params || params->Windowed)
 		return;
-	const UINT width = GetSystemMetrics(SM_CXSCREEN);
-	const UINT height = GetSystemMetrics(SM_CYSCREEN);
-	if (params->BackBufferWidth == width && params->BackBufferHeight == height)
+
+	// the display mode is in real pixels, GetSystemMetrics is scaled by DPI
+	D3DDISPLAYMODE mode;
+	if (FAILED(d3d->GetAdapterDisplayMode(adapter, &mode)))
 		return;
-	params->BackBufferWidth = width;
-	params->BackBufferHeight = height;
-	LogInfo("Fullscreen backbuffer set to %ux%u", width, height);
+
+	// the rate was picked for the game's own size, this one may not have it
+	const UINT rate = params->FullScreen_RefreshRateInHz;
+	if (rate && !HasDisplayMode(d3d, adapter, mode.Format, mode.Width, mode.Height, rate))
+	{
+		params->FullScreen_RefreshRateInHz = D3DPRESENT_RATE_DEFAULT;
+		LogInfo("No %u Hz at %ux%u, using the default rate", rate, mode.Width, mode.Height);
+	}
+
+	if (params->BackBufferWidth == mode.Width && params->BackBufferHeight == mode.Height)
+		return;
+	params->BackBufferWidth = mode.Width;
+	params->BackBufferHeight = mode.Height;
+	LogInfo("Fullscreen backbuffer set to %ux%u", mode.Width, mode.Height);
 }
 
 void DX9Hook::OnBeforeReset(LPDIRECT3DDEVICE9 pDevice, D3DPRESENT_PARAMETERS* pPresentationParameters)
 {
-	FitFullscreenBackBuffer(pPresentationParameters);
+	IDirect3D9* d3d9 = nullptr;
+	if (SUCCEEDED(pDevice->GetDirect3D(&d3d9)))
+	{
+		D3DDEVICE_CREATION_PARAMETERS creation = {};
+		pDevice->GetCreationParameters(&creation);
+		FitFullscreenBackBuffer(d3d9, creation.AdapterOrdinal, pPresentationParameters);
+		d3d9->Release();
+	}
 	GUIImplementationDX9::OnBeforeReset(pDevice, pPresentationParameters);
 }
 
@@ -246,11 +259,25 @@ HRESULT __stdcall DX9Hook::Reset(LPDIRECT3DDEVICE9 pDevice, D3DPRESENT_PARAMETER
 
 	DX9Hook::Get()->OnBeforeReset(pDevice, pPresentationParameters);
 	HRESULT hr = ((HRESULT(WINAPI*)(PDIRECT3DDEVICE9, D3DPRESENT_PARAMETERS*))addr)(pDevice, pPresentationParameters);
-	DX9Hook::Get()->OnAfterReset(pDevice, pPresentationParameters);
+	// a lost device fails here until the game may reset it
+	if (SUCCEEDED(hr))
+		DX9Hook::Get()->OnAfterReset(pDevice, pPresentationParameters);
+	else
+		LogDebug("Reset failed: 0x%X", hr);
 	return hr;
 }
 
-DWORD __stdcall DX9Hook_Thread()
+HRESULT __stdcall DX9Hook::Present(LPDIRECT3DDEVICE9 pDevice, const RECT* pSourceRect, const RECT* pDestRect, HWND hDestWindow, const RGNDATA* pDirtyRegion)
+{
+	uintptr_t addr = DX9Hook::Get()->GetPresentAddress();
+	assert(addr != 0);
+
+	GUIImplementationDX9::OnPresent(pDevice);
+
+	return ((HRESULT(WINAPI*)(PDIRECT3DDEVICE9, const RECT*, const RECT*, HWND, const RGNDATA*))addr)(pDevice, pSourceRect, pDestRect, hDestWindow, pDirtyRegion);
+}
+
+DWORD __stdcall DX9Hook_Thread(LPVOID)
 {
 	if (!DX9Hook::Get()->Initialize())
 	{
@@ -266,8 +293,8 @@ DWORD __stdcall DX9Hook_Thread()
 
 	LogInfo("DX9Hook initialized OK");
 
-	if (SettingsMgr->bRemoteMouse)
-		RemoteMouse::Install();
+	if (SettingsMgr->bAbsoluteMouse)
+		AbsoluteMouse::Install();
 
 	return TRUE;
 }

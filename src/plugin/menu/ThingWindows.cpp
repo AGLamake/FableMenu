@@ -1,10 +1,12 @@
 #include "MenuCommon.h"
+#include "SearchList.h"
+#include "../../fable/GameAccess.h"
 #include "../DefTable.h"
 #include "../NpcWeapons.h"
+#include "../Bodyguards.h"
+#include "../HeroHands.h"
 #include "../MapMarks.h"
-
-// game values; ETCInterfaceType in Base.h is off by two around here
-static const ETCInterfaceType TC_CREATURE_OPINION_OF_HERO = (ETCInterfaceType)79;
+#include "../ThingTransform.h"
 
 struct OpinionDeed {
   EOpinionDeedType type;
@@ -54,15 +56,17 @@ static const char *const attitudeKeys[OPINION_ATTITUDE_TYPE_LAST][2] = {
 
 // Experience of a creature: whether it leaves orbs and an orb on request
 static void DrawExperienceOrbs(CThing *creature) {
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-  CWorld *world = CMainGameComponent::Get()->GetWorld();
+  CPlayer *plr = Game::MainPlayer();
+  CWorld *world = Game::World();
   CGameScriptInterface *script = world ? world->GetScriptInterface() : nullptr;
   if (!script || !plr || creature == plr->GetCharacterThing())
     return;
   if (CThing::CanSetExperienceOrbs()) {
     bool leaves = creature->LeavesExperienceOrbs();
     if (ImGui::Checkbox(GetLang().ReadString("CrtData", "cd_orbs", "Leaves experience orbs").c_str(), &leaves))
-      creature->SetLeavesExperienceOrbs(leaves);
+      WorldActions::QueueOnThing(creature, [leaves](CWorld *, CThing *creature) {
+        creature->SetLeavesExperienceOrbs(leaves);
+      });
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("CrtData", "cd_orbs_help",
         "Whether this one scatters experience orbs when the hero kills it. Kinds worth no experience leave none either way; the setting is lost when the creature is loaded again.").c_str());
@@ -72,21 +76,28 @@ static void DrawExperienceOrbs(CThing *creature) {
   ImGui::InputInt(GetLang().ReadString("CrtData", "cd_orb_value", "Experience in the orb").c_str(), &experience, 100, 1000);
   ImGui::PopItemWidth();
   experience = (std::max)(1, (std::min)(experience, 1000000));
-  const CVector *position = creature->GetPosition();
-  if (position && ImGui::Button(GetLang().ReadString("CrtData", "cd_orb_create", "Create an orb here").c_str()))
-    script->CreateExperienceOrb(*position, experience);
+  if (creature->GetPosition() &&
+      ImGui::Button(GetLang().ReadString("CrtData", "cd_orb_create", "Create an orb here").c_str())) {
+    const int amount = experience;
+    WorldActions::QueueOnThing(creature, [amount](CWorld *wrld, CThing *creature) {
+      CGameScriptInterface *script = wrld->GetScriptInterface();
+      const CVector *position = creature->GetPosition();
+      if (script && position)
+        script->CreateExperienceOrb(*position, amount);
+    });
+  }
 }
 
 void FableMenu::DrawOpinionCollapse(CThing *creature) {
-  CGameScriptInterface *script =
-      CMainGameComponent::Get()->GetWorld()->GetScriptInterface();
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CWorld *world = Game::World();
+  CGameScriptInterface *script = world ? world->GetScriptInterface() : nullptr;
+  CPlayer *plr = Game::MainPlayer();
   CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
   if (!script || !hero || creature == hero)
     return;
 
-  if (!creature->HasTC(TC_CREATURE_OPINION_OF_HERO)) {
-    ImGui::TextWrapped(GetLang()
+  if (!creature->HasTC(TCI_CREATURE_OPINION_OF_HERO)) {
+    ImGui::TextWrapped("%s", GetLang()
                            .ReadString("Opinion", "op_no_opinion",
                                        "This creature has no opinion of the hero.")
                            .c_str());
@@ -133,34 +144,23 @@ void FableMenu::DrawOpinionCollapse(CThing *creature) {
   ImGui::Separator();
   static int deedIndex = 0;
   ImGui::PushItemWidth(-FLT_MIN);
-  if (ImGui::BeginCombo(
-          "##deed", GetLang()
-                        .ReadString("Opinion", opinionDeeds[deedIndex].key,
-                                    opinionDeeds[deedIndex].name)
-                        .c_str())) {
-    for (int n = 0; n < IM_ARRAYSIZE(opinionDeeds); n++) {
-      bool isSelected = deedIndex == n;
-      if (ImGui::Selectable(GetLang()
-                                .ReadString("Opinion", opinionDeeds[n].key,
-                                            opinionDeeds[n].name)
-                                .c_str(),
-                            isSelected))
-        deedIndex = n;
-      if (isSelected)
-        ImGui::SetItemDefaultFocus();
-    }
-    ImGui::EndCombo();
-  }
+  SearchPick pick;
+  if (SearchCombo("##deed", GetLang().ReadString("Opinion", opinionDeeds[deedIndex].key, opinionDeeds[deedIndex].name),
+                  [](SearchRows &rows) {
+                    for (int i = 0; i < IM_ARRAYSIZE(opinionDeeds); ++i)
+                      AddSearchRow(rows, i, GetLang().ReadString("Opinion", opinionDeeds[i].key, opinionDeeds[i].name));
+                  }, deedIndex, pick))
+    deedIndex = pick.id;
   ImGui::PopItemWidth();
   if (ImGui::Button(GetLang()
                         .ReadString("Opinion", "op_do_deed", "Do Deed")
                         .c_str())) {
     const EOpinionDeedType deed = opinionDeeds[deedIndex].type;
-    WorldActions::Queue([creature, deed](CWorld *wrld) {
-      CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+    WorldActions::QueueOnThing(creature, [deed](CWorld *wrld, CThing *creature) {
+      CPlayer *plr = Game::MainPlayer();
       CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
       CGameScriptInterface *script = wrld->GetScriptInterface();
-      if (hero && script && RegionThing(creature, 1))
+      if (hero && script)
         script->EntityPostOpinionDeedToRecipient(hero, deed, creature);
     });
   }
@@ -205,9 +205,6 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
 
   static float scale = 1.0f;
 
-  CTCGraphicAppearance *ga =
-      (CTCGraphicAppearance *)thing->GetTC(TCI_GRAPHIC_APPEARANCE_NEW);
-
   ImGui::InputFloat(
       GetLang().ReadString("Appearance", "ap_scale", "Scale").c_str(), &scale);
 
@@ -216,17 +213,19 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
               .ReadString("Appearance", "ap_btn_update", "Update##Appearance")
               .c_str(),
           {-FLT_MIN, 0})) {
-    if (ga) {
-      ga->SetAlpha(alpha);
-      ga->SetColor(&acolor.GetUINTColor(), ga);
+    QueueOnTC<CTCGraphicAppearance>(
+        thing, TCI_GRAPHIC_APPEARANCE_NEW,
+        [acolor, hcolor, alpha = alpha, scale = scale, highlight = highlight](CTCGraphicAppearance *ga) mutable {
+          ga->SetAlpha(alpha);
+          ga->SetColor(&acolor.GetUINTColor(), ga);
 
-      if (highlight)
-        ga->SetAsHighlighted(5, 0, &hcolor.GetUINTColor(), 1, 1,
-                             MESH_EFFECT_PRIORITY_SHIELD_SPELL_SPECIAL_OVERRIDE,
-                             ga);
+          if (highlight)
+            ga->SetAsHighlighted(5, 0, &hcolor.GetUINTColor(), 1, 1,
+                                 MESH_EFFECT_PRIORITY_SHIELD_SPELL_SPECIAL_OVERRIDE,
+                                 ga);
 
-      ga->SetScale(scale);
-    }
+          ga->SetScale(scale);
+        });
   }
 
   if (ImGui::Button(GetLang()
@@ -234,8 +233,8 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
                                     "Clear Highlight")
                         .c_str(),
                     {-FLT_MIN, 0})) {
-    if (ga)
-      ga->ClearHighlighted(ga);
+    QueueOnTC<CTCGraphicAppearance>(thing, TCI_GRAPHIC_APPEARANCE_NEW,
+                                    [](CTCGraphicAppearance *ga) { ga->ClearHighlighted(ga); });
   }
 
   CTCLight *light = (CTCLight *)thing->GetTC(TCI_LIGHT);
@@ -243,7 +242,7 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
   if (light) {
     ImGui::Separator();
     ImGui::Text(
-        GetLang().ReadString("Appearance", "ap_light", "Light").c_str());
+        "%s", GetLang().ReadString("Appearance", "ap_light", "Light").c_str());
     ImGui::Separator();
     static float lightFlicker = 1.0f;
     static float innerRadius = 1.0f;
@@ -255,14 +254,16 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
                 .ReadString("Appearance", "ap_inner_radius", "Inner Radius")
                 .c_str(),
             &innerRadius)) {
-      light->SetInnerRadius(innerRadius);
+      QueueOnTC<CTCLight>(thing, TCI_LIGHT,
+                          [radius = innerRadius](CTCLight *light) { light->SetInnerRadius(radius); });
     }
     if (ImGui::InputFloat(
             GetLang()
                 .ReadString("Appearance", "ap_outer_radius", "Outer Radius")
                 .c_str(),
             &outerRadius)) {
-      light->SetOuterRadius(outerRadius);
+      QueueOnTC<CTCLight>(thing, TCI_LIGHT,
+                          [radius = outerRadius](CTCLight *light) { light->SetOuterRadius(radius); });
     }
     if (ImGui::ColorEdit3(
             GetLang()
@@ -271,23 +272,27 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
             (float *)&lightColor)) {
       CRGBAFloat lcolor = {lightColor.x, lightColor.y, lightColor.z,
                            lightColor.w};
-      light->SetColour(&lcolor.GetUINTColor());
+      QueueOnTC<CTCLight>(thing, TCI_LIGHT, [lcolor](CTCLight *light) mutable {
+        light->SetColour(&lcolor.GetUINTColor());
+      });
     }
+    bool lightActive = light->m_bActive;
     if (ImGui::Checkbox(
             GetLang()
                 .ReadString("Appearance", "ap_enable_light", "Enable Light")
                 .c_str(),
-            &light->m_bActive)) {
-      light->SetOverridden(1);
-      light->SetActive(light->m_bActive);
+            &lightActive)) {
+      QueueOnTC<CTCLight>(thing, TCI_LIGHT, [lightActive](CTCLight *light) {
+        light->m_bActive = lightActive;
+        light->SetOverridden(1);
+        light->SetActive(lightActive);
+      });
     }
   }
 }
 
 void DrawAnimationCollapse(CThing *thing) {
-  static char animInputName[256] = {};
-  static bool useInput;
-  static int selectedAnimation;
+  static std::string animationName = "ST_SNEAK";
   static bool stayOnLastFrame;
   static bool useMovement;
   static bool addAsQueuedAction;
@@ -298,49 +303,22 @@ void DrawAnimationCollapse(CThing *thing) {
   static int numLoops;
   static int animPriority;
 
-  if (!DeveloperMode())
-    useInput = false;
-
   ImGui::Separator();
   ImGui::Text(
-      GetLang().ReadString("Animation", "anim_text", "Animations").c_str());
+      "%s", GetLang().ReadString("Animation", "anim_text", "Animations").c_str());
   ImGui::Separator();
-  if (!useInput) {
-    if (ImGui::BeginCombo("##animations",
-                          getById(creature_animations_dir, selectedAnimation)
-                              .second.translate.c_str())) {
-      const std::string selectID = "";
-      for (auto &pair : creature_animations_dir) {
-        int intKey = std::stoi(pair.first);
-        bool isSelected = (selectedAnimation == intKey);
-
-        if (ImGui::Selectable(pair.second.translate.c_str(), isSelected)) {
-          selectedAnimation = intKey;
-        }
-
-        if (isSelected) {
-          ImGui::SetItemDefaultFocus();
-        }
-      }
-      ImGui::EndCombo();
-    }
-  } else {
-    ImGui::InputText("##anim", animInputName, sizeof(animInputName));
-  }
+  static SearchList animations;
+  SearchPick pick;
+  if (SearchCombo("##animations", ListName(creature_animations_dir, animationName),
+                  animations.Get([](SearchRows &rows) { AddSearchRows(rows, creature_animations_dir); }),
+                  -1, pick, true))
+    animationName = pick.value;
   ImGui::SameLine();
   ImGui::Text(
-      GetLang().ReadString("Animation", "anim_name", "Animation Name").c_str());
+      "%s", GetLang().ReadString("Animation", "anim_name", "Animation Name").c_str());
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Animation", "anim_options_help",
       "Select an animation or enter its internal name. Looping repeats it; movement and physics options control how it plays. Priority affects action ordering. An unsuitable animation may interrupt behavior.").c_str());
-  if (DeveloperMode()) {
-    ImGui::Checkbox(
-        GetLang()
-            .ReadString("Animation", "anim_manual_input", "Manual Input##anim")
-            .c_str(),
-        &useInput);
-    ImGui::SameLine();
-  }
   ImGui::Checkbox(
       GetLang().ReadString("Animation", "anim_looping", "Looping").c_str(),
       &looping);
@@ -374,45 +352,82 @@ void DrawAnimationCollapse(CThing *thing) {
                       .c_str(),
                   &waitForAnimToFinish);
   ImGui::Separator();
-  ImGui::InputInt(
+  LimitedInt(
       GetLang()
           .ReadString("Animation", "anim_priority", "Animation Priority")
           .c_str(),
-      &animPriority);
+      &animPriority, 0, 100);
   if (looping)
-    ImGui::InputInt(
+    LimitedInt(
         GetLang()
             .ReadString("Animation", "anim_num_loops", "Number Loops")
             .c_str(),
-        &numLoops);
+        &numLoops, 0, 1000);
   if (ImGui::Button(
           GetLang()
               .ReadString("Animation", "anim_btn_play", "Play Animation")
               .c_str(),
           {-FLT_MIN, 0})) {
-    CTCScriptedControl *scriptControl =
-        (CTCScriptedControl *)thing->GetTC(TCI_SCRIPTED_CONTROL);
-    if (!scriptControl)
+    if (!thing->HasTC(TCI_SCRIPTED_CONTROL))
       return;
-    CTCScriptedControl::CActionBase *animation =
-        (CTCScriptedControl::CActionBase *)GameMalloc(180);
-
-    std::string animationName;
-    if (!useInput) {
-      animationName =
-          getById(creature_animations_dir, selectedAnimation).second.original;
-    } else {
-      animationName = animInputName;
-    }
 
     Notifications->SetNotificationTime(2500);
     Notifications->PushNotification("%s", animationName.c_str());
-    CCharString name((char *)animationName.c_str());
+    QueueOnTC<CTCScriptedControl>(
+        thing, TCI_SCRIPTED_CONTROL,
+        [animationName = animationName, lastFrame = stayOnLastFrame, loop = looping, loops = numLoops,
+         movement = useMovement, priority = animPriority, wait = waitForAnimToFinish,
+         physics = usePhysics, look = allowLooking](CTCScriptedControl *scriptControl) {
+          CTCScriptedControl::CActionBase *animation =
+              (CTCScriptedControl::CActionBase *)GameMalloc(GameSize::PlayAnimation);
+          if (!animation)
+            return;
+          CCharString name((char *)animationName.c_str());
+          new (animation) CActionPlayAnimation(
+              animation, &name, lastFrame, loop, loops, movement,
+              priority, 0, wait, physics, false, look);
+          scriptControl->AddAction(animation);
+        });
+  }
+}
 
-    new (animation) CActionPlayAnimation(
-        animation, &name, stayOnLastFrame, looping, numLoops, useMovement,
-        animPriority, 0, waitForAnimToFinish, usePhysics, false, allowLooking);
-    scriptControl->AddAction(animation);
+// The weapon leaves the hand a while after the action starts, so the patch stays
+// for this many world updates and is then taken back
+static int dropUpdates = 0;
+
+void UpdateDropPatch() {
+  if (dropUpdates > 0 && --dropUpdates == 0)
+    CodePatches::Set(CodePatches::DropSheathed, false);
+}
+
+static void DrawDropCarried(CThing *thing, bool destroyDropped) {
+  PatchGuard guard(CodePatches::DropSheathed);
+  if (ImGui::Button(
+          GetLang()
+              .ReadString("Actions", "act_drop_carried", "Drop Carried")
+              .c_str())) {
+    WorldActions::QueueOnThing(thing, [destroy = destroyDropped](CWorld *, CThing *thing) {
+      // swords are put away instead of dropped without it
+      if (!CodePatches::Set(CodePatches::DropSheathed, true))
+        return;
+      dropUpdates = 300;
+      CCreatureAction_DropWeapon *drop =
+          (CCreatureAction_DropWeapon *)GameMalloc(GameSize::CreatureAction);
+      if (!drop)
+        return;
+      new (drop) CCreatureAction_DropWeapon(drop, thing);
+
+      thing->SetCurrentAction((CTCBase *)drop);
+
+      CTCCarrying *carrying = (CTCCarrying *)thing->GetTC(TCI_CARRYING);
+      CThing *primarySlotThing = carrying ? carrying->GetThingInPrimarySlot() : nullptr;
+      if (destroy && primarySlotThing) {
+        CTCInventoryItem *item =
+            (CTCInventoryItem *)primarySlotThing->GetTC(TCI_INVENTORY_ITEM);
+        if (item)
+          item->RemoveFromInventory();
+      }
+    });
   }
 }
 
@@ -421,7 +436,7 @@ void FableMenu::DrawActionsCollapse(CThing *thing) {
 
   ImGui::Separator();
   ImGui::Text(
-      GetLang().ReadString("Actions", "act_carrying", "Carrying").c_str());
+      "%s", GetLang().ReadString("Actions", "act_carrying", "Carrying").c_str());
   ImGui::Separator();
 
   static bool destroyDropped = false;
@@ -440,45 +455,19 @@ void FableMenu::DrawActionsCollapse(CThing *thing) {
                               (char *)"OBJECT_CRATE_SMALL_EXPLOSIVE_01_USABLE");
   }
   ImGui::SameLine();
-  if (ImGui::Button(
-          GetLang()
-              .ReadString("Actions", "act_drop_carried", "Drop Carried")
-              .c_str())) {
-    // Patch to make it work for swords
-    Patch<char>(0x845D86 + 1, 0x84);
-
-    CCreatureAction_DropWeapon *drop =
-        (CCreatureAction_DropWeapon *)GameMalloc(100);
-    new (drop) CCreatureAction_DropWeapon(drop, thing);
-
-    thing->SetCurrentAction((CTCBase *)drop);
-
-    CTCCarrying *carrying = (CTCCarrying *)thing->GetTC(TCI_CARRYING);
-
-    if (carrying) {
-      CThing *primarySlotThing = carrying->GetThingInPrimarySlot();
-
-      if (destroyDropped && primarySlotThing) {
-        if (primarySlotThing->HasTC(TCI_INVENTORY_ITEM)) {
-          CTCInventoryItem *item =
-              (CTCInventoryItem *)primarySlotThing->GetTC(TCI_INVENTORY_ITEM);
-          item->RemoveFromInventory();
-        }
-      }
-    }
-  }
+  DrawDropCarried(thing, destroyDropped);
   ImGui::Separator();
   if (ImGui::Button(GetLang()
                         .ReadString("Actions", "act_finish_action",
                                     "Finish Current Action")
                         .c_str())) {
-    thing->FinishCurrentAction();
+    WorldActions::QueueOnThing(thing, [](CWorld *, CThing *thing) { thing->FinishCurrentAction(); });
   }
 }
 
 void FableMenu::DrawPhysicsCollapse(CThing *thing) {
   ImGui::Separator();
-  ImGui::Text(GetLang().ReadString("Physics", "phys_xyz", "X | Y | Z").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Physics", "phys_xyz", "X | Y | Z").c_str());
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Physics", "phys_coordinates_help",
       "Position and velocity use world coordinates; Forward and Up set orientation vectors. Incorrect values can move or rotate an entity unexpectedly.").c_str());
@@ -486,19 +475,42 @@ void FableMenu::DrawPhysicsCollapse(CThing *thing) {
   CTCPhysicsStandard *physics = (CTCPhysicsStandard *)thing->GetTC(TCI_PHYSICS);
   if (!physics)
     return;
-  ImGui::InputFloat3(
+  // Position and orientation go through the game's reset calls from the next world update, a plain
+  // write would leave the thing sliding from its old place
+  ThingTransform::State state;
+  const bool writable = ThingTransform::CanWrite(thing) && ThingTransform::Read(thing, state);
+  if (!writable) {
+    state.position = *physics->GetPosition();
+    state.orientation = *physics->GetRHSet();
+  }
+  bool moved = false;
+  ImGui::BeginDisabled(!writable);
+  moved |= ImGui::InputFloat3(
       GetLang().ReadString("Physics", "phys_position", "Position").c_str(),
-      &physics->GetPosition()->X);
-  if (thing->HasTC(TCI_HERO_STATS))
-    ImGui::InputFloat3(
-        GetLang().ReadString("Physics", "phys_velocity", "Velocity").c_str(),
-        &physics->GetVelocity()->X);
+      &state.position.X);
+  ImGui::EndDisabled();
+  if (thing->HasTC(TCI_HERO_STATS)) {
+    CVector velocity = *physics->GetVelocity();
+    if (ImGui::InputFloat3(
+            GetLang().ReadString("Physics", "phys_velocity", "Velocity").c_str(),
+            &velocity.X) &&
+        ThingTransform::Valid(velocity))
+      *physics->GetVelocity() = velocity;
+  }
   ImGui::Separator();
-  ImGui::InputFloat3(
+  ImGui::BeginDisabled(!writable || !ThingTransform::CanRotate(thing));
+  moved |= ImGui::InputFloat3(
       GetLang().ReadString("Physics", "phys_forward", "Forward").c_str(),
-      &physics->GetRHSet()->Forward.X);
-  ImGui::InputFloat3(GetLang().ReadString("Physics", "phys_up", "Up").c_str(),
-                     &physics->GetRHSet()->Up.X);
+      &state.orientation.Forward.X);
+  moved |= ImGui::InputFloat3(GetLang().ReadString("Physics", "phys_up", "Up").c_str(),
+                              &state.orientation.Up.X);
+  ImGui::EndDisabled();
+  if (moved && writable) {
+    WorldActions::QueueOnThing(thing, [state](CWorld *, CThing *thing) {
+      if (!(reinterpret_cast<unsigned char *>(thing)[0x91] & 1))
+        ThingTransform::Write(thing, state);
+    });
+  }
   ImGui::Separator();
 
   bool isPhysicsEnabled = physics->IsPhysicsEnabled();
@@ -508,7 +520,9 @@ void FableMenu::DrawPhysicsCollapse(CThing *thing) {
               .ReadString("Physics", "phys_enable_phys", "Enable Physics")
               .c_str(),
           &isPhysicsEnabled)) {
-    physics->EnablePhysics(isPhysicsEnabled);
+    QueueOnTC<CTCPhysicsStandard>(thing, TCI_PHYSICS, [isPhysicsEnabled](CTCPhysicsStandard *physics) {
+      physics->EnablePhysics(isPhysicsEnabled);
+    });
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Physics", "phys_enable_help",
@@ -530,7 +544,8 @@ static void DrawMapMark(CThing *thing) {
 }
 
 void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
-                               bool *isOpen) {
+                               ObjectDataWindow &window) {
+  bool *isOpen = &window.isOpen;
   if (!object) {
     *isOpen = false;
   }
@@ -538,28 +553,29 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
     ImGui::SetNextWindowPos({700, 200}, ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize({600, 400}, ImGuiCond_FirstUseEver);
     if (ImGui::Begin(windowTitle, isOpen)) {
+      CardFocused(object, window.focused);
       CTCBuyableHouse *buyableHouse =
           (CTCBuyableHouse *)object->GetTC(TCI_BUYABLE_HOUSE);
 
       ImGui::Separator();
       ImGui::Text(
-          GetLang().ReadString("ObjData", "od_object", "Object").c_str());
+          "%s", GetLang().ReadString("ObjData", "od_object", "Object").c_str());
       ImGui::Separator();
 
-      const std::string limboWarning = GetLang().ReadString(
+      const std::string &limboWarning = GetLang().ReadString(
           "Confirm", "confirm_limbo",
           "Showing or hiding it can break scripted scenes and your savegame. "
           "Continue?");
       if (ConfirmButton(
               GetLang().ReadString("ObjData", "od_show", "Show").c_str(),
               limboWarning.c_str())) {
-        object->SetInLimbo(0);
+        WorldActions::QueueOnThing(object, [](CWorld *, CThing *object) { object->SetInLimbo(0); });
       }
       ImGui::SameLine();
       if (ConfirmButton(
               GetLang().ReadString("ObjData", "od_hide", "Hide").c_str(),
               limboWarning.c_str())) {
-        object->SetInLimbo(1);
+        WorldActions::QueueOnThing(object, [](CWorld *, CThing *object) { object->SetInLimbo(1); });
       }
       if (object->HasTC(TCI_STOCK_ITEM) ||
           object->HasTC(TCI_HERO_RECEIVE_ITEMS)) {
@@ -567,31 +583,32 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                               .ReadString("ObjData", "od_add_inventory",
                                           "Add To Inventory")
                               .c_str())) {
-          CThing *playerCharacter = CMainGameComponent::Get()
-                                        ->GetPlayerManager()
-                                        ->GetMainPlayer()
-                                        ->GetCharacterThing();
-          CCreatureAction_AddRealObjectToInventory *addToInventory =
-              (CCreatureAction_AddRealObjectToInventory *)GameMalloc(180);
-          new (addToInventory) CCreatureAction_AddRealObjectToInventory(
-              addToInventory, playerCharacter, object);
-          playerCharacter->SetCurrentAction((CTCBase *)addToInventory);
+          WorldActions::QueueOnThing(object, [](CWorld *, CThing *object) {
+            CThing *playerCharacter = Game::Hero();
+            if (!playerCharacter || (reinterpret_cast<unsigned char *>(object)[0x91] & 1))
+              return;
+            CCreatureAction_AddRealObjectToInventory *addToInventory =
+                (CCreatureAction_AddRealObjectToInventory *)GameMalloc(GameSize::CreatureAction);
+            if (!addToInventory)
+              return;
+            new (addToInventory) CCreatureAction_AddRealObjectToInventory(
+                addToInventory, playerCharacter, object);
+            playerCharacter->SetCurrentAction((CTCBase *)addToInventory);
+          });
         }
       }
       if (!buyableHouse) {
+        // some things have no physics, or one that cannot be moved
+        ImGui::BeginDisabled(!ThingTransform::CanWrite(object));
         if (ImGui::Button(GetLang()
                               .ReadString("ObjData", "od_teleport_to_player",
                                           "Teleport To Player Position")
                               .c_str())) {
-          CTCPhysicsStandard *objectPhysics =
-              (CTCPhysicsStandard *)object->GetTC(TCI_PHYSICS);
-          CThing *playerCharacter = CMainGameComponent::Get()
-                                        ->GetPlayerManager()
-                                        ->GetMainPlayer()
-                                        ->GetCharacterThing();
-          objectPhysics->SetPosition(playerCharacter->GetPosition());
-          objectPhysics->EnablePhysics(0);
+          CVector position;
+          if (ReadPosition(Game::Hero(), position))
+            QueueMove(object, position);
         }
+        ImGui::EndDisabled();
       }
       ImGui::SameLine();
       if (ImGui::Button(GetLang()
@@ -599,19 +616,17 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                                         "Teleport Player to position")
                             .c_str())) {
 
-        CPlayer *plr =
-            CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-        if (plr) {
-          CThing *t = plr->GetCharacterThing();
-          *t->GetPosition() = *object->GetPosition();
-        }
+        CVector position;
+        if (ReadPosition(object, position))
+          QueueMove(Game::Hero(), position);
       }
       DrawMapMark(object);
       DrawContainer(object);
+      DrawReadable(object);
       if (buyableHouse) {
         ImGui::Separator();
         ImGui::Text(
-            GetLang()
+            "%s", GetLang()
                 .ReadString("ObjData", "od_house_features", "House Features")
                 .c_str());
         ImGui::Separator();
@@ -623,7 +638,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
             isUsed ? GetLang().ReadString("ObjData", "od_is_yes", "Yes").c_str()
                    : GetLang().ReadString("ObjData", "od_is_no", "No").c_str());
 
-        const std::string houseWarning = GetLang().ReadString(
+        const std::string &houseWarning = GetLang().ReadString(
             "Confirm", "confirm_house",
             "Changing who owns or lives in buildings can break your savegame. "
             "Continue?");
@@ -632,7 +647,8 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                     .ReadString("ObjData", "od_remove_owner", "Remove Owner")
                     .c_str(),
                 houseWarning.c_str())) {
-          buyableHouse->Evict();
+          QueueOnTC<CTCBuyableHouse>(object, TCI_BUYABLE_HOUSE,
+                                     [](CTCBuyableHouse *house) { house->Evict(); });
         }
         ImGui::SameLine();
         if (ConfirmButton(
@@ -640,7 +656,8 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                     .ReadString("ObjData", "od_set_rented", "Set Rented")
                     .c_str(),
                 houseWarning.c_str())) {
-          buyableHouse->SetRented(1);
+          QueueOnTC<CTCBuyableHouse>(object, TCI_BUYABLE_HOUSE,
+                                     [](CTCBuyableHouse *house) { house->SetRented(true); });
         }
         ImGui::SameLine();
         if (ConfirmButton(GetLang()
@@ -648,14 +665,8 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
                                           "Set Owned By Player")
                               .c_str(),
                           houseWarning.c_str())) {
-          CThing *playerCharacter = CMainGameComponent::Get()
-                                        ->GetPlayerManager()
-                                        ->GetMainPlayer()
-                                        ->GetCharacterThing();
-          CTCHeroStats *heroStats =
-              (CTCHeroStats *)playerCharacter->GetTC(TCI_HERO_STATS);
-          if (heroStats)
-            buyableHouse->SetOwnedByPlayer(heroStats);
+          QueueOnTC<CTCBuyableHouse>(object, TCI_BUYABLE_HOUSE,
+                                     [](CTCBuyableHouse *house) { house->SetOwnedByPlayer(true); });
         }
       }
       ImGui::Separator();
@@ -669,8 +680,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
               GetLang()
                   .ReadString("ObjData", "od_appearance", "Appearance")
                   .c_str())) {
-        static std::unordered_map<CThing *, int> customModels;
-        DrawCustomModel(object, customModels[object], true);
+        DrawCustomModel(object, window.customModelId, true);
         DrawAppearanceCollapse(object);
       }
       ImGui::End();
@@ -680,7 +690,7 @@ void FableMenu::DrawObjectData(const char *windowTitle, CThing *object,
 
 // The weapons this one draws in a fight instead of those of its kind
 static void DrawCombatWeapons(CThing *creature, const char *selected) {
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+  CPlayer *plr = Game::MainPlayer();
   CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
   if (!NpcWeapons::Available() || !defs || !plr || creature == plr->GetCharacterThing())
     return;
@@ -691,9 +701,9 @@ static void DrawCombatWeapons(CThing *creature, const char *selected) {
 
   ImGui::BeginDisabled(!usable);
   if (ImGui::Button(GetLang().ReadString("CrtData", "cd_fight_with", "Fight with this weapon").c_str())) {
-    WorldActions::Queue([creature, selected, ranged](CWorld *) {
+    WorldActions::QueueOnThing(creature, [selected, ranged](CWorld *, CThing *creature) {
       CGameDefinitionManager *manager = CGameDefinitionManager::GetDefinitionManager();
-      if (!manager || !RegionThing(creature, 1))
+      if (!manager)
         return;
       CCharString name((char *)selected);
       const int weapon = manager->GetDefGlobalIndexFromName(&name);
@@ -746,21 +756,23 @@ static std::string DefName(const void *def) {
   return name ? name : "";
 }
 
-static int ListIndex(const char *const *list, int count, const std::string &name) {
-  for (int i = 0; i < count; ++i) {
-    if (name == list[i])
-      return i;
-  }
-  return -1;
+std::string CreatureBrain(CThing *creature) { return DefName(CreatureBrainDef(creature)); }
+
+// The translation, or the name itself, or unknown for something without one
+static const std::string &ShownName(const std::map<std::string, Translation> &map,
+                                    const std::string &name, const std::string &unknown) {
+  const std::string *translated = TranslationOf(map, name);
+  return translated ? *translated : name.empty() ? unknown : name;
 }
 
 static int FactionIndex(const void *faction) {
   if (!faction)
     return -1;
   // same lookup as CTCEnemy::SetFaction
-  auto *game = *reinterpret_cast<unsigned char **>(0x13B8A1C);
-  auto *world = *reinterpret_cast<unsigned char **>(game + 0x24);
-  void *factions = *reinterpret_cast<void **>(world + 0x54);
+  auto *world = reinterpret_cast<unsigned char *>(Game::World());
+  void *factions = world ? *reinterpret_cast<void **>(world + 0x54) : nullptr;
+  if (!factions)
+    return -1;
   for (int i = 0; i < IM_ARRAYSIZE(szFactions); ++i) {
     CCharString name((char *)szFactions[i]);
     if (CallMethodAndReturn<const void *, 0x6B93D0, void *, CCharString *>(
@@ -770,27 +782,57 @@ static int FactionIndex(const void *faction) {
   return -1;
 }
 
+static void DrawBodyguard(CThing *creature) {
+  if (!Bodyguards::Can(creature))
+    return;
+  if (Bodyguards::Is(creature)) {
+    if (ImGui::Button(GetLang().ReadString("CrtData", "cd_guard_dismiss", "Dismiss Bodyguard").c_str()))
+      WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) { Bodyguards::Dismiss(creature); });
+  } else {
+    const std::string &label = GetLang().ReadString("CrtData", "cd_guard_make", "Make Bodyguard");
+    const bool pressed =
+        creature->IsChild()
+            ? ConfirmButton(label.c_str(),
+                            GetLang()
+                                .ReadString("Confirm", "confirm_guard_child",
+                                            "The game was not made for children as bodyguards. It can crash or break "
+                                            "quests and your savegame. Save to another slot first. Continue?")
+                                .c_str())
+        : Bodyguards::HasScript(creature)
+            ? ConfirmButton(label.c_str(),
+                            GetLang()
+                                .ReadString("Confirm", "confirm_guard",
+                                            "A quest is in charge of this character. Taking them away can break the "
+                                            "quest and your savegame. Continue?")
+                                .c_str())
+            : ImGui::Button(label.c_str());
+    if (pressed)
+      WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) { Bodyguards::Add(creature); });
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("CrtData", "cd_guard_help",
+      "The creature follows you, goes to other areas with you and fights your enemies; you can have several. Where the game lets no followers in, it stays behind and leaves you. Trolls, dragons and other giants fight for you but do not follow. Children fight too, but the game was not made for that and can crash. Dismissing it brings back its own behavior, and an enemy becomes an enemy again.").c_str());
+}
+
 void FableMenu::DrawCreatureData(const char *windowTitle,
                                  CreatureDataWindow &window) {
   CThing *creature = window.creature;
   bool *isOpen = &window.isOpen;
   if (!creature)
     return;
-  if (!creature) {
-    *isOpen = false;
-  }
   if (*isOpen) {
     ImGui::SetNextWindowPos({700, 200}, ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize({600, 500}, ImGuiCond_FirstUseEver);
 
     if (ImGui::Begin(windowTitle, isOpen)) {
+      CardFocused(creature, window.focused);
       ImGui::Separator();
-      ImGui::Text(GetLang().ReadString("CrtData", "cd_data", "Data").c_str());
+      ImGui::Text("%s", GetLang().ReadString("CrtData", "cd_data", "Data").c_str());
       ImGui::Separator();
 
-      if (ImGui::InputFloat(
+      if (LimitedFloat(
               GetLang().ReadString("CrtData", "cd_health", "Health").c_str(),
-              &creature->m_fHealth)) {
+              &creature->m_fHealth, 1.0f, InputLimits::maxHealth)) {
         if (creature->m_fHealth > creature->m_fMaxHealth)
           creature->m_fMaxHealth = creature->m_fHealth;
       }
@@ -801,64 +843,60 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                               "Killing characters can break quests and your "
                               "savegame. Continue?")
                   .c_str())) {
-        creature->Kill(true);
+        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) { creature->Kill(true); });
         *isOpen = false;
       }
       ImGui::SameLine();
+      ImGui::BeginDisabled(!ThingTransform::CanWrite(creature));
       if (ImGui::Button(GetLang()
                             .ReadString("CrtData", "cd_teleport_to_player",
                                         "Teleport To Player Position")
                             .c_str())) {
-        CTCPhysicsStandard *creaturePhysics =
-            (CTCPhysicsStandard *)creature->GetTC(TCI_PHYSICS);
-        CThing *playerCharacter = CMainGameComponent::Get()
-                                      ->GetPlayerManager()
-                                      ->GetMainPlayer()
-                                      ->GetCharacterThing();
-        if (creaturePhysics && playerCharacter)
-          creaturePhysics->SetPosition(playerCharacter->GetPosition());
+        CVector position;
+        if (ReadPosition(Game::Hero(), position))
+          QueueMove(creature, position);
       }
+      ImGui::EndDisabled();
       ImGui::SameLine();
       if (ImGui::Button(GetLang()
                             .ReadString("CrtData", "cd_teleport_player_to",
                                         "Teleport Player to position")
                             .c_str())) {
 
-        CPlayer *plr =
-            CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-        if (plr) {
-          CThing *t = plr->GetCharacterThing();
-          *t->GetPosition() = *creature->GetPosition();
-        }
+        CVector position;
+        if (ReadPosition(creature, position))
+          QueueMove(Game::Hero(), position);
       }
       if (ImGui::Button(
-              GetLang()
-                  .ReadString("Actions", "act_finish_action", "Finish Current Action")
-                  .append("##CreatureFinish")
+              (GetLang().ReadString("Actions", "act_finish_action", "Finish Current Action") +
+               "##CreatureFinish")
                   .c_str())) {
-        creature->FinishCurrentAction();
-        creature->ClearQueuedActions();
+        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
+          creature->FinishCurrentAction();
+          creature->ClearQueuedActions();
+        });
       }
+      DrawBodyguard(creature);
       DrawMapMark(creature);
       ImGui::Separator();
-      ImGui::Text(GetLang()
+      ImGui::Text("%s", GetLang()
                       .ReadString("CrtData", "cd_limbo", "Limbo")
                       .c_str());
       ImGui::Separator();
-      const std::string limboWarning = GetLang().ReadString(
+      const std::string &limboWarning = GetLang().ReadString(
           "Confirm", "confirm_limbo",
           "Showing or hiding it can break scripted scenes and your savegame. "
           "Continue?");
       if (ConfirmButton(
               GetLang().ReadString("CrtData", "cd_show", "Show").c_str(),
               limboWarning.c_str())) {
-        creature->SetInLimbo(0);
+        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) { creature->SetInLimbo(0); });
       }
       ImGui::SameLine();
       if (ConfirmButton(
               GetLang().ReadString("CrtData", "cd_hide", "Hide").c_str(),
               limboWarning.c_str())) {
-        creature->SetInLimbo(1);
+        WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) { creature->SetInLimbo(1); });
       }
       ImGui::SameLine();
       ShowHelpMarker(GetLang().ReadString("CrtData", "cd_limbo_help",
@@ -874,14 +912,18 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               GetLang()
                   .ReadString("CrtData", "cd_behavior", "Behavior")
                   .c_str())) {
+        CWorld *behaviorWorld = Game::World();
         CGameScriptInterface *script =
-            CMainGameComponent::Get()->GetWorld()->GetScriptInterface();
+            behaviorWorld ? behaviorWorld->GetScriptInterface() : nullptr;
         if (script) {
           bool canBeKilled = creature->CanBeKilled();
           if (ImGui::Checkbox(
                   GetLang().ReadString("CrtData", "cd_can_be_killed", "Can Be Killed").c_str(),
                   &canBeKilled)) {
-            script->EntitySetAsKillable(creature, canBeKilled);
+            WorldActions::QueueOnThing(creature, [canBeKilled](CWorld *wrld, CThing *creature) {
+              if (CGameScriptInterface *script = wrld->GetScriptInterface())
+                script->EntitySetAsKillable(creature, canBeKilled);
+            });
           }
           ImGui::SameLine();
           ShowHelpMarker(GetLang().ReadString("CrtData", "cd_killable_help",
@@ -890,13 +932,11 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         DrawExperienceOrbs(creature);
         ImGui::Separator();
         ImGui::Text(
-            GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());
+            "%s", GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString("CrtData", "cd_brain_help",
             "Changes the creature's behavior definition. An unsuitable definition can disrupt its reactions or scripts; save before experimenting.").c_str());
         ImGui::Separator();
-        int &brainID = window.brainID;
-
         const std::string unknown =
             GetLang().ReadString("CrtData", "cd_unknown", "Unknown");
 
@@ -904,159 +944,113 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         if (brainDef != window.brainDef) {
           window.brainDef = brainDef;
           window.brainName = DefName(brainDef);
-          brainID = ListIndex(szBrainNames, IM_ARRAYSIZE(szBrainNames),
-                              window.brainName);
         }
 
-        const std::string brainName =
-            brainID < 0 ? window.brainName : szBrainNames[brainID];
-        std::string currentDisplay = brainName.empty() ? unknown : brainName;
-        auto result = findValue(brain_dir, brainName);
-        if (!isPairEmpty(result)) {
-          currentDisplay = result.second.translate;
-        }
-
-        if (ImGui::BeginCombo("##CreatureBrain", currentDisplay.c_str())) {
-          for (int i = 0; i < IM_ARRAYSIZE(szBrainNames); i++) {
-            std::string displayText = szBrainNames[i];
-            auto result2 = findValue(brain_dir, szBrainNames[i]);
-            if (!isPairEmpty(result2)) {
-              displayText = result2.second.translate;
-            }
-
-            bool isSelected = (brainID == i);
-
-            if (ImGui::Selectable(displayText.c_str(), isSelected)) {
-              brainID = i;
-            }
-
-            if (isSelected) {
-              ImGui::SetItemDefaultFocus();
-            }
-          }
-          ImGui::EndCombo();
-        }
+        static SearchList brains;
+        SearchPick brainPick;
+        // any other definition would crash the creature
+        if (SearchCombo("##CreatureBrain", ShownName(brain_dir, window.brainName, unknown),
+                        brains.Get([](SearchRows &rows) {
+                          for (const char *name : szBrainNames)
+                            AddSearchRow(rows, 0, ListName(brain_dir, name), name);
+                        }), -1, brainPick, true) && brainPick.value.rfind("BRAIN_", 0) == 0)
+          window.brainName = brainPick.value;
 
         ImGui::SameLine();
-        ImGui::Text(GetLang()
+        ImGui::Text("%s", GetLang()
                         .ReadString("CrtData", "cd_brain_name", "Brain Name")
                         .c_str());
 
-        ImGui::BeginDisabled(brainID < 0);
-        if (ImGui::Button(
-                GetLang()
-                    .ReadString("CrtData", "cd_set_brain", "Set Brain")
-                    .c_str(),
-                {-FLT_MIN, 0})) {
-          ImGui::Text(
-              GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());
-          ImGui::Separator();
-          CCharString brainName((char *)szBrainNames[brainID]);
-          CGameDefinitionManager *defManager =
-              CGameDefinitionManager::GetDefinitionManager();
-
-          int brainIndex = defManager->GetDefGlobalIndexFromName(&brainName);
-
-          int brawlik[1];
-          brawlik[0] = 0;
-
-          defManager->GetOpinionPersonalitDef(brainIndex, brawlik);
-
-          creature->SetNewBrain(brawlik[0]);
-          LogInfo("Brain %s set, the creature now has %s", szBrainNames[brainID],
-                  DefName(CreatureBrainDef(creature)).c_str());
+        ImGui::BeginDisabled(window.brainName.empty());
+        // a fighting brain reads the creature's targeting component without checking it is there
+        const std::string setBrain =
+            GetLang().ReadString("CrtData", "cd_set_brain", "Set Brain");
+        const bool noTargeting = !creature->HasTC(TCI_TARGETING);
+        const bool setBrainPressed =
+            noTargeting
+                ? ConfirmButton(
+                      setBrain.c_str(),
+                      GetLang()
+                          .ReadString("Confirm", "confirm_targeting",
+                                      "This creature cannot target anyone. A fighting brain can crash the game. Continue?")
+                          .c_str(),
+                      {-FLT_MIN, 0})
+                : ImGui::Button(setBrain.c_str(), {-FLT_MIN, 0});
+        if (setBrainPressed) {
+          WorldActions::QueueOnThing(creature, [brain = window.brainName](CWorld *, CThing *creature) {
+            if (SetBrain(creature, brain.c_str()))
+              LogInfo("Brain %s set, the creature now has %s", brain.c_str(),
+                      DefName(CreatureBrainDef(creature)).c_str());
+          });
         }
         ImGui::EndDisabled();
 
         ImGui::Separator();
         ImGui::Text(
-            GetLang().ReadString("CrtData", "cd_combat", "Combat").c_str());
+            "%s", GetLang().ReadString("CrtData", "cd_combat", "Combat").c_str());
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString("CrtData", "cd_combat_help",
             "Selects the creature's combat definition. An incompatible choice can produce unexpected combat behavior.").c_str());
         ImGui::Separator();
-
-        int &attackStyleID = window.attackStyleID;
 
         CTCCombat *combatTC = (CTCCombat *)creature->GetTC(TCI_COMBAT);
         const void *combatDef = combatTC ? combatTC->GetCombatTypeDef() : nullptr;
         if (combatDef != window.combatDef) {
           window.combatDef = combatDef;
           window.combatName = DefName(combatDef);
-          attackStyleID = ListIndex(szAttackStyleNames,
-              IM_ARRAYSIZE(szAttackStyleNames), window.combatName);
         }
 
-        const std::string combatTypeName = attackStyleID < 0
-            ? window.combatName : szAttackStyleNames[attackStyleID];
-        std::string currentDisplayA =
-            combatTypeName.empty() ? unknown : combatTypeName;
-        auto resultA = findValue(attack_dir, combatTypeName);
-        if (!isPairEmpty(resultA)) {
-          currentDisplayA = resultA.second.translate;
-        }
-
-        if (ImGui::BeginCombo("##CreatureAttackStyle",
-                              currentDisplayA.c_str())) {
-          for (int i = 0; i < IM_ARRAYSIZE(szAttackStyleNames); i++) {
-            std::string displayText = szAttackStyleNames[i];
-            auto result2 = findValue(attack_dir, szAttackStyleNames[i]);
-            if (!isPairEmpty(result2)) {
-              displayText = result2.second.translate;
-            }
-
-            bool isSelected = (attackStyleID == i);
-
-            if (ImGui::Selectable(displayText.c_str(), isSelected)) {
-              attackStyleID = i;
-            }
-
-            if (isSelected) {
-              ImGui::SetItemDefaultFocus();
-            }
-          }
-          ImGui::EndCombo();
-        }
+        static SearchList styles;
+        SearchPick stylePick;
+        if (SearchCombo("##CreatureAttackStyle", ShownName(attack_dir, window.combatName, unknown),
+                        styles.Get([](SearchRows &rows) {
+                          for (const char *name : szAttackStyleNames)
+                            AddSearchRow(rows, 0, ListName(attack_dir, name), name);
+                        }), -1, stylePick, true) &&
+            (stylePick.value.find("ATTACK_STYLE") != std::string::npos ||
+             stylePick.value.find("COMBAT_TYPE") != std::string::npos))
+          window.combatName = stylePick.value;
 
         ImGui::SameLine();
-        ImGui::Text(GetLang()
+        ImGui::Text("%s", GetLang()
                         .ReadString("CrtData", "cd_combat_name", "Combat Name")
                         .c_str());
 
-        ImGui::BeginDisabled(attackStyleID < 0);
+        ImGui::BeginDisabled(window.combatName.empty());
         if (ImGui::Button(
                 GetLang()
                     .ReadString("CrtData", "cd_set_combat", "Set Combat")
                     .c_str(),
                 {-FLT_MIN, 0})) {
-          CGameDefinitionManager *defManager =
-              CGameDefinitionManager::GetDefinitionManager();
-          CCharString combatName((char *)szAttackStyleNames[attackStyleID]);
+          QueueOnTC<CTCCombat>(creature, TCI_COMBAT, [style = window.combatName](CTCCombat *combat) {
+            CGameDefinitionManager *defManager =
+                CGameDefinitionManager::GetDefinitionManager();
+            CCharString combatName((char *)style.c_str());
 
-          int combatType = 0;
-          defManager->GetBrainDef(&combatName, &combatType);
-
-          CTCCombat *combat = (CTCCombat *)creature->GetTC(TCI_COMBAT);
-          if (combat)
+            int combatType = 0;
+            if (defManager)
+              defManager->GetBrainDef(&combatName, &combatType);
+            if (!combatType) {
+              LogWarning("The game has no combat style %s", style.c_str());
+              return;
+            }
             combat->SetCombatType(&combatType);
+          });
         }
         ImGui::EndDisabled();
 
         if (creature->HasTC(TCI_ENEMY)) {
           ImGui::Separator();
           ImGui::Text(
-              GetLang().ReadString("CrtData", "cd_faction", "Faction").c_str());
+              "%s", GetLang().ReadString("CrtData", "cd_faction", "Faction").c_str());
           ImGui::SameLine();
           ShowHelpMarker(GetLang().ReadString("CrtData", "cd_faction_help",
               "Changes the creature's faction, which can affect its relationships and hostility. Quest scripts may depend on the original faction.").c_str());
           ImGui::Separator();
-          CThing *playerCharacter = CMainGameComponent::Get()
-                                        ->GetPlayerManager()
-                                        ->GetMainPlayer()
-                                        ->GetCharacterThing();
+          CThing *playerCharacter = Game::Hero();
           CTCEnemy *enemy = (CTCEnemy *)creature->GetTC(TCI_ENEMY);
 
-          bool isEnemy = enemy->IsEnemyOf(playerCharacter);
+          bool isEnemy = playerCharacter && enemy->IsEnemyOf(playerCharacter);
           ImGui::Text(
               GetLang()
                   .ReadString("CrtData", "cd_is_enemy", "Is Hero Enemy: %s")
@@ -1072,38 +1066,18 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             factionID = FactionIndex(window.faction);
           }
 
-          const std::string factionDef =
-              factionID < 0 ? "" : szFactions[factionID];
-          std::string currentDisplay =
-              factionDef.empty() ? unknown : factionDef;
-          auto result = findValue(factions_dir, factionDef);
-          if (!isPairEmpty(result)) {
-            currentDisplay = result.second.translate;
-          }
-
-          if (ImGui::BeginCombo("##CreatureFaction", currentDisplay.c_str())) {
-            for (int i = 0; i < IM_ARRAYSIZE(szFactions); i++) {
-              std::string displayText = szFactions[i];
-              auto result2 = findValue(factions_dir, szFactions[i]);
-              if (!isPairEmpty(result2)) {
-                displayText = result2.second.translate;
-              }
-
-              bool isSelected = (factionID == i);
-
-              if (ImGui::Selectable(displayText.c_str(), isSelected)) {
-                factionID = i;
-              }
-
-              if (isSelected) {
-                ImGui::SetItemDefaultFocus();
-              }
-            }
-            ImGui::EndCombo();
-          }
+          static SearchList factions;
+          SearchPick pick;
+          if (SearchCombo("##CreatureFaction",
+                          factionID < 0 ? unknown : ListName(factions_dir, szFactions[factionID]),
+                          factions.Get([](SearchRows &rows) {
+                            for (int i = 0; i < IM_ARRAYSIZE(szFactions); ++i)
+                              AddSearchRow(rows, i, ListName(factions_dir, szFactions[i]), szFactions[i]);
+                          }), factionID, pick))
+            factionID = pick.id;
           ImGui::SameLine();
           ImGui::Text(
-              GetLang()
+              "%s", GetLang()
                   .ReadString("CrtData", "cd_faction_name", "Faction Name")
                   .c_str());
           ImGui::BeginDisabled(factionID < 0);
@@ -1112,8 +1086,11 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                       .ReadString("CrtData", "cd_set_faction", "Set Faction")
                       .c_str(),
                   {-FLT_MIN, 0})) {
-            CCharString factionName((char *)szFactions[factionID]);
-            enemy->SetFaction(&factionName);
+            const char *newFaction = szFactions[factionID];
+            QueueOnTC<CTCEnemy>(creature, TCI_ENEMY, [newFaction](CTCEnemy *enemy) {
+              CCharString factionName((char *)newFaction);
+              enemy->SetFaction(&factionName);
+            });
           }
           ImGui::EndDisabled();
         }
@@ -1132,33 +1109,20 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             (CTCCreatureModeManager *)creature->GetTC(TCI_ENTITY_MODE_MANAGER);
         ImGui::BeginDisabled(!modeManager);
 
-        std::string currentDisplay = "Unknown";
-        auto result =
-            findValue(creature_modes_dir, std::to_string(creatureModeID));
-        if (!isPairEmpty(result)) {
-          currentDisplay = result.second.translate;
-        }
+        static ListNames modeList;
+        const std::vector<std::string> &modeNames =
+            modeList.Get(IM_ARRAYSIZE(szCreatureModeNames), [](int i) -> std::string {
+              const std::string *name = TranslationOf(creature_modes_dir, std::to_string(i));
+              return name ? *name : szCreatureModeNames[i];
+            });
 
-        if (ImGui::BeginCombo(
-                GetLang()
-                    .ReadString("CrtData", "cd_mode_name", "Mode Name")
-                    .c_str(),
-                currentDisplay.c_str())) {
-          for (int n = 0; n < IM_ARRAYSIZE(szCreatureModeNames); n++) {
-            std::string displayText = szCreatureModeNames[n];
-            auto result2 = findValue(creature_modes_dir, std::to_string(n));
-            if (!isPairEmpty(result2)) {
-              displayText = result2.second.translate;
-            }
-
-            bool is_selected = (creatureModeID == n);
-            if (ImGui::Selectable(displayText.c_str(), is_selected))
-              creatureModeID = n;
-            if (is_selected)
-              ImGui::SetItemDefaultFocus();
-          }
-          ImGui::EndCombo();
-        }
+        SearchPick pick;
+        if (SearchCombo(GetLang().ReadString("CrtData", "cd_mode_name", "Mode Name").c_str(),
+                        modeNames[creatureModeID], [&modeNames](SearchRows &rows) {
+                          for (int i = 0; i < IM_ARRAYSIZE(szCreatureModeNames); ++i)
+                            AddSearchRow(rows, i, modeNames[i], szCreatureModeNames[i]);
+                        }, creatureModeID, pick))
+          creatureModeID = pick.id;
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString("CrtData", "cd_modes_help",
             "Adds or removes the selected creature mode. Reset removes active modes and restores the default; changing modes may disrupt behavior.").c_str());
@@ -1169,25 +1133,32 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         if (ImGui::Button(GetLang()
                               .ReadString("CrtData", "cd_add_mode", "Add Mode")
                               .c_str())) {
-          modeManager->AddMode(creatureMode);
+          QueueOnTC<CTCCreatureModeManager>(
+              creature, TCI_ENTITY_MODE_MANAGER,
+              [creatureMode](CTCCreatureModeManager *modes) { modes->AddMode(creatureMode); });
         }
         ImGui::SameLine();
         if (ImGui::Button(
                 GetLang()
                     .ReadString("CrtData", "cd_remove_mode", "Remove Mode")
                     .c_str())) {
-          modeManager->RemoveMode(creatureMode);
+          QueueOnTC<CTCCreatureModeManager>(
+              creature, TCI_ENTITY_MODE_MANAGER,
+              [creatureMode](CTCCreatureModeManager *modes) { modes->RemoveMode(creatureMode); });
         }
         if (ImGui::Button(
                 GetLang()
                     .ReadString("CrtData", "cd_reset_modes", "Reset Modes")
                     .c_str(),
                 {-FLT_MIN, 0})) {
-          for (int n = 0; n < IM_ARRAYSIZE(szCreatureModeNames); n++) {
-            if (modeManager->IsModeActive((NCreatureMode::EMode)n))
-              modeManager->RemoveMode((NCreatureMode::EMode)n);
-          }
-          modeManager->SetupDefaultMode();
+          QueueOnTC<CTCCreatureModeManager>(
+              creature, TCI_ENTITY_MODE_MANAGER, [](CTCCreatureModeManager *modes) {
+                for (int n = 0; n < IM_ARRAYSIZE(szCreatureModeNames); n++) {
+                  if (modes->IsModeActive((NCreatureMode::EMode)n))
+                    modes->RemoveMode((NCreatureMode::EMode)n);
+                }
+                modes->SetupDefaultMode();
+              });
         }
         ImGui::EndDisabled();
       }
@@ -1267,9 +1238,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 CDefString::GetString(&buffer, name.tablePos);
                 const char *internal = buffer.unk ? buffer.GetStringData() : nullptr;
                 if (internal && *internal) {
-                  auto translated = findValue(weapons_dir, internal);
-                  if (isPairEmpty(translated)) translated = findValue(object_dir, internal);
-                  itemName = isPairEmpty(translated) ? internal : translated.second.translate;
+                  const std::string *translated = TranslationOf(weapons_dir, internal);
+                  if (!translated) translated = TranslationOf(object_dir, internal);
+                  itemName = translated ? *translated : internal;
                 }
               }
             }
@@ -1279,32 +1250,31 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
 
         ImGui::TextUnformatted(GetLang().ReadString("CrtData", "cd_add_weapon_choice", "Item to add").c_str());
 
-        std::string currentDisplay = szCreatureWeapons[selectedWeaponID];
-        auto result = getById(weapons_dir, selectedWeaponID);
-        if (!isPairEmpty(result)) {
-          currentDisplay = result.second.translate;
-        }
+        // weapons first, then the things the hero can hold
+        const int numWeapons = IM_ARRAYSIZE(szCreatureWeapons);
+        static ListNames choiceList;
+        const std::vector<std::string> &choiceNames =
+            choiceList.Get(numWeapons + HeroHands::numItems, [numWeapons](int i) -> std::string {
+              if (i < numWeapons) {
+                const auto found = weapons_dir.find(std::to_string(i));
+                return found == weapons_dir.end() ? szCreatureWeapons[i] : found->second.translate;
+              }
+              const HeroHands::Item &item = HeroHands::items[i - numWeapons];
+              const std::string *found = TranslationOf(object_dir, item.object);
+              return found ? *found : item.name;
+            });
 
-        if (ImGui::BeginCombo("##WeaponType", currentDisplay.c_str())) {
-          for (int i = 0; i < IM_ARRAYSIZE(szCreatureWeapons); i++) {
-            std::string displayText = szCreatureWeapons[i];
-            auto result2 = getById(weapons_dir, i);
-            if (!isPairEmpty(result2)) {
-              displayText = result2.second.translate;
-            }
-
-            bool isSelected = (selectedWeaponID == i);
-
-            if (ImGui::Selectable(displayText.c_str(), isSelected)) {
-              selectedWeaponID = i;
-            }
-
-            if (isSelected) {
-              ImGui::SetItemDefaultFocus();
-            }
-          }
-          ImGui::EndCombo();
-        }
+        SearchPick pick;
+        if (SearchCombo("##WeaponType", choiceNames[selectedWeaponID], [&](SearchRows &rows) {
+              for (int i = 0; i < (int)choiceNames.size(); ++i)
+                AddSearchRow(rows, i, choiceNames[i], i < numWeapons ? szCreatureWeapons[i]
+                                                                     : HeroHands::items[i - numWeapons].object);
+            }, selectedWeaponID, pick))
+          selectedWeaponID = pick.id;
+        const bool plainThing = selectedWeaponID >= numWeapons;
+        // those only go into one of the hands
+        if (plainThing && selectedCarrySlot > 1)
+          selectedCarrySlot = 0;
         ImGui::RadioButton(
             GetLang()
                 .ReadString("CrtData", "cd_right_hand", "Right Hand")
@@ -1316,6 +1286,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 .ReadString("CrtData", "cd_left_hand", "Left Hand")
                 .c_str(),
             &selectedCarrySlot, 1);
+        ImGui::BeginDisabled(plainThing);
         ImGui::SameLine();
         ImGui::RadioButton(
             GetLang()
@@ -1325,6 +1296,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         ImGui::RadioButton(slotLabels[2].c_str(), &selectedCarrySlot, 3);
         ImGui::SameLine();
         ImGui::RadioButton(slotLabels[3].c_str(), &selectedCarrySlot, 4);
+        ImGui::EndDisabled();
         // 2 is both hands, the sheathes come after it
         const int carrySlot = selectedCarrySlot < 2 ? selectedCarrySlot : selectedCarrySlot - 1;
 
@@ -1332,13 +1304,12 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                 GetLang()
                     .ReadString("CrtData", "cd_add_thing", "Add Thing")
                     .c_str())) {
-          const char *weapon = szCreatureWeapons[selectedWeaponID];
+          const char *weapon = plainThing ? HeroHands::items[selectedWeaponID - numWeapons].object
+                                          : szCreatureWeapons[selectedWeaponID];
           const char *slotName = szCarrySlots[carrySlot];
           const bool bothHands = selectedCarrySlot == 2;
           const int index = carrySlots[carrySlot];
-          WorldActions::Queue([creature, weapon, slotName, bothHands, index](CWorld *) {
-            if (!RegionThing(creature, 1))
-              return;
+          WorldActions::QueueOnThing(creature, [weapon, slotName, bothHands, index](CWorld *, CThing *creature) {
             CTCCarrying *carry = (CTCCarrying *)creature->GetTC(TCI_CARRYING);
             if (!carry)
               return;
@@ -1368,7 +1339,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               creature->FinishCurrentAction();
               // the game frees actions with its own allocator
               CCreatureAction_PickUpGenericBox *genericBox =
-                  (CCreatureAction_PickUpGenericBox *)GameMalloc(180);
+                  (CCreatureAction_PickUpGenericBox *)GameMalloc(GameSize::CreatureAction);
+              if (!genericBox)
+                return;
               new (genericBox) CCreatureAction_PickUpGenericBox(genericBox, creature, thing);
               creature->SetCurrentAction((CTCBase *)genericBox);
             }
@@ -1381,9 +1354,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                     .c_str())) {
           if (selectedCarrySlot != 2 && carrySlots[carrySlot] >= 0) {
             const int index = carrySlots[carrySlot];
-            WorldActions::Queue([creature, index](CWorld *) {
-              if (!RegionThing(creature, 1))
-                return;
+            WorldActions::QueueOnThing(creature, [index](CWorld *, CThing *creature) {
               CTCCarrying *carry = (CTCCarrying *)creature->GetTC(TCI_CARRYING);
               if (!carry || carry->IsCarrySlotFree(index))
                 return;
@@ -1394,7 +1365,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             });
           }
         }
-        DrawCombatWeapons(creature, szCreatureWeapons[selectedWeaponID]);
+        if (!plainThing)
+          DrawCombatWeapons(creature, szCreatureWeapons[selectedWeaponID]);
         }
       }
 
@@ -1411,10 +1383,12 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                                           "Set As Marryable")
                               .c_str(),
                           {-FLT_MIN, 0})) {
-          if (!creature->HasTC(TCI_WIFE)) {
+          WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
+            if (creature->HasTC(TCI_WIFE))
+              return;
             CCharString tcName((char *)"CTCWife");
             creature->AddTC(&tcName, 0, 0);
-          }
+          });
         }
 
         if (!wife) {
@@ -1424,7 +1398,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         if (ImGui::Button(
                 GetLang().ReadString("CrtData", "cd_marry", "Marry").c_str(),
                 {-FLT_MIN, 0})) {
-          wife->Marry(0);
+          QueueOnTC<CTCWife>(creature, TCI_WIFE, [](CTCWife *wife) { wife->Marry(0); });
         }
 
         bool isSexDisabled = creature->IsChild() && wife;
@@ -1437,7 +1411,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                               .ReadString("CrtData", "cd_have_sex", "Have Sex")
                               .c_str(),
                           {-FLT_MIN, 0})) {
-          wife->HaveSex();
+          QueueOnTC<CTCWife>(creature, TCI_WIFE, [](CTCWife *wife) { wife->HaveSex(); });
         }
 
         if (isSexDisabled) {
@@ -1448,7 +1422,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                               .ReadString("CrtData", "cd_divorce", "Divorce")
                               .c_str(),
                           {-FLT_MIN, 0})) {
-          wife->Divorce();
+          QueueOnTC<CTCWife>(creature, TCI_WIFE, [](CTCWife *wife) { wife->Divorce(); });
         }
 
         if (!wife) {
@@ -1462,6 +1436,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         DrawCharacterModels(creature, false);
         if (DeveloperMode())
           DrawEyeModels(creature, false);
+        if (creature != Game::Hero())
+          DrawWeaponModels(creature, false);
         DrawCustomModel(creature, window.customModelId, false);
         DrawAppearanceCollapse(creature);
       }

@@ -1,5 +1,4 @@
 #include "eKeyboardMan.h"
-#include <iostream>
 #include <Windows.h>
 
 eVKKeyCode eKeyboardMan::GetLastKey()
@@ -16,37 +15,40 @@ eVKKeyCode eKeyboardMan::GetLastKey()
 	return key;
 }
 
-const char* eKeyboardMan::KeyToString(int code)
+// The code GetKeyNameText takes. Extended keys share scan codes with the number
+// pad, without the flag Insert would be called "Num 0".
+static LONG KeyNameCode(int code)
 {
-	static wchar_t buff[128] = {};
-	static char utf8Buff[256] = {};
-	UINT key = MapVirtualKey(code, MAPVK_VK_TO_VSC);
-
-	int result = GetKeyNameTextW((key << 16), buff, _countof(buff));
-
-	if (code == VK_UP)
-		return "Up";
-	else if (code == VK_DOWN)
-		return "Down";
-	else if (code == VK_LEFT)
-		return "Left";
-	else if (code == VK_RIGHT)
-		return "Right";
-	else if (result)
+	const LONG extended = 1 << 24;
+	switch (code)
 	{
-		int size = WideCharToMultiByte(CP_UTF8, 0, buff, result, utf8Buff,
-		                               sizeof(utf8Buff) - 1, NULL, NULL);
-
-		utf8Buff[size] = '\0';
-		return utf8Buff;
+	case VK_SNAPSHOT:
+		return (0x37 << 16) | extended;
+	case VK_PAUSE:
+		return 0x45 << 16;
+	case VK_INSERT: case VK_DELETE: case VK_HOME: case VK_END: case VK_PRIOR: case VK_NEXT:
+	case VK_UP: case VK_DOWN: case VK_LEFT: case VK_RIGHT:
+	case VK_NUMLOCK: case VK_DIVIDE: case VK_RCONTROL: case VK_RMENU:
+	case VK_LWIN: case VK_RWIN: case VK_APPS:
+		return (MapVirtualKey(code, MAPVK_VK_TO_VSC) << 16) | extended;
+	default:
+		return MapVirtualKey(code, MAPVK_VK_TO_VSC) << 16;
 	}
-	else
+}
+
+std::string eKeyboardMan::KeyToString(int code)
+{
+	wchar_t name[128] = {};
+	char utf8[512] = {};
+	if (!GetKeyNameTextW(KeyNameCode(code), name, _countof(name)) ||
+	    !WideCharToMultiByte(CP_UTF8, 0, name, -1, utf8, sizeof(utf8), NULL, NULL))
 		return "Unknown";
+	return utf8;
 }
 
 EInputKey eKeyboardMan::GetInputFromVKKeyCode(int code)
 {
-	for (int i = 0; i < VK_KEY_MAX; i++)
+	for (int i = 0; i < (int)_countof(gameKeyCodes); i++)
 	{
 		if (gameKeyCodes[i] == code)
 		{

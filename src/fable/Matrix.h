@@ -23,8 +23,4 @@ public:
 	Matrix();
 	Matrix(CVector, CVector);
 
-	CVector GetRotationVector();
-
-	void RotateX(float angle);
-
 };

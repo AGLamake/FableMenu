@@ -1,7 +1,6 @@
 #include "eMouse.h"
-#include "RemoteMouse.h"
+#include "AbsoluteMouse.h"
 #include <Windows.h>
-#include <iostream>
 #include "../gui/gui_impl_dx9.h"
 #include "../plugin/Menu.h"
 #include "../plugin/Settings.h"
@@ -19,11 +18,8 @@ eMouse::eMouse()
 
 void eMouse::Clear()
 {
-	x = 0;
-	y = 0;
 	deltaX = 0;
 	deltaY = 0;
-	gotDelta = false;
 }
 
 // Middle of the game window in screen coordinates
@@ -56,22 +52,22 @@ static void UpdateEditorMouse()
 {
 	static EditorCamera::TurnGate gate;
 	static POINT before;
-	static RemoteMouse::Tracker remote;
+	static AbsoluteMouse::Tracker tracker;
 	const bool wasTurning = gate.Turning();
 	const bool held = IsWindowFocused() && (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
 	const bool overMenu = GetMenu().m_bIsActive && ImGui::GetIO().WantCaptureMouse;
 	eMouse::mouse.Clear();
 	if (!gate.Update(held, overMenu))
 	{
-		remote.valid = false;
-		if (wasTurning && !SettingsMgr->bRemoteMouse)
+		tracker.valid = false;
+		if (wasTurning && !SettingsMgr->bAbsoluteMouse)
 			SetCursorPos(before.x, before.y);
 		return;
 	}
-	if (SettingsMgr->bRemoteMouse)
+	if (SettingsMgr->bAbsoluteMouse)
 	{
 		long x, y;
-		remote.Take(x, y);
+		tracker.Take(x, y);
 		eMouse::mouse.deltaX = TurnDelta(x);
 		eMouse::mouse.deltaY = TurnDelta(y);
 		return;
@@ -99,14 +95,14 @@ void eMouse::UpdateMouse()
 		UpdateEditorMouse();
 		return;
 	}
-	static RemoteMouse::Tracker remote;
+	static AbsoluteMouse::Tracker tracker;
 	if (!GetMenu().m_bIsActive && GetMenu().ms_bFreeCam && GetMenu().m_nFreeCameraMode == FREE_CAMERA_CUSTOM && IsWindowFocused())
 	{
 		mouse.Clear();
-		if (SettingsMgr->bRemoteMouse)
+		if (SettingsMgr->bAbsoluteMouse)
 		{
 			long x, y;
-			remote.Take(x, y);
+			tracker.Take(x, y);
 			mouse.deltaX = TurnDelta(x);
 			mouse.deltaY = TurnDelta(y);
 			return;
@@ -120,16 +116,16 @@ void eMouse::UpdateMouse()
 		mouse.deltaY = TurnDelta(point.y - center.y);
 	}
 	else
-		remote.valid = false;
+		tracker.valid = false;
 }
 
 
-int eMouse::GetDeltaX()
+float eMouse::GetDeltaX()
 {
 	return SettingsMgr->mouse.invert_x ? -mouse.deltaX : mouse.deltaX;
 }
 
-int eMouse::GetDeltaY()
+float eMouse::GetDeltaY()
 {
 	return SettingsMgr->mouse.invert_y ? mouse.deltaY : -mouse.deltaY;
 }

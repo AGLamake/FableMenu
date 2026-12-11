@@ -14,7 +14,7 @@ struct Catalog {
   std::vector<BuildList::Item> items;
   std::vector<int> shown;
   std::string shownFilter;
-  ImGuiTextFilter filter;
+  SearchFilter filter;
   int generation = -1;
 };
 Catalog objects, buildings, creatures;
@@ -70,21 +70,26 @@ void Place() {
   ThingTransform::State state = GhostState();
   CThing *ghost = BuildGhost::Thing();
   if (ghost && !ThingTransform::CanWrite(ghost))
-    state.position = *ghost->GetPosition();
+    ReadPosition(ghost, state.position);
   else if (ghost && !follow)
     ThingTransform::Read(ghost, state);
-  if (CThing *thing = BuildGhost::Place(state)) {
-    SelectThing(thing, creature ? 1 : 5);
-    Placement::Placed(thing, creature ? 1 : 5);
-  } else {
-    failed = true;
-  }
+  WorldActions::Queue([state, creature](CWorld *) {
+    // gone, or already placed by the press before this one
+    if (!BuildGhost::Thing())
+      return;
+    if (CThing *thing = BuildGhost::Place(state)) {
+      SelectThing(thing, creature ? 1 : 5);
+      Placement::Placed(thing, creature ? 1 : 5);
+    } else {
+      failed = true;
+    }
+  });
 }
 
 void DrawLayout() {
   if (!ImGui::CollapsingHeader(GetLang().ReadString("Build", "layout", "Layout file").c_str()))
     return;
-  static char name[64] = {};
+  static char name[fileNameSize] = {};
   static bool named = false;
   static int result = 0;
   if (!named && !Placement::Name().empty()) {
@@ -100,7 +105,7 @@ void DrawLayout() {
 
   const bool valid = PlacementList::ValidName(name);
   ImGui::BeginDisabled(!valid);
-  const std::string save = GetLang().ReadString("Build", "save", "Save");
+  const std::string &save = GetLang().ReadString("Build", "save", "Save");
   // writing over another layout is asked about
   const bool other = Placement::Name() != name && Placement::Exists(name);
   if (other ? ConfirmButton(save.c_str(), GetLang().ReadString("Build", "overwrite",
@@ -108,7 +113,7 @@ void DrawLayout() {
             : ImGui::Button(save.c_str()))
     result = Placement::Save(name) ? 1 : 2;
   ImGui::SameLine();
-  const std::string load = GetLang().ReadString("Build", "load", "Load");
+  const std::string &load = GetLang().ReadString("Build", "load", "Load");
   if (Placement::Unsaved() ? ConfirmButton(load.c_str(), GetLang().ReadString("Build", "discard",
                                                "Unsaved changes of the layout will be lost. Continue?").c_str())
                            : ImGui::Button(load.c_str()))
@@ -121,7 +126,7 @@ void DrawLayout() {
   ImGui::Text(GetLang().ReadString("Build", "entries", "Entries: %d").c_str(), Placement::Count());
   if (Placement::Unsaved()) {
     ImGui::SameLine();
-    ImGui::TextColored(ImVec4(1.f, 0.8f, 0.3f, 1.f), GetLang().ReadString("Build", "unsaved", "not saved").c_str());
+    ImGui::TextColored(ImVec4(1.f, 0.8f, 0.3f, 1.f), "%s", GetLang().ReadString("Build", "unsaved", "not saved").c_str());
   }
   if (result == 1)
     ImGui::TextUnformatted(GetLang().ReadString("Build", "saved", "Saved.").c_str());
@@ -137,17 +142,19 @@ void DrawCatalog(Catalog &catalog, const std::map<std::string, Translation> &dir
   const bool reload = catalog.generation != dictionaryGeneration;
   if (reload) {
     catalog.items = BuildList::Make(dir);
+    for (BuildList::Item &item : catalog.items)
+      item.search = ToLowerUTF8(item.search.c_str());
     catalog.generation = dictionaryGeneration;
   }
-  ImGui::Text(GetLang().ReadString("Build", "search", "Search").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Build", "search", "Search").c_str());
   ImGui::PushItemWidth(-FLT_MIN);
   catalog.filter.Draw("##buildsearch");
   ImGui::PopItemWidth();
-  if (reload || catalog.shownFilter != catalog.filter.InputBuf) {
-    catalog.shownFilter = catalog.filter.InputBuf;
+  if (reload || catalog.shownFilter != catalog.filter.Text()) {
+    catalog.shownFilter = catalog.filter.Text();
     catalog.shown.clear();
     for (int i = 0; i < (int)catalog.items.size(); ++i)
-      if (PassFilterNoCase(catalog.filter, catalog.items[i].search.c_str()))
+      if (catalog.filter.Pass(catalog.items[i].search))
         catalog.shown.push_back(i);
   }
 
@@ -186,7 +193,7 @@ void DrawGhostControls() {
   if (!ghost && !risky.name.empty()) {
     ImGui::TextUnformatted(risky.label.c_str());
     ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
-                       GetLang().ReadString("Build", "risky", "It is known to crash the game.").c_str());
+                       "%s", GetLang().ReadString("Build", "risky", "It is known to crash the game.").c_str());
     if (ImGui::Button(GetLang().ReadString("Build", "risky_create", "Create anyway").c_str())) {
       LogWarning("Creating %s, marked as crashing the game", risky.name.c_str());
       Choose(risky, riskyCreature);
@@ -197,9 +204,9 @@ void DrawGhostControls() {
   if (!ghost) {
     if (failed)
       ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
-                         GetLang().ReadString("Build", "failed", "The game did not create it.").c_str());
+                         "%s", GetLang().ReadString("Build", "failed", "The game did not create it.").c_str());
     else
-      ImGui::TextWrapped(GetLang().ReadString("Build", "choose",
+      ImGui::TextWrapped("%s", GetLang().ReadString("Build", "choose",
                                               "Choose from the list to see it in front of the camera.").c_str());
     return;
   }
@@ -229,7 +236,7 @@ void DrawGhostControls() {
   if (moves)
     DrawGizmoOptions(ghost);
   else
-    ImGui::TextWrapped(GetLang().ReadString("Build", "stays",
+    ImGui::TextWrapped("%s", GetLang().ReadString("Build", "stays",
                                             "This one does not follow the camera, it appears where it was chosen.").c_str());
 
   const bool keys = !ImGui::GetIO().WantTextInput;
@@ -251,8 +258,7 @@ void HoldGhost() { follow = false; }
 void DrawBuildWindow() {
   if (!buildWindowOpen || !TheCamera)
     return;
-  CMainGameComponent *game = CMainGameComponent::Get();
-  CWorld *world = game ? game->GetWorld() : nullptr;
+  CWorld *world = Game::World();
   if (!world || world->isLoadRegion() || world->isLoadSave())
     return;
 

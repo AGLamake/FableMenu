@@ -1,9 +1,10 @@
 #include "MenuCommon.h"
+#include "../../fable/GameAccess.h"
 
 void FableMenu::DrawMiscTab() {
-  CWorld *wrld = CMainGameComponent::Get()->GetWorld();
+  CWorld *wrld = Game::World();
   ImGui::Separator();
-  ImGui::Text(GetLang().ReadString("Misc", "misc_game", "Game").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Misc", "misc_game", "Game").c_str());
   ImGui::Separator();
 
   ImGui::Checkbox(
@@ -22,16 +23,19 @@ void FableMenu::DrawMiscTab() {
       "Controls game object updates. Disabling them can interrupt object behavior and scripted events.").c_str());
 
   static bool enableShortMelee = 0;
-  if (ImGui::Checkbox(
-          GetLang()
-              .ReadString("Misc", "misc_creature_decay", "Dead Creature Decay")
-              .c_str(),
-          &creatureDecay)) {
-    SetCreatureDecay(creatureDecay);
-    RememberToggle(RT_CREATURE_DECAY, creatureDecay);
+  {
+    PatchGuard guard(CodePatches::NoCreatureDecay);
+    if (ImGui::Checkbox(
+            GetLang()
+                .ReadString("Misc", "misc_creature_decay", "Dead Creature Decay")
+                .c_str(),
+            &creatureDecay)) {
+      SetCreatureDecay(creatureDecay);
+      RememberToggle(RT_CREATURE_DECAY, creatureDecay);
+    }
   }
   ImGui::Separator();
-  ImGui::Text(GetLang().ReadString("Misc", "misc_display", "Display").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Misc", "misc_display", "Display").c_str());
   ImGui::Separator();
 
   if (CHUD *hud = GetHud()) {
@@ -40,40 +44,44 @@ void FableMenu::DrawMiscTab() {
             &hud->m_bDisplay))
       RememberToggle(RT_DISPLAY_HUD, hud->m_bDisplay);
   }
-  if (ImGui::Checkbox(GetLang()
-                          .ReadString("Misc", "misc_hide_autosave",
-                                      "Hide Auto Save Progress")
-                          .c_str(),
-                      &FGlobals::GDoNotCallStartAutoSaveProgress)) {
-    SetHideAutoSave(FGlobals::GDoNotCallStartAutoSaveProgress);
-    RememberToggle(RT_HIDE_AUTOSAVE, FGlobals::GDoNotCallStartAutoSaveProgress);
+  {
+    PatchGuard guard(CodePatches::HideAutoSave);
+    if (ImGui::Checkbox(GetLang()
+                            .ReadString("Misc", "misc_hide_autosave",
+                                        "Hide Auto Save Progress")
+                            .c_str(),
+                        &FGlobals::GDoNotCallStartAutoSaveProgress)) {
+      SetHideAutoSave(FGlobals::GDoNotCallStartAutoSaveProgress);
+      RememberToggle(RT_HIDE_AUTOSAVE, FGlobals::GDoNotCallStartAutoSaveProgress);
+    }
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Misc", "misc_autosave_help",
       "Hides the auto-save progress display; it does not turn off automatic saving.").c_str());
 
   ImGui::Separator();
-  ImGui::Text(GetLang().ReadString("Misc", "misc_console", "Console").c_str());
+  ImGui::Text("%s", GetLang().ReadString("Misc", "misc_console", "Console").c_str());
   ImGui::Separator();
-  ImGui::InputFloat(
+  LimitedFloat(
       GetLang()
           .ReadString("Misc", "misc_trading_mult", "Trading Price Multiplier")
           .c_str(),
-      CTCAIScratchPad::TradingPriceMult);
+      CTCAIScratchPad::TradingPriceMult, 0.0f, 100.0f);
 
-  if (ImGui::InputInt(
+  if (LimitedInt(
           GetLang()
               .ReadString("Misc", "misc_fade_dist", "Primitive Fade Distance")
               .c_str(),
-          &NGlobalConsole::PrimitiveFadeDistance)) {
+          &NGlobalConsole::PrimitiveFadeDistance, 0, 10000)) {
     NGlobalConsole::ForcePrimitiveFadeDistance =
         (NGlobalConsole::PrimitiveFadeDistance > 0);
   }
-  ImGui::InputFloat(
+  // zero or less leaves the speed to the game, it starts at -1
+  LimitedFloat(
       GetLang()
           .ReadString("Misc", "misc_speed_mult", "Override Speed Multiplier")
           .c_str(),
-      &NGlobalConsole::ConsoleOverrideMultiplier);
+      &NGlobalConsole::ConsoleOverrideMultiplier, -1.0f, 10.0f);
 #ifdef _DEBUG
   ImGui::Checkbox("Debug Stress Test", &NGlobalConsole::GCombatStressTestDebug);
   ImGui::Separator();
@@ -88,9 +96,9 @@ void FableMenu::DrawMiscTab() {
     ImGui::Text("Weather Settings: 0x%X", WeatherSettings);
   }
 
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-  if (plr) {
-    CThing *t = plr->GetCharacterThing();
+  CPlayer *plr = Game::MainPlayer();
+  CThing *t = plr ? plr->GetCharacterThing() : nullptr;
+  if (wrld && t) {
     ImGui::Text("Player Stats: 0x%X", t->GetTC(TCI_HERO_STATS));
     ImGui::Text("Player Morph: 0x%X\n", t->GetTC(TCI_APPEARANCE_MORPH));
     ImGui::Text("Player Experience: 0x%X\n", t->GetTC(TCI_HERO_EXPERIENCE));

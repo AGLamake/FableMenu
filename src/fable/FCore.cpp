@@ -1,7 +1,7 @@
 #include "FCore.h"
 #include "..\core.h"
 
-inline float RecipSqrt(float x, float y) { return x / sqrt(y); }
+inline float RecipSqrt(float x, float y) { return x / sqrtf(y); }
 inline float RecipSqrt(float x) { return RecipSqrt(1.0f, x); }
 
 void CVector::Normalise()
@@ -78,6 +78,13 @@ CWideString::CWideString()
 	str = nullptr;
 }
 
+CWideString::~CWideString()
+{
+	// drops the reference the game took for the string data
+	if (unk)
+		CallMethod<0x99B510, CWideString*>(this);
+}
+
 CDefString::CDefString()
 {
 	tablePos = 0;
@@ -97,6 +104,13 @@ CCharString::CCharString()
 {
 	unk = 0;
 	str = nullptr;
+}
+
+CCharString::~CCharString()
+{
+	// the game's own destructor: drops the data reference and the string counter
+	if (unk)
+		CallMethod<0x99EAE0, CCharString*>(this);
 }
 
 CBaseClass* GameMalloc(unsigned int size)

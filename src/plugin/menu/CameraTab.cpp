@@ -1,4 +1,6 @@
 #include "MenuCommon.h"
+#include "../EditorCamera.h"
+#include "../../fable/GameAccess.h"
 
 void FableMenu::DrawCameraTab() {
   if (TheCamera) {
@@ -11,14 +13,17 @@ void FableMenu::DrawCameraTab() {
         GetLang().ReadString("Camera", "cam_xyz", "X | Y | Z").c_str(),
         &camPos.X);
 
-    ImGui::Checkbox(
-        GetLang().ReadString("Camera", "cam_set_fov", "Set FOV").c_str(),
-        &m_bCustomCameraFOV);
+    {
+      PatchGuard guard(CodePatches::CameraFov);
+      ImGui::Checkbox(
+          GetLang().ReadString("Camera", "cam_set_fov", "Set FOV").c_str(),
+          &m_bCustomCameraFOV);
+    }
 
     if (m_bCustomCameraFOV)
-      ImGui::InputFloat(
+      LimitedFloat(
           GetLang().ReadString("Camera", "cam_fov", "FOV").c_str(),
-          &TheCamera->FOV);
+          &TheCamera->FOV, 0.01f, 170.0f);
     ImGui::Separator();
   }
 
@@ -32,21 +37,16 @@ void FableMenu::DrawCameraTab() {
     ImGui::Separator();
     if (!m_bCustomCameraPos)
       ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
-                         GetLang()
+                         "%s", GetLang()
                              .ReadString("Camera", "cam_warn_set_pos",
                                          "Check \"Set Camera Position\"!")
                              .c_str());
 
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("Camera", "cam_free_type", "Free Camera Type")
                     .c_str());
     ImGui::Separator();
-    static bool restored = false;
-    if (!restored) {
-      restored = true;
-      if (SettingsMgr->iCameraMode >= 0)
-        m_nFreeCameraMode = SettingsMgr->iCameraMode;
-    }
+    RestoreCameraMode();
     if (ImGui::RadioButton(
             GetLang()
                 .ReadString("Camera", "cam_custom", "Custom (Recommended)")
@@ -92,11 +92,11 @@ void FableMenu::DrawCameraTab() {
     }
     if (m_nFreeCameraMode != FREE_CAMERA_ORIGINAL) {
       ImGui::Separator();
-      ImGui::InputFloat(
+      LimitedFloat(
           GetLang()
               .ReadString("Camera", "cam_speed", "Free Camera Speed")
               .c_str(),
-          &m_fFreeCamSpeed);
+          &m_fFreeCamSpeed, EditorCamera::minSpeed, EditorCamera::maxSpeed);
     }
 
     ImGui::Separator();
@@ -107,10 +107,8 @@ void FableMenu::DrawCameraTab() {
                                     "Teleport Player To Camera Location")
                         .c_str(),
                     {-FLT_MIN, 0})) {
-    CPlayer *plr =
-        CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-    CThing *t = plr ? plr->GetCharacterThing() : nullptr;
+    CThing *t = Game::Hero();
     if (t && TheCamera)
-      *t->GetPosition() = TheCamera->pos;
+      QueueMove(t, TheCamera->pos);
   }
 }

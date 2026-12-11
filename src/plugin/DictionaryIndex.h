@@ -1,7 +1,20 @@
 #pragma once
+#include <cerrno>
+#include <cstdlib>
 #include <map>
 #include <string>
 #include <unordered_map>
+
+// The number in a dictionary key. False, and id is left alone, if it is not one
+inline bool EntryId(const std::string &key, int &id) {
+  char *end = nullptr;
+  errno = 0;
+  const long value = std::strtol(key.c_str(), &end, 10);
+  if (end == key.c_str() || *end || errno)
+    return false;
+  id = (int)value;
+  return true;
+}
 
 // Menu lists look names up for every row on every frame. A dictionary is
 // indexed by key and by original name once, and again after it changes.

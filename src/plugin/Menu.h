@@ -6,13 +6,10 @@
 #include "../helper/eKeyboardMan.h"
 #include <map>
 
-#define FABLEMENU_VERSION "0.8.0 (FRC)"
+#define FABLEMENU_VERSION "0.8.1 (FRC)"
 #define NUM_FACTIONS 30
 #define NUM_BRAIN_NAMES 113
-#define NUM_CREATURES 700
-#define NUM_OBJECTS 2822
 #define NUM_PARTICLES 1165
-#define NUM_CREATURE_ANIMATIONS 232
 #define NUM_BUILTIN_QUESTS 189
 #define NUM_EXPRESSION_NAMES 38
 #define NUM_PLAYER_MODE_NAMES 48
@@ -46,10 +43,7 @@ enum EMovementType {
 
 extern const char* szFactions[NUM_FACTIONS];
 extern const char* szBrainNames[NUM_BRAIN_NAMES];
-extern const char* szCreatureList[NUM_CREATURES];
-extern const char* szObjectsList[NUM_OBJECTS];
 extern const char* szParticleList[NUM_PARTICLES];
-extern const char* szCreatureAnimations[NUM_CREATURE_ANIMATIONS];
 extern const char* szBuiltInQuests[NUM_BUILTIN_QUESTS];
 extern const char* expressionNames[NUM_EXPRESSION_NAMES];
 extern const char* szPlayerModeNames[NUM_PLAYER_MODE_NAMES];
@@ -60,10 +54,11 @@ extern const char* szHolySites[NUM_HOLY_SITES];
 
 class FableMenu {
 public:
-	bool	 m_bIsActive = false;
+	// the window procedure and the game loop both use these two
+	std::atomic<bool> m_bIsActive{false};
 	bool	 m_bSubmenuActive[SM_Total] = {};
 	bool     m_bPressingKey = false;
-	bool	 m_bIsFocused = true;
+	std::atomic<bool> m_bIsFocused{true};
 
 	bool	 freezeCam = false;
 	bool	 m_bFrozeControls = false;
@@ -93,9 +88,13 @@ public:
 	void	 OnHotkey(int key);
 	// applies hotkeys pressed since the last update; without a world they are dropped
 	void	 ProcessHotkeys(CWorld* wrld);
+	// takes the camera type saved in user.ini, once
+	void	 RestoreCameraMode();
 
 	void	 Draw();
 	void	 ShowStartupHint();
+	// the whole menu on a Fable.exe the mod is not for
+	void	 DrawUnsupported();
 	void	 Process();
 
 	void	 DrawHeroTab();
@@ -105,7 +104,14 @@ public:
 	void	 DrawAppearanceCollapse(CThing* creature);
 	void	 DrawActionsCollapse(CThing* creature);
 
-	void	 DrawObjectData(const char* objectName, CThing* creature, bool* isOpen);
+	struct ObjectDataWindow {
+		bool isOpen = false;
+		int customModelId = 0;
+		// had the focus last frame
+		bool focused = false;
+	};
+
+	void	 DrawObjectData(const char* objectName, CThing* object, ObjectDataWindow& window);
 	void	 DrawObjectsTab();
 	void	 DrawCameraTab();
 	void	 DrawWorldTab();
@@ -118,19 +124,19 @@ public:
 	struct CreatureDataWindow {
 		CThing* creature = nullptr;
 		bool isOpen = false;
-		// -1 while the creature's value is not one of the listed ones
-		int brainID = -1;
-		int attackStyleID = -1;
+		// chosen in the lists, empty or -1 while the creature's own is not known
+		std::string brainName;
+		std::string combatName;
 		int factionID = -1;
 		// what the creature had last frame, the lists follow it
 		const void* brainDef = nullptr;
 		const void* combatDef = nullptr;
 		const void* faction = nullptr;
-		std::string brainName;
-		std::string combatName;
 		int selectedCarrySlot = 0;
 		int selectedWeaponID = 0;
 		int customModelId = 0;
+		// had the focus last frame
+		bool focused = false;
 	};
 
 	void	 DrawCreatureData(const char* creatureName, CreatureDataWindow& window);
@@ -170,6 +176,5 @@ bool IsWindowFocused();
 char* GetUTF8String(wchar_t* name);
 void CopyToClipboard(char* name);
 void CopyToClipboard(char* name, char* description);
-std::string GetClipboardText();
 bool ButtonAutoSize(const char* text);
 bool ButtonAutoSize(const char* text, float extraWidth, float extraHeight);

@@ -9,6 +9,7 @@
 #include "../minhook/include/MinHook.h"
 #include "../utils/MemoryMgr.h"
 #include <cstdint>
+#include <atomic>
 #include <mutex>
 #include <unordered_map>
 
@@ -60,6 +61,8 @@ Request pending;
 Target lastModelTarget;
 ModelResult lastModelResult = ModelResult::None;
 std::unordered_map<uint64_t, Preview> previews;
+// size of previews, read without the mutex by the draw hooks
+std::atomic<size_t> previewCount{0};
 // eye mesh per creature, keyed like previews
 std::unordered_map<uint64_t, std::pair<Target, unsigned int>> eyeModels;
 
@@ -117,6 +120,8 @@ CTCGraphicAppearance *ItemAppearance(CThing *thing, bool &animated) {
 bool DrawPreview(DrawMesh draw, void *mesh, CTCGraphicAppearance *appearance, void *drawInfo) {
   // The draw interface is the secondary base at +0xc. Its owner is at +4
   // in the complete component.
+  if (!previewCount.load(std::memory_order_relaxed))
+    return draw(mesh, appearance, drawInfo);
   auto *thing = Field<CThing *>(static_cast<unsigned char *>(mesh) - 0xc, 4);
   const auto target = Identify(thing);
   auto &bankIndex = Field<unsigned int>(appearance, 0x44);
@@ -132,6 +137,7 @@ bool DrawPreview(DrawMesh draw, void *mesh, CTCGraphicAppearance *appearance, vo
       preview.rendered = replacement;
       if (!replacement)
         previews.erase(it);
+      previewCount = previews.size();
     }
   }
 
@@ -221,7 +227,11 @@ bool __fastcall DrawEyes(void *look, void *, CTCGraphicAppearance *appearance,
     return originalEyesDraw(look, appearance, drawInfo);
 
   eyeOverride = *originalGetEyeGraphic(thing);
-  eyeOverride.bankIndex = model;
+  // the size goes to the engine on every draw, so the eyes come back on their own
+  if (model == noEyes)
+    eyeOverride.renderSizeX *= 0.0001f;
+  else
+    eyeOverride.bankIndex = model;
   eyeOverrideThing = thing;
   const bool drawn = originalEyesDraw(look, appearance, drawInfo);
   eyeOverrideThing = nullptr;
@@ -441,8 +451,10 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
       pending = {};
       lastModelResult = ModelResult::None;
     }
-    if (!hero)
+    if (!hero) {
       previews.clear();
+      previewCount = 0;
+    }
     if (!hero || loading)
       eyeModels.clear();
     if (loading) {
@@ -473,7 +485,8 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
     if (appearance && request.model) {
       // Eyes are static meshes; MESH_HERO_EYE is the reference for the type.
       constexpr unsigned int heroEye = 120;
-      result = ValidateModel(heroEye, request.model, false);
+      result = request.model == noEyes ? ModelResult::Applied
+                                       : ValidateModel(heroEye, request.model, false);
       if (result == ModelResult::Pending) {
         constexpr unsigned int maxLoadUpdates = 180;
         if (++request.attempts < maxLoadUpdates) {
@@ -495,7 +508,10 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
           eyeModels.erase(request.target.uid);
       }
       CallMethod<0x4bf9e0, CTCGraphicAppearance *, unsigned int>(appearance, refreshGraphics | clearPrimitives);
-      LogInfo("Eye model %u", request.model);
+      if (request.model == noEyes)
+        LogInfo("Eyes hidden");
+      else
+        LogInfo("Eye model %u", request.model);
     } else {
       LogWarning("Unable to use eye model %u (result %d)", request.model,
                  static_cast<int>(result));
@@ -556,6 +572,7 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
       it->second.desired = request.model;
     } else if (request.model) {
       previews[request.target.uid] = Preview{request.target, source, request.model};
+      previewCount = previews.size();
     }
   }
   CallMethod<0x4bf9e0, CTCGraphicAppearance *, unsigned int>(appearance, refreshGraphics | clearPrimitives);

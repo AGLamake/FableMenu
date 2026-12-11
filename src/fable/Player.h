@@ -65,7 +65,7 @@ public:
     bool m_bShowWorldThing;
     bool m_bZTargeting;
     char ___pad[0x5];
-    std::list<enum EPlayerMode> m_lPlayerModes;
+    GameList<EPlayerMode> m_lPlayerModes;
 
     void AddMode(EPlayerMode mode, bool set_mode_as_only_mode);
     bool HasMode(EPlayerMode mode);
@@ -84,4 +84,15 @@ public:
 
 	void DisableInput();
 	void EnableInput();
+
+    // "kill everything" mode, a byte after the mode list (0x21B); null if this
+    // Fable.exe doesn't read it there
+    bool *KillMode();
 };
+
+// Offsets as in the Steam Fable.exe (CPlayer::IsTargetLocked, HasMode, SetAggressiveMode)
+static_assert(offsetof(CPlayer, m_dNumber) == 0x28, "CPlayer layout");
+static_assert(offsetof(CPlayer, m_bLocal) == 0x208, "CPlayer layout");
+static_assert(offsetof(CPlayer, m_bZTargeting) == 0x20A, "CPlayer layout");
+static_assert(offsetof(CPlayer, m_lPlayerModes) == 0x210, "CPlayer layout");
+static_assert(sizeof(GameList<EPlayerMode>) == 8, "CPlayer layout");

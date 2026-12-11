@@ -1,15 +1,17 @@
-#include "RemoteMouse.h"
+#include "AbsoluteMouse.h"
+#include "InstallHook.h"
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
 #include <cstdlib>
+#include <map>
+#include <mutex>
 #include <string>
 #include "../gui/log.h"
-#include "../minhook/include/MinHook.h"
 #include "../plugin/Settings.h"
 
 #pragma comment(lib, "dxguid.lib")
 
-namespace RemoteMouse {
+namespace AbsoluteMouse {
 
 void Tracker::Take(long &x, long &y)
 {
@@ -40,12 +42,22 @@ Tracker tracker;
 long pendingX = 0;
 long pendingY = 0;
 
+// Asked on every read of a device. The game keeps the few it has until it exits,
+// so the answer is remembered by the pointer.
 bool IsMouse(void *device)
 {
+	static std::mutex mutex;
+	static std::map<void *, bool> known;
+	std::lock_guard<std::mutex> lock(mutex);
+	const auto found = known.find(device);
+	if (found != known.end())
+		return found->second;
+
 	DIDEVCAPS caps = {};
 	caps.dwSize = sizeof(caps);
-	return SUCCEEDED(static_cast<IDirectInputDevice8A *>(device)->GetCapabilities(&caps)) &&
-		LOBYTE(caps.dwDevType) == DI8DEVTYPE_MOUSE;
+	if (FAILED(static_cast<IDirectInputDevice8A *>(device)->GetCapabilities(&caps)))
+		return false;
+	return known[device] = LOBYTE(caps.dwDevType) == DI8DEVTYPE_MOUSE;
 }
 
 // detailed log only: how far DirectInput and the cursor went in the last second
@@ -75,7 +87,7 @@ template <int N>
 HRESULT WINAPI StateHook(void *device, DWORD size, void *data)
 {
 	const HRESULT result = originalState[N](device, size, data);
-	if (FAILED(result) || !SettingsMgr->bRemoteMouse || !data ||
+	if (FAILED(result) || !SettingsMgr->bAbsoluteMouse || !data ||
 		(size != sizeof(DIMOUSESTATE) && size != sizeof(DIMOUSESTATE2)))
 		return result;
 
@@ -92,7 +104,7 @@ template <int N>
 HRESULT WINAPI DataHook(void *device, DWORD size, DIDEVICEOBJECTDATA *data, DWORD *count, DWORD flags)
 {
 	const HRESULT result = originalData[N](device, size, data, count, flags);
-	if (FAILED(result) || !SettingsMgr->bRemoteMouse || !data || !count || (flags & DIGDD_PEEK) ||
+	if (FAILED(result) || !SettingsMgr->bAbsoluteMouse || !data || !count || (flags & DIGDD_PEEK) ||
 		!IsMouse(device))
 		return result;
 
@@ -125,12 +137,10 @@ void HookDevice(IUnknown *device)
 {
 	void **vtable = *reinterpret_cast<void ***>(device);
 	// GetDeviceState and GetDeviceData
-	if (MH_CreateHook(vtable[9], reinterpret_cast<void *>(&StateHook<N>),
-		reinterpret_cast<void **>(&originalState[N])) == MH_OK)
-		MH_EnableHook(vtable[9]);
-	if (MH_CreateHook(vtable[10], reinterpret_cast<void *>(&DataHook<N>),
-		reinterpret_cast<void **>(&originalData[N])) == MH_OK)
-		MH_EnableHook(vtable[10]);
+	InstallHook("GetDeviceState", vtable[9], reinterpret_cast<void *>(&StateHook<N>),
+		reinterpret_cast<void **>(&originalState[N]));
+	InstallHook("GetDeviceData", vtable[10], reinterpret_cast<void *>(&DataHook<N>),
+		reinterpret_cast<void **>(&originalData[N]));
 }
 
 template <class Input, class Device, int N>
@@ -138,16 +148,23 @@ bool HookInput(FARPROC create, REFIID id)
 {
 	using CreateFn = HRESULT(WINAPI *)(HINSTANCE, DWORD, REFIID, void **, IUnknown *);
 	Input *input = nullptr;
-	if (FAILED(reinterpret_cast<CreateFn>(create)(GetModuleHandleW(nullptr), DIRECTINPUT_VERSION, id,
-		reinterpret_cast<void **>(&input), nullptr)))
+	HRESULT hr = reinterpret_cast<CreateFn>(create)(GetModuleHandleW(nullptr), DIRECTINPUT_VERSION, id,
+		reinterpret_cast<void **>(&input), nullptr);
+	if (FAILED(hr))
+	{
+		LogWarning("Absolute mouse: no %s DirectInput (0x%X)", N ? "unicode" : "ansi", hr);
 		return false;
+	}
 	Device *device = nullptr;
-	const bool created = SUCCEEDED(input->CreateDevice(GUID_SysMouse, &device, nullptr));
+	hr = input->CreateDevice(GUID_SysMouse, &device, nullptr);
+	const bool created = SUCCEEDED(hr);
 	if (created)
 	{
 		HookDevice<N>(device);
 		device->Release();
 	}
+	else
+		LogWarning("Absolute mouse: no %s mouse device (0x%X)", N ? "unicode" : "ansi", hr);
 	input->Release();
 	return created;
 }
@@ -163,12 +180,12 @@ void Install()
 	FARPROC create = dinput ? GetProcAddress(dinput, "DirectInput8Create") : nullptr;
 	if (!create)
 	{
-		LogWarning("Remote mouse: no DirectInput");
+		LogWarning("Absolute mouse: no DirectInput");
 		return;
 	}
 	const bool ansi = HookInput<IDirectInput8A, IDirectInputDevice8A, 0>(create, IID_IDirectInput8A);
 	const bool wide = HookInput<IDirectInput8W, IDirectInputDevice8W, 1>(create, IID_IDirectInput8W);
-	LogInfo("Remote mouse: hooked (ansi %d, unicode %d)", ansi, wide);
+	LogInfo("Absolute mouse: hooked (ansi %d, unicode %d)", ansi, wide);
 }
 
 }

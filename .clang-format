@@ -1,0 +1,14 @@
+# Core, game classes and helpers: tabs, braces on their own line.
+# src/plugin has its own file. Format the lines you change, not whole files.
+BasedOnStyle: LLVM
+Standard: c++14
+UseTab: ForIndentation
+TabWidth: 4
+IndentWidth: 4
+AccessModifierOffset: -4
+ColumnLimit: 120
+BreakBeforeBraces: Allman
+PointerAlignment: Left
+AlwaysBreakTemplateDeclarations: Yes
+AllowShortFunctionsOnASingleLine: Inline
+SortIncludes: Never

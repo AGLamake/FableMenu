@@ -10,7 +10,7 @@
 // What the editor changed and how it is written to a layout file
 namespace PlacementList {
 
-enum class Action { Create, Move, Delete };
+enum class Action { Create, Move, Delete, Text };
 
 struct Pose {
   float position[3];
@@ -26,6 +26,9 @@ struct Record {
   // run, not written to the file
   uint64_t uid = 0;
   Pose pose = {};
+  // what a sign says instead of its own text, UTF-8; empty if not changed
+  std::string text;
+  std::string original;
 };
 
 // Things of the level files keep their uid between runs, things made by the
@@ -49,6 +52,8 @@ inline bool Placed(std::vector<Record> &list, const std::string &def, bool creat
 inline bool Moved(std::vector<Record> &list, const std::string &def, bool creature, uint64_t uid, const Pose &pose) {
   const int index = IndexOf(list, def, uid);
   if (index >= 0) {
+    if (list[index].action == Action::Text)
+      list[index].action = Action::Move;
     list[index].pose = pose;
     return true;
   }
@@ -66,11 +71,53 @@ inline bool Deleted(std::vector<Record> &list, const std::string &def, uint64_t 
   }
   if (!IsMapThing(uid))
     return false;
-  if (index >= 0)
+  if (index >= 0) {
     list[index].action = Action::Delete;
-  else
+    list[index].text.clear();
+    list[index].original.clear();
+  } else {
     list.push_back({Action::Delete, def, false, uid, {}});
+  }
   return true;
+}
+
+// original is taken with the first text only
+inline bool TextSet(std::vector<Record> &list, const std::string &def, uint64_t uid, const std::string &text,
+                    const std::string &original) {
+  int index = IndexOf(list, def, uid);
+  if (index >= 0 && list[index].action == Action::Delete)
+    return false;
+  if (index < 0) {
+    if (!IsMapThing(uid))
+      return false;
+    list.push_back({Action::Text, def, false, uid, {}});
+    index = (int)list.size() - 1;
+  }
+  if (list[index].text.empty())
+    list[index].original = original;
+  list[index].text = text;
+  return true;
+}
+
+inline bool TextReset(std::vector<Record> &list, const std::string &def, uint64_t uid) {
+  const int index = IndexOf(list, def, uid);
+  if (index < 0 || list[index].text.empty())
+    return false;
+  if (list[index].action == Action::Text) {
+    list.erase(list.begin() + index);
+  } else {
+    list[index].text.clear();
+    list[index].original.clear();
+  }
+  return true;
+}
+
+// The file keeps a text in one line
+inline std::string OneLine(std::string text) {
+  for (char &c : text)
+    if ((unsigned char)c < 32)
+      c = ' ';
+  return text.find_first_not_of(' ') == std::string::npos ? "" : text;
 }
 
 // A made thing that may stand for a Create record
@@ -96,7 +143,7 @@ inline int Find(const std::vector<Standing> &things, const Pose &pose) {
 }
 
 inline std::string Write(const std::vector<Record> &list) {
-  static const char *actions[] = {"create", "move", "delete"};
+  static const char *actions[] = {"create", "move", "delete", "text"};
   std::string text = "; FableMenu layout\r\n";
   char line[256];
   auto vector = [&](const char *key, const float v[3]) {
@@ -114,7 +161,11 @@ inline std::string Write(const std::vector<Record> &list) {
       snprintf(line, sizeof(line), "uid=%llx\r\n", (unsigned long long)record.uid);
       text += line;
     }
-    if (record.action != Action::Delete) {
+    if (!record.text.empty()) {
+      text += "text=" + OneLine(record.text) + "\r\n";
+      text += "original=" + OneLine(record.original) + "\r\n";
+    }
+    if (record.action == Action::Create || record.action == Action::Move) {
       vector("pos", record.pose.position);
       vector("forward", record.pose.forward);
       vector("up", record.pose.up);
@@ -138,7 +189,7 @@ inline bool ReadVector(const std::string &value, float out[3]) {
 // Entries that make no sense are counted in skipped and left out
 inline std::vector<Record> Parse(const std::string &text, int &skipped) {
   struct Entry {
-    std::string action, def, creature, uid, pos, forward, up;
+    std::string action, def, creature, uid, pos, forward, up, text, original;
   };
   std::vector<Entry> entries;
   std::istringstream stream(text);
@@ -159,7 +210,8 @@ inline std::vector<Record> Parse(const std::string &text, int &skipped) {
     Entry &entry = entries.back();
     std::string *field = key == "action" ? &entry.action : key == "def" ? &entry.def
         : key == "creature" ? &entry.creature : key == "uid" ? &entry.uid : key == "pos" ? &entry.pos
-        : key == "forward" ? &entry.forward : key == "up" ? &entry.up : nullptr;
+        : key == "forward" ? &entry.forward : key == "up" ? &entry.up : key == "text" ? &entry.text
+        : key == "original" ? &entry.original : nullptr;
     if (field)
       *field = value;
   }
@@ -170,13 +222,16 @@ inline std::vector<Record> Parse(const std::string &text, int &skipped) {
     Record record;
     record.def = entry.def;
     record.creature = entry.creature == "1";
-    bool ok = !entry.def.empty() && (entry.action == "create" || entry.action == "move" || entry.action == "delete");
+    record.text = OneLine(entry.text);
+    record.original = entry.original;
+    bool ok = !entry.def.empty() && (entry.action == "create" || entry.action == "move" || entry.action == "delete" ||
+                                     (entry.action == "text" && !record.text.empty()));
     if (ok && entry.action != "create") {
-      record.action = entry.action == "move" ? Action::Move : Action::Delete;
+      record.action = entry.action == "move" ? Action::Move : entry.action == "text" ? Action::Text : Action::Delete;
       record.uid = std::strtoull(entry.uid.c_str(), nullptr, 16);
       ok = IsMapThing(record.uid);
     }
-    if (ok && record.action != Action::Delete)
+    if (ok && (record.action == Action::Create || record.action == Action::Move))
       ok = ReadVector(entry.pos, record.pose.position) && ReadVector(entry.forward, record.pose.forward) &&
            ReadVector(entry.up, record.pose.up);
     if (ok)

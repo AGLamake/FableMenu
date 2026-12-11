@@ -1,4 +1,6 @@
 #include "MenuCommon.h"
+#include "SearchList.h"
+#include "../../fable/GameAccess.h"
 
 static const char *SaveBlockText(GameFlow::SaveBlock block) {
   static std::string text;
@@ -18,8 +20,8 @@ static const char *SaveBlockText(GameFlow::SaveBlock block) {
   case GameFlow::SaveBlock::Enemies:
     text = GetLang().ReadString("World", "save_block_enemies", "Enemies are nearby.");
     break;
-  case GameFlow::SaveBlock::OtherSaveMode:
-    text = GetLang().ReadString("World", "save_block_quest_regions", "Turn off Quest Regions (Region section) first.");
+  case GameFlow::SaveBlock::Quest:
+    text = GetLang().ReadString("World", "save_block_quest_regions", "Not during a quest. To save anyway, turn off Quest Regions (Region section).");
     break;
   default:
     text.clear();
@@ -69,6 +71,28 @@ static void DrawSaveAndRest() {
     ImGui::EndDisabled();
 }
 
+static void DrawPortals() {
+  if (!ImGui::TreeNode(GetLang().ReadString("Portals", "title", "Cullis Gates one by one").c_str()))
+    return;
+  static double nextScan = 0.0;
+  if (ImGui::GetTime() >= nextScan) {
+    nextScan = ImGui::GetTime() + 1.0;
+    WorldActions::Queue([](CWorld *world) { Travel::ScanPortals(world); });
+  }
+  ShowHelpMarker(GetLang().ReadString("Portals", "help",
+      "A ticked gate is active, and stays so in the save. A greyed one was not found in the world. Travelling ahead of the story can break quests.").c_str());
+  for (int i = 0; i < Travel::numPortals; ++i) {
+    const int state = Travel::PortalState(i);
+    bool open = state > 0;
+    ImGui::BeginDisabled(state < 0);
+    const auto &name = GetLang().ReadString("Portals", Travel::portals[i].key, Travel::portals[i].name);
+    if (ImGui::Checkbox((name + "##portal" + std::to_string(i)).c_str(), &open))
+      WorldActions::Queue([i, open](CWorld *world) { Travel::SetPortal(world, i, open); });
+    ImGui::EndDisabled();
+  }
+  ImGui::TreePop();
+}
+
 static void DrawTravel(CWorld *wrld) {
   const bool busy = Travel::Busy();
   if (busy)
@@ -85,6 +109,7 @@ static void DrawTravel(CWorld *wrld) {
                 GetLang().ReadString("World", "travel_teleporters_opened",
                     "Opened now / active:").c_str(),
                 Travel::OpenedTeleporters(), Travel::TotalTeleporters());
+  DrawPortals();
 
   if (ImGui::Button(GetLang().ReadString("World", "travel_gather_followers",
                         "Gather Followers").c_str(), {-FLT_MIN, 0}))
@@ -146,25 +171,75 @@ static void DrawTravel(CWorld *wrld) {
     ImGui::EndDisabled();
 }
 
+// attach: -1 nothing, 0 the camera, 1 the hero
+static void CreateParticle(int id, CVector position, int attach) {
+  if (FableMenu::ms_bDisableCreateParticle)
+    return;
+  CThing *particleThing = CTCDParticleEmitter::Create(id, &position, false);
+  if (!particleThing)
+    return;
+  FableMenu::m_vCreatedParticles.push_back(
+      std::make_unique<CIntelligentPointer>(particleThing));
+
+  CTCDParticleEmitter *particleEmitter =
+      (CTCDParticleEmitter *)particleThing->GetTC(TCI_PARTICLE_EMITTER);
+  if (!particleEmitter || attach == -1)
+    return;
+  if (attach == 0) {
+    particleEmitter->AttachToCamera(8, 0.0);
+  } else if (CThing *hero = Game::Hero()) {
+    CCharString name("body");
+    particleEmitter->AttachToThing(hero, 10, &name, 0, 0.0);
+  }
+  FableMenu::m_vAttachedParticles.push_back(
+      std::make_unique<CIntelligentPointer>(particleThing));
+}
+
+static void ClearParticleAttachments() {
+  for (auto &particle : FableMenu::m_vAttachedParticles) {
+    CThing *thing = **particle;
+    if (!thing || !thing->isThingAlive())
+      continue;
+    CTCDParticleEmitter *attached =
+        (CTCDParticleEmitter *)thing->GetTC(TCI_PARTICLE_EMITTER);
+    if (attached)
+      attached->ClearAttachments();
+  }
+  FableMenu::m_vAttachedParticles.clear();
+}
+
+static void DestroyParticles() {
+  for (auto &particle : FableMenu::m_vCreatedParticles) {
+    CThing *thing = **particle;
+    if (thing && thing->isThingAlive())
+      thing->Kill(false);
+  }
+  FableMenu::m_vCreatedParticles.clear();
+  FableMenu::m_vAttachedParticles.clear();
+}
+
 void FableMenu::DrawWorldTab() {
-  CWorld *wrld = CMainGameComponent::Get()->GetWorld();
+  CWorld *wrld = Game::World();
   if (wrld) {
     ImGui::Separator();
     ImGui::Text(
-        GetLang().ReadString("World", "world_settings", "Settings").c_str());
+        "%s", GetLang().ReadString("World", "world_settings", "Settings").c_str());
     ImGui::Separator();
     bool *minimap = wrld->GetMinimap();
     if (ImGui::Checkbox(
             GetLang().ReadString("World", "world_minimap", "Minimap").c_str(),
             minimap))
       RememberToggle(RT_MINIMAP, *minimap);
-    if (ImGui::Checkbox(
-            GetLang()
-                .ReadString("World", "world_land_fishing", "Land Fishing")
-                .c_str(),
-            &fishingAnywhere)) {
-      SetLandFishing(fishingAnywhere);
-      RememberToggle(RT_LAND_FISHING, fishingAnywhere);
+    {
+      PatchGuard guard(CodePatches::LandFishing);
+      if (ImGui::Checkbox(
+              GetLang()
+                  .ReadString("World", "world_land_fishing", "Land Fishing")
+                  .c_str(),
+              &fishingAnywhere)) {
+        SetLandFishing(fishingAnywhere);
+        RememberToggle(RT_LAND_FISHING, fishingAnywhere);
+      }
     }
     bool skipCutscenes = GameFlow::SkipCutscenes();
     if (ImGui::Checkbox(GetLang().ReadString("World", "world_skip_cutscenes",
@@ -226,9 +301,12 @@ void FableMenu::DrawWorldTab() {
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString("World", "world_time_step_help",
             "Controls how quickly game time advances. Freeze time stops the clock regardless of this value.").c_str());
-        ImGui::Checkbox(
-            GetLang().ReadString("World", "world_set_time", "Freeze time").c_str(),
-            &ms_bChangeTime);
+        {
+          PatchGuard guard(CodePatches::FreezeTime);
+          ImGui::Checkbox(
+              GetLang().ReadString("World", "world_set_time", "Freeze time").c_str(),
+              &ms_bChangeTime);
+        }
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString(
             "World", "world_freeze_help",
@@ -273,27 +351,27 @@ void FableMenu::DrawWorldTab() {
   }
   if (ImGui::CollapsingHeader(
           GetLang().ReadString("World", "world_region", "Region").c_str())) {
-    static int hspID = 0;
-    static char hspName[256] = {};
-    static bool manualInput = false;
+    static std::string site = szHolySites[0];
 
-    if (!DeveloperMode())
-      manualInput = false;
-
-    bool &quest_regions = *(bool *)(0x1375741);
     if (ImGui::Checkbox(
             GetLang()
                 .ReadString("World", "world_quest_regions", "Quest Regions")
                 .c_str(),
-            &quest_regions))
-      RememberToggle(RT_QUEST_REGIONS, quest_regions);
-    if (ImGui::Checkbox(GetLang()
-                            .ReadString("World", "world_disable_bounds",
-                                        "Disable Region Bounds")
-                            .c_str(),
-                        &disableRegionBounds)) {
-      SetRegionBoundsDisabled(disableRegionBounds);
-      RememberToggle(RT_NO_REGION_BOUNDS, disableRegionBounds);
+            &NGlobalConsole::GEnableRegionLockingSaveSystem))
+      RememberToggle(RT_QUEST_REGIONS, NGlobalConsole::GEnableRegionLockingSaveSystem);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("World", "world_quest_regions_help",
+        "On in the normal game: during a quest you are warned before leaving its regions, and a save keeps the hero, but the world as it was when the quest began. Turn it off to leave without a warning and to save the world as it is now. Saving from this menu during a quest works only while it is off.").c_str());
+    {
+      PatchGuard guard(CodePatches::NoRegionBounds);
+      if (ImGui::Checkbox(GetLang()
+                              .ReadString("World", "world_disable_bounds",
+                                          "Disable Region Bounds")
+                              .c_str(),
+                          &disableRegionBounds)) {
+        SetRegionBoundsDisabled(disableRegionBounds);
+        RememberToggle(RT_NO_REGION_BOUNDS, disableRegionBounds);
+      }
     }
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("World", "world_bounds_help",
@@ -302,54 +380,32 @@ void FableMenu::DrawWorldTab() {
     if (m_bForceLoadRegion) {
       ImGui::BeginDisabled();
     }
-    ImGui::Text(GetLang()
+    ImGui::Text("%s", GetLang()
                     .ReadString("World", "world_hero_spawn", "Hero Spawn Point")
                     .c_str());
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("World", "world_spawn_help",
         "Teleport moves the hero to the selected spawn point. Manual input expects the game's internal spawn-point name; invalid or unsuitable destinations can leave the hero stuck.").c_str());
-    if (!manualInput) {
-      std::string currentDisplay = szHolySites[hspID];
-      auto result = findValue(holysites_dir, szHolySites[hspID]);
-      if (!isPairEmpty(result)) {
-        currentDisplay = result.second.translate;
-      }
-
-      if (ImGui::BeginCombo("##hsplist", currentDisplay.c_str())) {
-        for (int n = 0; n < IM_ARRAYSIZE(szHolySites); n++) {
-          std::string displayText = szHolySites[n];
-          auto result2 = findValue(holysites_dir, szHolySites[n]);
-          if (!isPairEmpty(result2)) {
-            displayText = result2.second.translate;
-          }
-
-          bool is_selected = (hspID == n);
-          if (ImGui::Selectable(displayText.c_str(), is_selected))
-            hspID = n;
-          if (is_selected)
-            ImGui::SetItemDefaultFocus();
-        }
-
-        ImGui::EndCombo();
-      }
-    } else {
-      ImGui::InputText("##hspname", hspName, sizeof(hspName));
-    }
-    if (DeveloperMode())
-      ImGui::Checkbox(
-          GetLang()
-              .ReadString("World", "world_manual_input", "Manual Input")
-              .c_str(),
-          &manualInput);
+    SearchPick pick;
+    if (SearchCombo("##hsplist", ListName(holysites_dir, site), [](SearchRows &rows) {
+          for (const char *name : szHolySites)
+            AddSearchRow(rows, 0, ListName(holysites_dir, name), name);
+        }, -1, pick, true))
+      site = pick.value;
     if (ImGui::Button(
             GetLang().ReadString("World", "world_teleport", "Teleport").c_str(),
             {-FLT_MIN, 0})) {
-      if (ms_bSlowmotion) {
-        wrld->GetBulletTime()->m_bActive = 0;
-      }
+      if (wrld) {
+        WorldActions::Queue([site = site](CWorld *wrld) {
+          CBulletTimeManager *bulletTime = wrld->GetBulletTime();
+          if (ms_bSlowmotion && bulletTime) {
+            bulletTime->m_bActive = 0;
+          }
 
-      CCharString hsp_name(manualInput ? hspName : (char *)szHolySites[hspID]);
-      wrld->TeleportHeroToHSP(&hsp_name);
+          CCharString hsp_name((char *)site.c_str());
+          wrld->TeleportHeroToHSP(&hsp_name);
+        });
+      }
     }
     if (m_bForceLoadRegion) {
       ImGui::EndDisabled();
@@ -359,8 +415,10 @@ void FableMenu::DrawWorldTab() {
                                       "Reload Current Region")
                           .c_str(),
                       {-FLT_MIN, 0})) {
-      CWorldMap *map = CThing::GetWorldMap();
-      map->ReloadCurrentRegion();
+      WorldActions::Queue([](CWorld *) {
+        if (CWorldMap *map = CThing::GetWorldMap())
+          map->ReloadCurrentRegion();
+      });
     }
   }
   if (wrld && ImGui::CollapsingHeader(
@@ -374,12 +432,12 @@ void FableMenu::DrawWorldTab() {
               .ReadString("World", "world_particles", "Particles")
               .c_str())) {
     ImGui::TextWrapped(
-        GetLang()
+        "%s", GetLang()
             .ReadString("World", "world_particles_help",
-                        "Particle list is available in Help menu.")
+                        "Typing searches the list of particles, an internal name can be entered too.")
             .c_str());
     static CVector particlePosition = {};
-    static char particleName[512];
+    static std::string particleName;
     static int attachType = -1;
     static bool isTemporaryParticle;
     static bool attachParticleToCamera;
@@ -391,11 +449,16 @@ void FableMenu::DrawWorldTab() {
                 .c_str(),
             &NGlobalConsole::EnableParticles))
       RememberToggle(RT_PARTICLES, NGlobalConsole::EnableParticles);
-    ImGui::InputText(
-        GetLang()
-            .ReadString("World", "world_particle_name", "Particle Name")
-            .c_str(),
-        particleName, sizeof(particleName));
+    static SearchList particles;
+    SearchPick pick;
+    if (SearchCombo(GetLang().ReadString("World", "world_particle_name", "Particle Name").c_str(), particleName,
+                    particles.Get([](SearchRows &rows) {
+                      for (int i = 0; i < NUM_PARTICLES; ++i)
+                        AddSearchRow(rows, i, szParticleList[i], szParticleList[i]);
+                    }), -1, pick, true)) {
+      particleName = pick.value;
+      particleNameError = false;
+    }
     ImGui::InputFloat3(
         GetLang()
             .ReadString("World", "world_particle_position", "Particle Position")
@@ -405,11 +468,8 @@ void FableMenu::DrawWorldTab() {
                           .ReadString("World", "world_particle_get_pos",
                                       "Get Player Position")
                           .c_str())) {
-      CThing *playerCharacter = CMainGameComponent::Get()
-                                    ->GetPlayerManager()
-                                    ->GetMainPlayer()
-                                    ->GetCharacterThing();
-      particlePosition = *playerCharacter->GetPosition();
+      CThing *playerCharacter = Game::Hero();
+      ReadPosition(playerCharacter, particlePosition);
     }
     ImGui::RadioButton(
         GetLang()
@@ -440,53 +500,29 @@ void FableMenu::DrawWorldTab() {
                 .ReadString("World", "world_create_particle", "Create Particle")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      CCharString ccstrParticle(particleName);
+      CCharString ccstrParticle((char *)particleName.c_str());
       CParticleEmitterDatabase *emitterDatabase =
           CParticleEmitterDatabase::Get();
       int partId =
-          emitterDatabase->GetEmitterTemplateHandleFromName(&ccstrParticle);
+          emitterDatabase ? emitterDatabase->GetEmitterTemplateHandleFromName(&ccstrParticle) : 0;
 
-      if (partId <= 0) {
+      if (!emitterDatabase) {
+        LogWarning("The particle database is not loaded");
+      } else if (partId <= 0) {
         particleNameError = true;
       } else {
         if (particleNameError) {
           particleNameError = false;
         }
 
-        CThing *particleThing =
-            CTCDParticleEmitter::Create(partId, &particlePosition, false);
-        if (particleThing)
-          m_vCreatedParticles.push_back(
-              std::make_unique<CIntelligentPointer>(particleThing));
-
-        CTCDParticleEmitter *particleEmitter =
-            particleThing ? (CTCDParticleEmitter *)particleThing->GetTC(
-                                TCI_PARTICLE_EMITTER)
-                          : nullptr;
-        if (particleEmitter && attachType != -1) {
-
-          if (attachType == 0) {
-            particleEmitter->AttachToCamera(8, 0.0);
-          } else if (attachType == 1) {
-            CThing *playerCharacter = CMainGameComponent::Get()
-                                          ->GetPlayerManager()
-                                          ->GetMainPlayer()
-                                          ->GetCharacterThing();
-            if (playerCharacter) {
-              CCharString name("body");
-              particleEmitter->AttachToThing(playerCharacter, 10, &name, 0,
-                                             0.0);
-            }
-          }
-
-          m_vAttachedParticles.push_back(
-              std::make_unique<CIntelligentPointer>(particleThing));
-        }
+        WorldActions::Queue([partId, at = particlePosition, attach = attachType](CWorld *) {
+          CreateParticle(partId, at, attach);
+        });
       }
     }
 
     if (particleNameError) {
-      ImGui::Text(GetLang()
+      ImGui::Text("%s", GetLang()
                       .ReadString("World", "world_particle_error",
                                   "Error: Undefined particle name")
                       .c_str());
@@ -500,18 +536,7 @@ void FableMenu::DrawWorldTab() {
                                       "Clear Attachments")
                           .c_str(),
                       {140, 25})) {
-      for (auto &particle : m_vAttachedParticles) {
-        CThing *attachedParticle = **particle;
-        if (attachedParticle && attachedParticle->isThingAlive()) {
-          if (attachedParticle->HasTC(TCI_PARTICLE_EMITTER)) {
-            CTCDParticleEmitter *attached =
-                (CTCDParticleEmitter *)attachedParticle->GetTC(
-                    TCI_PARTICLE_EMITTER);
-            attached->ClearAttachments();
-          }
-        }
-      }
-      m_vAttachedParticles.clear();
+      WorldActions::Queue([](CWorld *) { ClearParticleAttachments(); });
     }
     ImGui::SameLine();
     if (ImGui::Button(GetLang()
@@ -519,14 +544,7 @@ void FableMenu::DrawWorldTab() {
                                       "Destroy All Created Particles")
                           .c_str(),
                       {260, 25})) {
-      for (auto &particle : m_vCreatedParticles) {
-        CThing *thing = **particle;
-        if (thing && thing->isThingAlive()) {
-          thing->Kill(false);
-        }
-      }
-      m_vCreatedParticles.clear();
-      m_vAttachedParticles.clear();
+      WorldActions::Queue([](CWorld *) { DestroyParticles(); });
     }
   }
 }

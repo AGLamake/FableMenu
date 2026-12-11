@@ -1,42 +1,28 @@
 #include "notifications.h"
-#include <iostream>
 #include <Windows.h>
 #include "imgui\imgui.h"
 #include "gui_impl_dx9.h"
 #include "dx9hook.h"
 #include "..\plugin\Settings.h"
 
-eNotificationManager* Notifications = new eNotificationManager();
+eNotificationManager* Notifications = nullptr;
+
+// fades out at the end, in seconds
+static const float fadeTime = 0.5f;
 
 void eNotificationManager::Init()
 {
 	std::lock_guard<std::mutex> lock(m_mutex);
 	m_bIsNotificationActive = false;
-	m_fNotifAlpha = 1.0;
+	m_fTimeLeft = 0.0f;
 }
 
 void eNotificationManager::Update()
 {
-	UpdateAlpha();
-}
-
-void eNotificationManager::UpdateAlpha()
-{
 	std::lock_guard<std::mutex> lock(m_mutex);
-	float delta = 1.0f / 60.0f;
-
-	if (GUIImplementationDX9::ms_bInit)
-		delta = 1.0f / ImGui::GetIO().Framerate;
-
-
-	float alphaSpeed = 0.3f;
-
-	m_fNotifAlpha = max(m_fNotifAlpha - delta * alphaSpeed, 0.0f);
-
-
-	if (m_fNotifAlpha <= 0)
+	m_fTimeLeft -= m_timer.Step();
+	if (m_fTimeLeft <= 0.0f)
 		m_bIsNotificationActive = false;
-
 }
 
 void eNotificationManager::Draw()
@@ -48,7 +34,7 @@ void eNotificationManager::Draw()
 		if (!m_bIsNotificationActive)
 			return;
 		memcpy(message, szMessageBuffer, sizeof(message));
-		alpha = m_fNotifAlpha;
+		alpha = min(m_fTimeLeft / fadeTime, 1.0f);
 	}
 	{
 		ImGui::PushStyleVar(ImGuiStyleVar_Alpha, alpha);
@@ -65,7 +51,7 @@ void eNotificationManager::Draw()
 void eNotificationManager::SetNotificationTime(int time)
 {
 	std::lock_guard<std::mutex> lock(m_mutex);
-	m_fNotifAlpha = time / 1000.0f;
+	m_fTimeLeft = time / 1000.0f;
 }
 
 void eNotificationManager::PushNotification(const char* format, ...)

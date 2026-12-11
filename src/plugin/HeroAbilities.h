@@ -12,6 +12,10 @@ struct Entry {
 
 // abilities[i] is EHeroAbility i + 1
 constexpr int numAbilities = 19;
+// the ones with options of their own
+constexpr int summonSpell = 9;
+constexpr int assassinRush = 12;
+constexpr int ghostSword = 14;
 constexpr int numExpressions = 38;
 extern const Entry abilities[numAbilities];
 extern const Entry expressions[numExpressions];
@@ -30,6 +34,7 @@ bool RequestAbility(int index, bool learn);
 bool RequestExpression(int index);
 // counted from zero
 bool RequestLevel(int index, int level);
-void Update(CThing *hero, bool loading);
+// the state is read only for the open menu, a request is carried out either way
+void Update(CThing *hero, bool loading, bool menuOpen);
 
 } // namespace HeroAbilities

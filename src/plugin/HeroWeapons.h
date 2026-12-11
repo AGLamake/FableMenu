@@ -1,6 +1,7 @@
 #pragma once
 
 class CWorld;
+class CThing;
 
 // Weapons the hero can't pick in the weapons screen: NPC versions and Jack of
 // Blades' Sword of Aeons. The weapon goes into the inventory by its definition
@@ -23,6 +24,9 @@ void Request(int weapon);
 // the last weapon asked for, -1 when none
 int Requested();
 Status GetStatus();
+
+// the hero's active weapon, may be null
+CThing *Active(CThing *hero, bool ranged);
 
 void Update(CWorld *wrld);
 

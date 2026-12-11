@@ -8,10 +8,12 @@ public:
 	static bool							ms_bFailed;
 	static bool							ms_bShouldReloadFonts;
 	static HWND							ms_hWindow;
+	static LPDIRECT3DDEVICE9			ms_pDevice;
 	static WNDPROC						ms_pWndProc;
 	static bool							ms_bWindowed;
 	static bool							ms_bCursorClipped;
 
+	// the game window is going away, the menu stays off after this
 	static void Shutdown();
 	static bool ImGui_Init(LPDIRECT3DDEVICE9 pDevice);
 
@@ -21,6 +23,7 @@ public:
 
 	static void OnEndScene(LPDIRECT3DDEVICE9 pDevice);
 	static void OnEndScene_GUIStart(LPDIRECT3DDEVICE9 pDevice);
+	static void OnPresent(LPDIRECT3DDEVICE9 pDevice);
 
 	static void ImGui_Process(LPDIRECT3DDEVICE9 pDevice);
 	static void GUI_Process();
@@ -31,7 +34,6 @@ public:
 
 	static void UpdateCursorClip(bool clip);
 
-	static float GetDeltaTime();
 	static void  RequestFontReload();
 
 	static LRESULT WINAPI WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);

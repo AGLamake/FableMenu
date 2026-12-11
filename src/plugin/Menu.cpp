@@ -1,10 +1,12 @@
 #include "Menu.h"
+#include "../fable/GameAccess.h"
 #include "Settings.h"
 
 #include "../helper/eKeyboardMan.h"
 #include "../helper/eMouse.h"
 
 #include "../Fable.h"
+#include "../utils/GameExe.h"
 #include "../utils/MemoryMgr.h"
 
 #include "../gui/gui_impl_dx9.h"
@@ -15,14 +17,11 @@
 #include "FreeCamera.h"
 
 #include <Windows.h>
-#include <iostream>
 
 
 #include "../fable/Thing.h"
 #include "../fable/DeadCreature.h"
 #include "GameTime.h"
-#include "GuardRespawn.h"
-#include "RememberedToggles.h"
 #include "BodyModels.h"
 #include "CharacterAppearance.h"
 #include "HeroTattoos.h"
@@ -31,21 +30,26 @@
 #include "NpcWeapons.h"
 #include "HeroWeapons.h"
 #include "HeroAbilities.h"
+#include "AbilityTuning.h"
+#include "ItemLimits.h"
+#include "WeaponDamage.h"
+#include "HeroSize.h"
+#include "Bodyguards.h"
 #include "HeroProgress.h"
 #include "ItemModels.h"
-#include "GiveAllItems.h"
 #include "../core.h"
-#include "../minhook/include/MinHook.h"
 #include "../gui/log.h"
-#include "../utils/CsvReader.h"
-#include "../utils/IniReader.h"
-#include "../utils/ModPaths.h"
 #include "menu/MenuCommon.h"
 #include "BuildGhost.h"
 #include "Placement.h"
 #include "HeroPreview.h"
+#include "CodePatches.h"
+#include "ThingTransform.h"
+#include "WorldActions.h"
 #include <algorithm>
 #include <atomic>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <new>
@@ -53,406 +57,8 @@
 #include <string>
 
 using namespace Memory::VP;
-std::atomic<bool> hideSheathedWeapons{false};
-std::atomic<int> givePotionState{0};
-std::atomic<int> givePotionGroups{0};
-std::atomic<int> giveItemResults[IM_ARRAYSIZE(giveItems)]{};
-std::atomic<bool> giveItemCancel{false};
-std::atomic<bool> giveItemDryRun{true};
-std::atomic<bool> giveExpandSlots{false};
-std::atomic<CThing *> givePotionHero{nullptr};
-
-static const char *giveAbilityNames[] = {
-    "OBJECT_ABILITY_FORCE_PUSH_DUMMY",
-    "OBJECT_ABILITY_TIME_SPELL_DUMMY",
-    "OBJECT_ABILITY_ENFLAME_SPELL_DUMMY",
-    "OBJECT_ABILITY_PHYSICAL_SHIELD_SPELL_DUMMY",
-    "OBJECT_ABILITY_TURNCOAT_SPELL_DUMMY",
-    "OBJECT_ABILITY_DRAIN_LIFE_SPELL_DUMMY",
-    "OBJECT_ABILITY_RAISE_DEAD_SPELL_DUMMY",
-    "OBJECT_ABILITY_BERSERK_DUMMY",
-    "OBJECT_ABILITY_DOUBLE_STRIKE_DUMMY",
-    "OBJECT_ABILITY_SUMMON_SPELL_DUMMY",
-    "OBJECT_ABILITY_LIGHTNING_SPELL_DUMMY",
-    "OBJECT_ABILITY_BATTLE_CHARGE_DUMMY",
-    "OBJECT_ABILITY_ASSASSIN_RUSH_DUMMY",
-    "OBJECT_ABILITY_HEAL_LIFE_SPELL_DUMMY",
-    "OBJECT_ABILITY_GHOST_SWORD_SPELL_DUMMY",
-    "OBJECT_ABILITY_FIREBALL_SPELL_DUMMY",
-    "OBJECT_ABILITY_MULTI_ARROW_DUMMY",
-    "OBJECT_ABILITY_DIVINE_WRATH_SPELL_DUMMY",
-    "OBJECT_ABILITY_UNHOLY_POWER_SPELL_DUMMY",
-};
-
-bool MatchesGiveGroup(int index, int group) {
-  if (group >= giveSuitGroupBase) return IsGiveSuitPart(group - giveSuitGroupBase, giveItems[index].name);
-  return group == 25 || giveItems[index].group == group;
-}
-
-bool HasInventoryCategory(CTCInventoryBase *inventory, int category) {
-  __try {
-    auto *base = reinterpret_cast<unsigned char *>(inventory);
-    auto *first = *reinterpret_cast<unsigned char **>(base + 0x20);
-    auto *last = *reinterpret_cast<unsigned char **>(base + 0x24);
-    uintptr_t begin = reinterpret_cast<uintptr_t>(first);
-    uintptr_t end = reinterpret_cast<uintptr_t>(last);
-    if (!begin || end < begin || end - begin > 256u * 0x2cu || (end - begin) % 0x2c)
-      return false;
-    for (uintptr_t cursor = begin; cursor < end; cursor += 0x2c) {
-      if (*reinterpret_cast<int *>(cursor + 0x1c) != category) continue;
-      auto *definition = *reinterpret_cast<unsigned char **>(cursor + 0x14);
-      return definition != nullptr;
-    }
-    return false;
-  } __except (EXCEPTION_EXECUTE_HANDLER) {
-    return false;
-  }
-  return false;
-}
-// Temporary test only: the game recreates category sizes when loading a save.
-static bool ExpandInventoryCategoryForTest(CTCInventoryBase *inventory, int category) {
-  const unsigned char expected[] = {0x55, 0x8b, 0xec, 0x83, 0xec, 0x14, 0x33, 0xc0};
-  __try {
-    if (!inventory || memcmp(reinterpret_cast<const void *>(0x5C2AA9), expected, sizeof(expected)) != 0)
-      return false;
-    auto *base = reinterpret_cast<unsigned char *>(inventory);
-    uintptr_t begin = reinterpret_cast<uintptr_t>(*reinterpret_cast<unsigned char **>(base + 0x20));
-    uintptr_t end = reinterpret_cast<uintptr_t>(*reinterpret_cast<unsigned char **>(base + 0x24));
-    if (!begin || end < begin || end - begin > 256u * 0x2cu || (end - begin) % 0x2c)
-      return false;
-    for (uintptr_t cursor = begin; cursor < end; cursor += 0x2c) {
-      if (*reinterpret_cast<int *>(cursor + 0x1c) != category) continue;
-      if (!*reinterpret_cast<void **>(cursor + 0x14)) return false;
-      auto *items = reinterpret_cast<unsigned char *>(cursor + 8);
-      uintptr_t first = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items));
-      uintptr_t last = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items + 4));
-      if (last < first || (last - first) % 0x14 || (last - first) / 0x14 > 4096) return false;
-      if ((last - first) / 0x14 < 200)
-        // std::vector<NInventory::CItem>::resize
-        CallMethod<0x5C2AA9, void *, int>(items, 200);
-      first = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items));
-      last = reinterpret_cast<uintptr_t>(*reinterpret_cast<void **>(items + 4));
-      return first && last >= first && (last - first) / 0x14 >= 200;
-    }
-  } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
-  return false;
-}
-static std::atomic<CThing *> sheathedItems[2]{};
-using DrawIsDrawableFn = bool(__thiscall *)(CThing *);
-static DrawIsDrawableFn originalDrawIsDrawable = nullptr;
-
-static bool __fastcall DrawIsDrawableHook(CThing *thing, void *) {
-  if (hideSheathedWeapons.load(std::memory_order_relaxed) && thing &&
-      (thing == sheathedItems[0].load(std::memory_order_relaxed) ||
-       thing == sheathedItems[1].load(std::memory_order_relaxed)))
-    return false;
-  return originalDrawIsDrawable(thing);
-}
-
-static bool InstallSheathedVisibilityHook() {
-  if (originalDrawIsDrawable)
-    return true;
-  void *target = reinterpret_cast<void *>(0x4C7790);
-  if (MH_CreateHook(target, reinterpret_cast<void *>(&DrawIsDrawableHook),
-                    reinterpret_cast<void **>(&originalDrawIsDrawable)) != MH_OK)
-    return false;
-  if (MH_EnableHook(target) != MH_OK) {
-    MH_RemoveHook(target);
-    originalDrawIsDrawable = nullptr;
-    return false;
-  }
-  return true;
-}
-
-std::atomic<bool> stopLastGuardTier{false};
-using CanBeRecreatedFn = bool(__thiscall *)(void *);
-static CanBeRecreatedFn originalCanBeRecreated = nullptr;
-
-static bool IsGuardOnLastTier(void *dummy) {
-  __try {
-    // the flag makes CTCDummyVillager take its type from the guard respawn list
-    if (!*reinterpret_cast<bool *>(reinterpret_cast<char *>(dummy) + 0x49))
-      return false;
-    CThing *thing = *reinterpret_cast<CThing **>(reinterpret_cast<char *>(dummy) + 4);
-    auto *member = (CTCVillageMember *)thing->GetTC(TCI_VILLAGE_MEMBER);
-    CTCVillage *village = member ? member->GetPVillage() : nullptr;
-    CGuardRespawns respawns;
-    if (!village || !village->GetGuardRespawns(&respawns))
-      return false;
-    return IsLastGuardTier(respawns.quantities, respawns.tiers,
-                           village->GetGuardRespawnCount());
-  } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
-}
-
-static bool __fastcall CanBeRecreatedHook(void *dummy, void *) {
-  bool result = originalCanBeRecreated(dummy);
-  if (result && stopLastGuardTier.load(std::memory_order_relaxed) &&
-      IsGuardOnLastTier(dummy))
-    return false;
-  return result;
-}
-
-static bool InstallGuardRespawnHook() {
-  if (originalCanBeRecreated)
-    return true;
-  void *target = reinterpret_cast<void *>(0x72F9E0);
-  // CTCDummyVillager::CanBeRecreated: reads the "recreate" flag at +0x48
-  if (!Memory::MemEquals(0x72F9E0, {0x51, 0x53, 0x8b, 0xd9, 0x8a, 0x43, 0x48, 0x84, 0xc0}))
-    return false;
-  if (MH_CreateHook(target, reinterpret_cast<void *>(&CanBeRecreatedHook),
-                    reinterpret_cast<void **>(&originalCanBeRecreated)) != MH_OK)
-    return false;
-  if (MH_EnableHook(target) != MH_OK) {
-    MH_RemoveHook(target);
-    originalCanBeRecreated = nullptr;
-    return false;
-  }
-  return true;
-}
-
-bool slotsLimit = false;
-bool fishingAnywhere = false;
-bool disableRegionBounds = false;
-bool creatureDecay = true;
-
-void SetSlotsLimitDisabled(bool disabled) {
-  slotsLimit = disabled;
-  if (disabled)
-    Nop(0x766D88, 2);
-  else
-    Patch(0x766D88, {0x7D, 0x38});
-}
-
-void SetLandFishing(bool enabled) {
-  fishingAnywhere = enabled;
-  Patch(0x7F0210, {(unsigned char)((BYTE)enabled + 0x74)});
-}
-
-void SetRegionBoundsDisabled(bool disabled) {
-  disableRegionBounds = disabled;
-  if (disabled)
-    Patch(0x81F3F6, {0xB0, 0x01});
-  else
-    Patch(0x81F3F6, {0x8A, 0x44});
-}
-
-void SetCreatureDecay(bool enabled) {
-  creatureDecay = enabled;
-  Patch<char>(0x8362EA + 1, enabled + 0x84);
-}
-
-bool keepSummonCreature = false;
-
-void SetKeepSummonCreature(bool keep) {
-  // CTCSummonableCreature::OnDie: when the hero's minion kills a weaker creature
-  // it calls CTCSummonSpell::SetSummonCreatureGlobalDefNum, which stores that
-  // creature in 0x138306C and recreates the minion as it. Skipping the call
-  // (its three arguments are already pushed) keeps the minion and the ID.
-  constexpr uintptr_t turnMinionCall = 0x79C3CA;
-  if (!Memory::MemEquals(turnMinionCall, {0xE8, 0x81, 0xF2, 0xFF, 0xFF}) &&
-      !Memory::MemEquals(turnMinionCall, {0x83, 0xC4, 0x0C, 0x90, 0x90}))
-    return;
-  keepSummonCreature = keep;
-  if (keep)
-    Patch(turnMinionCall, {0x83, 0xC4, 0x0C, 0x90, 0x90});
-  else
-    Patch(turnMinionCall, {0xE8, 0x81, 0xF2, 0xFF, 0xFF});
-}
-
-void SetHideAutoSave(bool hide) {
-  FGlobals::GDoNotCallStartAutoSaveProgress = hide;
-  // Patch SaveGameState variable reset
-  Patch(0x4A073B, {(BYTE)hide});
-}
-
-static const char *const rememberedToggleKeys[RT_COUNT] = {
-    "bInfiniteHealth",  "bInfiniteWill",       "bHeroGodMode",
-    "bHeroJump",        "bHeroSprint",         "bNoSlotsLimit",
-    "bLandFishing",     "bNoRegionBounds",     "bCreatureDecay",
-    "bNoBodyguardsLimit", "bHideAutoSave",     "bHideSheathed",
-    "bStopLastGuardTier", "bMinimap",          "bDisplayHUD",
-    "bEnemyGodMode",    "bParticles",          "bQuestRegions",
-    "bRegionLocking",   "bSkipCutscenes",      "bKeepSummonCreature"};
-
-static std::atomic<int> rememberedToggles[RT_COUNT];
-static eToggleApplyGate rememberedTogglesGate;
-
-static bool IsDisplayToggle(int id) {
-  return id == RT_MINIMAP || id == RT_DISPLAY_HUD;
-}
-
-static void LoadRememberedToggles() {
-  CIniReader user((char *)MOD_USER_INI);
-  for (int i = 0; i < RT_COUNT; i++) {
-    int value = user.ReadInteger((char *)"Toggles",
-                                 (char *)rememberedToggleKeys[i],
-                                 TOGGLE_NOT_SAVED);
-    rememberedToggles[i].store(value == 0 || value == 1 ? value
-                                                         : TOGGLE_NOT_SAVED);
-  }
-}
-
-static void EnsureRememberedTogglesLoaded() {
-  static std::atomic<bool> loaded{false};
-  if (!loaded.exchange(true))
-    LoadRememberedToggles();
-}
-
-void RememberToggle(int id, bool value) {
-  if (!SettingsMgr->bRememberToggles)
-    return;
-  EnsureRememberedTogglesLoaded();
-  rememberedToggles[id].store(value);
-  CIniReader user((char *)MOD_USER_INI);
-  user.WriteInteger((char *)"Toggles", (char *)rememberedToggleKeys[id],
-                    value);
-}
-
-// The toggles that need the world (minimap, HUD) are only saved on a click.
-static bool GetToggle(int id, bool &value) {
-  switch (id) {
-  case RT_INFINITE_HEALTH: value = GetMenu().m_bGodMode; return true;
-  case RT_INFINITE_WILL: value = GetMenu().m_bInfiniteWill; return true;
-  case RT_HERO_GOD_MODE: value = NGlobalConsole::HeroGodMode; return true;
-  case RT_HERO_JUMP: value = NGlobalConsole::EnableHeroJump; return true;
-  case RT_HERO_SPRINT: value = NGlobalConsole::EnableHeroSprint; return true;
-  case RT_NO_SLOTS_LIMIT: value = slotsLimit; return true;
-  case RT_LAND_FISHING: value = fishingAnywhere; return true;
-  case RT_NO_REGION_BOUNDS: value = disableRegionBounds; return true;
-  case RT_CREATURE_DECAY: value = creatureDecay; return true;
-  case RT_NO_BODYGUARDS_LIMIT: value = GetMenu().m_bNoBodyGuardsLimit; return true;
-  case RT_HIDE_AUTOSAVE: value = FGlobals::GDoNotCallStartAutoSaveProgress; return true;
-  case RT_HIDE_SHEATHED: value = hideSheathedWeapons.load(); return true;
-  case RT_STOP_LAST_GUARD_TIER: value = stopLastGuardTier.load(); return true;
-  case RT_ENEMY_GOD_MODE: value = NGlobalConsole::EnemyGodMode; return true;
-  case RT_PARTICLES: value = NGlobalConsole::EnableParticles; return true;
-  case RT_QUEST_REGIONS: value = *(bool *)0x1375741; return true;
-  case RT_REGION_LOCKING: value = NGlobalConsole::GEnableRegionLockingSaveSystem; return true;
-  case RT_SKIP_CUTSCENES: value = GameFlow::SkipCutscenes(); return true;
-  case RT_KEEP_SUMMON_CREATURE: value = keepSummonCreature; return true;
-  }
-  return false;
-}
-
-// Called when bRememberToggles gets turned on: the current state becomes the saved one.
-void RememberCurrentToggles() {
-  for (int i = 0; i < RT_COUNT; i++) {
-    bool value;
-    if (GetToggle(i, value))
-      RememberToggle(i, value);
-  }
-}
-
-void ApplyToggle(int id, bool value, CWorld *wrld) {
-  switch (id) {
-  case RT_INFINITE_HEALTH: GetMenu().m_bGodMode = value; break;
-  case RT_INFINITE_WILL: GetMenu().m_bInfiniteWill = value; break;
-  case RT_HERO_GOD_MODE: NGlobalConsole::HeroGodMode = value; break;
-  case RT_HERO_JUMP: NGlobalConsole::EnableHeroJump = value; break;
-  case RT_HERO_SPRINT: NGlobalConsole::EnableHeroSprint = value; break;
-  case RT_NO_SLOTS_LIMIT: SetSlotsLimitDisabled(value); break;
-  case RT_LAND_FISHING: SetLandFishing(value); break;
-  case RT_NO_REGION_BOUNDS: SetRegionBoundsDisabled(value); break;
-  case RT_CREATURE_DECAY: SetCreatureDecay(value); break;
-  case RT_NO_BODYGUARDS_LIMIT: GetMenu().m_bNoBodyGuardsLimit = value; break;
-  case RT_HIDE_AUTOSAVE: SetHideAutoSave(value); break;
-  case RT_HIDE_SHEATHED:
-    if (value && !InstallSheathedVisibilityHook()) {
-      LogError("Unable to hook sheathed weapon visibility");
-      value = false;
-    }
-    hideSheathedWeapons.store(value);
-    break;
-  case RT_STOP_LAST_GUARD_TIER:
-    if (value && !InstallGuardRespawnHook()) {
-      LogError("Unable to hook guard respawn");
-      value = false;
-    }
-    stopLastGuardTier.store(value);
-    break;
-  case RT_MINIMAP:
-    if (bool *minimap = wrld->GetMinimap())
-      *minimap = value;
-    break;
-  case RT_DISPLAY_HUD:
-    if (CHUD *hud = GetHud())
-      hud->m_bDisplay = value;
-    break;
-  case RT_ENEMY_GOD_MODE: NGlobalConsole::EnemyGodMode = value; break;
-  case RT_PARTICLES: NGlobalConsole::EnableParticles = value; break;
-  case RT_QUEST_REGIONS: *(bool *)0x1375741 = value; break;
-  case RT_REGION_LOCKING: NGlobalConsole::GEnableRegionLockingSaveSystem = value; break;
-  case RT_SKIP_CUTSCENES: GameFlow::SetSkipCutscenes(value); break;
-  case RT_KEEP_SUMMON_CREATURE: SetKeepSummonCreature(value); break;
-  }
-}
-
-// Runs on every world update; applies the saved toggles once the world is
-// ready and again after each load.
-static void UpdateRememberedToggles(CWorld *wrld) {
-  bool loading = wrld && (wrld->isLoadRegion() || wrld->isLoadSave());
-  if (!rememberedTogglesGate.Update(wrld != nullptr, loading) ||
-      !SettingsMgr->bRememberToggles)
-    return;
-  EnsureRememberedTogglesLoaded();
-  int applied = 0;
-  for (int i = 0; i < RT_COUNT; i++) {
-    int saved = rememberedToggles[i].load();
-    if (!ShouldApplyToggle(saved, IsDisplayToggle(i)))
-      continue;
-    ApplyToggle(i, saved == 1, wrld);
-    applied++;
-  }
-  LogDebug("Restored %d remembered toggles", applied);
-}
-
-static void UpdateSheathedItems(CThing *hero) {
-  static bool previousEnabled = false;
-  CThing *first = nullptr, *second = nullptr;
-  const bool enabled = hideSheathedWeapons.load(std::memory_order_relaxed);
-  if (hero && (enabled || previousEnabled)) {
-    CTCCarrying *carrying = (CTCCarrying *)hero->GetTC(TCI_CARRYING);
-    CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
-    if (carrying && defs) {
-      static int slots[2] = {-1, -1};
-      static bool slotsResolved = false;
-      if (!slotsResolved) {
-        CCharString primary((char *)"CARRY_SLOT_PRIMARY_SHEATHE");
-        CCharString secondary((char *)"CARRY_SLOT_SECONDARY_SHEATHE");
-        slots[0] = defs->GetDefGlobalIndexFromName(&primary);
-        slots[1] = defs->GetDefGlobalIndexFromName(&secondary);
-        slotsResolved = true;
-        if (slots[0] < 0 || slots[1] < 0)
-          LogError("Unable to resolve sheathed weapon slots");
-      }
-      if (slots[0] >= 0)
-        first = carrying->GetThingInCarrySlot(slots[0]);
-      if (slots[1] >= 0)
-        second = carrying->GetThingInCarrySlot(slots[1]);
-    }
-  }
-  if (previousEnabled != enabled ||
-      (enabled && (first != sheathedItems[0].load(std::memory_order_relaxed) ||
-                   second != sheathedItems[1].load(std::memory_order_relaxed)))) {
-    for (CThing *thing : {first, second}) {
-      if (thing) {
-        CTCGraphicAppearance *appearance =
-            (CTCGraphicAppearance *)thing->GetTC(TCI_GRAPHIC_APPEARANCE_NEW);
-        if (appearance)
-          CallMethod<0x4BF9E0, CTCGraphicAppearance *, unsigned int>(appearance, 15);
-      }
-    }
-  }
-  sheathedItems[0].store(enabled ? first : nullptr, std::memory_order_relaxed);
-  sheathedItems[1].store(enabled ? second : nullptr, std::memory_order_relaxed);
-  previousEnabled = enabled;
-}
 
 static FableMenu *g_pMenu = nullptr;
-#ifdef _DEBUG
-std::vector<std::string> disabledQuestNames;
-CQuestManager *disabledQuestOwner = nullptr;
-#endif
 
 FableMenu &GetMenu() {
   if (!g_pMenu) {
@@ -461,14 +67,33 @@ FableMenu &GetMenu() {
   return *g_pMenu;
 }
 
-static CLang *g_pLang = nullptr;
+void CLang::SetLanguage(const std::string &code) {
+  m_code = code;
+  m_name = "English";
+  // pick up edits of lang.ini made while the game runs
+  CIniReader::ClearCache();
+  // the old strings are never deleted, the game thread may be using them
+  LangStrings *strings = new LangStrings();
+  if (code != "en") {
+    const std::string name = GetLangIniName(code);
+    std::ifstream file(GetPluginDir() + name, std::ios::binary);
+    if (file)
+      strings->Parse(std::string(std::istreambuf_iterator<char>(file), {}));
+    else
+      LogWarning("%s not found, strings stay in English", name.c_str());
+    m_name = strings->Read("Info", "name", code.c_str());
+    LogInfo("Interface language %s (%s)", code.c_str(), m_name.c_str());
+  }
+  m_strings = strings;
+}
 
 CLang &GetLang() {
-  if (!g_pLang) {
-    g_pLang = new CLang();
-    g_pLang->SetLanguage(SettingsMgr->language);
-  }
-  return *g_pLang;
+  static CLang *lang = [] {
+    CLang *created = new CLang();
+    created->SetLanguage(SettingsMgr->language);
+    return created;
+  }();
+  return *lang;
 }
 
 bool FableMenu::ms_bFreeCam = false;
@@ -481,6 +106,37 @@ float FableMenu::m_fTime = 0.0f;
 std::vector<std::unique_ptr<CIntelligentPointer>> FableMenu::m_vCreatedParticles;
 std::vector<std::unique_ptr<CIntelligentPointer>> FableMenu::m_vAttachedParticles;
 bool FableMenu::ms_bSlowmotion = false;
+
+PatchGuard::PatchGuard(CodePatches::Id id) : unavailable(!CodePatches::Available(id)) {
+  if (unavailable)
+    ImGui::BeginDisabled();
+}
+
+PatchGuard::~PatchGuard() {
+  if (!unavailable)
+    return;
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang()
+                     .ReadString("Patches", "patch_unavailable",
+                                 "Not available: the game code here differs from the supported Fable.exe.")
+                     .c_str());
+}
+
+std::string FormatText(const char *format, ...) {
+  va_list args;
+  va_start(args, format);
+  va_list again;
+  va_copy(again, args);
+  const int length = vsnprintf(nullptr, 0, format, args);
+  va_end(args);
+  std::string text(length > 0 ? length + 1 : 1, '\0');
+  if (length > 0)
+    vsnprintf(&text[0], text.size(), format, again);
+  va_end(again);
+  text.pop_back();
+  return text;
+}
 
 void ShowHelpMarker(const char *desc) {
   ImGui::TextDisabled("(?)");
@@ -541,7 +197,69 @@ bool ConfirmButton(const char *label, const char *question, const ImVec2 &size) 
 
 bool DeveloperMode() { return SettingsMgr->bDeveloperMode; }
 
-static std::string ToLowerUTF8(const char *text) {
+int DefIndex(const char *name) {
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  CCharString defName((char *)name);
+  const int index = defs ? defs->GetDefGlobalIndexFromName(&defName) : -1;
+  if (index > 0)
+    return index;
+  LogWarning("The game has no definition %s", name);
+  return -1;
+}
+
+bool HasDefIndex(int index) {
+  auto *defs = reinterpret_cast<unsigned char *>(CGameDefinitionManager::GetDefinitionManager());
+  if (!defs || index <= 0)
+    return false;
+  auto **begin = *reinterpret_cast<void ***>(defs + 0xa4);
+  auto **end = *reinterpret_cast<void ***>(defs + 0xa8);
+  return begin && index < end - begin && begin[index];
+}
+
+bool LimitedFloat(const char *label, float *value, float min, float max) {
+  float typed = *value;
+  return ImGui::InputFloat(label, &typed) && InputLimits::Accept(typed, min, max, *value);
+}
+
+bool LimitedInt(const char *label, int *value, int min, int max, int step) {
+  int typed = *value;
+  if (!ImGui::InputInt(label, &typed, step))
+    return false;
+  *value = InputLimits::Clamp(typed, min, max);
+  return true;
+}
+
+bool SetBrain(CThing *creature, const char *name) {
+  const int index = DefIndex(name);
+  int brain = 0;
+  if (index > 0)
+    CGameDefinitionManager::GetDefinitionManager()->GetOpinionPersonalitDef(index, &brain);
+  if (!brain) {
+    LogWarning("Brain %s not set", name);
+    return false;
+  }
+  creature->SetNewBrain(brain);
+  return true;
+}
+
+void QueueMove(CThing *thing, const CVector &position) {
+  WorldActions::QueueOnThing(thing, [position](CWorld *, CThing *thing) {
+    if (!ThingTransform::MoveTo(thing, position))
+      LogWarning("A thing was not moved, it has no physics or there is no loaded map");
+  });
+}
+
+bool ReadPosition(CThing *thing, CVector &position) {
+  const CVector *pos = thing ? thing->GetPosition() : nullptr;
+  if (!pos) {
+    LogWarning("Unable to read a position, there is no thing or it has no physics");
+    return false;
+  }
+  position = *pos;
+  return true;
+}
+
+std::string ToLowerUTF8(const char *text) {
   int len = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0);
   if (len <= 1)
     return text;
@@ -559,86 +277,46 @@ static std::string ToLowerUTF8(const char *text) {
   return result;
 }
 
-// ImGuiTextFilter ignores case only for latin letters, so compare lowercase
-// copies of both the filter and the text
-bool PassFilterNoCase(const ImGuiTextFilter &filter, const char *text) {
-  if (!filter.IsActive())
-    return true;
-
-  struct LowerFilter {
-    std::string source;
-    ImGuiTextFilter filter;
-  };
-  static std::map<const ImGuiTextFilter *, LowerFilter> lowerFilters;
-
-  LowerFilter &lower = lowerFilters[&filter];
-  if (lower.source != filter.InputBuf) {
-    lower.source = filter.InputBuf;
-    std::string lowered = ToLowerUTF8(filter.InputBuf);
-    strncpy_s(lower.filter.InputBuf, lowered.c_str(), _TRUNCATE);
-    lower.filter.Build();
+bool SearchFilter::Pass(const std::string &lowered) {
+  if (lowerOf != input.InputBuf) {
+    lowerOf = input.InputBuf;
+    strncpy_s(lower.InputBuf, ToLowerUTF8(input.InputBuf).c_str(), _TRUNCATE);
+    lower.Build();
   }
-  return lower.filter.PassFilter(ToLowerUTF8(text).c_str());
-}
-
-std::map<std::string, Translation> object_dir;
-std::map<std::string, Translation> crt_dir;
-std::map<std::string, Translation> attack_dir;
-std::map<std::string, Translation> brain_dir;
-std::map<std::string, Translation> expressions_dir;
-std::map<std::string, Translation> creature_animations_dir;
-std::map<std::string, Translation> factions_dir;
-std::map<std::string, Translation> building_dir;
-std::map<std::string, Translation> holysites_dir;
-std::map<std::string, Translation> quests_dir;
-std::map<std::string, Translation> weapons_dir;
-
-std::map<std::string, Translation> creature_modes_dir;
-std::map<std::string, Translation> player_modes_dir;
-
-std::map<std::string, std::string> object_original_to_id;
-std::map<std::string, std::string> crt_original_to_id;
-int dictionaryGeneration = 0;
-
-std::pair<std::string, Translation>
-getById(const std::map<std::string, Translation> &map, int id) {
-  std::string key = std::to_string(id);
-  auto it = map.find(key);
-  if (it != map.end()) {
-    return *it;
-  }
-  return std::pair<std::string, Translation>();
+  return lower.PassFilter(lowered.c_str());
 }
 
 
 std::vector<CThing*> GetRegionThings(int type)
 {
     std::vector<CThing*> result;
-    CMainGameComponent* mgc = CMainGameComponent::Get();
-    if (!mgc || !mgc->GetWorld()) return result;
+    GetRegionThings(type, result);
+    return result;
+}
 
-    CThingSearchTools* search = mgc->GetWorld()->GetThingSearchTools();
-    if (!search) return result;
+void GetRegionThings(int type, std::vector<CThing*> &result)
+{
+    result.clear();
+    CWorld* world = Game::World();
+    if (!world) return;
 
-    FableList* fableList = (FableList*)search->PeekTypeList(type);
-    if (!fableList || !fableList->head) return result;
+    CThingSearchTools* search = world->GetThingSearchTools();
+    if (!search) return;
 
-    FableList::Node* endNode = fableList->head;
-    FableList::Node* currNode = endNode->next;
+    FableList* fableList = search->PeekTypeList(type);
+    if (fableList)
+        result.reserve(fableList->size);
 
-    int safetyCounter = 0;
     int skipped = 0, skippedIndex = 0;
-    while (currNode != endNode && currNode != nullptr && safetyCounter < 10000) {
-        CThing* thing = currNode->value;
-        if (thing && thing->HasDefinition()) {
+    ForEachInList(fableList, 10000, [&](CThing* thing) {
+        if (thing->HasDefinition()) {
             result.push_back(thing);
-        } else if (thing) {
+        } else {
             skippedIndex = thing->GetDefIndex();
             skipped++;
         }
-        currNode = currNode->next;
-        safetyCounter++;
-    }
+        return true;
+    });
 
     // called every frame, so report only a change
     static int lastSkipped = 0;
@@ -647,19 +325,25 @@ std::vector<CThing*> GetRegionThings(int type)
                    type, skipped, skippedIndex);
         lastSkipped = skipped;
     }
-    return result;
 }
 
 CThing *RegionThing(CThing *thing, int type) {
   if (!thing)
     return nullptr;
-  const auto things = GetRegionThings(type);
-  return std::find(things.begin(), things.end(), thing) != things.end() ? thing : nullptr;
+  CWorld *world = Game::World();
+  CThingSearchTools *search = world ? world->GetThingSearchTools() : nullptr;
+  FableList *list = search ? search->PeekTypeList(type) : nullptr;
+  bool found = false;
+  // no copy of the region: this runs every frame for the picked thing
+  ForEachInList(list, 10000, [&](CThing *other) {
+    found = other == thing && other->HasDefinition();
+    return !found;
+  });
+  return found ? thing : nullptr;
 }
 
 CTCVillage *NearestVillage() {
-  CPlayerManager *players = CMainGameComponent::Get()->GetPlayerManager();
-  CPlayer *plr = players ? players->GetMainPlayer() : nullptr;
+  CPlayer *plr = Game::MainPlayer();
   return plr ? plr->GetPNearestTCVillage() : nullptr;
 }
 
@@ -678,135 +362,24 @@ bool IsDeadOrBody(const CThing* thing)
 std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search)
 {
     std::vector<CThing*> result;
-    if (!search) return result;
-    auto* list = reinterpret_cast<FableList*>(search->PeekClassList());
-    if (!list || !list->head) return result;
-    auto* head = list->head;
-    auto* node = head->next;
-    for (int count = 0; node && node != head && count < 10000; ++count, node = node->next) {
-        if (node->value && IsDeadBody(node->value))
-            result.push_back(node->value);
-    }
+    GetRegionDeadCreatures(search, result);
     return result;
 }
 
-void RegisterReverseLookup(const std::string &id, const Translation &trans,
-                           const std::string &filename) {
-  if (filename == "obj.csv") {
-    object_original_to_id[trans.original] = id;
-  } else if (filename == "crt.csv") {
-    crt_original_to_id[trans.original] = id;
-  }
+void GetRegionDeadCreatures(CThingSearchTools* search, std::vector<CThing*> &result)
+{
+    result.clear();
+    if (!search) return;
+    ForEachInList(search->PeekClassList(), 10000, [&](CThing* thing) {
+        if (IsDeadBody(thing))
+            result.push_back(thing);
+        return true;
+    });
 }
 
-// internal name -> (translation, note) from FableMenu\lang\<code>\<list>.csv
-static std::map<std::string, std::pair<std::string, std::string>>
-LoadNames(const std::string &filename) {
-  std::map<std::string, std::pair<std::string, std::string>> names;
-  if (GetLang().Code() == "en")
-    return names;
+FableMenu::FableMenu() { strcpy_s(szFactionName, szFactions[0]); }
 
-  // a language may leave lists out, those keep the internal names
-  CCsvReader reader(
-      (GetModDir() + "lang\\" + GetLang().Code() + "\\" + filename).c_str(),
-      true);
-  if (!reader.OpenCsv()) {
-    LogDebug("No %s for %s, internal names are shown", filename.c_str(),
-             GetLang().Code().c_str());
-    return names;
-  }
-
-  std::vector<std::string> columns;
-  while (!(columns = reader.ReadLine()).empty()) {
-    if (columns.size() >= 2 && !columns[1].empty())
-      names.emplace(
-          columns[0],
-          std::make_pair(columns[1], columns.size() > 2 ? columns[2] : ""));
-  }
-  return names;
-}
-
-bool LoadDictionary(DictionaryInfo &dictInfo) {
-  CCsvReader reader((GetModDir() + "data\\" + dictInfo.filename).c_str(), true);
-  if (!reader.OpenCsv()) {
-    LogError("Failed to open %sdata\\%s", GetModDir().c_str(),
-             dictInfo.filename.c_str());
-    Notifications->SetNotificationTime(5000);
-    Notifications->PushNotification(
-        GetLang()
-            .ReadString("Lists", "list_open_failed", "Failed to open %s")
-            .c_str(),
-        dictInfo.filename.c_str());
-    return false;
-  }
-
-  auto names = LoadNames(dictInfo.filename);
-  int translated = 0;
-  std::vector<std::string> columns;
-  while (!(columns = reader.ReadLine()).empty()) {
-    if (columns.size() < 2)
-      continue;
-
-    // id, internal name, then optional crash and limited flags
-    Translation trans;
-    trans.original = columns[1];
-    trans.translate = columns[1];
-    auto name = names.find(columns[1]);
-    if (name != names.end()) {
-      trans.translate = name->second.first;
-      trans.note = name->second.second;
-      translated++;
-    }
-    trans.crash = columns.size() > 2 ? columns[2] : "";
-    trans.limited = columns.size() > 3 ? columns[3] : "0";
-
-    dictInfo.dictionary[columns[0]] = trans;
-    RegisterReverseLookup(columns[0], trans, dictInfo.filename);
-  }
-
-  LogDebug("%s: %d entries, %d translated", dictInfo.filename.c_str(),
-           (int)dictInfo.dictionary.size(), translated);
-  return true;
-}
-
-void LoadAllDictionaries() {
-  std::vector<DictionaryInfo> dictionaries = {
-      {"creature_animations.csv", creature_animations_dir},
-      {"factions.csv", factions_dir},
-      {"expressions.csv", expressions_dir},
-      {"player_modes.csv", player_modes_dir},
-      {"creature_modes.csv", creature_modes_dir},
-      {"brain.csv", brain_dir},
-      {"attack.csv", attack_dir},
-      {"building.csv", building_dir},
-      {"holysites.csv", holysites_dir},
-      {"obj.csv", object_dir},
-      {"crt.csv", crt_dir},
-      {"quests.csv", quests_dir},
-      {"weapons.csv", weapons_dir}};
-
-  object_original_to_id.clear();
-  crt_original_to_id.clear();
-  for (auto &dict : dictionaries) {
-    dict.dictionary.clear();
-    LoadDictionary(dict);
-  }
-  ++dictionaryGeneration;
-
-  // The weapon picker shows names by row id, so the table must follow the list
-  for (int i = 0; i < NUM_CREATURE_WEAPONS; ++i) {
-    const auto entry = getById(weapons_dir, i);
-    if (!isPairEmpty(entry) && entry.second.original != szCreatureWeapons[i]) {
-      LogWarning("weapons.csv row %d is %s, expected %s", i, entry.second.original.c_str(),
-                 szCreatureWeapons[i]);
-      break;
-    }
-  }
-}
-
-FableMenu::FableMenu() { sprintf(szFactionName, szFactions[0]); }
-
-void FableMenu::OnActivate() { m_bIsActive ^= 1; }
+void FableMenu::OnActivate() { m_bIsActive = !m_bIsActive; }
 
 void FableMenu::OnHotkey(int key) {
   if (m_bPressingKey || (m_bIsActive && ImGui::GetIO().WantTextInput))
@@ -823,6 +396,15 @@ static void NotifyHotkeyToggle(const std::string &name, bool on) {
       "%s: %s", name.c_str(),
       on ? GetLang().ReadString("Hotkeys", "hotkey_on", "On").c_str()
          : GetLang().ReadString("Hotkeys", "hotkey_off", "Off").c_str());
+}
+
+void FableMenu::RestoreCameraMode() {
+  static bool restored = false;
+  if (restored)
+    return;
+  restored = true;
+  if (SettingsMgr->iCameraMode >= 0)
+    m_nFreeCameraMode = SettingsMgr->iCameraMode;
 }
 
 void FableMenu::ProcessHotkeys(CWorld *wrld) {
@@ -855,10 +437,10 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
   }
   if (pending & (1u << HK_TELEPORT_TO_CAMERA)) {
     CPlayer *plr =
-        CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+        Game::MainPlayer();
     CThing *t = plr ? plr->GetCharacterThing() : nullptr;
-    if (t && TheCamera)
-      *t->GetPosition() = TheCamera->pos;
+    if (t && TheCamera && !ThingTransform::MoveTo(t, TheCamera->pos))
+      LogWarning("The hero was not moved to the camera: no map is loaded there");
   }
   if (pending & (1u << HK_TOGGLE_HUD)) {
     if (CHUD *hud = GetHud()) {
@@ -866,8 +448,35 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
       RememberToggle(RT_DISPLAY_HUD, hud->m_bDisplay);
     }
   }
+  const auto toggle = [&](int key, bool &value, int remember, const char *section,
+                          const char *id, const char *name) {
+    if (!(pending & (1u << key)))
+      return;
+    value = !value;
+    if (remember >= 0)
+      RememberToggle(remember, value);
+    NotifyHotkeyToggle(GetLang().ReadString(section, id, name), value);
+  };
+  toggle(HK_INFINITE_HEALTH, m_bGodMode, RT_INFINITE_HEALTH, "Misc", "misc_inf_health", "Infinite Health");
+  toggle(HK_HERO_JUMP, NGlobalConsole::EnableHeroJump, RT_HERO_JUMP, "Misc", "misc_hero_jump", "Enable Hero Jump");
+  toggle(HK_HERO_SPRINT, NGlobalConsole::EnableHeroSprint, RT_HERO_SPRINT, "Misc", "misc_hero_sprint", "Enable Hero Sprint");
+  toggle(HK_ENEMY_GOD_MODE, NGlobalConsole::EnemyGodMode, RT_ENEMY_GOD_MODE, "World", "world_enemy_god_mode", "Enemy God Mode");
+  if (CPlayer *plr = Game::MainPlayer())
+    if (bool *kill = plr->KillMode())
+      toggle(HK_KILL_MODE, *kill, -1, "World", "world_kill_mode", "Kill Mode");
+  if (pending & (1u << HK_FREE_CAMERA)) {
+    RestoreCameraMode();
+    if (m_nFreeCameraMode == FREE_CAMERA_EDITOR && !DeveloperMode())
+      m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
+    // flying needs both, and either one keeps the game's camera off
+    const bool flying = ms_bFreeCam && m_bCustomCameraPos;
+    ms_bFreeCam = m_bCustomCameraPos = !flying;
+    NotifyHotkeyToggle(
+        GetLang().ReadString("Camera", "cam_free_camera", "Free Camera"),
+        ms_bFreeCam);
+  }
   if (pending & (1u << HK_QUICK_SAVE)) {
-    const bool queued = !GameFlow::Busy() && GameFlow::SaveBlocked() == GameFlow::SaveBlock::None &&
+    const bool queued = !GameFlow::Busy() && GameFlow::CheckSave(wrld) == GameFlow::SaveBlock::None &&
                         GameFlow::Request(GameFlow::Action::Save);
     Notifications->SetNotificationTime(2000);
     Notifications->PushNotification(
@@ -876,17 +485,46 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
   }
 }
 
+static std::string UnsupportedText() {
+  return GetLang().ReadString("Menu", "exe_unsupported",
+                              "FableMenu is off: this Fable.exe is not the supported version (Steam).");
+}
+
 void FableMenu::ShowStartupHint() {
+  if (!GameExe::Supported()) {
+    Notifications->SetNotificationTime(8000);
+    Notifications->PushNotification("%s", UnsupportedText().c_str());
+    return;
+  }
   Notifications->SetNotificationTime(5500);
   Notifications->PushNotification(
       GetLang()
           .ReadString("Menu", "menu_running",
                       "FableMenu %s is running! Press %s to open the menu.")
           .c_str(),
-      FABLEMENU_VERSION, eKeyboardMan::KeyToString(SettingsMgr->iMenuOpenKey));
+      FABLEMENU_VERSION, eKeyboardMan::KeyToString(SettingsMgr->iMenuOpenKey).c_str());
+}
+
+void FableMenu::DrawUnsupported() {
+  if (!m_bIsActive)
+    return;
+  ImGui::GetIO().MouseDrawCursor = true;
+  bool open = true;
+  ImGui::SetNextWindowSize({420, 0}, ImGuiCond_Always);
+  ImGui::Begin("FableMenu###unsupported", &open, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings);
+  ImGui::TextWrapped("%s", UnsupportedText().c_str());
+  ImGui::TextDisabled("%s", GameExe::Problem().c_str());
+  ImGui::End();
+  if (!open)
+    m_bIsActive = false;
 }
 
 void FableMenu::Draw() {
+  if (!GameExe::Supported()) {
+    DrawUnsupported();
+    return;
+  }
+
   // waiting for a key only makes sense while the keys page is on screen
   if (!m_bIsActive || !m_bSubmenuActive[SM_Settings])
     m_bPressingKey = false;
@@ -906,10 +544,13 @@ void FableMenu::Draw() {
 
   ImGui::GetIO().MouseDrawCursor = true;
 
+  bool open = true;
   ImGui::Begin(GetLang()
                    .ReadString("Window", "main_window", "FableMenu by ermaccer")
                    .c_str(),
-               &m_bIsActive, ImGuiWindowFlags_MenuBar);
+               &open, ImGuiWindowFlags_MenuBar);
+  if (!open)
+    m_bIsActive = false;
   {
     ImGui::SetWindowSize({600, 500}, ImGuiCond_Once);
     if (ImGui::BeginMenuBar()) {
@@ -956,7 +597,7 @@ void FableMenu::Draw() {
       ImGui::EndMenuBar();
     }
 
-    if (CMainGameComponent::Get()) {
+    if (InGame()) {
       if (ImGui::BeginTabBar("##tabs")) {
         if (ImGui::BeginTabItem(
                 GetLang().ReadString("Tabs", "tab_hero", "Hero").c_str())) {
@@ -1012,7 +653,7 @@ void FableMenu::Draw() {
       }
     } else
       ImGui::TextWrapped(
-          GetLang().ReadString("Preload", "not_ready", "Not ready!").c_str());
+          "%s", GetLang().ReadString("Preload", "not_ready", "Not ready!").c_str());
   }
   ImGui::End();
 
@@ -1032,92 +673,76 @@ void FableMenu::Draw() {
 }
 
 void FableMenu::Process() {
-  if (m_bCustomCameraFOV) {
-    Nop(0xA0BEE2, 3);
-  } else {
-    // 89 41 2C
-    Patch<char>(0xA0BEE2, 0x89);
-    Patch<char>(0xA0BEE2 + 1, 0x41);
-    Patch<char>(0xA0BEE2 + 2, 0x2C);
-  }
+  CodePatches::Set(CodePatches::CameraFov, m_bCustomCameraFOV);
+  CodePatches::Set(CodePatches::FreezeTime, ms_bChangeTime);
+  CodePatches::Set(CodePatches::NoBodyguardsLimit, m_bNoBodyGuardsLimit);
 
-  if (ms_bChangeTime) {
-    Nop(0x6BBA58, 3);
-  } else {
-    // D9 56 08
-    Patch<char>(0x6BBA58, 0xD9);
-    Patch<char>(0x6BBA58 + 1, 0x56);
-    Patch<char>(0x6BBA58 + 2, 0x08);
-  }
-
-  if (m_bNoBodyGuardsLimit)
-    Patch<char>(0xE60689 + 2, 0xFF);
-  else
-    Patch<char>(0xE60689 + 2, 2);
-
-  if (m_bForceLoadRegion) {
+  // fade out and RegionLoadScreenWasFadedOut, together with the progress display
+  const bool forceLoad = CodePatches::Set(CodePatches::ForceLoadRegion, m_bForceLoadRegion) && m_bForceLoadRegion;
+  if (forceLoad) {
     *(int *)NProgressDisplay::PProgressDisplay = 0;
   } else if (!*(int *)NProgressDisplay::PProgressDisplay) {
-    CAProgressDisplay *progressDisplay = (CAProgressDisplay *)GameMalloc(179);
-    NProgressDisplay::InitialiseProgressDisplay(progressDisplay);
-    *(CAProgressDisplay **)NProgressDisplay::PProgressDisplay = progressDisplay;
+    // on the game's own object, which makes the display and keeps it
+    NProgressDisplay::InitialiseProgressDisplay(NProgressDisplay::Instance);
   }
-
-  // Disable fadeout
-  Patch(0x4A411E, {(unsigned char)(m_bForceLoadRegion ? 0x74 : 0x75)});
-  // RegionLoadScreenWasFadedOut
-  Patch(0x4A415D, {(BYTE)m_bForceLoadRegion});
 }
 
 static CThing *FindAppearanceThing(CThing *target) {
   for (int type : {1, 3, 5}) {
-    const auto things = GetRegionThings(type);
-    if (std::find(things.begin(), things.end(), target) != things.end())
+    if (RegionThing(target, type))
       return target;
   }
-  CPlayer *plr = CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
-  CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
-  CTCCarrying *carrying = hero ? (CTCCarrying *)hero->GetTC(TCI_CARRYING) : nullptr;
+  // weapons the hero or a creature carries
   CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
-  if (!carrying || !defs)
+  if (!defs)
     return nullptr;
+  std::vector<CThing *> holders = GetRegionThings(1);
+  if (CThing *hero = Game::Hero())
+    holders.push_back(hero);
   for (const char *slot : {"CARRY_SLOT_PRIMARY_SHEATHE", "CARRY_SLOT_SECONDARY_SHEATHE",
-                           "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND"}) {
+                           "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND",
+                           "CARRY_SLOT_BOTH_HANDS"}) {
     CCharString name((char *)slot);
     const int index = defs->GetDefGlobalIndexFromName(&name);
-    if (index >= 0 && carrying->GetThingInCarrySlot(index) == target)
-      return target;
+    if (index < 0)
+      continue;
+    for (CThing *holder : holders) {
+      CTCCarrying *carrying = (CTCCarrying *)holder->GetTC(TCI_CARRYING);
+      if (carrying && carrying->GetThingInCarrySlot(index) == target)
+        return target;
+    }
   }
   return nullptr;
 }
 
 void HookWorldUpdate() {
+  UpdateDropPatch();
+  UpdateNavWalls();
   if (!InGame()) {
     UpdateRememberedToggles(nullptr);
     Travel::Update(nullptr);
-    GameFlow::Update(nullptr);
+    GameFlow::Update(nullptr, false);
     WorldActions::Update(nullptr, true);
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
-    HeroTattoos::Update(nullptr, true);
+    HeroTattoos::Update(nullptr, true, false);
     HeroHands::Update(nullptr);
     MapMarks::Update(nullptr);
     NpcWeapons::Update(nullptr);
     HeroWeapons::Update(nullptr);
-    HeroAbilities::Update(nullptr, true);
+    HeroAbilities::Update(nullptr, true, false);
     HeroProgress::Update(nullptr, nullptr, true);
     BuildGhost::Forget();
     Placement::Update(nullptr);
     HeroPreview::Update(nullptr, false);
     UpdateSheathedItems(nullptr);
-    if (givePotionState.load() == 1 || givePotionState.load() == 2)
-      givePotionState.store(4);
+    StopGivingItems();
     return;
   }
 
-  CWorld *wrld = CMainGameComponent::Get()->GetWorld();
+  CWorld *wrld = Game::World();
   UpdateRememberedToggles(wrld);
   Travel::Update(wrld);
-  GameFlow::Update(wrld);
+  GameFlow::Update(wrld, GetMenu().m_bIsActive);
   WorldActions::Update(wrld, !wrld || wrld->isLoadRegion() || wrld->isLoadSave());
   // the preview lives only while the building window is in use
   if (!wrld || wrld->isLoadRegion() || wrld->isLoadSave() || !GetMenu().m_bIsActive ||
@@ -1148,141 +773,28 @@ void HookWorldUpdate() {
     }
 
     CPlayer *plr =
-        CMainGameComponent::Get()->GetPlayerManager()->GetMainPlayer();
+        Game::MainPlayer();
     CharacterAppearance::Update(plr ? plr->GetCharacterThing() : nullptr,
                                 wrld->isLoadRegion() || wrld->isLoadSave(),
                                 FindAppearanceThing);
     HeroTattoos::Update(plr ? plr->GetCharacterThing() : nullptr,
-                        wrld->isLoadRegion() || wrld->isLoadSave());
+                        wrld->isLoadRegion() || wrld->isLoadSave(), GetMenu().m_bIsActive);
     HeroHands::Update(wrld);
     MapMarks::Update(wrld);
+    RestoreEffectSwaps();
+    ItemLimits::Install();
+    WeaponDamage::Install();
+    AbilityTuning::Update(wrld->isLoadRegion() || wrld->isLoadSave());
     NpcWeapons::Update(wrld);
     HeroWeapons::Update(wrld);
+    Bodyguards::Update(wrld);
+    HeroSize::Update(plr ? plr->GetCharacterThing() : nullptr,
+                     wrld->isLoadRegion() || wrld->isLoadSave());
     HeroAbilities::Update(plr ? plr->GetCharacterThing() : nullptr,
-                          wrld->isLoadRegion() || wrld->isLoadSave());
+                          wrld->isLoadRegion() || wrld->isLoadSave(), GetMenu().m_bIsActive);
     HeroProgress::Update(plr ? plr->GetCharacterThing() : nullptr, wrld->GetScriptInterface(),
                          wrld->isLoadRegion() || wrld->isLoadSave());
-    if (givePotionState.load() == 1 || givePotionState.load() == 2) {
-      static int giveIndex = 0;
-      if (givePotionState.load() == 1) {
-        giveIndex = 0;
-        givePotionState.store(2);
-      }
-      CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
-      CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
-      const int group = givePotionGroups.load();
-      while (giveIndex < IM_ARRAYSIZE(giveItems) && !MatchesGiveGroup(giveIndex, group))
-        ++giveIndex;
-      if (giveIndex >= IM_ARRAYSIZE(giveItems)) {
-        givePotionState.store(3);
-      } else {
-      const int itemGroup = giveIndex < IM_ARRAYSIZE(giveItems) ? giveItems[giveIndex].group : 0;
-      if (!hero || hero != givePotionHero.load() || !defs || wrld->isLoadRegion() ||
-          wrld->isLoadSave() || giveItemCancel.load()) {
-        givePotionState.store(4);
-      } else if (itemGroup >= 29 && itemGroup <= 31) {
-        bool learned = false;
-        bool styleAvailable = false;
-        const char *itemName = giveItems[giveIndex].name;
-        if (!giveItemDryRun.load() && itemGroup == 29) {
-          auto *inventory = (CTCInventoryBase *)hero->GetTC(TCI_INVENTORY);
-          const unsigned char expectedCount[] = {0x55, 0x8b, 0xec, 0x51, 0x51, 0x53, 0x56, 0x33, 0xf6, 0x39, 0x75, 0x08};
-          for (const auto &style : giveStyleCards) {
-            if (strcmp(itemName, style.model) != 0) continue;
-            if (inventory && memcmp(reinterpret_cast<const void *>(0x5BDF08), expectedCount, sizeof(expectedCount)) == 0) {
-              CCharString card(const_cast<char *>(style.card));
-              int id = defs->GetDefGlobalIndexFromName(&card);
-              if (id > 0) {
-                styleAvailable = CallMethodAndReturn<int, 0x5BDF08, CTCInventoryBase *, int>(inventory, id) > 0;
-                const unsigned char expectedAdd[] = {0x55, 0x8b, 0xec, 0x53, 0x8b, 0x5d, 0x08, 0x56, 0x8b, 0xf1, 0x8b, 0xcb};
-                const unsigned char expectedCategory[] = {0xe8, 0xfb, 0xfc, 0xff, 0xff, 0x84, 0xc0, 0x74, 0x09};
-                if (!styleAvailable && memcmp(reinterpret_cast<const void *>(0x5BF32D), expectedAdd, sizeof(expectedAdd)) == 0 &&
-                    memcmp(reinterpret_cast<const void *>(0x5D97B0), expectedCategory, sizeof(expectedCategory)) == 0) {
-                  int category = FASTCallAndReturn<int, 0x5D97B0, int>(id);
-                  bool ready = category >= 0 && HasInventoryCategory(inventory, category);
-                  if (ready && giveExpandSlots.load()) ready = ExpandInventoryCategoryForTest(inventory, category);
-                  if (ready) styleAvailable = CallMethodAndReturn<bool, 0x5BF32D, CTCInventoryBase *, int, int, bool, bool, int, bool>(inventory, id, 1, false, false, -1, true);
-                }
-              }
-            }
-            break;
-          }
-        } else if (!giveItemDryRun.load() && itemGroup == 30) {
-          for (int i = 0; i < IM_ARRAYSIZE(giveAbilityNames); ++i) {
-            if (strcmp(itemName, giveAbilityNames[i]) == 0) {
-              hero->LearnAbility(static_cast<EHeroAbility>(i + 1), true, -1, true);
-              learned = true;
-              break;
-            }
-          }
-        } else if (!giveItemDryRun.load() && itemGroup == 31) {
-          for (const char *expression : expressionNames) {
-            std::string definition = std::string("OBJECT_") + expression + "_DUMMY";
-            if (definition == itemName) {
-              CCharString name(const_cast<char *>(expression));
-              hero->LearnExpression(&name, -1, true);
-              learned = true;
-              break;
-            }
-          }
-        }
-        giveItemResults[giveIndex].store(styleAvailable ? 9 : learned ? 8 : 5);
-        LogInfo("Giving item %s: %s", itemName,
-                styleAvailable ? "style card available" : learned ? "learning requested" : "not tested: special definition");
-        ++giveIndex;
-      } else {
-      ETCInterfaceType inventoryType = itemGroup == 2 || itemGroup == 3 || itemGroup == 11 || itemGroup == 12 || itemGroup == 16 || itemGroup == 17 || itemGroup == 18 || itemGroup == 21 || itemGroup == 22 || itemGroup == 28 ? TCI_INVENTORY_WEAPONS
-          : (itemGroup >= 4 && itemGroup <= 8) || itemGroup == 13 ? TCI_INVENTORY_CLOTHING : TCI_INVENTORY;
-      auto *inventory = hero ? (CTCInventoryBase *)hero->GetTC(inventoryType) : nullptr;
-      const unsigned char expected[] = {0x55, 0x8b, 0xec, 0x53, 0x8b, 0x5d,
-                                        0x08, 0x56, 0x8b, 0xf1, 0x8b, 0xcb};
-      const unsigned char expectedCategory[] = {0xe8, 0xfb, 0xfc, 0xff, 0xff, 0x84, 0xc0, 0x74, 0x09};
-      const unsigned char expectedCount[] = {0x55, 0x8b, 0xec, 0x51, 0x51, 0x53, 0x56, 0x33, 0xf6, 0x39, 0x75, 0x08};
-      const unsigned char expectedSpecial[] = {0x51, 0xe8, 0xba, 0xfb, 0xff, 0xff, 0x84, 0xc0, 0x74, 0x32};
-      if (!hero || hero != givePotionHero.load() || !defs || !inventory ||
-          wrld->isLoadRegion() || wrld->isLoadSave() || giveItemCancel.load() ||
-          memcmp(reinterpret_cast<const void *>(0x5BF32D), expected, sizeof(expected)) != 0 ||
-          memcmp(reinterpret_cast<const void *>(0x5D97B0), expectedCategory, sizeof(expectedCategory)) != 0 ||
-          memcmp(reinterpret_cast<const void *>(0x5BDF08), expectedCount, sizeof(expectedCount)) != 0 ||
-          memcmp(reinterpret_cast<const void *>(0x5D98F0), expectedSpecial, sizeof(expectedSpecial)) != 0) {
-        givePotionState.store(4);
-      } else {
-        if (giveIndex < IM_ARRAYSIZE(giveItems)) {
-          CCharString name((char *)giveItems[giveIndex].name);
-          int id = defs->GetDefGlobalIndexFromName(&name);
-          LogInfo("Giving item %s (id %d)", giveItems[giveIndex].name, id);
-          int category = id > 0 ? FASTCallAndReturn<int, 0x5D97B0, int>(id) : -1;
-          bool special = id > 0 && FASTCallAndReturn<bool, 0x5D98F0, int>(id);
-          bool compatible = !special && category >= 0 && HasInventoryCategory(inventory, category);
-          if (!compatible && !special && category >= 0) {
-            for (auto type : {TCI_INVENTORY, TCI_INVENTORY_AUGMENT, TCI_INVENTORY_WEAPONS, TCI_INVENTORY_CLOTHING, TCI_INVENTORY_QUESTS}) {
-              auto *candidate = (CTCInventoryBase *)hero->GetTC(type);
-              if (candidate && HasInventoryCategory(candidate, category)) {
-                inventory = candidate;
-                compatible = true;
-                break;
-              }
-            }
-          }
-          bool dryRun = giveItemDryRun.load();
-          if (compatible && !dryRun && giveExpandSlots.load()) {
-            compatible = ExpandInventoryCategoryForTest(inventory, category);
-            if (!compatible) LogInfo("Giving item %s: inventory expansion unavailable", giveItems[giveIndex].name);
-          }
-          bool added = compatible && !dryRun && CallMethodAndReturn<bool, 0x5BF32D, CTCInventoryBase *, int, int, bool, bool, int, bool>(
-                                      inventory, id, 1, false, false, -1, true);
-          int previousCount = compatible && !dryRun && !added
-              ? CallMethodAndReturn<int, 0x5BDF08, CTCInventoryBase *, int>(inventory, id) : 0;
-          int result = dryRun && compatible ? 3 : added ? 1 : previousCount > 0 ? 4 : compatible && !dryRun ? 7 : 2;
-          LogInfo("Giving item %s: %s (category %d, existing %d, compatible %d)", giveItems[giveIndex].name,
-                  result == 3 ? "category available" : added ? "added" : "failed", category, previousCount, compatible ? 1 : 0);
-          giveItemResults[giveIndex].store(result);
-          ++giveIndex;
-        } else givePotionState.store(3);
-      }
-      }
-      }
-    }
+    UpdateGivingItems(wrld, plr ? plr->GetCharacterThing() : nullptr);
     if (plr) {
       CThing *t = plr->GetCharacterThing();
       UpdateSheathedItems(wrld->isLoadRegion() || wrld->isLoadSave() ? nullptr
@@ -1317,33 +829,23 @@ void HookWorldUpdate() {
     }
   } else {
     UpdateSheathedItems(nullptr);
-    if (givePotionState.load() == 1 || givePotionState.load() == 2)
-      givePotionState.store(4);
+    StopGivingItems();
   }
 }
 
 void HookRegularUpdate() {
   eMouse::UpdateMouse();
-  Notifications->Update();
   GetMenu().Process();
 
   if (!InGame()) {
-#ifdef _DEBUG
-    disabledQuestNames.clear();
-    disabledQuestOwner = nullptr;
-#endif
     GetMenu().ProcessHotkeys(nullptr);
     return;
   }
 
-  CWorld *wrld = CMainGameComponent::Get()->GetWorld();
+  CWorld *wrld = Game::World();
 
   if (wrld) {
     if (wrld->isLoadSave()) {
-#ifdef _DEBUG
-      disabledQuestNames.clear();
-      disabledQuestOwner = nullptr;
-#endif
       FableMenu::ms_bDisableCreateParticle = true;
       FableMenu::m_vCreatedParticles.clear();
       FableMenu::m_vAttachedParticles.clear();
@@ -1357,104 +859,65 @@ void HookRegularUpdate() {
 }
 
 void FableMenu::TakeActionItem(CThing *creature, char *objectName) {
-  int id = CThing::GetThingID(objectName);
-  CThing *thing =
-      CreateThing(id, creature->GetPosition(), 0, 0, 0, (char *)"thing");
-  CTCBase *base = (CTCBase *)GameMalloc(sizeof(CTCBase));
-  CTCBase *action = (CTCBase *)GameMalloc(512);
+  if (!creature || !objectName)
+    return;
+  const bool jug = strcmp(objectName, "OBJECT_VILLAGE_TAVERN_JUG") == 0;
+  const bool crate = strcmp(objectName, "OBJECT_CRATE_SMALL_EXPLOSIVE_01_USABLE") == 0;
+  if (!jug && !crate)
+    return;
 
-  creature->ClearQueuedActions();
-  creature->FinishCurrentAction();
+  const std::string name = objectName;
+  WorldActions::QueueOnThing(creature, [name, jug](CWorld *, CThing *creature) {
+    const int id = CThing::GetThingID(const_cast<char *>(name.c_str()));
+    if (id <= 0)
+      return;
+    CThing *thing = CreateThing(id, creature->GetPosition(), 0, 0, 0, (char *)"thing");
+    if (!thing)
+      return;
+    CTCBase *action = (CTCBase *)GameMalloc(GameSize::CreatureAction);
+    if (!action)
+      return;
 
-  if (strcmp(objectName, "OBJECT_VILLAGE_TAVERN_JUG") == 0)
-    new (action) CCreatureAction_PickUpJugToFill(
-        (CCreatureAction_PickUpJugToFill *)action, creature, thing);
-  else if (strcmp(objectName, "OBJECT_CRATE_SMALL_EXPLOSIVE_01_USABLE") == 0)
-    new (action) CCreatureAction_PickUpGenericBox(
-        (CCreatureAction_PickUpGenericBox *)action, creature, thing);
-  creature->SetCurrentAction(action);
+    creature->ClearQueuedActions();
+    creature->FinishCurrentAction();
+
+    if (jug)
+      new (action) CCreatureAction_PickUpJugToFill(
+          (CCreatureAction_PickUpJugToFill *)action, creature, thing);
+    else
+      new (action) CCreatureAction_PickUpGenericBox(
+          (CCreatureAction_PickUpGenericBox *)action, creature, thing);
+    creature->SetCurrentAction(action);
+  });
 }
 
-bool InGame() {
-  if (CMainGameComponent::Get()) {
-    if (CMainGameComponent::Get()->GetWorld())
-      return true;
-  }
-  return false;
-}
+bool InGame() { return Game::World() != nullptr; }
 
 bool IsWindowFocused() { return GetMenu().m_bIsFocused; }
 
 char *GetUTF8String(wchar_t *name) {
-  static char utf8Buff[2048] = {};
-  int size = WideCharToMultiByte(CP_UTF8, 0, name, -1, NULL, 0, NULL, NULL);
+  static char utf8Buff[2048];
+  utf8Buff[0] = 0;
+  if (!name)
+    return utf8Buff;
 
-  if (size > sizeof(utf8Buff))
-    size = sizeof(utf8Buff);
-
-  WideCharToMultiByte(CP_UTF8, 0, name, -1, utf8Buff, size, NULL, NULL);
-  utf8Buff[sizeof(utf8Buff) - 1] = 0;
-
+  // cut the text, not the bytes, so a character is never split
+  int length = static_cast<int>(wcsnlen(name, sizeof(utf8Buff) - 1));
+  while (length > 0) {
+    if (IS_HIGH_SURROGATE(name[length - 1]) && name[length] != 0) {
+      --length;
+      continue;
+    }
+    const int written = WideCharToMultiByte(CP_UTF8, 0, name, length, utf8Buff,
+                                            sizeof(utf8Buff) - 1, NULL, NULL);
+    if (written > 0) {
+      utf8Buff[written] = 0;
+      return utf8Buff;
+    }
+    --length;
+  }
   return utf8Buff;
 }
-
-void CopyToClipboard(char *name, char *description) {
-  const size_t len = strlen(name) + 1;
-  HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, len);
-  memcpy(GlobalLock(hMem), name, len);
-  GlobalUnlock(hMem);
-  OpenClipboard(NULL);
-  EmptyClipboard();
-  SetClipboardData(CF_TEXT, hMem);
-  CloseClipboard();
-  Notifications->SetNotificationTime(2500);
-  Notifications->PushNotification(
-      GetLang()
-          .ReadString("Lists", "list_notification", "Copied %s to clipboard!")
-          .c_str(),
-      description);
-}
-
-void CopyToClipboard(char *name) {
-  const size_t len = strlen(name) + 1;
-  HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, len);
-  memcpy(GlobalLock(hMem), name, len);
-  GlobalUnlock(hMem);
-  OpenClipboard(NULL);
-  EmptyClipboard();
-  SetClipboardData(CF_TEXT, hMem);
-  CloseClipboard();
-  Notifications->SetNotificationTime(2500);
-  Notifications->PushNotification(
-      GetLang()
-          .ReadString("Lists", "list_notification", "Copied %s to clipboard!")
-          .c_str(),
-      name);
-}
-
-std::string GetClipboardText() {
-  std::string result;
-
-  if (!OpenClipboard(nullptr)) {
-    return result;
-  }
-
-  if (IsClipboardFormatAvailable(CF_TEXT)) {
-    HANDLE hData = GetClipboardData(CF_TEXT);
-    if (hData != nullptr) {
-      char *pszText = static_cast<char *>(GlobalLock(hData));
-      if (pszText != nullptr) {
-        result = pszText;
-        GlobalUnlock(hData);
-      }
-    }
-  }
-
-  CloseClipboard();
-
-  return result;
-}
-
 
 bool ButtonAutoSize(const char *text) {
   return ButtonAutoSize(text, 20.0f, 0.0f);

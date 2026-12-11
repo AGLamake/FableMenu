@@ -14,7 +14,7 @@ ST_HOVER_,Зависание
 ST_BUILD_DIVINE_WRATH,Накопление Божественного Гнева
 ST_BUILD_UNHOLY_POWER,Накопление Нечестивой Силы
 ST_ABILITY_FAST_UNSHEATHE_TO_COMBAT_POSE,Быстро достать оружие в боевую стойку
-ST_FLY,Полет
+ST_FLY,Полёт
 ST_HOMICIDAL_INTRO,Вступление (убийственное)
 ST_IDLE,Ожидание
 ST_HOLD_BOX_PUT_DOWN,Удержание ящика (поставить)
@@ -164,7 +164,7 @@ ST_TANTRUM_INTO,Истерика: начало
 ST_EATING,Еда
 ST_LOOK_AROUND,Оглядывание
 ST_SURPRISE,Удивление
-ST_CLEAN_WINDOWS,Мытье окон
+ST_CLEAN_WINDOWS,Мытьё окон
 ST_DISGUSTED,Отвращение
 ST_AGGRESSIVE,Агрессия
 ST_TEACH_INTO,Обучение: начало

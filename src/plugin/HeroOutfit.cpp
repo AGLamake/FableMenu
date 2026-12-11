@@ -24,9 +24,9 @@ void Wear(CThing *hero, const char *const *pieces, int count) {
   if (!Available() || !hero || !defs)
     return;
   void *inventory = hero->GetTC(TCI_INVENTORY_CLOTHING);
-  // the appearance component, numbered as in the game code
-  void *appearance = hero->HasTC(static_cast<ETCInterfaceType>(0x5E))
-      ? hero->GetTC(static_cast<ETCInterfaceType>(0x5E))
+  // the appearance component, 0x5E in the game code
+  void *appearance = hero->HasTC(TCI_HERO_ATTACHABLE_APPEARANCE_MODIFIERS)
+      ? hero->GetTC(TCI_HERO_ATTACHABLE_APPEARANCE_MODIFIERS)
       : nullptr;
   if (!inventory || !appearance)
     return;

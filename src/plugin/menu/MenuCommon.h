@@ -1,7 +1,7 @@
 // Shared by Menu.cpp and the tab files in this folder
 #pragma once
 #include "../Menu.h"
-#include "../../helper/FormatCheck.h"
+#include "../LangStrings.h"
 #include "../Settings.h"
 
 #include "../../helper/eKeyboardMan.h"
@@ -17,13 +17,14 @@
 #include "../FreeCamera.h"
 
 #include <Windows.h>
-#include <iostream>
 
 #include "../../fable/Thing.h"
+#include "../../fable/GameAccess.h"
 #include "../../fable/DeadCreature.h"
 #include "../GameTime.h"
 #include "../GuardRespawn.h"
 #include "../RememberedToggles.h"
+#include "../CodePatches.h"
 #include "../BodyModels.h"
 #include "../CharacterAppearance.h"
 #include "../ItemModels.h"
@@ -33,6 +34,8 @@
 #include "../ItemIcons.h"
 #include "../WorldActions.h"
 #include "../DictionaryIndex.h"
+#include "../InputLimits.h"
+#include "../ThingTransform.h"
 #include "../../core.h"
 #include "../../minhook/include/MinHook.h"
 #include "../../gui/log.h"
@@ -55,7 +58,6 @@ extern std::atomic<int> givePotionGroups;
 extern std::atomic<int> giveItemResults[IM_ARRAYSIZE(giveItems)];
 extern std::atomic<bool> giveItemCancel;
 extern std::atomic<bool> giveItemDryRun;
-extern std::atomic<bool> giveExpandSlots;
 extern std::atomic<CThing *> givePotionHero;
 
 struct GiveStyleCard {
@@ -101,6 +103,8 @@ static const GiveStyleCard giveStyleCards[] = {
     {"OBJECT_HERO_TASHSMITH_01", "OBJECT_TASH_CARD_01"},
 };
 bool MatchesGiveGroup(int index, int group);
+void UpdateGivingItems(CWorld *wrld, CThing *hero);
+void StopGivingItems();
 
 extern std::atomic<bool> stopLastGuardTier;
 
@@ -117,6 +121,9 @@ void SetHideAutoSave(bool hide);
 extern bool keepSummonCreature;
 // stops kills from changing the creature of the Summon spell
 void SetKeepSummonCreature(bool keep);
+extern bool rushNoTarget;
+// the hero's Assassin Rush goes straight ahead, not at an enemy
+void SetRushNoTarget(bool on);
 
 // Menu toggles kept in user.ini [Toggles] while bRememberToggles is on.
 // Toggles of a single creature or object are never kept.
@@ -139,49 +146,32 @@ enum eRememberedToggle {
   RT_ENEMY_GOD_MODE,
   RT_PARTICLES,
   RT_QUEST_REGIONS,
-  RT_REGION_LOCKING,
   RT_SKIP_CUTSCENES,
   RT_KEEP_SUMMON_CREATURE,
+  RT_NO_ITEM_LIMIT,
+  RT_RUSH_NO_TARGET,
   RT_COUNT
 };
 
 void RememberToggle(int id, bool value);
 void RememberCurrentToggles();
 void ApplyToggle(int id, bool value, CWorld *wrld);
+// from the world update, null outside the game
+void UpdateRememberedToggles(CWorld *wrld);
+void UpdateSheathedItems(CThing *hero);
+// takes back the change Drop Carried makes to the game, from the world update
+void UpdateDropPatch();
 
-#ifdef _DEBUG
-extern std::vector<std::string> disabledQuestNames;
-extern CQuestManager *disabledQuestOwner;
-#endif
-
-// English strings are the defaults in the code, so English reads no file
+// English strings are the defaults in the code, so English reads no file.
+// Strings are read from the game thread as well, the rest is for the menu.
 class CLang {
 public:
-  void SetLanguage(const std::string &code) {
-    m_code = code;
-    m_name = "English";
-    m_file.reset();
-    // pick up edits of lang.ini made while the game runs
-    CIniReader::ClearCache();
-    if (code == "en")
-      return;
-    m_file.reset(new CIniReader((char *)GetLangIniName(code).c_str()));
-    m_name = m_file->ReadString("Info", "name", code.c_str());
-    if (!m_file->Exists())
-      LogWarning("%s not found, strings stay in English",
-                 GetLangIniName(code).c_str());
-    LogInfo("Interface language %s (%s)", code.c_str(), m_name.c_str());
-  }
+  void SetLanguage(const std::string &code);
 
-  std::string ReadString(const char *section, const char *key,
-                         const char *defaultValue) {
-    if (!m_file)
-      return defaultValue;
-    std::string value = m_file->ReadString(section, key, defaultValue);
-    // empty defaults are help texts, never used as formats
-    if (*defaultValue && !FormatCheck::Same(value.c_str(), defaultValue))
-      return defaultValue;
-    return value;
+  // The text stays where it is after a change of the language too
+  const std::string &ReadString(const char *section, const char *key,
+                                const char *defaultValue) {
+    return m_strings.load()->Read(section, key, defaultValue);
   }
 
   const std::string &Code() const { return m_code; }
@@ -190,19 +180,60 @@ public:
 private:
   std::string m_code;
   std::string m_name;
-  std::unique_ptr<CIniReader> m_file;
+  std::atomic<LangStrings *> m_strings{nullptr};
 };
 
 CLang &GetLang();
 
+// printf into a string as long as the text needs
+std::string FormatText(const char *format, ...);
+
+// Text fields: creature, object and particle names; other names of the game;
+// names of files
+const size_t spawnNameSize = 512;
+const size_t gameNameSize = 256;
+const size_t fileNameSize = 64;
+
 void ShowHelpMarker(const char *desc);
+
+// Greys out the widgets that follow while it is alive when the game code behind
+// the option is not the one expected, and says so next to them
+class PatchGuard {
+public:
+  explicit PatchGuard(CodePatches::Id id);
+  ~PatchGuard();
+
+private:
+  bool unavailable;
+};
 void ShowWarnMarker(const char *desc);
 // returns true only after the player answers Yes in the popup
 bool ConfirmButton(const char *label, const char *question,
                    const ImVec2 &size = ImVec2(0, 0));
 // developer items: Player tab, mode lists, manual name inputs
 bool DeveloperMode();
-bool PassFilterNoCase(const ImGuiTextFilter &filter, const char *text);
+std::string ToLowerUTF8(const char *text);
+
+// A search field that ignores the case of any letters. ImGuiTextFilter alone
+// does that only for latin ones, so lists keep lowered copies of their names.
+class SearchFilter {
+public:
+  void Draw(const char *label, float width = 0.0f) { input.Draw(label, width); }
+  // true on Enter
+  bool DrawHint(const char *label, const char *hint) {
+    return ImGui::InputTextWithHint(label, hint, input.InputBuf, IM_ARRAYSIZE(input.InputBuf),
+                                    ImGuiInputTextFlags_EnterReturnsTrue);
+  }
+  void Clear() { input.Clear(); }
+  const char *Text() const { return input.InputBuf; }
+  // the text goes through ToLowerUTF8 first
+  bool Pass(const std::string &lowered);
+
+private:
+  ImGuiTextFilter input;
+  ImGuiTextFilter lower;
+  std::string lowerOf;
+};
 // the inventory has a page for this item category
 bool HasInventoryCategory(CTCInventoryBase *inventory, int category);
 
@@ -247,6 +278,34 @@ std::pair<K, V> findValue(const std::map<K, V> &map, const std::string &value) {
   return entry ? std::pair<K, V>(*entry) : std::pair<K, V>();
 }
 
+// The translation of an entry, by key or by original name, without copying it.
+// Null if there is no such entry
+inline const std::string *TranslationOf(const std::map<std::string, Translation> &map,
+                                        const std::string &value) {
+  const auto *entry = FindEntry(map, value, dictionaryGeneration);
+  return entry ? &entry->second.translate : nullptr;
+}
+
+// Shown names of a list that does not change, made again only when the
+// dictionaries do
+class ListNames {
+public:
+  template <typename Name>
+  const std::vector<std::string> &Get(int count, Name name) {
+    if (generation != dictionaryGeneration) {
+      generation = dictionaryGeneration;
+      names.clear();
+      for (int i = 0; i < count; ++i)
+        names.push_back(name(i));
+    }
+    return names;
+  }
+
+private:
+  int generation = -1;
+  std::vector<std::string> names;
+};
+
 template <typename K, typename V>
 std::pair<K, V> getByKey(const std::map<K, V> &map, const K &key) {
   auto it = map.find(key);
@@ -256,32 +315,57 @@ std::pair<K, V> getByKey(const std::map<K, V> &map, const K &key) {
   return std::pair<K, V>();
 }
 
-std::pair<std::string, Translation>
-getById(const std::map<std::string, Translation> &map, int id);
+// null if the list has no such id
+const Translation *getById(const std::map<std::string, Translation> &map, int id);
 
 template <typename K, typename V>
 bool isPairEmpty(const std::pair<K, V> &pair) {
   return pair.first.empty();
 }
 
-struct FableList {
-    struct Node {
-        Node* next;
-        Node* prev;
-        CThing* value;
-    };
-    Node* head;
-    size_t size;
-};
+// An action on a component of the thing, from the next world update. Skipped if
+// the thing or the component is gone by then
+template <typename TC, typename Action>
+void QueueOnTC(CThing *thing, ETCInterfaceType type, Action action) {
+  WorldActions::QueueOnThing(thing, [type, action](CWorld *, CThing *thing) mutable {
+    if (TC *component = (TC *)thing->GetTC(type))
+      action(component);
+  });
+}
+
+// Index of a game definition by its name, -1 if the game has none
+int DefIndex(const char *name);
+// Whether the game has a definition with this number
+bool HasDefIndex(int index);
+// Number fields that keep what is typed within the bounds. A value the game has
+// set itself is not touched until the player edits it
+bool LimitedFloat(const char *label, float *value, float min, float max);
+bool LimitedInt(const char *label, int *value, int min, int max, int step = 1);
+// False if the game has no such brain
+bool SetBrain(CThing *creature, const char *name);
+// The name of the creature's brain, empty if it has none
+std::string CreatureBrain(CThing *creature);
+// False if there is no thing or it has no place in the world
+bool ReadPosition(CThing *thing, CVector &position);
+// Moves the thing there from the next world update
+void QueueMove(CThing *thing, const CVector &position);
 
 std::vector<CThing*> GetRegionThings(int type);
+// the same into a vector kept between frames
+void GetRegionThings(int type, std::vector<CThing*> &result);
 // The thing if it is still in the region's list of that type, else null
 CThing *RegionThing(CThing *thing, int type);
 CTCVillage *NearestVillage();
 bool IsDeadOrBody(const CThing* thing);
 // chest buttons and the item list of a container object
+// brings back the spell effect swaps from user.ini, from the world update
+void RestoreEffectSwaps();
+// finds the invisible walls around the hero, from the world update
+void UpdateNavWalls();
 void DrawContainer(CThing *object);
+void DrawReadable(CThing *object);
 std::vector<CThing*> GetRegionDeadCreatures(CThingSearchTools* search);
+void GetRegionDeadCreatures(CThingSearchTools* search, std::vector<CThing*> &result);
 void LoadAllDictionaries();
 
 // The building window of the editor camera
@@ -298,7 +382,12 @@ extern bool previewCreatures;
 void DrawCreaturePreviewToggle();
 // Takes the thing as if it was clicked in the world
 void SelectThing(CThing *thing, int type);
+// Call inside the window of a card: when it gets the focus, the arrows of the
+// editor camera go to its thing
+void CardFocused(CThing *thing, bool &wasFocused);
 
 void DrawCharacterModels(CThing *thing, bool hero);
 void DrawEyeModels(CThing *thing, bool hero);
+// Looks of the weapons in the carry slots
+void DrawWeaponModels(CThing *holder, bool hero);
 void DrawCustomModel(CThing *thing, int &model, bool item);

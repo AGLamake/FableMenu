@@ -6,11 +6,6 @@ int CTCObjectAugmentations::GetNumberOfSlots()
 	return CallMethodAndReturn<int, 0x765D80, CTCObjectAugmentations*>(this);
 }
 
-void CTCObjectAugmentations::GetAugmentations(std::vector<int>* augmentations)
-{
-	CallMethod<0x766920, CTCObjectAugmentations*, std::vector<int>*>(this, augmentations);
-}
-
 CWideString* CTCObjectAugmentations::GetAugmentationNameInSlot(CWideString* result, int slot)
 {
 	return CallMethodAndReturn<CWideString*, 0x765E70, CTCObjectAugmentations*, CWideString*, int>(this, result, slot);

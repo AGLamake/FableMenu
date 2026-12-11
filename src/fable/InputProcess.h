@@ -10,7 +10,6 @@ public:
 
 
 extern DirectInputState* DI_keyState;
-extern int DI_unk;
 class CInputProcess {
 public:
 };
