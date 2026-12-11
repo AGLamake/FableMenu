@@ -1,4 +1,5 @@
 #pragma once
+#include <cstring>
 
 namespace FableItems {
 
@@ -124,6 +125,18 @@ static constexpr ItemGroup WeaponModels(unsigned int id) {
       return group;
   }
   return {};
+}
+
+// Models to offer for a weapon of a creature, most of those are not in the groups above.
+// Empty for shields and for what isn't held like the hero's weapons.
+inline ItemGroup ModelsForWeapon(const char *object, bool animated) {
+  if (std::strstr(object, "SHIELD"))
+    return {};
+  if (std::strstr(object, "CROSSBOW"))
+    return animated ? weaponGroups[3] : weaponGroups[1];
+  if (std::strstr(object, "BOW"))
+    return animated ? weaponGroups[2] : ItemGroup();
+  return animated || std::strstr(object, "_RANGED") ? ItemGroup() : weaponGroups[0];
 }
 
 static constexpr bool CanReplace(unsigned int source, unsigned int target, bool animated) {

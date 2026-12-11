@@ -1540,6 +1540,8 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         DrawCharacterModels(creature, false);
         if (DeveloperMode())
           DrawEyeModels(creature, false);
+        if (creature != Game::Hero())
+          DrawWeaponModels(creature, false);
         DrawCustomModel(creature, window.customModelId, false);
         DrawAppearanceCollapse(creature);
       }

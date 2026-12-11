@@ -687,18 +687,25 @@ static CThing *FindAppearanceThing(CThing *target) {
     if (RegionThing(target, type))
       return target;
   }
-  CPlayer *plr = Game::MainPlayer();
-  CThing *hero = plr ? plr->GetCharacterThing() : nullptr;
-  CTCCarrying *carrying = hero ? (CTCCarrying *)hero->GetTC(TCI_CARRYING) : nullptr;
+  // weapons the hero or a creature carries
   CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
-  if (!carrying || !defs)
+  if (!defs)
     return nullptr;
+  std::vector<CThing *> holders = GetRegionThings(1);
+  if (CThing *hero = Game::Hero())
+    holders.push_back(hero);
   for (const char *slot : {"CARRY_SLOT_PRIMARY_SHEATHE", "CARRY_SLOT_SECONDARY_SHEATHE",
-                           "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND"}) {
+                           "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND",
+                           "CARRY_SLOT_BOTH_HANDS"}) {
     CCharString name((char *)slot);
     const int index = defs->GetDefGlobalIndexFromName(&name);
-    if (index >= 0 && carrying->GetThingInCarrySlot(index) == target)
-      return target;
+    if (index < 0)
+      continue;
+    for (CThing *holder : holders) {
+      CTCCarrying *carrying = (CTCCarrying *)holder->GetTC(TCI_CARRYING);
+      if (carrying && carrying->GetThingInCarrySlot(index) == target)
+        return target;
+    }
   }
   return nullptr;
 }

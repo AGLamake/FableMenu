@@ -374,4 +374,6 @@ void CardFocused(CThing *thing, bool &wasFocused);
 
 void DrawCharacterModels(CThing *thing, bool hero);
 void DrawEyeModels(CThing *thing, bool hero);
+// Looks of the weapons in the carry slots
+void DrawWeaponModels(CThing *holder, bool hero);
 void DrawCustomModel(CThing *thing, int &model, bool item);

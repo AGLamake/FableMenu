@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "DefNames.h"
 #include "../../fable/GameAccess.h"
 #include "../HeroOutfit.h"
 #include "../ModelCatalog.h"
@@ -170,8 +171,9 @@ static void DrawModelCatalog(CThing *thing, int &model, bool busy) {
   ImGui::TreePop();
 }
 
+static void DrawModelResult(CharacterAppearance::ModelResult status);
+
 void DrawCustomModel(CThing *thing, int &model, bool item) {
-  using CharacterAppearance::ModelResult;
   const auto source = item ? CharacterAppearance::ItemModel(thing)
                            : CharacterAppearance::BodyModel(thing);
   if (!source) {
@@ -221,7 +223,11 @@ void DrawCustomModel(CThing *thing, int &model, bool item) {
   ImGui::EndDisabled();
   if (item && ModelCatalog::Contains(source))
     DrawModelCatalog(thing, model, busy);
+  DrawModelResult(status);
+}
 
+static void DrawModelResult(CharacterAppearance::ModelResult status) {
+  using CharacterAppearance::ModelResult;
   const char *key = nullptr;
   const char *message = nullptr;
   switch (status) {
@@ -263,30 +269,39 @@ static std::string WeaponModelName(const FableItems::ItemModel &model) {
   return isPairEmpty(translated) ? model.object : translated.second.translate;
 }
 
-static void DrawHeroWeaponModels(CThing *hero) {
-  CTCCarrying *carrying = (CTCCarrying *)hero->GetTC(TCI_CARRYING);
+void DrawWeaponModels(CThing *holder, bool hero) {
+  CTCCarrying *carrying = (CTCCarrying *)holder->GetTC(TCI_CARRYING);
   CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
   if (!carrying || !defs)
     return;
   static const char *slotNames[] = {"CARRY_SLOT_PRIMARY_SHEATHE", "CARRY_SLOT_SECONDARY_SHEATHE",
-                                    "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND"};
-  static int slots[4] = {-1, -1, -1, -1};
+                                    "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND",
+                                    "CARRY_SLOT_BOTH_HANDS"};
+  static int slots[5] = {-1, -1, -1, -1, -1};
   static bool resolved = false;
   if (!resolved) {
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 5; ++i) {
       CCharString name((char *)slotNames[i]);
       slots[i] = defs->GetDefGlobalIndexFromName(&name);
     }
     resolved = true;
   }
 
+  static DefNameCache names;
   bool shown = false;
   const bool busy = CharacterAppearance::RequestBusy();
-  for (int i = 0; i < 4; ++i) {
+  for (int i = 0; i < (hero ? 4 : 5); ++i) {
     CThing *weapon = slots[i] >= 0 ? carrying->GetThingInCarrySlot(slots[i]) : nullptr;
     bool animated = false;
     const auto source = weapon ? CharacterAppearance::ItemModel(weapon, &animated) : 0;
-    const auto group = FableItems::WeaponModels(source);
+    auto group = FableItems::WeaponModels(source);
+    // a creature's weapon may be in none of the groups, the new model is checked when it is loaded
+    std::string ownName;
+    if (!hero && source && !group.begin && weapon->HasTC(TCI_WEAPON)) {
+      const DefName &name = names.Get(weapon, weapons_dir);
+      group = FableItems::ModelsForWeapon(name.internal.c_str(), animated);
+      ownName = name.display;
+    }
     if (!group.begin || group.animated != animated)
       continue;
     shown = true;
@@ -296,17 +311,30 @@ static void DrawHeroWeaponModels(CThing *hero) {
     const auto &label = GetLang().ReadString("Appearance", melee ? "ap_weapon_melee" : "ap_weapon_ranged",
         melee ? "Melee weapon model" : "Ranged weapon model") + "##WeaponModel" + std::to_string(i);
     ImGui::BeginDisabled(busy);
-    if (ImGui::BeginCombo(label.c_str(), current ? WeaponModelName(*current).c_str() : "")) {
+    if (ImGui::BeginCombo(label.c_str(), current ? WeaponModelName(*current).c_str() : ownName.c_str())) {
+      if (!ownName.empty() && ImGui::Selectable((ownName + "##own").c_str(), !preview))
+        CharacterAppearance::RequestItemModel(weapon, 0);
       for (auto model = group.begin; model != group.end; ++model) {
         if (ImGui::Selectable(WeaponModelName(*model).c_str(), model == current))
-          CharacterAppearance::RequestItemModel(weapon, model->id == source ? 0 : model->id);
+          CharacterAppearance::RequestItemModel(weapon, model->id == source ? 0 : model->id, !ownName.empty());
       }
       ImGui::EndCombo();
     }
     ImGui::EndDisabled();
+    if (!hero)
+      DrawModelResult(CharacterAppearance::LastModelResult(weapon));
   }
-  if (!shown)
+  if (!shown) {
+    if (!hero)
+      ImGui::TextDisabled("%s", GetLang().ReadString("Appearance", "ap_weapon_npc_none",
+          "No weapon whose model can be changed.").c_str());
     return;
+  }
+  if (!hero) {
+    ShowHelpMarker(GetLang().ReadString("Appearance", "ap_weapon_npc_help",
+        "Changes only how the weapons in this one's hands and on its back look. Select the weapon's own model to restore it. If the game makes a new weapon for the creature, the model has to be chosen again.").c_str());
+    return;
+  }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_weapon_help",
       "Changes only how the equipped weapon looks: damage, augments and the item stay the same. Select the weapon's own model to restore it. The preview belongs to this weapon until you load a game and is not saved.").c_str());
@@ -1729,7 +1757,7 @@ void FableMenu::DrawHeroTab() {
         DrawEyeModels(t, true);
       DrawHeroHair(t);
       DrawHeroTattoos();
-      DrawHeroWeaponModels(t);
+      DrawWeaponModels(t, true);
       if (DeveloperMode())
         DrawHeroHandItem();
       DrawAppearanceCollapse(t);
