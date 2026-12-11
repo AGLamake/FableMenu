@@ -113,6 +113,28 @@ void FableMenu::DrawSettings() {
       } else
         listOpen = false;
       ImGui::PopItemWidth();
+
+      if (ImGui::Button(GetLang()
+                            .ReadString("MenuMain", "stn_reload_language",
+                                        "Reload Translation")
+                            .c_str())) {
+        GetLang().SetLanguage(SettingsMgr->language);
+        LoadAllDictionaries();
+        languages = FindLanguages();
+        Notifications->SetNotificationTime(2500);
+        Notifications->PushNotification(
+            "%s", GetLang()
+                .ReadString("MenuMain", "stn_reload_language_done",
+                            "Translation reloaded")
+                .c_str());
+      }
+      ImGui::SameLine();
+      ShowHelpMarker(
+          GetLang()
+              .ReadString("MenuMain", "stn_reload_language_help",
+                          "Reads lang.ini, the name lists and the list of "
+                          "languages from the disk again.")
+              .c_str());
     }
     ImGui::Separator();
     if (ImGui::Checkbox(GetLang()
