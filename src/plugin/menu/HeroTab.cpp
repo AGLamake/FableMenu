@@ -816,13 +816,20 @@ static void DrawAbilityTuning() {
   ImGui::TextWrapped("%s", GetLang().ReadString("Abilities", "help",
       "Counts from the next use of the ability, for enemies who use it too. Remembered after a restart. Ctrl+click a slider to type any number: very large ones can hang or crash the game.").c_str());
 
-  const std::string names[numKinds] = {
-      GetLang().ReadString("Abilities", "arrows", "Multi Arrow: arrows per shot"),
-      GetLang().ReadString("Abilities", "shots", "Multi Arrow: shots"),
-      GetLang().ReadString("Abilities", "strikes", "Multi Strike: hits"),
-      GetLang().ReadString("Abilities", "swords", "Ghost Sword: swords"),
-      GetLang().ReadString("Abilities", "sword_time", "Ghost Sword: seconds"),
-  };
+  static int ability = 0;
+  const auto names = EntryNames(HeroAbilities::abilities, HeroAbilities::numAbilities);
+  // the changed ones are marked
+  const auto title = [&names](int i) { return AbilityTuning::AnyChosen(i) ? names[i] + " *" : names[i]; };
+  if (ImGui::BeginCombo(GetLang().ReadString("Abilities", "ability", "Ability").c_str(), title(ability).c_str(),
+                        ImGuiComboFlags_HeightLarge)) {
+    for (int i = 0; i < HeroAbilities::numAbilities; ++i) {
+      const auto label = title(i) + "##ability" + std::to_string(i);
+      if (ImGui::Selectable(label.c_str(), ability == i))
+        ability = i;
+    }
+    ImGui::EndCombo();
+  }
+
   if (ImGui::BeginTable("##abilitytuning", 1 + numLevels)) {
     ImGui::TableSetupColumn("##name", ImGuiTableColumnFlags_WidthFixed);
     for (int level = 0; level < numLevels; ++level)
@@ -832,34 +839,41 @@ static void DrawAbilityTuning() {
       ImGui::TableSetColumnIndex(1 + level);
       ImGui::Text("%s %d", GetLang().ReadString("Abilities", "level", "Level").c_str(), level + 1);
     }
-    for (int kind = 0; kind < numKinds; ++kind) {
+    for (int param = 0; param < AbilityTuning::ParamCount(); ++param) {
+      if (AbilityTuning::Ability(param) != ability || !AbilityTuning::Usable(param))
+        continue;
       ImGui::TableNextRow();
       ImGui::TableSetColumnIndex(0);
       ImGui::AlignTextToFramePadding();
-      ImGui::TextUnformatted(names[kind].c_str());
-      for (int level = 0; level < numLevels; ++level) {
+      ImGui::TextUnformatted(GetLang().ReadString("Abilities", AbilityTuning::Key(param),
+                                                  AbilityTuning::Name(param)).c_str());
+      const char *format = AbilityTuning::Whole(param) ? "%.0f" : "%.2f";
+      for (int level = 0; level < AbilityTuning::Levels(param); ++level) {
         ImGui::TableSetColumnIndex(1 + level);
-        ImGui::PushID(kind * numLevels + level);
+        ImGui::PushID(param * numLevels + level);
         ImGui::SetNextItemWidth(-FLT_MIN);
-        const int own = AbilityTuning::Chosen(kind, level);
-        int value = own ? own : AbilityTuning::Original(kind, level);
-        if (ImGui::SliderInt("##value", &value, ranges[kind].min, ranges[kind].max))
-          AbilityTuning::Choose(kind, level, value);
+        float value = AbilityTuning::Value(param, level);
+        if (ImGui::SliderFloat("##value", &value, AbilityTuning::SliderMin(param),
+                               AbilityTuning::SliderMax(param), format))
+          AbilityTuning::Choose(param, level, value);
         if (ImGui::IsItemDeactivatedAfterEdit())
-          AbilityTuning::Save();
+          AbilityTuning::Save(param, level);
         if (ImGui::IsItemHovered())
-          ImGui::SetTooltip("%s: %d", GetLang().ReadString("Abilities", "original", "In the game").c_str(),
-                            AbilityTuning::Original(kind, level));
+          ImGui::SetTooltip("%s: %g", GetLang().ReadString("Abilities", "original", "In the game").c_str(),
+                            AbilityTuning::Original(param, level));
         ImGui::PopID();
       }
     }
     ImGui::EndTable();
   }
-  ImGui::BeginDisabled(!AbilityTuning::AnyChosen());
-  if (ImGui::Button(GetLang().ReadString("Abilities", "reset", "Restore the game's values").c_str())) {
-    AbilityTuning::Reset();
-    AbilityTuning::Save();
-  }
+  ImGui::BeginDisabled(!AbilityTuning::AnyChosen(ability));
+  if (ImGui::Button(GetLang().ReadString("Abilities", "reset", "Restore this ability").c_str()))
+    AbilityTuning::Reset(ability);
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ImGui::BeginDisabled(!AbilityTuning::AnyChosen(-1));
+  if (ImGui::Button(GetLang().ReadString("Abilities", "reset_all", "Restore all abilities").c_str()))
+    AbilityTuning::Reset(-1);
   ImGui::EndDisabled();
 }
 

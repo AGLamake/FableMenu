@@ -4,24 +4,16 @@
 // What the ability sliders let through to the game
 namespace AbilityValues {
 
-enum Kind { ArrowsPerShot, Shots, Strikes, Swords, SwordTime, numKinds };
 constexpr int numLevels = 4;
 
-struct Range {
-  int min, max;
-};
-// Ends of the sliders, only the lower one holds for a typed number.
-// The game divides by the arrows per shot and needs two hits for the last one to count
-constexpr Range ranges[numKinds] = {{1, 20}, {1, 20}, {2, 12}, {1, 12}, {5, 600}};
-// keeps arrows per shot times shots within an int
-constexpr int maxTyped = 10000;
+// stands for the game's own value, all of ours are zero or more
+constexpr float own = -1;
 
-// 0 stands for the game's own value
-inline int Allowed(int kind, int value) {
-  if (kind < 0 || kind >= numKinds || value <= 0)
-    return 0;
-  const int min = ranges[kind].min;
-  return value < min ? min : value > maxTyped ? maxTyped : value;
+// The ends of a slider are softer than these: a typed number can pass them
+inline float Allowed(float min, float max, float value) {
+  if (!(value >= 0))
+    return own;
+  return value < min ? min : value > max ? max : value;
 }
 
 struct Arrows {
