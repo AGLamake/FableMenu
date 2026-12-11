@@ -343,6 +343,8 @@ bool LimitedFloat(const char *label, float *value, float min, float max);
 bool LimitedInt(const char *label, int *value, int min, int max, int step = 1);
 // False if the game has no such brain
 bool SetBrain(CThing *creature, const char *name);
+// The name of the creature's brain, empty if it has none
+std::string CreatureBrain(CThing *creature);
 // False if there is no thing or it has no place in the world
 bool ReadPosition(CThing *thing, CVector &position);
 // Moves the thing there from the next world update

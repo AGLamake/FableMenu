@@ -4,6 +4,7 @@
 #include "ThingCards.h"
 #include "../../fable/GameAccess.h"
 #include "../HeroPreview.h"
+#include "../Bodyguards.h"
 
 bool previewCreatures = false;
 
@@ -64,17 +65,7 @@ static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &req
     return;
   }
 
-  CIntelligentPointer ptr(creature);
-  CTCRegionFollower *rf = (CTCRegionFollower *)hero->GetTC(TCI_REGION_FOLLOWER);
-  if (rf)
-    rf->AddFollower(*ptr);
-
-  CTCFollowed *pf = (CTCFollowed *)hero->GetTC(TCI_FOLLOWED);
-  enemy->AddAlly(hero);
-  if (pf)
-    pf->AddFollower(*ptr, 1);
-
-  SetBrain(creature, "BRAIN_FOLLOW_PLAYER");
+  Bodyguards::Add(creature);
 }
 
 static void QueueSpawn(const SpawnRequest &request) {

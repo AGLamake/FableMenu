@@ -3,6 +3,7 @@
 #include "../../fable/GameAccess.h"
 #include "../DefTable.h"
 #include "../NpcWeapons.h"
+#include "../Bodyguards.h"
 #include "../HeroHands.h"
 #include "../MapMarks.h"
 #include "../ThingTransform.h"
@@ -755,6 +756,8 @@ static std::string DefName(const void *def) {
   return name ? name : "";
 }
 
+std::string CreatureBrain(CThing *creature) { return DefName(CreatureBrainDef(creature)); }
+
 // The translation, or the name itself, or unknown for something without one
 static const std::string &ShownName(const std::map<std::string, Translation> &map,
                                     const std::string &name, const std::string &unknown) {
@@ -777,6 +780,31 @@ static int FactionIndex(const void *faction) {
       return i;
   }
   return -1;
+}
+
+static void DrawBodyguard(CThing *creature) {
+  if (!Bodyguards::Can(creature))
+    return;
+  if (Bodyguards::Is(creature)) {
+    if (ImGui::Button(GetLang().ReadString("CrtData", "cd_guard_dismiss", "Dismiss Bodyguard").c_str()))
+      WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) { Bodyguards::Dismiss(creature); });
+  } else {
+    const std::string &label = GetLang().ReadString("CrtData", "cd_guard_make", "Make Bodyguard");
+    const bool pressed =
+        Bodyguards::HasScript(creature)
+            ? ConfirmButton(label.c_str(),
+                            GetLang()
+                                .ReadString("Confirm", "confirm_guard",
+                                            "A quest is in charge of this character. Taking them away can break the "
+                                            "quest and your savegame. Continue?")
+                                .c_str())
+            : ImGui::Button(label.c_str());
+    if (pressed)
+      WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) { Bodyguards::Add(creature); });
+  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("CrtData", "cd_guard_help",
+      "The creature follows you, goes to other areas with you and fights your enemies; you can have several. Where the game lets no followers in, it stays behind and leaves you. Trolls, dragons and other giants fight for you but do not follow. Dismissing it brings back its own behavior, and an enemy becomes an enemy again.").c_str());
 }
 
 void FableMenu::DrawCreatureData(const char *windowTitle,
@@ -841,6 +869,7 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
           creature->ClearQueuedActions();
         });
       }
+      DrawBodyguard(creature);
       DrawMapMark(creature);
       ImGui::Separator();
       ImGui::Text("%s", GetLang()

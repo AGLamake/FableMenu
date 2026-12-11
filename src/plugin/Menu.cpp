@@ -34,6 +34,7 @@
 #include "ItemLimits.h"
 #include "WeaponDamage.h"
 #include "HeroSize.h"
+#include "Bodyguards.h"
 #include "HeroProgress.h"
 #include "ItemModels.h"
 #include "../core.h"
@@ -786,6 +787,7 @@ void HookWorldUpdate() {
     AbilityTuning::Update(wrld->isLoadRegion() || wrld->isLoadSave());
     NpcWeapons::Update(wrld);
     HeroWeapons::Update(wrld);
+    Bodyguards::Update(wrld);
     HeroSize::Update(plr ? plr->GetCharacterThing() : nullptr,
                      wrld->isLoadRegion() || wrld->isLoadSave());
     HeroAbilities::Update(plr ? plr->GetCharacterThing() : nullptr,
