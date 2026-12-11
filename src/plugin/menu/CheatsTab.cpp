@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../ItemLimits.h"
 #include "../../fable/GameAccess.h"
 
 void FableMenu::DrawCheatsTab() {
@@ -42,6 +43,23 @@ void FableMenu::DrawCheatsTab() {
               .c_str(),
           &NGlobalConsole::EnableHeroSprint))
     RememberToggle(RT_HERO_SPRINT, NGlobalConsole::EnableHeroSprint);
+  // the hooks are put in by the first world update
+  const bool limitsKnown = !wrld || ItemLimits::Install();
+  bool noItemLimit = ItemLimits::Raised();
+  ImGui::BeginDisabled(!wrld || !limitsKnown);
+  if (ImGui::Checkbox(GetLang().ReadString("Cheats", "cheats_item_limit", "No Item Limit").c_str(),
+                      &noItemLimit)) {
+    ItemLimits::Set(noItemLimit);
+    RememberToggle(RT_NO_ITEM_LIMIT, ItemLimits::Raised());
+  }
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  if (limitsKnown)
+    ShowHelpMarker(GetLang().ReadString("Cheats", "cheats_item_limit_help",
+        "Up to 999999 resurrection phials, potions, food, gifts, gems and other items that stack. Weapons, clothes and quest items keep their limits.").c_str());
+  else
+    ShowHelpMarker(GetLang().ReadString("Patches", "patch_unavailable",
+        "Not available: the game code here differs from the supported Fable.exe.").c_str());
 
   ImGui::Separator();
   ImGui::Text("%s", GetLang().ReadString("Cheats", "cheats_world", "World").c_str());

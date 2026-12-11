@@ -1,4 +1,5 @@
 #include "menu/MenuCommon.h"
+#include "ItemLimits.h"
 
 std::atomic<bool> hideSheathedWeapons{false};
 static std::atomic<CThing *> sheathedItems[2]{};
@@ -119,7 +120,7 @@ static const char *const rememberedToggleKeys[RT_COUNT] = {
     "bNoBodyguardsLimit", "bHideAutoSave",     "bHideSheathed",
     "bStopLastGuardTier", "bMinimap",          "bDisplayHUD",
     "bEnemyGodMode",    "bParticles",          "bQuestRegions",
-    "bSkipCutscenes",   "bKeepSummonCreature"};
+    "bSkipCutscenes",   "bKeepSummonCreature", "bNoItemLimit"};
 
 static std::atomic<int> rememberedToggles[RT_COUNT];
 static eToggleApplyGate rememberedTogglesGate;
@@ -176,6 +177,7 @@ static bool GetToggle(int id, bool &value) {
   case RT_QUEST_REGIONS: value = NGlobalConsole::GEnableRegionLockingSaveSystem; return true;
   case RT_SKIP_CUTSCENES: value = GameFlow::SkipCutscenes(); return true;
   case RT_KEEP_SUMMON_CREATURE: value = keepSummonCreature; return true;
+  case RT_NO_ITEM_LIMIT: value = ItemLimits::Raised(); return true;
   }
   return false;
 }
@@ -229,6 +231,7 @@ void ApplyToggle(int id, bool value, CWorld *wrld) {
   case RT_QUEST_REGIONS: NGlobalConsole::GEnableRegionLockingSaveSystem = value; break;
   case RT_SKIP_CUTSCENES: GameFlow::SetSkipCutscenes(value); break;
   case RT_KEEP_SUMMON_CREATURE: SetKeepSummonCreature(value); break;
+  case RT_NO_ITEM_LIMIT: ItemLimits::Set(value); break;
   }
 }
 
