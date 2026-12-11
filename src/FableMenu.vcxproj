@@ -213,6 +213,10 @@
     <ClInclude Include="plugin\Menu.h" />
     <ClInclude Include="plugin\menu\MenuCommon.h" />
     <ClInclude Include="plugin\menu\SearchList.h" />
+    <ClInclude Include="plugin\ui\MenuFunction.h" />
+    <ClInclude Include="plugin\ui\LayoutSpec.h" />
+    <ClInclude Include="plugin\ui\FunctionRegistry.h" />
+    <ClInclude Include="plugin\ui\Layout.h" />
     <ClInclude Include="plugin\menu\ThingCards.h" />
     <ClInclude Include="plugin\BodyModels.h" />
     <ClInclude Include="plugin\ItemModels.h" />
@@ -368,6 +372,8 @@
     <ClCompile Include="plugin\menu\HeroTab.cpp" />
     <ClCompile Include="plugin\menu\ListWindows.cpp" />
     <ClCompile Include="plugin\menu\SearchList.cpp" />
+    <ClCompile Include="plugin\ui\FunctionRegistry.cpp" />
+    <ClCompile Include="plugin\ui\Layout.cpp" />
     <ClCompile Include="plugin\menu\MiscTab.cpp" />
     <ClCompile Include="plugin\menu\ObjectsTab.cpp" />
     <ClCompile Include="plugin\menu\PlayerTab.cpp" />

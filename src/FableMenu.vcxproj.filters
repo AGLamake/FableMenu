@@ -22,6 +22,9 @@
     <Filter Include="Header Files\plugin">
       <UniqueIdentifier>{3afdb301-6a3d-4fad-a4d0-7deaced6094d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\plugin\ui">
+      <UniqueIdentifier>{E56030E2-F231-49A4-9C1D-9DB020AF2300}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Header Files\plugin\menu">
       <UniqueIdentifier>{c2b5e7a4-1f63-4d8e-9a2b-6e4f0d3c8a71}</UniqueIdentifier>
     </Filter>
@@ -284,6 +287,18 @@
     </ClInclude>
     <ClInclude Include="plugin\menu\ThingCards.h">
       <Filter>Header Files\plugin\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\MenuFunction.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\LayoutSpec.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\FunctionRegistry.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Layout.h">
+      <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
     <ClInclude Include="plugin\menu\SearchList.h">
       <Filter>Header Files\plugin\menu</Filter>
@@ -700,6 +715,12 @@
     </ClCompile>
     <ClCompile Include="plugin\menu\ListWindows.cpp">
       <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\FunctionRegistry.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Layout.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\menu\SearchList.cpp">
       <Filter>Header Files\plugin\menu</Filter>
