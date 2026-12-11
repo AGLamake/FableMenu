@@ -243,6 +243,12 @@
     <ClInclude Include="plugin\SpellEffects.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\AbilityValues.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\AbilityTuning.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\HeroAbilities.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -606,6 +612,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\SpellEffects.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\AbilityTuning.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\HeroAbilities.cpp">

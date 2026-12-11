@@ -10,6 +10,7 @@
 #include "../HeroHands.h"
 #include "../HeroWeapons.h"
 #include "../SpellEffects.h"
+#include "../AbilityTuning.h"
 #include "../SwordBlast.h"
 #include <unordered_map>
 
@@ -800,6 +801,65 @@ void RestoreEffectSwaps() {
     if (from > 0 && to > 0)
       SpellEffects::Swap(from, to);
   }
+}
+
+static void DrawAbilityTuning() {
+  using namespace AbilityValues;
+  ImGui::SeparatorText(GetLang().ReadString("Abilities", "title", "Ability strength").c_str());
+  if (AbilityTuning::Failed()) {
+    ImGui::TextDisabled("%s", GetLang().ReadString("Spell", "spell_fx_unavailable",
+        "Not available in this version of the game.").c_str());
+    return;
+  }
+  if (!AbilityTuning::Ready())
+    return;
+  ImGui::TextWrapped("%s", GetLang().ReadString("Abilities", "help",
+      "Counts from the next use of the ability, for enemies who use it too. Remembered after a restart.").c_str());
+
+  const std::string names[numKinds] = {
+      GetLang().ReadString("Abilities", "arrows", "Multi Arrow: arrows per shot"),
+      GetLang().ReadString("Abilities", "shots", "Multi Arrow: shots"),
+      GetLang().ReadString("Abilities", "strikes", "Multi Strike: hits"),
+      GetLang().ReadString("Abilities", "sword_time", "Ghost Sword: seconds"),
+  };
+  if (ImGui::BeginTable("##abilitytuning", 1 + numLevels)) {
+    ImGui::TableSetupColumn("##name", ImGuiTableColumnFlags_WidthFixed);
+    for (int level = 0; level < numLevels; ++level)
+      ImGui::TableSetupColumn(std::to_string(level).c_str(), ImGuiTableColumnFlags_WidthStretch);
+    ImGui::TableNextRow();
+    for (int level = 0; level < numLevels; ++level) {
+      ImGui::TableSetColumnIndex(1 + level);
+      ImGui::Text("%s %d", GetLang().ReadString("Abilities", "level", "Level").c_str(), level + 1);
+    }
+    for (int kind = 0; kind < numKinds; ++kind) {
+      ImGui::TableNextRow();
+      ImGui::TableSetColumnIndex(0);
+      ImGui::AlignTextToFramePadding();
+      ImGui::TextUnformatted(names[kind].c_str());
+      for (int level = 0; level < numLevels; ++level) {
+        ImGui::TableSetColumnIndex(1 + level);
+        ImGui::PushID(kind * numLevels + level);
+        ImGui::SetNextItemWidth(-FLT_MIN);
+        const int own = AbilityTuning::Chosen(kind, level);
+        int value = own ? own : AbilityTuning::Original(kind, level);
+        if (ImGui::SliderInt("##value", &value, ranges[kind].min, ranges[kind].max))
+          AbilityTuning::Choose(kind, level, value);
+        if (ImGui::IsItemDeactivatedAfterEdit())
+          AbilityTuning::Save();
+        if (ImGui::IsItemHovered())
+          ImGui::SetTooltip("%s: %d", GetLang().ReadString("Abilities", "original", "In the game").c_str(),
+                            AbilityTuning::Original(kind, level));
+        ImGui::PopID();
+      }
+    }
+    ImGui::EndTable();
+  }
+  ImGui::BeginDisabled(!AbilityTuning::AnyChosen());
+  if (ImGui::Button(GetLang().ReadString("Abilities", "reset", "Restore the game's values").c_str())) {
+    AbilityTuning::Reset();
+    AbilityTuning::Save();
+  }
+  ImGui::EndDisabled();
 }
 
 static void DrawSwordBlast() {
@@ -1733,6 +1793,7 @@ void FableMenu::DrawHeroTab() {
       ImGui::SameLine();
       ShowHelpMarker(GetLang().ReadString("Spell", "spell_keep_summon_help",
           "Killing creatures no longer changes who the Summon spell calls; the ID above stays as set. Turn off to let the game choose again.").c_str());
+      DrawAbilityTuning();
       if (DeveloperMode()) {
         DrawSpellEffects();
         DrawSwordBlast();

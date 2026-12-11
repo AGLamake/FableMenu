@@ -1,0 +1,38 @@
+#pragma once
+
+// What the ability sliders let through to the game
+namespace AbilityValues {
+
+enum Kind { ArrowsPerShot, Shots, Strikes, SwordTime, numKinds };
+constexpr int numLevels = 4;
+
+struct Range {
+  int min, max;
+};
+// the game divides by the arrows per shot and needs two hits for the last one to count
+constexpr Range ranges[numKinds] = {{1, 20}, {1, 20}, {2, 12}, {5, 600}};
+
+// 0 stands for the game's own value
+inline int Allowed(int kind, int value) {
+  if (kind < 0 || kind >= numKinds || value <= 0)
+    return 0;
+  const Range &range = ranges[kind];
+  return value < range.min ? range.min : value > range.max ? range.max : value;
+}
+
+struct Arrows {
+  int total, perShot;
+};
+
+// The total is a whole number of shots, unless both are the game's own
+inline Arrows MakeArrows(Arrows original, int perShot, int shots) {
+  if (!perShot && !shots)
+    return original;
+  if (!perShot)
+    perShot = original.perShot;
+  if (!shots)
+    shots = original.total / original.perShot;
+  return {perShot * shots, perShot};
+}
+
+} // namespace AbilityValues
