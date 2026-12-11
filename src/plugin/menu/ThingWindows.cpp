@@ -1378,11 +1378,19 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               GetLang().ReadString("CrtData", "cd_wife", "Wife").c_str())) {
         CTCWife *wife = (CTCWife *)creature->GetTC(TCI_WIFE);
 
-        if (ImGui::Button(GetLang()
-                              .ReadString("CrtData", "cd_set_marryable",
-                                          "Set As Marryable")
-                              .c_str(),
-                          {-FLT_MIN, 0})) {
+        const std::string &marryable = GetLang().ReadString("CrtData", "cd_set_marryable", "Set As Marryable");
+        const bool oddSpouse =
+            creature->GetCreatureType() == NOT_HUMAN || !creature->HasTC(TCI_CREATURE_OPINION_OF_HERO);
+        const bool setMarryable =
+            oddSpouse ? ConfirmButton(marryable.c_str(),
+                                      GetLang()
+                                          .ReadString("Confirm", "confirm_marryable",
+                                                      "The game was not made for a marriage with this creature. It can "
+                                                      "crash or break your savegame. Save to another slot first. Continue?")
+                                          .c_str(),
+                                      {-FLT_MIN, 0})
+                      : ImGui::Button(marryable.c_str(), {-FLT_MIN, 0});
+        if (setMarryable) {
           WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
             if (creature->HasTC(TCI_WIFE))
               return;

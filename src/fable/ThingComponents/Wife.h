@@ -10,3 +10,7 @@ public:
 	void HaveSex();
 	bool IsMarriedToThePlayer();
 };
+
+// Call once at the start. The game crashes when it updates a spouse that has no
+// opinion of the hero, only the menu can marry such a creature.
+void GuardWifeUpdate();
