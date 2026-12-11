@@ -814,7 +814,7 @@ static void DrawAbilityTuning() {
   if (!AbilityTuning::Ready())
     return;
   ImGui::TextWrapped("%s", GetLang().ReadString("Abilities", "help",
-      "Counts from the next use of the ability, for enemies who use it too. Remembered after a restart.").c_str());
+      "Counts from the next use of the ability, for enemies who use it too. Remembered after a restart. Ctrl+click a slider to type any number: very large ones can hang or crash the game.").c_str());
 
   const std::string names[numKinds] = {
       GetLang().ReadString("Abilities", "arrows", "Multi Arrow: arrows per shot"),
