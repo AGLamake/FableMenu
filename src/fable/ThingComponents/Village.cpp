@@ -27,6 +27,17 @@ void CTCVillage::SetVillageLimbo(bool limbo)
 }
 
 // Offsets below are taken from the retail exe, they don't match the PDB.
+int CTCVillage::GetStanceToHero()
+{
+	return *(int*)((int)this + 0x98);
+}
+
+// The game's own answer from its last check for a fine to pay, the check itself isn't repeated.
+bool CTCVillage::IsHeroWanted()
+{
+	return *(bool*)((int)this + 0xE4);
+}
+
 int CTCVillage::GetGuardRespawnCount()
 {
 	return *(int*)((int)this + 0xA4);

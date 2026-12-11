@@ -18,6 +18,9 @@ public:
 	int GetNumberOfGayVillagers();
 	void ClearCrimes();
 	void SetVillageLimbo(bool limbo);
+	// EScriptVillageAttitude, what SetVillageAttitude sets
+	int GetStanceToHero();
+	bool IsHeroWanted();
 	int GetGuardRespawnCount();
 	void SetGuardRespawnCount(int count);
 	bool GetGuardRespawns(CGuardRespawns* result);

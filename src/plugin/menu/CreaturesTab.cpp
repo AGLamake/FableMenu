@@ -699,6 +699,19 @@ void FableMenu::DrawCreaturesTab()
           GetLang().ReadString("Village", "village_attitude_neutral", "Neutral"),
           GetLang().ReadString("Village", "village_attitude_hostile", "Hostile"),
           GetLang().ReadString("Village", "village_attitude_friendly", "Friendly")};
+      const int stance = village->GetStanceToHero();
+      if (stance >= 0 && stance < IM_ARRAYSIZE(attitudeNames))
+        ImGui::Text("%s: %s", GetLang()
+                        .ReadString("Village", "village_attitude_now",
+                                    "Attitude now")
+                        .c_str(),
+                    attitudeNames[stance].c_str());
+      if (village->IsHeroWanted())
+        ImGui::TextColored({1.f, 0.3f, 0.3f, 1.f}, "%s",
+                           GetLang()
+                               .ReadString("Village", "village_hero_wanted",
+                                           "The hero is wanted here")
+                               .c_str());
       ImGui::SetNextItemWidth(12 * ImGui::GetFontSize());
       if (ImGui::BeginCombo(GetLang()
                                 .ReadString("Village", "village_attitude",
