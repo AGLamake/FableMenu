@@ -791,7 +791,14 @@ static void DrawBodyguard(CThing *creature) {
   } else {
     const std::string &label = GetLang().ReadString("CrtData", "cd_guard_make", "Make Bodyguard");
     const bool pressed =
-        Bodyguards::HasScript(creature)
+        creature->IsChild()
+            ? ConfirmButton(label.c_str(),
+                            GetLang()
+                                .ReadString("Confirm", "confirm_guard_child",
+                                            "The game was not made for children as bodyguards. It can crash or break "
+                                            "quests and your savegame. Save to another slot first. Continue?")
+                                .c_str())
+        : Bodyguards::HasScript(creature)
             ? ConfirmButton(label.c_str(),
                             GetLang()
                                 .ReadString("Confirm", "confirm_guard",
@@ -804,7 +811,7 @@ static void DrawBodyguard(CThing *creature) {
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("CrtData", "cd_guard_help",
-      "The creature follows you, goes to other areas with you and fights your enemies; you can have several. Where the game lets no followers in, it stays behind and leaves you. Trolls, dragons and other giants fight for you but do not follow. Dismissing it brings back its own behavior, and an enemy becomes an enemy again.").c_str());
+      "The creature follows you, goes to other areas with you and fights your enemies; you can have several. Where the game lets no followers in, it stays behind and leaves you. Trolls, dragons and other giants fight for you but do not follow. Children fight too, but the game was not made for that and can crash. Dismissing it brings back its own behavior, and an enemy becomes an enemy again.").c_str());
 }
 
 void FableMenu::DrawCreatureData(const char *windowTitle,

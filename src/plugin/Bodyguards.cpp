@@ -20,6 +20,8 @@ constexpr uintptr_t setPersisted = 0x4C7880;
 constexpr uintptr_t hasScript = 0x4C7E90;
 // CCharString::operator=
 constexpr uintptr_t assignString = 0x99EFB0;
+// the call of IsChild in CTCRegionFollower::IsCreatureFollowingHeroAcrossRegions
+constexpr uintptr_t childStaysCall = 0x6AEEAB;
 
 // CThing
 constexpr int thingType = 0x10;
@@ -111,6 +113,22 @@ void MakeAlly(CThing *creature, CThing *hero) {
     enemy->RemoveEnemyThing(creature);
 }
 
+// the game leaves children behind when the hero goes to another region
+bool __fastcall ChildStays(CThing *creature) {
+  return creature->IsChild() && !BodyguardBrain::Is(SavedBrain(creature).c_str());
+}
+
+void LetChildrenTravel() {
+  static bool done = false;
+  if (done)
+    return;
+  done = true;
+  if (Memory::MemEquals(childStaysCall, {0xe8, 0xc0, 0x30, 0xfb, 0xff}))
+    Memory::VP::InjectHook(childStaysCall, &ChildStays);
+  else
+    LogWarning("Children can't follow the hero to other regions: the game code is different");
+}
+
 void RestoreBrains(CThing *hero) {
   auto *company = Component<CTCFollowed>(hero, TCI_FOLLOWED);
   if (!company)
@@ -132,12 +150,14 @@ void RestoreBrains(CThing *hero) {
 
 bool Can(CThing *thing) {
   return thing && CodeMatches() && Field<unsigned char>(thing, thingType) == aiCreature &&
-         !(Field<unsigned char>(thing, thingDead) & 1) && !thing->IsChild();
+         !(Field<unsigned char>(thing, thingDead) & 1);
 }
 
 bool Is(CThing *thing) {
   auto *company = CodeMatches() ? Component<CTCFollowed>(Game::Hero(), TCI_FOLLOWED) : nullptr;
-  return thing && company && InCompany(company, thing);
+  if (!company || !Can(thing))
+    return false;
+  return InCompany(company, thing) || BodyguardBrain::Is(SavedBrain(thing).c_str());
 }
 
 bool HasScript(CThing *thing) {
@@ -180,9 +200,10 @@ bool Add(CThing *creature) {
 void Dismiss(CThing *creature) {
   CThing *hero = Game::Hero();
   auto *company = Component<CTCFollowed>(hero, TCI_FOLLOWED);
-  if (!company || !Can(creature) || !InCompany(company, creature))
+  if (!company || !Is(creature))
     return;
-  company->RemoveFollower(creature);
+  if (InCompany(company, creature))
+    company->RemoveFollower(creature);
   if (auto *region = Component<CTCRegionFollower>(hero, TCI_REGION_FOLLOWER))
     region->RemoveFollower(creature);
   if (auto *enemy = Component<CTCEnemy>(creature, TCI_ENEMY))
@@ -218,6 +239,7 @@ void Update(CWorld *wrld) {
   if (!pending || !hero || !CodeMatches())
     return;
   pending = false;
+  LetChildrenTravel();
   RestoreBrains(hero);
 }
 

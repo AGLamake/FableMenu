@@ -7,9 +7,9 @@ class CThing;
 // regions too, and the hero's enemies are its enemies.
 namespace Bodyguards {
 
-// false for the hero, children and things that are not creatures
+// false for the hero and things that are not creatures
 bool Can(CThing *thing);
-// also true for followers the game has given to the hero
+// also true for followers the game has given to the hero, and for bodyguards left behind
 bool Is(CThing *thing);
 // its script may be in charge of it
 bool HasScript(CThing *thing);
