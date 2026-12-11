@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "SearchList.h"
 #include "../../fable/GameAccess.h"
 #include "../DefTable.h"
 #include "../NpcWeapons.h"
@@ -142,24 +143,13 @@ void FableMenu::DrawOpinionCollapse(CThing *creature) {
   ImGui::Separator();
   static int deedIndex = 0;
   ImGui::PushItemWidth(-FLT_MIN);
-  if (ImGui::BeginCombo(
-          "##deed", GetLang()
-                        .ReadString("Opinion", opinionDeeds[deedIndex].key,
-                                    opinionDeeds[deedIndex].name)
-                        .c_str())) {
-    for (int n = 0; n < IM_ARRAYSIZE(opinionDeeds); n++) {
-      bool isSelected = deedIndex == n;
-      if (ImGui::Selectable(GetLang()
-                                .ReadString("Opinion", opinionDeeds[n].key,
-                                            opinionDeeds[n].name)
-                                .c_str(),
-                            isSelected))
-        deedIndex = n;
-      if (isSelected)
-        ImGui::SetItemDefaultFocus();
-    }
-    ImGui::EndCombo();
-  }
+  SearchPick pick;
+  if (SearchCombo("##deed", GetLang().ReadString("Opinion", opinionDeeds[deedIndex].key, opinionDeeds[deedIndex].name),
+                  [](SearchRows &rows) {
+                    for (int i = 0; i < IM_ARRAYSIZE(opinionDeeds); ++i)
+                      AddSearchRow(rows, i, GetLang().ReadString("Opinion", opinionDeeds[i].key, opinionDeeds[i].name));
+                  }, deedIndex, pick))
+    deedIndex = pick.id;
   ImGui::PopItemWidth();
   if (ImGui::Button(GetLang()
                         .ReadString("Opinion", "op_do_deed", "Do Deed")
@@ -300,30 +290,8 @@ void FableMenu::DrawAppearanceCollapse(CThing *thing) {
   }
 }
 
-struct AnimationName {
-  int id;
-  std::string name;
-};
-
-static const std::vector<AnimationName> &AnimationNames() {
-  static std::vector<AnimationName> names;
-  static int generation = -1;
-  if (generation != dictionaryGeneration) {
-    generation = dictionaryGeneration;
-    names.clear();
-    for (const auto &pair : creature_animations_dir) {
-      int id = 0;
-      if (EntryId(pair.first, id))
-        names.push_back({id, pair.second.translate});
-    }
-  }
-  return names;
-}
-
 void DrawAnimationCollapse(CThing *thing) {
-  static char animInputName[gameNameSize] = {};
-  static bool useInput;
-  static int selectedAnimation;
+  static std::string animationName = "ST_SNEAK";
   static bool stayOnLastFrame;
   static bool useMovement;
   static bool addAsQueuedAction;
@@ -334,47 +302,22 @@ void DrawAnimationCollapse(CThing *thing) {
   static int numLoops;
   static int animPriority;
 
-  if (!DeveloperMode())
-    useInput = false;
-
   ImGui::Separator();
   ImGui::Text(
       "%s", GetLang().ReadString("Animation", "anim_text", "Animations").c_str());
   ImGui::Separator();
-  if (!useInput) {
-    const std::string *selectedName =
-        TranslationOf(creature_animations_dir, std::to_string(selectedAnimation));
-    if (ImGui::BeginCombo("##animations", selectedName ? selectedName->c_str() : "")) {
-      for (const AnimationName &animation : AnimationNames()) {
-        bool isSelected = (selectedAnimation == animation.id);
-
-        if (ImGui::Selectable(animation.name.c_str(), isSelected)) {
-          selectedAnimation = animation.id;
-        }
-
-        if (isSelected) {
-          ImGui::SetItemDefaultFocus();
-        }
-      }
-      ImGui::EndCombo();
-    }
-  } else {
-    ImGui::InputText("##anim", animInputName, sizeof(animInputName));
-  }
+  static SearchList animations;
+  SearchPick pick;
+  if (SearchCombo("##animations", ListName(creature_animations_dir, animationName),
+                  animations.Get([](SearchRows &rows) { AddSearchRows(rows, creature_animations_dir); }),
+                  -1, pick, true))
+    animationName = pick.value;
   ImGui::SameLine();
   ImGui::Text(
       "%s", GetLang().ReadString("Animation", "anim_name", "Animation Name").c_str());
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Animation", "anim_options_help",
       "Select an animation or enter its internal name. Looping repeats it; movement and physics options control how it plays. Priority affects action ordering. An unsuitable animation may interrupt behavior.").c_str());
-  if (DeveloperMode()) {
-    ImGui::Checkbox(
-        GetLang()
-            .ReadString("Animation", "anim_manual_input", "Manual Input##anim")
-            .c_str(),
-        &useInput);
-    ImGui::SameLine();
-  }
   ImGui::Checkbox(
       GetLang().ReadString("Animation", "anim_looping", "Looping").c_str(),
       &looping);
@@ -427,19 +370,11 @@ void DrawAnimationCollapse(CThing *thing) {
     if (!thing->HasTC(TCI_SCRIPTED_CONTROL))
       return;
 
-    std::string animationName;
-    if (!useInput) {
-      if (const Translation *animation = getById(creature_animations_dir, selectedAnimation))
-        animationName = animation->original;
-    } else {
-      animationName = animInputName;
-    }
-
     Notifications->SetNotificationTime(2500);
     Notifications->PushNotification("%s", animationName.c_str());
     QueueOnTC<CTCScriptedControl>(
         thing, TCI_SCRIPTED_CONTROL,
-        [animationName, lastFrame = stayOnLastFrame, loop = looping, loops = numLoops,
+        [animationName = animationName, lastFrame = stayOnLastFrame, loop = looping, loops = numLoops,
          movement = useMovement, priority = animPriority, wait = waitForAnimToFinish,
          physics = usePhysics, look = allowLooking](CTCScriptedControl *scriptControl) {
           CTCScriptedControl::CActionBase *animation =
@@ -819,21 +754,7 @@ static std::string DefName(const void *def) {
   return name ? name : "";
 }
 
-static int ListIndex(const char *const *list, int count, const std::string &name) {
-  for (int i = 0; i < count; ++i) {
-    if (name == list[i])
-      return i;
-  }
-  return -1;
-}
-
-static const std::string &DisplayName(const std::map<std::string, Translation> &map,
-                                      const std::string &name) {
-  const std::string *translated = TranslationOf(map, name);
-  return translated ? *translated : name;
-}
-
-// the same, or unknown for something without a name
+// The translation, or the name itself, or unknown for something without one
 static const std::string &ShownName(const std::map<std::string, Translation> &map,
                                     const std::string &name, const std::string &unknown) {
   const std::string *translated = TranslationOf(map, name);
@@ -979,8 +900,6 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         ShowHelpMarker(GetLang().ReadString("CrtData", "cd_brain_help",
             "Changes the creature's behavior definition. An unsuitable definition can disrupt its reactions or scripts; save before experimenting.").c_str());
         ImGui::Separator();
-        int &brainID = window.brainID;
-
         const std::string unknown =
             GetLang().ReadString("CrtData", "cd_unknown", "Unknown");
 
@@ -988,38 +907,24 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
         if (brainDef != window.brainDef) {
           window.brainDef = brainDef;
           window.brainName = DefName(brainDef);
-          brainID = ListIndex(szBrainNames, IM_ARRAYSIZE(szBrainNames),
-                              window.brainName);
         }
 
-        static ListNames brainList;
-        const std::vector<std::string> &brainNames =
-            brainList.Get(IM_ARRAYSIZE(szBrainNames),
-                          [](int i) -> std::string { return DisplayName(brain_dir, szBrainNames[i]); });
-        const std::string &brainShown =
-            brainID < 0 ? ShownName(brain_dir, window.brainName, unknown) : brainNames[brainID];
-
-        if (ImGui::BeginCombo("##CreatureBrain", brainShown.c_str())) {
-          for (int i = 0; i < IM_ARRAYSIZE(szBrainNames); i++) {
-            bool isSelected = (brainID == i);
-
-            if (ImGui::Selectable(brainNames[i].c_str(), isSelected)) {
-              brainID = i;
-            }
-
-            if (isSelected) {
-              ImGui::SetItemDefaultFocus();
-            }
-          }
-          ImGui::EndCombo();
-        }
+        static SearchList brains;
+        SearchPick brainPick;
+        // any other definition would crash the creature
+        if (SearchCombo("##CreatureBrain", ShownName(brain_dir, window.brainName, unknown),
+                        brains.Get([](SearchRows &rows) {
+                          for (const char *name : szBrainNames)
+                            AddSearchRow(rows, 0, ListName(brain_dir, name), name);
+                        }), -1, brainPick, true) && brainPick.value.rfind("BRAIN_", 0) == 0)
+          window.brainName = brainPick.value;
 
         ImGui::SameLine();
         ImGui::Text("%s", GetLang()
                         .ReadString("CrtData", "cd_brain_name", "Brain Name")
                         .c_str());
 
-        ImGui::BeginDisabled(brainID < 0);
+        ImGui::BeginDisabled(window.brainName.empty());
         // a fighting brain reads the creature's targeting component without checking it is there
         const std::string setBrain =
             GetLang().ReadString("CrtData", "cd_set_brain", "Set Brain");
@@ -1035,10 +940,9 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
                       {-FLT_MIN, 0})
                 : ImGui::Button(setBrain.c_str(), {-FLT_MIN, 0});
         if (setBrainPressed) {
-          const char *brain = szBrainNames[brainID];
-          WorldActions::QueueOnThing(creature, [brain](CWorld *, CThing *creature) {
-            if (SetBrain(creature, brain))
-              LogInfo("Brain %s set, the creature now has %s", brain,
+          WorldActions::QueueOnThing(creature, [brain = window.brainName](CWorld *, CThing *creature) {
+            if (SetBrain(creature, brain.c_str()))
+              LogInfo("Brain %s set, the creature now has %s", brain.c_str(),
                       DefName(CreatureBrainDef(creature)).c_str());
           });
         }
@@ -1052,61 +956,45 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             "Selects the creature's combat definition. An incompatible choice can produce unexpected combat behavior.").c_str());
         ImGui::Separator();
 
-        int &attackStyleID = window.attackStyleID;
-
         CTCCombat *combatTC = (CTCCombat *)creature->GetTC(TCI_COMBAT);
         const void *combatDef = combatTC ? combatTC->GetCombatTypeDef() : nullptr;
         if (combatDef != window.combatDef) {
           window.combatDef = combatDef;
           window.combatName = DefName(combatDef);
-          attackStyleID = ListIndex(szAttackStyleNames,
-              IM_ARRAYSIZE(szAttackStyleNames), window.combatName);
         }
 
-        static ListNames styleList;
-        const std::vector<std::string> &styleNames =
-            styleList.Get(IM_ARRAYSIZE(szAttackStyleNames),
-                          [](int i) -> std::string { return DisplayName(attack_dir, szAttackStyleNames[i]); });
-        const std::string &styleShown = attackStyleID < 0
-            ? ShownName(attack_dir, window.combatName, unknown) : styleNames[attackStyleID];
-
-        if (ImGui::BeginCombo("##CreatureAttackStyle", styleShown.c_str())) {
-          for (int i = 0; i < IM_ARRAYSIZE(szAttackStyleNames); i++) {
-            bool isSelected = (attackStyleID == i);
-
-            if (ImGui::Selectable(styleNames[i].c_str(), isSelected)) {
-              attackStyleID = i;
-            }
-
-            if (isSelected) {
-              ImGui::SetItemDefaultFocus();
-            }
-          }
-          ImGui::EndCombo();
-        }
+        static SearchList styles;
+        SearchPick stylePick;
+        if (SearchCombo("##CreatureAttackStyle", ShownName(attack_dir, window.combatName, unknown),
+                        styles.Get([](SearchRows &rows) {
+                          for (const char *name : szAttackStyleNames)
+                            AddSearchRow(rows, 0, ListName(attack_dir, name), name);
+                        }), -1, stylePick, true) &&
+            (stylePick.value.find("ATTACK_STYLE") != std::string::npos ||
+             stylePick.value.find("COMBAT_TYPE") != std::string::npos))
+          window.combatName = stylePick.value;
 
         ImGui::SameLine();
         ImGui::Text("%s", GetLang()
                         .ReadString("CrtData", "cd_combat_name", "Combat Name")
                         .c_str());
 
-        ImGui::BeginDisabled(attackStyleID < 0);
+        ImGui::BeginDisabled(window.combatName.empty());
         if (ImGui::Button(
                 GetLang()
                     .ReadString("CrtData", "cd_set_combat", "Set Combat")
                     .c_str(),
                 {-FLT_MIN, 0})) {
-          const char *style = szAttackStyleNames[attackStyleID];
-          QueueOnTC<CTCCombat>(creature, TCI_COMBAT, [style](CTCCombat *combat) {
+          QueueOnTC<CTCCombat>(creature, TCI_COMBAT, [style = window.combatName](CTCCombat *combat) {
             CGameDefinitionManager *defManager =
                 CGameDefinitionManager::GetDefinitionManager();
-            CCharString combatName((char *)style);
+            CCharString combatName((char *)style.c_str());
 
             int combatType = 0;
             if (defManager)
               defManager->GetBrainDef(&combatName, &combatType);
             if (!combatType) {
-              LogWarning("The game has no combat style %s", style);
+              LogWarning("The game has no combat style %s", style.c_str());
               return;
             }
             combat->SetCombatType(&combatType);
@@ -1141,26 +1029,15 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
             factionID = FactionIndex(window.faction);
           }
 
-          static ListNames factionList;
-          const std::vector<std::string> &factionNames =
-              factionList.Get(IM_ARRAYSIZE(szFactions),
-                              [](int i) -> std::string { return DisplayName(factions_dir, szFactions[i]); });
-
-          if (ImGui::BeginCombo("##CreatureFaction",
-                                factionID < 0 ? unknown.c_str() : factionNames[factionID].c_str())) {
-            for (int i = 0; i < IM_ARRAYSIZE(szFactions); i++) {
-              bool isSelected = (factionID == i);
-
-              if (ImGui::Selectable(factionNames[i].c_str(), isSelected)) {
-                factionID = i;
-              }
-
-              if (isSelected) {
-                ImGui::SetItemDefaultFocus();
-              }
-            }
-            ImGui::EndCombo();
-          }
+          static SearchList factions;
+          SearchPick pick;
+          if (SearchCombo("##CreatureFaction",
+                          factionID < 0 ? unknown : ListName(factions_dir, szFactions[factionID]),
+                          factions.Get([](SearchRows &rows) {
+                            for (int i = 0; i < IM_ARRAYSIZE(szFactions); ++i)
+                              AddSearchRow(rows, i, ListName(factions_dir, szFactions[i]), szFactions[i]);
+                          }), factionID, pick))
+            factionID = pick.id;
           ImGui::SameLine();
           ImGui::Text(
               "%s", GetLang()
@@ -1202,20 +1079,13 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               return name ? *name : szCreatureModeNames[i];
             });
 
-        if (ImGui::BeginCombo(
-                GetLang()
-                    .ReadString("CrtData", "cd_mode_name", "Mode Name")
-                    .c_str(),
-                modeNames[creatureModeID].c_str())) {
-          for (int n = 0; n < IM_ARRAYSIZE(szCreatureModeNames); n++) {
-            bool is_selected = (creatureModeID == n);
-            if (ImGui::Selectable(modeNames[n].c_str(), is_selected))
-              creatureModeID = n;
-            if (is_selected)
-              ImGui::SetItemDefaultFocus();
-          }
-          ImGui::EndCombo();
-        }
+        SearchPick pick;
+        if (SearchCombo(GetLang().ReadString("CrtData", "cd_mode_name", "Mode Name").c_str(),
+                        modeNames[creatureModeID], [&modeNames](SearchRows &rows) {
+                          for (int i = 0; i < IM_ARRAYSIZE(szCreatureModeNames); ++i)
+                            AddSearchRow(rows, i, modeNames[i], szCreatureModeNames[i]);
+                        }, creatureModeID, pick))
+          creatureModeID = pick.id;
         ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString("CrtData", "cd_modes_help",
             "Adds or removes the selected creature mode. Reset removes active modes and restores the default; changing modes may disrupt behavior.").c_str());
@@ -1357,24 +1227,13 @@ void FableMenu::DrawCreatureData(const char *windowTitle,
               return found ? *found : item.name;
             });
 
-        if (ImGui::BeginCombo("##WeaponType", choiceNames[selectedWeaponID].c_str())) {
-          for (int i = 0; i < numWeapons + HeroHands::numItems; i++) {
-            if (i == numWeapons)
-              ImGui::SeparatorText(GetLang().ReadString("CrtData", "cd_other_things", "Other things").c_str());
-            bool isSelected = (selectedWeaponID == i);
-
-            ImGui::PushID(i);
-            if (ImGui::Selectable(choiceNames[i].c_str(), isSelected)) {
-              selectedWeaponID = i;
-            }
-            ImGui::PopID();
-
-            if (isSelected) {
-              ImGui::SetItemDefaultFocus();
-            }
-          }
-          ImGui::EndCombo();
-        }
+        SearchPick pick;
+        if (SearchCombo("##WeaponType", choiceNames[selectedWeaponID], [&](SearchRows &rows) {
+              for (int i = 0; i < (int)choiceNames.size(); ++i)
+                AddSearchRow(rows, i, choiceNames[i], i < numWeapons ? szCreatureWeapons[i]
+                                                                     : HeroHands::items[i - numWeapons].object);
+            }, selectedWeaponID, pick))
+          selectedWeaponID = pick.id;
         const bool plainThing = selectedWeaponID >= numWeapons;
         // those only go into one of the hands
         if (plainThing && selectedCarrySlot > 1)

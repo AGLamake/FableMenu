@@ -1,5 +1,6 @@
 #include "MenuCommon.h"
 #include "DefNames.h"
+#include "SearchList.h"
 #include "../../fable/GameAccess.h"
 #include "../HeroOutfit.h"
 #include "../ModelCatalog.h"
@@ -316,14 +317,15 @@ void DrawWeaponModels(CThing *holder, bool hero) {
     const auto &label = GetLang().ReadString("Appearance", melee ? "ap_weapon_melee" : "ap_weapon_ranged",
         melee ? "Melee weapon model" : "Ranged weapon model") + "##WeaponModel" + std::to_string(i);
     ImGui::BeginDisabled(busy);
-    if (ImGui::BeginCombo(label.c_str(), current ? WeaponModelName(*current).c_str() : ownName.c_str())) {
-      if (!ownName.empty() && ImGui::Selectable((ownName + "##own").c_str(), !preview))
-        CharacterAppearance::RequestItemModel(weapon, 0);
-      for (auto model = group.begin; model != group.end; ++model) {
-        if (ImGui::Selectable(WeaponModelName(*model).c_str(), model == current))
-          CharacterAppearance::RequestItemModel(weapon, model->id == source ? 0 : model->id, !ownName.empty());
-      }
-      ImGui::EndCombo();
+    SearchPick pick;
+    if (SearchCombo(label.c_str(), current ? WeaponModelName(*current) : ownName, [&](SearchRows &rows) {
+          if (!ownName.empty())
+            AddSearchRow(rows, 0, ownName);
+          for (auto model = group.begin; model != group.end; ++model)
+            AddSearchRow(rows, (int)model->id, WeaponModelName(*model));
+        }, current && (preview || ownName.empty()) ? (int)current->id : 0, pick)) {
+      const auto model = (unsigned int)pick.id;
+      CharacterAppearance::RequestItemModel(weapon, model == source ? 0 : model, model && !ownName.empty());
     }
     ImGui::EndDisabled();
     if (!hero)
@@ -354,14 +356,12 @@ static std::string SpecialWeaponName(int weapon) {
 static void DrawHeroSpecialWeapons() {
   const int current = HeroWeapons::Requested();
   const auto &label = GetLang().ReadString("Weapon", "weapon_special", "Equip NPC weapon (experimental)");
-  if (ImGui::BeginCombo(label.c_str(), current >= 0 ? SpecialWeaponName(current).c_str() : "")) {
-    for (int i = 0; i < HeroWeapons::numWeapons; ++i) {
-      const auto name = SpecialWeaponName(i) + "##SpecialWeapon" + std::to_string(i);
-      if (ImGui::Selectable(name.c_str(), i == current))
-        HeroWeapons::Request(i);
-    }
-    ImGui::EndCombo();
-  }
+  SearchPick pick;
+  if (SearchCombo(label.c_str(), current >= 0 ? SpecialWeaponName(current) : "", [](SearchRows &rows) {
+        for (int i = 0; i < HeroWeapons::numWeapons; ++i)
+          AddSearchRow(rows, i, SpecialWeaponName(i));
+      }, current, pick))
+    HeroWeapons::Request(pick.id);
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Weapon", "weapon_special_help",
       "Puts the weapon into the inventory if it is not there and makes it the active melee or ranged weapon, as the weapons screen does. The previous weapon stays in the inventory. Some of these weapons are hidden in the weapons screen: choose your weapon there to switch back.").c_str());
@@ -428,31 +428,23 @@ static void DrawHeroHandItem() {
   const unsigned int look = HeroHands::RequestedLook();
   const auto &label = GetLang().ReadString("Appearance", "ap_hand_item", "Item in left hand (experimental)");
   const auto preview = look ? HandLookName(look) : HandItemName(current);
-  if (ImGui::BeginCombo(label.c_str(), preview.c_str())) {
-    for (int i = -1; i < HeroHands::numItems; ++i) {
-      if (ImGui::Selectable(HandItemName(i).c_str(), !look && i == current))
-        HeroHands::Request(i);
-    }
-    for (int i = 0; i < HeroHands::numProps; ++i) {
-      const auto &prop = HeroHands::props[i];
-      const auto name = ShieldName(prop) + "##HandProp" + std::to_string(i);
-      if (ImGui::Selectable(name.c_str(), look == prop.mesh))
-        HeroHands::RequestLook(prop.mesh);
-    }
-    ImGui::SeparatorText(GetLang().ReadString("Appearance", "ap_hand_shields", "Shields").c_str());
-    for (int i = 0; i < HeroHands::numShields; ++i) {
-      const auto &shield = HeroHands::shields[i];
-      const auto name = ShieldName(shield) + "##HandShield" + std::to_string(i);
-      if (ImGui::Selectable(name.c_str(), look == shield.mesh))
-        HeroHands::RequestLook(shield.mesh);
-    }
-    ImGui::SeparatorText(GetLang().ReadString("Appearance", "ap_hand_melee", "Melee weapons").c_str());
-    for (const auto &model : FableItems::meleeModels) {
-      const auto name = WeaponModelName(model) + "##HandMelee" + std::to_string(model.id);
-      if (ImGui::Selectable(name.c_str(), look == model.id))
-        HeroHands::RequestLook(model.id);
-    }
-    ImGui::EndCombo();
+  SearchPick pick;
+  // looks go after the items, by their meshes
+  const int firstLook = HeroHands::numItems;
+  if (SearchCombo(label.c_str(), preview, [firstLook](SearchRows &rows) {
+        for (int i = -1; i < HeroHands::numItems; ++i)
+          AddSearchRow(rows, i, HandItemName(i));
+        for (int i = 0; i < HeroHands::numProps; ++i)
+          AddSearchRow(rows, firstLook + HeroHands::props[i].mesh, ShieldName(HeroHands::props[i]));
+        for (int i = 0; i < HeroHands::numShields; ++i)
+          AddSearchRow(rows, firstLook + HeroHands::shields[i].mesh, ShieldName(HeroHands::shields[i]));
+        for (const auto &model : FableItems::meleeModels)
+          AddSearchRow(rows, firstLook + model.id, WeaponModelName(model));
+      }, look ? firstLook + (int)look : current, pick)) {
+    if (pick.id < firstLook)
+      HeroHands::Request(pick.id);
+    else
+      HeroHands::RequestLook(pick.id - firstLook);
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hand_help",
@@ -485,16 +477,14 @@ static void DrawHeroHair(CThing *hero) {
     return;
   const auto &label = GetLang().ReadString("Appearance", "ap_hair", "Change hairstyle");
   ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
-  if (ImGui::BeginCombo(label.c_str(), label.c_str(), ImGuiComboFlags_NoPreview)) {
-    for (const auto &style : giveStyleCards) {
-      if (!style.hairKey)
-        continue;
-      const auto &name = GetLang().ReadString("Appearance", style.hairKey, style.hairLabel);
-      if (ImGui::Selectable(name.c_str()))
-        CharacterAppearance::RequestHair(hero, style.model);
-    }
-    ImGui::EndCombo();
-  }
+  SearchPick pick;
+  if (SearchCombo(label.c_str(), label, [](SearchRows &rows) {
+        for (int i = 0; i < IM_ARRAYSIZE(giveStyleCards); ++i)
+          if (giveStyleCards[i].hairKey)
+            AddSearchRow(rows, i, GetLang().ReadString("Appearance", giveStyleCards[i].hairKey,
+                                                       giveStyleCards[i].hairLabel));
+      }, -1, pick, false, ImGuiComboFlags_NoPreview))
+    CharacterAppearance::RequestHair(hero, giveStyleCards[pick.id].model);
   ImGui::SameLine();
   ImGui::EndDisabled();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hair_help",
@@ -613,18 +603,14 @@ static void DrawHeroTattoos() {
     return;
   const auto &label = GetLang().ReadString("Appearance", "ap_tattoo", "Add tattoo");
   ImGui::BeginDisabled(state.busy);
-  if (ImGui::BeginCombo(label.c_str(), label.c_str(), ImGuiComboFlags_NoPreview)) {
-    for (int i = 0; i < HeroTattoos::numCards; ++i) {
-      bool worn = false;
-      for (int card : state.worn)
-        worn |= card == i;
-      ImGui::PushID(i);
-      if (ImGui::Selectable(TattooName(i).c_str(), worn) && !worn)
-        HeroTattoos::RequestAdd(i);
-      ImGui::PopID();
-    }
-    ImGui::EndCombo();
-  }
+  SearchPick pick;
+  // the ones already on the hero are not there
+  if (SearchCombo(label.c_str(), label, [&state](SearchRows &rows) {
+        for (int i = 0; i < HeroTattoos::numCards; ++i)
+          if (std::find(state.worn.begin(), state.worn.end(), i) == state.worn.end())
+            AddSearchRow(rows, i, TattooName(i));
+      }, -1, pick, false, ImGuiComboFlags_NoPreview))
+    HeroTattoos::RequestAdd(pick.id);
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_tattoo_help",
       "Works like the game's tattoo cards: the tattoo applies immediately and is kept when you save. A new tattoo replaces the one on the same part of the body.").c_str());
@@ -804,70 +790,29 @@ void RestoreEffectSwaps() {
   }
 }
 
-// A searchable list of the creatures that do not crash the game. -1 until one
-// is picked, 0 for the first line
-static int CreatureCombo(const char *label, int current, const char *first) {
-  struct Row {
-    int def;
-    std::string name, search;
-  };
-  static std::vector<Row> rows;
-  static int generation = -1;
-  if (generation != dictionaryGeneration) {
-    generation = dictionaryGeneration;
-    rows.clear();
-    for (const auto &entry : crt_dir) {
-      const Translation &creature = entry.second;
-      if (creature.crash == "1")
-        continue;
-      const std::string name = creature.translate == creature.original
-          ? creature.original : creature.translate + " [" + creature.original + "]";
-      rows.push_back({atoi(entry.first.c_str()), name, ToLowerUTF8(name.c_str())});
-    }
-    std::sort(rows.begin(), rows.end(), [](const Row &a, const Row &b) { return a.search < b.search; });
-  }
-
+// -1 until one is picked, 0 for the first line
+static int CreatureCombo(const char *label, int current, SearchList &list, const std::string &first) {
   std::string preview = first;
   if (current > 0) {
     const Translation *creature = getById(crt_dir, current);
     preview = creature ? creature->translate : std::to_string(current);
   }
-  int picked = -1;
-  if (!ImGui::BeginCombo(label, preview.c_str(), ImGuiComboFlags_HeightLarge))
-    return picked;
-  static SearchFilter filter;
-  if (ImGui::IsWindowAppearing())
-    ImGui::SetKeyboardFocusHere();
-  filter.Draw("##creaturefilter", -FLT_MIN);
-  std::vector<const Row *> shown;
-  float widest = 0;
-  for (const Row &row : rows) {
-    if (filter.Pass(row.search)) {
-      shown.push_back(&row);
-      widest = (std::max)(widest, ImGui::CalcTextSize(row.name.c_str()).x);
-    }
-  }
-  // the popup is as wide as its rows, and only some of them are drawn
-  ImGui::Dummy({widest, 0});
-  if (ImGui::Selectable(first, current <= 0))
-    picked = 0;
-  ImGuiListClipper clipper;
-  clipper.Begin((int)shown.size());
-  while (clipper.Step()) {
-    for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
-      ImGui::PushID(shown[i]->def);
-      if (ImGui::Selectable(shown[i]->name.c_str(), shown[i]->def == current) && HasDefIndex(shown[i]->def))
-        picked = shown[i]->def;
-      ImGui::PopID();
-    }
-  }
-  ImGui::EndCombo();
-  return picked;
+  const SearchRows &rows = list.Get([&first](SearchRows &rows) {
+    AddSearchRow(rows, 0, first);
+    AddSearchRows(rows, crt_dir, false);
+  });
+  SearchPick pick;
+  if (!SearchCombo(label, preview, rows, (std::max)(current, 0), pick, true))
+    return -1;
+  // a typed one has to be a creature too
+  const int def = pick.typed ? TypedDef(pick.value) : pick.id;
+  return !def || (HasDefIndex(def) && getById(crt_dir, def)) ? def : -1;
 }
 
 static void DrawGhostCreatures() {
+  static SearchList list;
   const int picked = CreatureCombo(GetLang().ReadString("Abilities", "summon", "Who to summon").c_str(),
-      GhostCreatures::Chosen(), GetLang().ReadString("Abilities", "summon_swords", "Swords").c_str());
+      GhostCreatures::Chosen(), list, GetLang().ReadString("Abilities", "summon_swords", "Swords"));
   if (picked >= 0) {
     GhostCreatures::Choose(picked);
     GhostCreatures::Save();
@@ -880,8 +825,9 @@ static void DrawGhostCreatures() {
 static void DrawSummonCreature() {
   // -1 lets the game choose the first creature of the spell
   int &creature = *(int *)(0x138306C);
+  static SearchList list;
   const int picked = CreatureCombo(GetLang().ReadString("Abilities", "summon", "Who to summon").c_str(),
-      creature, GetLang().ReadString("Abilities", "summon_game", "The game's choice").c_str());
+      creature, list, GetLang().ReadString("Abilities", "summon_game", "The game's choice"));
   if (picked >= 0)
     creature = picked ? picked : -1;
   bool keep = keepSummonCreature;
@@ -1031,47 +977,21 @@ static void DrawSpellEffects() {
   if (ImGui::SmallButton(GetLang().ReadString("Spell", "spell_fx_clear_list", "Clear list").c_str()))
     SpellEffects::ClearRecent();
 
-  static ImGuiTextFilter filter;
   static bool full = false;
   ImGui::BeginDisabled(!source);
   const auto &targetLabel = GetLang().ReadString("Spell", "spell_fx_target", "Show instead");
-  if (ImGui::BeginCombo(targetLabel.c_str(), "")) {
-    ImGui::PushItemWidth(-FLT_MIN);
-    filter.Draw("##fxfilter");
-    ImGui::PopItemWidth();
-    static std::vector<int> shown;
-    static std::string shownFilter;
-    static float widest = 0;
-    static float fontSize = 0;
-    if (fontSize != ImGui::GetFontSize() || shownFilter != filter.InputBuf) {
-      fontSize = ImGui::GetFontSize();
-      shownFilter = filter.InputBuf;
-      shown.clear();
-      widest = 0;
-      for (int i = 0; i < NUM_PARTICLES; ++i) {
-        if (filter.PassFilter(szParticleList[i])) {
-          shown.push_back(i);
-          widest = (std::max)(widest, ImGui::CalcTextSize(szParticleList[i]).x);
-        }
-      }
+  static SearchList particles;
+  SearchPick pick;
+  if (SearchCombo(targetLabel.c_str(), "", particles.Get([](SearchRows &rows) {
+        for (int i = 0; i < NUM_PARTICLES; ++i)
+          AddSearchRow(rows, i, szParticleList[i], szParticleList[i]);
+      }), -1, pick, true)) {
+    if (CParticleEmitterDatabase *database = CParticleEmitterDatabase::Get()) {
+      CCharString name((char *)pick.value.c_str());
+      const int handle = database->GetEmitterTemplateHandleFromName(&name);
+      full = handle > 0 && !SpellEffects::Swap(source, handle);
+      SaveEffectSwaps();
     }
-    // the popup is as wide as its rows, and only some of them are drawn
-    ImGui::Dummy({widest, 0});
-    ImGuiListClipper clipper;
-    clipper.Begin((int)shown.size());
-    while (clipper.Step()) {
-      for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
-        const char *particle = szParticleList[shown[row]];
-        CParticleEmitterDatabase *database = CParticleEmitterDatabase::Get();
-        if (ImGui::Selectable(particle) && database) {
-          CCharString name(const_cast<char *>(particle));
-          const int handle = database->GetEmitterTemplateHandleFromName(&name);
-          full = handle > 0 && !SpellEffects::Swap(source, handle);
-          SaveEffectSwaps();
-        }
-      }
-    }
-    ImGui::EndCombo();
   }
   ImGui::EndDisabled();
   ImGui::SameLine();
@@ -1188,13 +1108,12 @@ void FableMenu::DrawHeroTab() {
       const bool suitMode = categoryGroups[selectedGroup] == 32;
       if (suitMode) {
         const std::string &suitName = GetLang().ReadString("GiveAll", giveSuits[selectedSuit].key, giveSuits[selectedSuit].label);
-        if (ImGui::BeginCombo("##give_suit", suitName.c_str())) {
-          for (int i = 0; i < IM_ARRAYSIZE(giveSuits); ++i) {
-            const std::string &name = GetLang().ReadString("GiveAll", giveSuits[i].key, giveSuits[i].label);
-            if (ImGui::Selectable(name.c_str(), i == selectedSuit)) selectedSuit = i;
-          }
-          ImGui::EndCombo();
-        }
+        SearchPick pick;
+        if (SearchCombo("##give_suit", suitName, [](SearchRows &rows) {
+              for (int i = 0; i < IM_ARRAYSIZE(giveSuits); ++i)
+                AddSearchRow(rows, i, GetLang().ReadString("GiveAll", giveSuits[i].key, giveSuits[i].label));
+            }, selectedSuit, pick))
+          selectedSuit = pick.id;
       }
       if (state == 1 || state == 2) ImGui::EndDisabled();
       const int group = suitMode ? giveSuitGroupBase + selectedSuit : categoryGroups[selectedGroup];
@@ -1386,7 +1305,6 @@ void FableMenu::DrawHeroTab() {
 
           static int titleObjectID = 1220;
           const char *defPrefix = "OBJECT_HERO_TITLE";
-          size_t prefixLen = strlen(defPrefix);
 
           ImGui::Separator();
           ImGui::Text(
@@ -1422,25 +1340,15 @@ void FableMenu::DrawHeroTab() {
             translate = it->second.translate;
           }
 
-          if (ImGui::BeginCombo("##title", translate.c_str())) {
-            for (const auto &pair : object_dir) {
-              const std::string &key = pair.first;
-              const Translation &trans = pair.second;
-
-              int id = 0;
-              if (trans.original.find(defPrefix) == 0 && EntryId(key, id)) {
-                bool is_selected = (titleObjectID == id);
-
-                if (ImGui::Selectable(trans.translate.c_str(), is_selected)) {
-                  titleObjectID = id;
+          SearchPick pick;
+          if (SearchCombo("##title", translate, [defPrefix](SearchRows &rows) {
+                for (const auto &pair : object_dir) {
+                  int id = 0;
+                  if (pair.second.original.find(defPrefix) == 0 && EntryId(pair.first, id))
+                    AddSearchRow(rows, id, pair.second.translate);
                 }
-                if (is_selected) {
-                  ImGui::SetItemDefaultFocus();
-                }
-              }
-            }
-            ImGui::EndCombo();
-          }
+              }, titleObjectID, pick))
+            titleObjectID = pick.id;
           ImGui::PopItemWidth();
 
           if (ImGui::Button(
@@ -1733,27 +1641,14 @@ void FableMenu::DrawHeroTab() {
                                    .c_str());
           ImGui::PushItemWidth(-FLT_MIN);
 
-          if (ImGui::BeginCombo(
-                  "##augmentation",
-                  !augList.empty()
-                      ? object_dir[augList[selectedAug].first].translate.c_str()
-                      : "No augmentations")) {
-            for (size_t n = 0; n < augList.size(); n++) {
-              auto it = object_dir.find(augList[n].first);
-              if (it == object_dir.end())
-                continue;
-
-              bool is_selected = (selectedAug == (int)n);
-              if (ImGui::Selectable(it->second.translate.c_str(),
-                                    is_selected)) {
-                selectedAug = (int)n;
-              }
-              if (is_selected) {
-                ImGui::SetItemDefaultFocus();
-              }
-            }
-            ImGui::EndCombo();
-          }
+          SearchPick pick;
+          if (SearchCombo("##augmentation",
+                          !augList.empty() ? object_dir[augList[selectedAug].first].translate : "No augmentations",
+                          [](SearchRows &rows) {
+                            for (size_t i = 0; i < augList.size(); ++i)
+                              AddSearchRow(rows, (int)i, object_dir[augList[i].first].translate);
+                          }, selectedAug, pick))
+            selectedAug = pick.id;
 
           ImGui::PopItemWidth();
 

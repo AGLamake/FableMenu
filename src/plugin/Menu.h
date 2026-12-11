@@ -124,16 +124,14 @@ public:
 	struct CreatureDataWindow {
 		CThing* creature = nullptr;
 		bool isOpen = false;
-		// -1 while the creature's value is not one of the listed ones
-		int brainID = -1;
-		int attackStyleID = -1;
+		// chosen in the lists, empty or -1 while the creature's own is not known
+		std::string brainName;
+		std::string combatName;
 		int factionID = -1;
 		// what the creature had last frame, the lists follow it
 		const void* brainDef = nullptr;
 		const void* combatDef = nullptr;
 		const void* faction = nullptr;
-		std::string brainName;
-		std::string combatName;
 		int selectedCarrySlot = 0;
 		int selectedWeaponID = 0;
 		int customModelId = 0;
@@ -178,6 +176,5 @@ bool IsWindowFocused();
 char* GetUTF8String(wchar_t* name);
 void CopyToClipboard(char* name);
 void CopyToClipboard(char* name, char* description);
-std::string GetClipboardText();
 bool ButtonAutoSize(const char* text);
 bool ButtonAutoSize(const char* text, float extraWidth, float extraHeight);

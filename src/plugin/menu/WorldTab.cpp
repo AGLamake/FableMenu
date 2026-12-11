@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "SearchList.h"
 #include "../../fable/GameAccess.h"
 
 static const char *SaveBlockText(GameFlow::SaveBlock block) {
@@ -350,12 +351,7 @@ void FableMenu::DrawWorldTab() {
   }
   if (ImGui::CollapsingHeader(
           GetLang().ReadString("World", "world_region", "Region").c_str())) {
-    static int hspID = 0;
-    static char hspName[gameNameSize] = {};
-    static bool manualInput = false;
-
-    if (!DeveloperMode())
-      manualInput = false;
+    static std::string site = szHolySites[0];
 
     if (ImGui::Checkbox(
             GetLang()
@@ -390,45 +386,17 @@ void FableMenu::DrawWorldTab() {
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("World", "world_spawn_help",
         "Teleport moves the hero to the selected spawn point. Manual input expects the game's internal spawn-point name; invalid or unsuitable destinations can leave the hero stuck.").c_str());
-    if (!manualInput) {
-      std::string currentDisplay = szHolySites[hspID];
-      auto result = findValue(holysites_dir, szHolySites[hspID]);
-      if (!isPairEmpty(result)) {
-        currentDisplay = result.second.translate;
-      }
-
-      if (ImGui::BeginCombo("##hsplist", currentDisplay.c_str())) {
-        for (int n = 0; n < IM_ARRAYSIZE(szHolySites); n++) {
-          std::string displayText = szHolySites[n];
-          auto result2 = findValue(holysites_dir, szHolySites[n]);
-          if (!isPairEmpty(result2)) {
-            displayText = result2.second.translate;
-          }
-
-          bool is_selected = (hspID == n);
-          if (ImGui::Selectable(displayText.c_str(), is_selected))
-            hspID = n;
-          if (is_selected)
-            ImGui::SetItemDefaultFocus();
-        }
-
-        ImGui::EndCombo();
-      }
-    } else {
-      ImGui::InputText("##hspname", hspName, sizeof(hspName));
-    }
-    if (DeveloperMode())
-      ImGui::Checkbox(
-          GetLang()
-              .ReadString("World", "world_manual_input", "Manual Input")
-              .c_str(),
-          &manualInput);
+    SearchPick pick;
+    if (SearchCombo("##hsplist", ListName(holysites_dir, site), [](SearchRows &rows) {
+          for (const char *name : szHolySites)
+            AddSearchRow(rows, 0, ListName(holysites_dir, name), name);
+        }, -1, pick, true))
+      site = pick.value;
     if (ImGui::Button(
             GetLang().ReadString("World", "world_teleport", "Teleport").c_str(),
             {-FLT_MIN, 0})) {
       if (wrld) {
-        const std::string site = manualInput ? hspName : szHolySites[hspID];
-        WorldActions::Queue([site](CWorld *wrld) {
+        WorldActions::Queue([site = site](CWorld *wrld) {
           CBulletTimeManager *bulletTime = wrld->GetBulletTime();
           if (ms_bSlowmotion && bulletTime) {
             bulletTime->m_bActive = 0;
@@ -466,10 +434,10 @@ void FableMenu::DrawWorldTab() {
     ImGui::TextWrapped(
         "%s", GetLang()
             .ReadString("World", "world_particles_help",
-                        "Particle list is available in Help menu.")
+                        "Typing searches the list of particles, an internal name can be entered too.")
             .c_str());
     static CVector particlePosition = {};
-    static char particleName[spawnNameSize];
+    static std::string particleName;
     static int attachType = -1;
     static bool isTemporaryParticle;
     static bool attachParticleToCamera;
@@ -481,11 +449,16 @@ void FableMenu::DrawWorldTab() {
                 .c_str(),
             &NGlobalConsole::EnableParticles))
       RememberToggle(RT_PARTICLES, NGlobalConsole::EnableParticles);
-    ImGui::InputText(
-        GetLang()
-            .ReadString("World", "world_particle_name", "Particle Name")
-            .c_str(),
-        particleName, sizeof(particleName));
+    static SearchList particles;
+    SearchPick pick;
+    if (SearchCombo(GetLang().ReadString("World", "world_particle_name", "Particle Name").c_str(), particleName,
+                    particles.Get([](SearchRows &rows) {
+                      for (int i = 0; i < NUM_PARTICLES; ++i)
+                        AddSearchRow(rows, i, szParticleList[i], szParticleList[i]);
+                    }), -1, pick, true)) {
+      particleName = pick.value;
+      particleNameError = false;
+    }
     ImGui::InputFloat3(
         GetLang()
             .ReadString("World", "world_particle_position", "Particle Position")
@@ -527,7 +500,7 @@ void FableMenu::DrawWorldTab() {
                 .ReadString("World", "world_create_particle", "Create Particle")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      CCharString ccstrParticle(particleName);
+      CCharString ccstrParticle((char *)particleName.c_str());
       CParticleEmitterDatabase *emitterDatabase =
           CParticleEmitterDatabase::Get();
       int partId =

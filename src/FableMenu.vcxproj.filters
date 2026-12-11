@@ -270,6 +270,9 @@
     <ClInclude Include="plugin\menu\ThingCards.h">
       <Filter>Header Files\plugin\menu</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\menu\SearchList.h">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\menu\MenuCommon.h">
       <Filter>Header Files\plugin\menu</Filter>
     </ClInclude>
@@ -666,6 +669,9 @@
       <Filter>Header Files\plugin\menu</Filter>
     </ClCompile>
     <ClCompile Include="plugin\menu\ListWindows.cpp">
+      <Filter>Header Files\plugin\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\menu\SearchList.cpp">
       <Filter>Header Files\plugin\menu</Filter>
     </ClCompile>
     <ClCompile Include="plugin\menu\MiscTab.cpp">

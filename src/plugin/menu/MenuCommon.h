@@ -215,6 +215,12 @@ std::string ToLowerUTF8(const char *text);
 class SearchFilter {
 public:
   void Draw(const char *label, float width = 0.0f) { input.Draw(label, width); }
+  // true on Enter
+  bool DrawHint(const char *label, const char *hint) {
+    return ImGui::InputTextWithHint(label, hint, input.InputBuf, IM_ARRAYSIZE(input.InputBuf),
+                                    ImGuiInputTextFlags_EnterReturnsTrue);
+  }
+  void Clear() { input.Clear(); }
   const char *Text() const { return input.InputBuf; }
   // the text goes through ToLowerUTF8 first
   bool Pass(const std::string &lowered);

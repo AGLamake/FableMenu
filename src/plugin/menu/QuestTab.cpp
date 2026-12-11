@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "SearchList.h"
 #include <unordered_set>
 
 struct ListedQuest {
@@ -132,68 +133,38 @@ void FableMenu::DrawQuestTab() {
               "any quest changes on a backup/alternative save.")
           .c_str());
 
-  static char scriptName[gameNameSize] = {};
+  static std::string scriptName;
   if (ImGui::CollapsingHeader(
           GetLang()
               .ReadString("Quest", "quest_status_control", "Status Control")
               .c_str())) {
     ImGui::Text(
         "%s", GetLang().ReadString("Quest", "quest_name", "Quest Name").c_str());
-    static bool writeName = false;
-    if (!DeveloperMode())
-      writeName = false;
-
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Quest", "quest_manual_help",
+        "Typing searches the list; a quest that is not there needs its internal script name. Activating or deactivating quests can break progress; use a backup save.").c_str());
     ImGui::PushItemWidth(-FLT_MIN);
-
-    if (!writeName) {
-      std::string currentQuest = scriptName;
-      auto current = findValue(quests_dir, currentQuest);
-      if (!isPairEmpty(current)) {
-        currentQuest = current.second.translate;
-      }
-
-      if (ImGui::BeginCombo("#qststatus", currentQuest.c_str())) {
-        for (const ListedQuest &quest : ListedQuests()) {
-          const int n = quest.index;
-          bool is_selected = (strcmp(scriptName, szBuiltInQuests[n]) == 0);
-          ImGui::PushID(n);
-          if (ImGui::Selectable(quest.name.c_str(), is_selected))
-            snprintf(scriptName, sizeof(scriptName), "%s", szBuiltInQuests[n]);
-          ImGui::PopID();
-          if (is_selected)
-            ImGui::SetItemDefaultFocus();
-        }
-        ImGui::EndCombo();
-      }
-    } else {
-      ImGui::InputText("##quest", scriptName, sizeof(scriptName));
-    }
-    if (DeveloperMode()) {
-      ImGui::Checkbox(
-          GetLang()
-              .ReadString("Quest", "quest_manual_input", "Manual Input")
-              .c_str(),
-          &writeName);
-      ImGui::SameLine();
-      ShowHelpMarker(GetLang().ReadString("Quest", "quest_manual_help",
-          "Manual input expects the quest's internal script name, not its displayed title. Activating or deactivating quests can break progress; use a backup save.").c_str());
-    }
-
+    SearchPick pick;
+    if (SearchCombo("##qststatus", ListName(quests_dir, scriptName), [](SearchRows &rows) {
+          for (const ListedQuest &quest : ListedQuests())
+            AddSearchRow(rows, quest.index, quest.name, szBuiltInQuests[quest.index]);
+        }, -1, pick, true))
+      scriptName = pick.value;
     ImGui::PopItemWidth();
 
-    if (strlen(scriptName) > 0) {
+    if (!scriptName.empty()) {
       if (ConfirmButton(GetLang()
                             .ReadString("Quest", "quest_activate", "Activate")
                             .c_str(),
                         questWarning.c_str(), {-FLT_MIN, 0})) {
-        WorldActions::Queue([name = std::string(scriptName)](CWorld *) { ActivateQuest(name); });
+        WorldActions::Queue([name = scriptName](CWorld *) { ActivateQuest(name); });
       }
       if (ConfirmButton(
               GetLang()
                   .ReadString("Quest", "quest_deactivate", "Deactivate")
                   .c_str(),
               questWarning.c_str(), {-FLT_MIN, 0})) {
-        WorldActions::Queue([name = std::string(scriptName)](CWorld *) { DeactivateQuest(name); });
+        WorldActions::Queue([name = scriptName](CWorld *) { DeactivateQuest(name); });
       }
     }
   }

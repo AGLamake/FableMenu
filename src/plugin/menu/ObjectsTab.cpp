@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "SearchList.h"
 #include "DefNames.h"
 #include "ThingCards.h"
 #include "../../fable/GameAccess.h"
@@ -6,7 +7,6 @@
 void FableMenu::DrawObjectsTab() {
   static CVector position = {};
   static int objectId = 0;
-  static char objectName[spawnNameSize] = {};
   CPlayer *player =
       Game::MainPlayer();
 
@@ -34,16 +34,16 @@ void FableMenu::DrawObjectsTab() {
     ImGui::SameLine();
     ShowHelpMarker(GetLang()
                        .ReadString("Objects", "obj_help",
-                                   "Object list is available in Help menu.")
+                                   "Pick from the list: typing searches it. An internal name or an ID can be typed too.")
                        .c_str());
     ImGui::PushItemWidth(-FLT_MIN);
-    ImGui::InputText("##object", objectName, sizeof(objectName));
+    static SearchList objects;
+    const Translation *named = getById(object_dir, objectId);
+    SearchPick pick;
+    if (SearchCombo("##object", named ? named->translate : objectId > 0 ? std::to_string(objectId) : "",
+                    objects.Get([](SearchRows &rows) { AddSearchRows(rows, object_dir); }), objectId, pick, true))
+      objectId = pick.typed ? TypedDef(pick.value) : DefIndex(pick.value.c_str());
     ImGui::PopItemWidth();
-
-    if (ImGui::Button(
-            GetLang().ReadString("Objects", "obj_get_id", "Get ID").c_str(),
-            {-FLT_MIN, 0}))
-      objectId = GetThingID(objectName);
 
     ImGui::InputInt(
         GetLang().ReadString("Objects", "obj_id", "Object ID").c_str(),

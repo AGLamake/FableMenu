@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "SearchList.h"
 #include "DefNames.h"
 #include "ThingCards.h"
 #include "../../fable/GameAccess.h"
@@ -217,7 +218,6 @@ void FableMenu::DrawCreaturesTab()
 
     CThing* playerCharacter = Game::Hero();
 
-  static char creatureName[spawnNameSize] = {};
   static CVector creaturePosition = {};
   static int creatureId;
   static int creatureCount = 1;
@@ -263,38 +263,12 @@ void FableMenu::DrawCreaturesTab()
               .c_str());
       ImGui::PushItemWidth(-FLT_MIN);
 
-      // dictionary key and the name shown
-      static std::vector<std::pair<std::string, std::string>> factions;
-      static int factionsGeneration = -1;
-      if (factionsGeneration != dictionaryGeneration) {
-        factionsGeneration = dictionaryGeneration;
-        factions.clear();
-        for (const auto &pair : factions_dir)
-          factions.push_back({pair.first, pair.second.translate});
-      }
-
-      const char *currentDisplay = "";
-      for (const auto &faction : factions) {
-        if (faction.first == szFactionName) {
-          currentDisplay = faction.second.c_str();
-          break;
-        }
-      }
-      if (!*currentDisplay && !factions.empty()) {
-        currentDisplay = factions[0].second.c_str();
-        strcpy_s(szFactionName, sizeof(szFactionName), factions[0].first.c_str());
-      }
-
-      if (ImGui::BeginCombo("##faclist", currentDisplay)) {
-        for (const auto &faction : factions) {
-          bool is_selected = faction.first == szFactionName;
-          if (ImGui::Selectable(faction.second.c_str(), is_selected))
-            strcpy_s(szFactionName, sizeof(szFactionName), faction.first.c_str());
-          if (is_selected)
-            ImGui::SetItemDefaultFocus();
-        }
-        ImGui::EndCombo();
-      }
+      static SearchList factions;
+      SearchPick faction;
+      if (SearchCombo("##faclist", ListName(factions_dir, szFactionName),
+                      factions.Get([](SearchRows &rows) { AddSearchRows(rows, factions_dir); }),
+                      -1, faction))
+        strcpy_s(szFactionName, sizeof(szFactionName), faction.value.c_str());
       ImGui::PopItemWidth();
       ImGui::Checkbox(GetLang()
                           .ReadString("Creatures", "creature_as_follower",
@@ -317,26 +291,16 @@ void FableMenu::DrawCreaturesTab()
     ImGui::SameLine();
     ShowHelpMarker(GetLang()
                        .ReadString("Creatures", "create_help_list",
-                                   "Creature list is available in Help menu.")
+                                   "Pick from the list: typing searches it. An internal name or an ID can be typed too.")
                        .c_str());
     ImGui::PushItemWidth(-FLT_MIN);
-    ImGui::InputText("##creature", creatureName, sizeof(creatureName));
-
+    static SearchList creatures;
+    const Translation *named = getById(crt_dir, creatureId);
+    SearchPick pick;
+    if (SearchCombo("##creature", named ? named->translate : creatureId > 0 ? std::to_string(creatureId) : "",
+                    creatures.Get([](SearchRows &rows) { AddSearchRows(rows, crt_dir); }), creatureId, pick, true))
+      creatureId = pick.typed ? TypedDef(pick.value) : DefIndex(pick.value.c_str());
     ImGui::PopItemWidth();
-
-    if (ButtonAutoSize(GetLang()
-                           .ReadString("Creatures", "create_paste", "Paste")
-                           .c_str())) {
-      std::string clip = GetClipboardText();
-      strncpy_s(creatureName, sizeof(creatureName), clip.c_str(), _TRUNCATE);
-      creatureId = DefIndex(creatureName);
-    }
-    ImGui::SameLine();
-    if (ButtonAutoSize(GetLang()
-                           .ReadString("Creatures", "creature_get_id", "Get ID")
-                           .c_str())) {
-      creatureId = DefIndex(creatureName);
-    }
 
     ImGui::InputInt(
         GetLang().ReadString("Creatures", "creature_id", "Creature ID").c_str(),
@@ -613,7 +577,7 @@ void FableMenu::DrawCreaturesTab()
     CTCVillage *village =
         villagePlayer ? villagePlayer->GetPNearestTCVillage() : nullptr;
 
-    static char villagerDef[gameNameSize];
+    static std::string villagerDef;
     static bool disableVillager = true;
     static bool toggleGuardVillagers = true;
 
@@ -626,14 +590,15 @@ void FableMenu::DrawCreaturesTab()
       return;
     }
 
-    ImGui::InputText(GetLang()
-                         .ReadString("Village", "village_villager_def",
-                                     "Villager Definition")
-                         .c_str(),
-                     villagerDef, sizeof(villagerDef));
+    static SearchList villagers;
+    SearchPick villager;
+    if (SearchCombo(GetLang().ReadString("Village", "village_villager_def", "Villager Definition").c_str(),
+                    ListName(crt_dir, villagerDef),
+                    villagers.Get([](SearchRows &rows) { AddSearchRows(rows, crt_dir); }), -1, villager, true))
+      villagerDef = villager.value;
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("Village", "village_definition_help",
-        "Enter an internal villager definition name, not the displayed name. Changes affect village members of that definition.").c_str());
+        "Pick a villager definition or type its internal name. Changes affect village members of that definition.").c_str());
 
     if (ImGui::Button(
             (const char *)(disableVillager

@@ -39,26 +39,3 @@ void CopyToClipboard(char *name, char *description) {
 }
 
 void CopyToClipboard(char *name) { CopyToClipboard(name, name); }
-
-std::string GetClipboardText() {
-  std::string result;
-
-  if (!OpenClipboard(nullptr)) {
-    return result;
-  }
-
-  if (IsClipboardFormatAvailable(CF_TEXT)) {
-    HANDLE hData = GetClipboardData(CF_TEXT);
-    if (hData != nullptr) {
-      char *pszText = static_cast<char *>(GlobalLock(hData));
-      if (pszText != nullptr) {
-        result = pszText;
-        GlobalUnlock(hData);
-      }
-    }
-  }
-
-  CloseClipboard();
-
-  return result;
-}
