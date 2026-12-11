@@ -65,7 +65,8 @@ void DrawEyeModels(CThing *thing, bool hero) {
 
   const auto current = CharacterAppearance::EyeModel(thing);
   const auto &own = GetLang().ReadString("Appearance", "ap_eyes_own", "Own eyes");
-  std::string shown = own;
+  const auto &none = GetLang().ReadString("Appearance", "ap_eyes_none", "No eyes");
+  std::string shown = current == CharacterAppearance::noEyes ? none : own;
   for (const auto &eye : eyes) {
     if (eye.id == current)
       shown = eye.name;
@@ -77,6 +78,8 @@ void DrawEyeModels(CThing *thing, bool hero) {
           shown.c_str())) {
     if (ImGui::Selectable(own.c_str(), current == 0))
       CharacterAppearance::RequestEyes(thing, 0, hero);
+    if (ImGui::Selectable(none.c_str(), current == CharacterAppearance::noEyes))
+      CharacterAppearance::RequestEyes(thing, CharacterAppearance::noEyes, hero);
     for (const auto &eye : eyes) {
       if (ImGui::Selectable(eye.name, eye.id == current))
         CharacterAppearance::RequestEyes(thing, eye.id, hero);
@@ -86,7 +89,7 @@ void DrawEyeModels(CThing *thing, bool hero) {
   ImGui::EndDisabled();
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_eyes_help",
-      "Replaces the eye mesh the game attaches to the head. Not tested on every character; loading a save returns the creature's own eyes.").c_str());
+      "Replaces or hides the eye mesh the game attaches to the head. Not tested on every character; loading a save returns the creature's own eyes.").c_str());
 
   const auto status = CharacterAppearance::LastModelResult(thing);
   if (status == CharacterAppearance::ModelResult::Missing ||

@@ -227,7 +227,11 @@ bool __fastcall DrawEyes(void *look, void *, CTCGraphicAppearance *appearance,
     return originalEyesDraw(look, appearance, drawInfo);
 
   eyeOverride = *originalGetEyeGraphic(thing);
-  eyeOverride.bankIndex = model;
+  // the size goes to the engine on every draw, so the eyes come back on their own
+  if (model == noEyes)
+    eyeOverride.renderSizeX *= 0.0001f;
+  else
+    eyeOverride.bankIndex = model;
   eyeOverrideThing = thing;
   const bool drawn = originalEyesDraw(look, appearance, drawInfo);
   eyeOverrideThing = nullptr;
@@ -481,7 +485,8 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
     if (appearance && request.model) {
       // Eyes are static meshes; MESH_HERO_EYE is the reference for the type.
       constexpr unsigned int heroEye = 120;
-      result = ValidateModel(heroEye, request.model, false);
+      result = request.model == noEyes ? ModelResult::Applied
+                                       : ValidateModel(heroEye, request.model, false);
       if (result == ModelResult::Pending) {
         constexpr unsigned int maxLoadUpdates = 180;
         if (++request.attempts < maxLoadUpdates) {
@@ -503,7 +508,10 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
           eyeModels.erase(request.target.uid);
       }
       CallMethod<0x4bf9e0, CTCGraphicAppearance *, unsigned int>(appearance, refreshGraphics | clearPrimitives);
-      LogInfo("Eye model %u", request.model);
+      if (request.model == noEyes)
+        LogInfo("Eyes hidden");
+      else
+        LogInfo("Eye model %u", request.model);
     } else {
       LogWarning("Unable to use eye model %u (result %d)", request.model,
                  static_cast<int>(result));
