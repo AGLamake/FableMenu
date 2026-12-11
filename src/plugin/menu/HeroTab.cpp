@@ -15,6 +15,7 @@
 #include "../GhostCreatures.h"
 #include "../SwordBlast.h"
 #include "../WeaponDamage.h"
+#include "../HeroSize.h"
 #include <unordered_map>
 
 void DrawCharacterModels(CThing *thing, bool hero) {
@@ -346,6 +347,37 @@ void DrawWeaponModels(CThing *holder, bool hero) {
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_weapon_help",
       "Changes only how the equipped weapon looks: damage, augments and the item stay the same. Select the weapon's own model to restore it. The preview belongs to this weapon until you load a game and is not saved.").c_str());
+}
+
+static void DrawHeroSize() {
+  if (!HeroSize::Available())
+    return;
+  const auto row = [](const char *id, const char *label, float size, void (*set)(float)) {
+    ImGui::PushID(id);
+    ImGui::PushItemWidth(120);
+    if (LimitedFloat("##size", &size, HeroSize::minSize, HeroSize::maxSize))
+      set(size);
+    if (ImGui::IsItemDeactivatedAfterEdit())
+      HeroSize::Save();
+    ImGui::PopItemWidth();
+    ImGui::SameLine();
+    ImGui::BeginDisabled(size == 1.0f);
+    if (ImGui::Button(GetLang().ReadString("Appearance", "ap_size_reset", "Reset").c_str())) {
+      set(1.0f);
+      HeroSize::Save();
+    }
+    ImGui::EndDisabled();
+    ImGui::SameLine();
+    ImGui::TextUnformatted(label);
+    ImGui::PopID();
+  };
+  row("HeroSize", GetLang().ReadString("Appearance", "ap_size_hero", "Hero's size").c_str(), HeroSize::Hero(),
+      HeroSize::SetHero);
+  row("WeaponSize", GetLang().ReadString("Appearance", "ap_size_weapon", "Weapon size").c_str(), HeroSize::Weapon(),
+      HeroSize::SetWeapon);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_size_help",
+      "1 is the game's own size. The weapon size is for your melee and ranged weapons, in the hands and on the back. Changes only the looks: reach, damage and speed stay the same. Kept between launches.").c_str());
 }
 
 static std::string SpecialWeaponName(int weapon) {
@@ -1875,6 +1907,7 @@ void FableMenu::DrawHeroTab() {
       DrawHeroHair(t);
       DrawHeroTattoos();
       DrawWeaponModels(t, true);
+      DrawHeroSize();
       if (DeveloperMode())
         DrawHeroHandItem();
       DrawAppearanceCollapse(t);
