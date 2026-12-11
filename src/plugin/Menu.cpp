@@ -32,6 +32,7 @@
 #include "HeroAbilities.h"
 #include "AbilityTuning.h"
 #include "ItemLimits.h"
+#include "WeaponDamage.h"
 #include "HeroProgress.h"
 #include "ItemModels.h"
 #include "../core.h"
@@ -780,6 +781,7 @@ void HookWorldUpdate() {
     MapMarks::Update(wrld);
     RestoreEffectSwaps();
     ItemLimits::Install();
+    WeaponDamage::Install();
     AbilityTuning::Update(wrld->isLoadRegion() || wrld->isLoadSave());
     NpcWeapons::Update(wrld);
     HeroWeapons::Update(wrld);

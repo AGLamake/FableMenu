@@ -14,6 +14,7 @@
 #include "../AbilityTuning.h"
 #include "../GhostCreatures.h"
 #include "../SwordBlast.h"
+#include "../WeaponDamage.h"
 #include <unordered_map>
 
 void DrawCharacterModels(CThing *thing, bool hero) {
@@ -938,6 +939,54 @@ static void DrawAbilityTuning() {
   ImGui::EndDisabled();
 }
 
+static void DrawWeaponDamage() {
+  ImGui::Separator();
+  ImGui::Text("%s", GetLang().ReadString("Weapon", "weapon_damage", "Damage of your weapon").c_str());
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang()
+                     .ReadString("Weapon", "weapon_damage_help",
+                                 "Multiplies the damage of your hits and arrows with this weapon, 1 is the game's own. The same "
+                                 "weapon of other characters does not change. The game tells your weapons apart by their kind "
+                                 "only: if you carry two of one kind, both change. Kept between launches. The number in the weapons "
+                                 "screen stays the same; explosions are not affected.")
+                     .c_str());
+  ImGui::Separator();
+  if (!WeaponDamage::Install()) {
+    ImGui::TextWrapped("%s", GetLang().ReadString("Weapon", "weapon_special_unavailable",
+                                                  "Not available in this version of the game.").c_str());
+    return;
+  }
+
+  static DefNameCache names;
+  bool any = false;
+  for (const bool ranged : {false, true}) {
+    CThing *weapon = HeroWeapons::Active(Game::Hero(), ranged);
+    if (!weapon)
+      continue;
+    any = true;
+    ImGui::PushID(ranged ? "ranged" : "melee");
+    float multiplier = WeaponDamage::Get(weapon);
+    ImGui::PushItemWidth(120);
+    if (LimitedFloat("##damage", &multiplier, 0.0f, WeaponDamage::maxMultiplier))
+      WeaponDamage::Set(weapon, multiplier);
+    if (ImGui::IsItemDeactivatedAfterEdit())
+      WeaponDamage::Save(weapon);
+    ImGui::PopItemWidth();
+    ImGui::SameLine();
+    ImGui::BeginDisabled(multiplier == 1.0f);
+    if (ImGui::Button(GetLang().ReadString("Weapon", "weapon_damage_reset", "Reset").c_str())) {
+      WeaponDamage::Set(weapon, 1.0f);
+      WeaponDamage::Save(weapon);
+    }
+    ImGui::EndDisabled();
+    ImGui::SameLine();
+    ImGui::TextUnformatted(names.Get(weapon, weapons_dir).display.c_str());
+    ImGui::PopID();
+  }
+  if (!any)
+    ImGui::TextUnformatted(GetLang().ReadString("Weapon", "weapon_so_selected_weapon", "No selected weapon").c_str());
+}
+
 static void DrawSwordBlast() {
   ImGui::SeparatorText(GetLang().ReadString("Blast", "title", "Sword of Aeons blast (experimental)").c_str());
   if (!SwordBlast::Install()) {
@@ -1539,6 +1588,7 @@ void FableMenu::DrawHeroTab() {
                   .c_str())) {
         if (DeveloperMode())
           DrawHeroSpecialWeapons();
+        DrawWeaponDamage();
         CThing *thingPrimarySlot = carrying->GetThingInPrimarySlot();
 
         CTCObjectAugmentations *augObject =
