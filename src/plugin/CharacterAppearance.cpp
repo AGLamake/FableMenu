@@ -447,9 +447,10 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
       pending = {};
       lastModelResult = ModelResult::None;
     }
-    if (!hero)
+    if (!hero) {
       previews.clear();
       previewCount = 0;
+    }
     if (!hero || loading)
       eyeModels.clear();
     if (loading) {
