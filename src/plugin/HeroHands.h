@@ -31,6 +31,10 @@ extern const int numProps;
 
 enum class Status { Off, Shown, Waiting, Failed, Unavailable };
 
+// Call once at the start: things in a hand that came from no inventory, also
+// those given to other characters
+void GuardItems();
+
 // -1 removes the item
 void Request(int item);
 // a shield or melee weapon mesh, only for looks

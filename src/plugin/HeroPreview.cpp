@@ -1,5 +1,6 @@
 #include "HeroPreview.h"
 #include "../fable/GameAccess.h"
+#include "../fable/GameCamera.h"
 #include <memory>
 #include "BuildGhost.h"
 #include "ThingTransform.h"
@@ -8,9 +9,10 @@
 namespace HeroPreview {
 namespace {
 
-// in front of the hero, items at about chest height
+// in front of the hero
 constexpr float distance = 2.5f;
-constexpr float itemHeight = 1.0f;
+// items in front of the camera: small ones can't be seen behind the hero
+constexpr float itemDistance = 2.0f;
 // it goes away when the menu stops asking for this long
 constexpr DWORD keepMs = 500;
 
@@ -58,16 +60,25 @@ void Update(CWorld *world, bool menuOpen) {
     return;
   }
 
-  // facing the hero
   CVector forward = at.orientation.Forward;
+  const bool atCamera = !wantedCreature && TheCamera && TheCamera->forward.Magnitude() > 0;
+  if (atCamera) {
+    forward = TheCamera->forward;
+    const float scale = itemDistance / forward.Magnitude();
+    at.position = TheCamera->pos;
+    at.position.X += forward.X * scale;
+    at.position.Y += forward.Y * scale;
+    at.position.Z += forward.Z * scale;
+  }
   forward.Z = 0;
   const float length = forward.Magnitude2D();
   if (length <= 0)
     return;
-  at.position.X += forward.X / length * distance;
-  at.position.Y += forward.Y / length * distance;
-  if (!wantedCreature)
-    at.position.Z += itemHeight;
+  if (!atCamera) {
+    at.position.X += forward.X / length * distance;
+    at.position.Y += forward.Y / length * distance;
+  }
+  // facing the hero or the camera
   at.orientation.Forward = CVector(-forward.X / length, -forward.Y / length, 0);
   at.orientation.Up = CVector(0, 0, 1);
 
@@ -77,6 +88,8 @@ void Update(CWorld *world, bool menuOpen) {
     shownName = wanted;
     if (CThing *thing = BuildGhost::Throwaway(wanted, wantedCreature, at.position))
       shown.reset(new CIntelligentPointer(thing));
+    else
+      LogWarning("No preview of %s", wanted.c_str());
   }
   CThing *thing = Thing();
   if (thing && thing->isThingAlive() && ThingTransform::CanWrite(thing))

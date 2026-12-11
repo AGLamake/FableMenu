@@ -1028,10 +1028,11 @@ void FableMenu::DrawHeroTab() {
       const bool showResult = state != 0 && givePotionGroups.load() == group;
       static bool previewItems = false;
       static int previewItem = -1;
-      ImGui::Checkbox(GetLang().ReadString("Preview", "show", "Show the model").c_str(), &previewItems);
+      const bool previewTicked =
+          ImGui::Checkbox(GetLang().ReadString("Preview", "show", "Show the model").c_str(), &previewItems) && previewItems;
       ImGui::SameLine();
       ShowHelpMarker(GetLang().ReadString("Preview", "show_item_help",
-          "Click an item in the list to see it in front of the hero. It is only a model: it is removed and not saved.").c_str());
+          "Click an item in the list to see it in front of the camera. It is only a model: it is removed and not saved.").c_str());
       // giving ends the preview
       if (!previewItems || state == 1 || state == 2)
         previewItem = -1;
@@ -1049,6 +1050,8 @@ void FableMenu::DrawHeroTab() {
             rows.push_back(i);
         }
       }
+      if (previewTicked && !rows.empty())
+        previewItem = rows.front();
       total = (int)rows.size();
       // counted over the whole group, drawn only where visible
       for (size_t row = 0; showResult && row < rows.size(); ++row) {
@@ -1086,6 +1089,7 @@ void FableMenu::DrawHeroTab() {
           auto id = object_original_to_id.find(giveItems[i].name);
           auto item = id == object_original_to_id.end() ? object_dir.end() : object_dir.find(id->second);
           const char *display = item == object_dir.end() ? giveItems[i].name : item->second.translate.c_str();
+          std::string line = display;
           if (result) {
             const std::string status = result == 1
                 ? GetLang().ReadString("GiveAll", "added", "Added")
@@ -1097,13 +1101,14 @@ void FableMenu::DrawHeroTab() {
                 : result == 8 ? GetLang().ReadString("GiveAll", "learn_requested", "Learning requested")
                 : result == 9 ? GetLang().ReadString("GiveAll", "style_available", "Style card available")
                               : GetLang().ReadString("GiveAll", "failed", "Not added");
-            ImGui::BulletText("%s: %s", display, status.c_str());
-          } else if (previewItems) {
+            line += ": " + status;
+          }
+          if (previewItems) {
             ImGui::PushID(i);
-            if (ImGui::Selectable(display, previewItem == i))
+            if (ImGui::Selectable(line.c_str(), previewItem == i))
               previewItem = previewItem == i ? -1 : i;
             ImGui::PopID();
-          } else ImGui::BulletText("%s", display);
+          } else ImGui::BulletText("%s", line.c_str());
         }
       }
       ImGui::EndChild();
@@ -1388,39 +1393,45 @@ void FableMenu::DrawHeroTab() {
         RememberToggle(RT_HIDE_SHEATHED, hideSheathedWeapons.load());
       }
       if (morph) {
-        ImGui::SliderFloat(
+        bool changed = ImGui::SliderFloat(
             GetLang().ReadString("Morph", "morph_strength", "Strength").c_str(),
             &morph->m_fStrength, 0.00f, 1.0f);
-        ImGui::SliderFloat(
+        changed |= ImGui::SliderFloat(
             GetLang().ReadString("Morph", "morph_berserk", "Berserk").c_str(),
             &morph->m_fBerserk, 0.00f, 1.0f);
-        ImGui::SliderFloat(
+        changed |= ImGui::SliderFloat(
             GetLang().ReadString("Morph", "morph_will", "Will").c_str(),
             &morph->m_fWill, 0.00f, 1.0f);
-        ImGui::SliderFloat(
+        changed |= ImGui::SliderFloat(
             GetLang().ReadString("Morph", "morph_skill", "Skill").c_str(),
             &morph->m_fSkill, 0.00f, 1.0f);
-        ImGui::SliderFloat(
+        changed |= ImGui::SliderFloat(
             GetLang().ReadString("Morph", "morph_age", "Age").c_str(),
             &morph->m_fAge, 0.00f, 1.0f);
-        ImGui::SliderFloat(
+        changed |= ImGui::SliderFloat(
             GetLang()
                 .ReadString("Morph", "morph_alignment", "Alignment")
                 .c_str(),
             &morph->m_fAlign, 0.00f, 1.0f);
-        ImGui::SliderFloat(
+        changed |= ImGui::SliderFloat(
             GetLang().ReadString("Morph", "morph_fatness", "Fatness").c_str(),
             &morph->m_fFat, 0.00f, 1.0f);
 
-        ImGui::Checkbox(
+        changed |= ImGui::Checkbox(
             GetLang().ReadString("Morph", "morph_kid", "Kid").c_str(),
             &morph->m_bKid);
-        if (ImGui::Button(
-                GetLang().ReadString("Morph", "morph_update", "Update").c_str(),
-                ImVec2(-FLT_MIN, 0)))
+        // the model is rebuilt a few times a second while a slider moves
+        static bool unapplied = false;
+        static DWORD appliedAt = 0;
+        unapplied = unapplied || changed;
+        if (unapplied && GetTickCount() - appliedAt >= 200) {
           morph->m_bUpdate = true;
+          unapplied = false;
+          appliedAt = GetTickCount();
+        }
+        ImGui::SameLine();
         ShowHelpMarker(GetLang().ReadString("Morph", "morph_help",
-            "These values change the hero's appearance. Press Update to refresh the model; extreme changes can look unexpected.").c_str());
+            "These values change the hero's appearance at once; extreme changes can look unexpected.").c_str());
       }
     }
     if (carrying) {
