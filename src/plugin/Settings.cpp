@@ -173,6 +173,8 @@ void eSettingsManager::SaveSettings()
 	user.WriteFloat("MenuSettings", "fCustomColorR", customMenuColor[0]);
 	user.WriteFloat("MenuSettings", "fCustomColorG", customMenuColor[1]);
 	user.WriteFloat("MenuSettings", "fCustomColorB", customMenuColor[2]);
+	user.WriteInteger("MenuSettings", "iMenuSide", iMenuSide);
+	user.WriteFloat("MenuSettings", "fMenuOpacity", fMenuOpacity);
 	user.WriteInteger("Settings", "iFreeCameraKeyForward", iFreeCameraKeyForward);
 	user.WriteInteger("Settings", "iFreeCameraKeyBack", iFreeCameraKeyBack);
 	user.WriteInteger("Settings", "iFreeCameraKeyLeft", iFreeCameraKeyLeft);

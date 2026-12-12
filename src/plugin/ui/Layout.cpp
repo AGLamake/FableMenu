@@ -135,10 +135,10 @@ const char *const menuLayoutText = R"(
 |
 @ set gear
 # set_menu
-= set_look : ~look mscale
+= set_look : ~look mscale setsave
 = set_language : mlang langre
 = set_behaviour : remember dev ?console
-+ mcolor setsave
++ mcolor mside mopacity
 # set_keys
 = - : ~keys
 + keyreset

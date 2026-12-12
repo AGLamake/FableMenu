@@ -327,6 +327,9 @@
     <ClInclude Include="plugin\ui\IconPath.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\ui\KeyCapture.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\ui\MenuSearch.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>

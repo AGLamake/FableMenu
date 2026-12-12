@@ -58,13 +58,16 @@ ImFont *AddFont(int latin, int cyrillic, float size) {
 
 } // namespace
 
-ImVec4 AccentColor() {
-  // gold, blue, green, purple
+ImVec4 PresetColor(int color) {
   static const ImU32 colors[] = {IM_COL32(220, 174, 102, 255), IM_COL32(98, 174, 232, 255),
                                  IM_COL32(121, 198, 124, 255), IM_COL32(185, 138, 230, 255)};
+  return ImGui::ColorConvertU32ToFloat4(colors[color >= 0 && color < 4 ? color : 0]);
+}
+
+ImVec4 AccentColor() {
   if (SettingsMgr->iMenuColor == 4)
     return {SettingsMgr->customMenuColor[0], SettingsMgr->customMenuColor[1], SettingsMgr->customMenuColor[2], 1.0f};
-  return ImGui::ColorConvertU32ToFloat4(colors[SettingsMgr->iMenuColor]);
+  return PresetColor(SettingsMgr->iMenuColor);
 }
 
 ImVec4 OnAccentColor() {

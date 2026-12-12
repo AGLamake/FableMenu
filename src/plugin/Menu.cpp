@@ -43,6 +43,7 @@
 #include "../gui/log.h"
 #include "menu/MenuCommon.h"
 #include "ui/NewMenu.h"
+#include "ui/sections/Sections.h"
 #include "BuildGhost.h"
 #include "Placement.h"
 #include "HeroPreview.h"
@@ -403,14 +404,16 @@ FableMenu::FableMenu() { strcpy_s(szFactionName, szFactions[0]); }
 void FableMenu::OnActivate() { m_bIsActive = !m_bIsActive; }
 
 bool FableMenu::OnBindKey(int key) {
-  if (!DeveloperMode() || m_bPressingKey || (m_bIsActive && ImGui::GetIO().WantTextInput))
+  if (!DeveloperMode() || WaitingForKey() || (m_bIsActive && ImGui::GetIO().WantTextInput))
     return false;
   return LuaHost::OnKey(key, (GetKeyState(VK_CONTROL) & 0x8000) != 0, (GetKeyState(VK_SHIFT) & 0x8000) != 0,
                         (GetKeyState(VK_MENU) & 0x8000) != 0);
 }
 
+bool FableMenu::WaitingForKey() const { return m_bPressingKey || CapturingKey(); }
+
 void FableMenu::OnHotkey(int key) {
-  if (m_bPressingKey)
+  if (WaitingForKey())
     return;
   // the console key also closes the console while its input is focused
   if (key == SettingsMgr->iConsoleKey && DeveloperMode()) {
@@ -568,6 +571,10 @@ void FableMenu::Draw() {
   // waiting for a key only makes sense while the keys page is on screen
   if (!m_bIsActive || !m_bSubmenuActive[SM_Settings])
     m_bPressingKey = false;
+  if (!m_bIsActive) {
+    CancelKeyCapture();
+    SaveChangedSettings();
+  }
 
   // stays on screen with the menu closed, to walk up to a wall
   DrawNavWalls();

@@ -259,6 +259,7 @@
     <ClInclude Include="plugin\ui\Widgets.h" />
     <ClInclude Include="plugin\ui\IconPath.h" />
     <ClInclude Include="plugin\ui\MenuSearch.h" />
+    <ClInclude Include="plugin\ui\KeyCapture.h" />
     <ClInclude Include="plugin\ui\PinList.h" />
     <ClInclude Include="plugin\ui\MovedWindow.h" />
     <ClInclude Include="plugin\ui\MovedTable.h" />

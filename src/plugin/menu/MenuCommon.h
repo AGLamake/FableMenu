@@ -215,6 +215,8 @@ bool ConfirmButton(const char *label, const char *question,
 // developer items: Player tab, mode lists, manual name inputs
 bool DeveloperMode();
 std::string ToLowerUTF8(const char *text);
+// writes our key of a game action into the game's profile when it changes
+void SyncGameKey(const int *var, EGameAction action);
 
 // A search field that ignores the case of any letters. ImGuiTextFilter alone
 // does that only for latin ones, so lists keep lowered copies of their names.

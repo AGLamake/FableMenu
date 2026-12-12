@@ -267,7 +267,7 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 		if (wParam == SettingsMgr->iMenuOpenKey)
 		{
 			// the key may be typed into a text field or be the one to bind
-			if (!GetMenu().m_bPressingKey && !(GetMenu().m_bIsActive && ImGui::GetIO().WantTextInput))
+			if (!GetMenu().WaitingForKey() && !(GetMenu().m_bIsActive && ImGui::GetIO().WantTextInput))
 				GetMenu().OnActivate();
 		}
 		else

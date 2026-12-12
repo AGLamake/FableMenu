@@ -33,6 +33,8 @@ struct MenuFunction {
   std::function<std::vector<std::string>()> choices;
   std::function<int()> getChoice;
   std::function<void(int)> setChoice;
+  // the list of a Choice has just been opened
+  std::function<void()> opened;
   // Color: r, g, b from 0 to 1; Vector: x, y, z
   std::function<void(float *)> getFloats;
   std::function<void(const float *)> setFloats;

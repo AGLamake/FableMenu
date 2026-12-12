@@ -58,6 +58,8 @@ public:
 	std::atomic<bool> m_bIsActive{false};
 	bool	 m_bSubmenuActive[SM_Total] = {};
 	bool     m_bPressingKey = false;
+	// a key is being chosen, in either menu
+	bool     WaitingForKey() const;
 	// the tabbed window, open from the new menu until all of it has moved there
 	bool     m_bOldWindow = false;
 	std::atomic<bool> m_bIsFocused{true};

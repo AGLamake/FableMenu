@@ -106,11 +106,16 @@ void Slider(const MenuFunction &fn, const std::string &name, bool usable) {
 
 void Choice(const MenuFunction &fn, const std::string &name, bool usable) {
   Label(fn, name, ImGui::GetFontSize() * 14.0f);
-  const std::vector<std::string> choices = usable ? fn.choices() : std::vector<std::string>();
-  const int current = usable ? fn.getChoice() : -1;
+  std::vector<std::string> choices = usable ? fn.choices() : std::vector<std::string>();
+  int current = usable ? fn.getChoice() : -1;
   const bool known = current >= 0 && current < (int)choices.size();
   if (!ImGui::BeginCombo("##v", known ? choices[current].c_str() : ""))
     return;
+  if (fn.opened && ImGui::IsWindowAppearing()) {
+    fn.opened();
+    choices = fn.choices();
+    current = fn.getChoice();
+  }
   for (int i = 0; i < (int)choices.size(); i++) {
     ImGui::PushID(i);
     if (ImGui::Selectable(choices[i].c_str(), i == current)) {

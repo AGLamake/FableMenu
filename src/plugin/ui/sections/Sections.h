@@ -4,3 +4,12 @@
 void RegisterHomeSection();
 void RegisterHeroSection();
 void RegisterSettingsSection();
+
+// Settings save themselves. Changed marks them, Save writes the marked ones
+void SettingsChanged();
+void SaveChangedSettings();
+
+// The keys page waits for a key: the menu and the hotkeys stay quiet then
+bool CapturingKey();
+void CancelKeyCapture();
+void ExpireKeyCapture(int frame);

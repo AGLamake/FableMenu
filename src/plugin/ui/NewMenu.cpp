@@ -329,6 +329,7 @@ void NewMenu::Draw() {
   if (ImGui::GetFrameCount() > lastFrame + 1)
     CancelConfirm();
   lastFrame = ImGui::GetFrameCount();
+  ExpireKeyCapture(lastFrame);
 
   const std::vector<Section> &layout = MenuLayout();
   if (layout.empty())
@@ -378,6 +379,10 @@ void NewMenu::Draw() {
   std::string moved;
   if (DrawMovedWindow(developer, moved))
     GoTo(moved);
+
+  // once the slider or the field is let go
+  if (!ImGui::IsAnyItemActive())
+    SaveChangedSettings();
 }
 
 void NewMenu::Open(const std::string &section, int tab) {

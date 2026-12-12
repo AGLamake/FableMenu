@@ -5,6 +5,8 @@
 
 // the accent the player chose in the settings
 ImVec4 AccentColor();
+// gold, blue, green, purple
+ImVec4 PresetColor(int color);
 // text and marks drawn on the accent
 ImVec4 OnAccentColor();
 void ApplyTheme(ImVec4 accent, float opacity);
