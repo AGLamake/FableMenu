@@ -1,6 +1,7 @@
 #include "LuaHost.h"
 #include "LuaBinds.h"
 #include "LuaGame.h"
+#include "LuaNative.h"
 #include "LuaScripts.h"
 #include "LuaTasks.h"
 #include "LuaThing.h"
@@ -154,6 +155,25 @@ std::string KeyOwner(int key) {
   return "";
 }
 
+void RegisterNative() {
+  LuaNative::Messages messages;
+  messages.badType = GetLang().ReadString("Console", "con_bad_type", "unknown type '%s'");
+  messages.badConvention = GetLang().ReadString("Console", "con_bad_convention",
+                                                "unknown convention '%s', use cdecl, stdcall or thiscall");
+  messages.badMemory = GetLang().ReadString("Console", "con_bad_memory", "can't access memory at 0x%08X");
+  messages.crashed = GetLang().ReadString("Console", "con_game_crashed",
+                                          "game call crashed, save into a new slot and restart the game");
+  messages.tooMany = GetLang().ReadString("Console", "con_too_many_args", "too many arguments");
+  messages.noThis =
+      GetLang().ReadString("Console", "con_no_this", "thiscall needs the object as the first argument");
+  // a thing is passed to a call as its address
+  LuaNative::Configure([](lua_State *L, int index) -> void * { return LuaThing::Check(L, index); }, messages);
+  const luaL_Reg *functions = LuaNative::Functions();
+  const char *const help[] = {"native.read", "native.write", "native.call"};
+  for (int i = 0; functions[i].name; i++)
+    Register("native", functions[i].name, functions[i].func, help[i]);
+}
+
 void KeepLabels() {
   std::vector<std::string> running = scheduler ? scheduler->Labels() : std::vector<std::string>();
   std::lock_guard<std::mutex> lock(queueMutex);
@@ -201,6 +221,7 @@ void Start() {
     return;
   Register(nullptr, "notify", Notify, "notify");
   LuaGame::Register();
+  RegisterNative();
   state = LuaSandbox::Open(AddLine, InstructionLimit(),
                            GetLang().ReadString("Console", "con_too_long", "script ran too long without wait()"));
   if (!state) {
