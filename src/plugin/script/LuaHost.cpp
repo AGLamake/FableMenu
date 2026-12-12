@@ -1,6 +1,8 @@
 #include "LuaHost.h"
 #include "LuaBinds.h"
 #include "LuaGame.h"
+#include "LuaHelp.h"
+#include "LuaNative.h"
 #include "LuaScripts.h"
 #include "LuaTasks.h"
 #include "LuaThing.h"
@@ -28,7 +30,6 @@ struct Registered {
   const char *module;
   const char *name;
   lua_CFunction fn;
-  const char *help;
 };
 
 enum class CommandKind { Line, RunScript, StopScript, Bind };
@@ -50,6 +51,9 @@ std::mutex queueMutex;
 std::vector<Command> queue;
 // under queueMutex too
 std::vector<std::string> labels;
+std::vector<std::string> names;
+// seconds since names were read
+float namesAge = 1.0f;
 
 std::unique_ptr<LuaTasks::Scheduler> scheduler;
 // the pointer is under queueMutex, keys come from the window thread
@@ -154,6 +158,46 @@ std::string KeyOwner(int key) {
   return "";
 }
 
+void RegisterNative() {
+  LuaNative::Messages messages;
+  messages.badType = GetLang().ReadString("Console", "con_bad_type", "unknown type '%s'");
+  messages.badConvention = GetLang().ReadString("Console", "con_bad_convention",
+                                                "unknown convention '%s', use cdecl, stdcall or thiscall");
+  messages.badMemory = GetLang().ReadString("Console", "con_bad_memory", "can't access memory at 0x%08X");
+  messages.crashed = GetLang().ReadString("Console", "con_game_crashed",
+                                          "game call crashed, save into a new slot and restart the game");
+  messages.tooMany = GetLang().ReadString("Console", "con_too_many_args", "too many arguments");
+  messages.noThis =
+      GetLang().ReadString("Console", "con_no_this", "thiscall needs the object as the first argument");
+  // a thing is passed to a call as its address
+  LuaNative::Configure([](lua_State *L, int index) -> void * { return LuaThing::Check(L, index); }, messages);
+  const luaL_Reg *functions = LuaNative::Functions();
+  for (int i = 0; functions[i].name; i++)
+    Register("native", functions[i].name, functions[i].func);
+}
+
+void InstallHelp(lua_State *L) {
+  LuaHelp::Messages messages;
+  messages.unknown = GetLang().ReadString("Console", "con_no_help", "no help for '%s'");
+  messages.modules = GetLang().ReadString("Console", "con_help_modules", "Modules: %s. help(\"name\") shows one");
+  LuaHelp::Install(
+      L,
+      [](const char *key, const char *english) -> std::string {
+        return GetLang().ReadString("ConsoleHelp", key, english);
+      },
+      messages);
+}
+
+void KeepNames(float seconds) {
+  namesAge += seconds;
+  if (namesAge < 1.0f)
+    return;
+  namesAge = 0;
+  std::vector<std::string> read = LuaHelp::Names(state);
+  std::lock_guard<std::mutex> lock(queueMutex);
+  names.swap(read);
+}
+
 void KeepLabels() {
   std::vector<std::string> running = scheduler ? scheduler->Labels() : std::vector<std::string>();
   std::lock_guard<std::mutex> lock(queueMutex);
@@ -199,8 +243,9 @@ std::wstring Wide(const std::string &text) {
 void Start() {
   if (state)
     return;
-  Register(nullptr, "notify", Notify, "notify");
+  Register(nullptr, "notify", Notify);
   LuaGame::Register();
+  RegisterNative();
   state = LuaSandbox::Open(AddLine, InstructionLimit(),
                            GetLang().ReadString("Console", "con_too_long", "script ran too long without wait()"));
   if (!state) {
@@ -210,6 +255,8 @@ void Start() {
   for (const Registered &fn : Functions())
     Install(state, fn);
   LuaThing::Install(state);
+  InstallHelp(state);
+  namesAge = 1.0f;
   scheduler.reset(new LuaTasks::Scheduler(state, Messages()));
   const std::string scripts = ScriptsDir();
   CreateDirectoryW(Wide(scripts).c_str(), nullptr);
@@ -239,6 +286,7 @@ void Stop() {
   std::lock_guard<std::mutex> lock(queueMutex);
   queue.clear();
   labels.clear();
+  names.clear();
 }
 
 bool Running() { return running; }
@@ -265,6 +313,11 @@ std::string ScriptsDir() { return GetModDirUTF8() + "scripts\\"; }
 std::vector<std::string> RunningLabels() {
   std::lock_guard<std::mutex> lock(queueMutex);
   return labels;
+}
+
+std::vector<std::string> Names() {
+  std::lock_guard<std::mutex> lock(queueMutex);
+  return names;
 }
 
 void CheckLoad(CWorld *wrld) {
@@ -299,6 +352,8 @@ void Update(CWorld *wrld) {
   }
   CheckLoad(wrld);
   const float seconds = timer.Step();
+  if (state)
+    KeepNames(seconds);
   // commands wait for the world
   if (!wrld || wrld->isLoadSave() || wrld->isLoadRegion())
     return;
@@ -333,6 +388,9 @@ void Update(CWorld *wrld) {
   }
   scheduler->Update(seconds);
   KeepLabels();
+  // a command may have made new names
+  if (!commands.empty())
+    namesAge = 1.0f;
 }
 
 void Print(LineKind kind, const char *format, ...) {
@@ -354,16 +412,15 @@ void ClearLines() {
   lines.clear();
 }
 
-void Register(const char *module, const char *name, lua_CFunction fn, const char *help) {
+void Register(const char *module, const char *name, lua_CFunction fn) {
   for (Registered &known : Functions()) {
     if (known.name == std::string(name) && (known.module ? std::string(known.module) : "") ==
                                                (module ? std::string(module) : "")) {
       known.fn = fn;
-      known.help = help;
       return;
     }
   }
-  Functions().push_back({module, name, fn, help});
+  Functions().push_back({module, name, fn});
   if (state)
     Install(state, Functions().back());
 }

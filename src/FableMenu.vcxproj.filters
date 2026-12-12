@@ -1266,10 +1266,22 @@
     <ClInclude Include="plugin\script\LuaGame.h">
       <Filter>Header Files\plugin\script</Filter>
     </ClInclude>
+    <ClCompile Include="plugin\script\LuaHelp.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\script\LuaGuard.cpp">
       <Filter>Header Files\plugin\script</Filter>
     </ClCompile>
+    <ClInclude Include="plugin\script\LuaHelp.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\script\LuaGuard.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaNative.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaNative.h">
       <Filter>Header Files\plugin\script</Filter>
     </ClInclude>
     <ClCompile Include="plugin\script\LuaTasks.cpp">

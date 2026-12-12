@@ -39,6 +39,8 @@ void RunScript(std::string name);
 void StopScript(std::string name);
 // Labels of the running tasks, from any thread
 std::vector<std::string> RunningLabels();
+// What Tab completes, from any thread; refreshed about once a second
+std::vector<std::string> Names();
 // Calls the handlers of on(event), the arguments are on top of the stack
 void Emit(const char *event, int nargs);
 
@@ -48,8 +50,8 @@ void Print(LineKind kind, const char *format, ...);
 std::vector<Line> Lines();
 void ClearLines();
 
-// module == nullptr: a global function. help is a key of [ConsoleHelp].
+// module == nullptr: a global function. Described for help() in LuaHelp.
 // Kept for every later Start.
-void Register(const char *module, const char *name, lua_CFunction fn, const char *help);
+void Register(const char *module, const char *name, lua_CFunction fn);
 
 } // namespace LuaHost
