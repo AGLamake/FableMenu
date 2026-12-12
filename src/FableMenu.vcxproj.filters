@@ -180,9 +180,6 @@
     <ClInclude Include="gui\dx9hook.h">
       <Filter>Header Files\gui</Filter>
     </ClInclude>
-    <ClInclude Include="gui\font.h">
-      <Filter>Header Files\gui</Filter>
-    </ClInclude>
     <ClInclude Include="gui\gui_impl_dx9.h">
       <Filter>Header Files\gui</Filter>
     </ClInclude>
@@ -319,6 +316,15 @@
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
     <ClInclude Include="plugin\ui\Strings.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Theme.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Widgets.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\IconPath.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
     <ClInclude Include="plugin\ui\sections\Sections.h">
@@ -756,6 +762,15 @@
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\Strings.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Theme.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Widgets.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Icons.cpp">
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\sections\HeroSection.cpp">

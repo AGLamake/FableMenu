@@ -1,6 +1,8 @@
 #include "Rows.h"
 #include "NewMenu.h"
 #include "Strings.h"
+#include "Theme.h"
+#include "Widgets.h"
 #include "../menu/MenuCommon.h"
 
 namespace {
@@ -24,12 +26,15 @@ void Label(const MenuFunction &fn, const std::string &name, float control) {
 
   ImGui::BeginGroup();
   ImGui::PushTextWrapPos(left + width - control - ImGui::GetStyle().ItemSpacing.x);
+  // the lines under the name stay close to it
+  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {ImGui::GetStyle().ItemSpacing.x, 0.0f});
   ImGui::AlignTextToFramePadding();
   ImGui::TextUnformatted(name.c_str());
   if (!note.empty())
     ImGui::TextDisabled("%s", note.c_str());
   else if (fn.flags & FnRestart)
     ImGui::TextDisabled("%s", NewMenuText("NewMenu", "restart_needed").c_str());
+  ImGui::PopStyleVar();
   ImGui::PopTextWrapPos();
   ImGui::EndGroup();
 
@@ -49,9 +54,9 @@ void Apply(const MenuFunction &fn, std::function<void()> action) {
 }
 
 void Toggle(const MenuFunction &fn, const std::string &name, bool usable) {
-  Label(fn, name, ImGui::GetFrameHeight());
+  Label(fn, name, SwitchWidth());
   bool on = usable && fn.getBool();
-  if (!ImGui::Checkbox("##v", &on))
+  if (!Switch("##v", &on))
     return;
   // only turning on is asked about
   const auto set = fn.setBool;
@@ -63,30 +68,40 @@ void Toggle(const MenuFunction &fn, const std::string &name, bool usable) {
 
 void Number(const MenuFunction &fn, const std::string &name, bool usable) {
   Label(fn, name, ImGui::GetFontSize() * 10.0f);
-  const char *format = fn.step >= 1.0f ? "%.0f" : fn.step >= 0.1f ? "%.1f" : "%.2f";
-  const ImGuiID id = ImGui::GetID("##v");
-  float value = editing == id ? typed[0] : usable ? fn.getNumber() : fn.min;
-  if (fn.kind == FnKind::Slider) {
-    // a slider acts while it is dragged, one with a question when it is let go
-    const bool live = !(fn.flags & FnConfirm);
-    if (ImGui::SliderFloat("##v", &value, fn.min, fn.max, format, ImGuiSliderFlags_AlwaysClamp) && live)
-      fn.setNumber(value);
-    if (live)
-      return;
-  } else {
-    ImGui::InputFloat("##v", &value, fn.step, 0.0f, format);
-  }
-  if (ImGui::IsItemActive()) {
-    editing = id;
-    typed[0] = value;
-  } else if (editing == id) {
-    editing = 0;
-  }
+  float value = usable ? fn.getNumber() : fn.min;
   float result = fn.min;
-  if (ImGui::IsItemDeactivatedAfterEdit() && InputLimits::Accept(value, fn.min, fn.max, result)) {
+  if (NumberStepper("##v", &value, fn.step) && InputLimits::Accept(value, fn.min, fn.max, result)) {
     const auto set = fn.setNumber;
     Apply(fn, [set, result] { set(result); });
   }
+}
+
+void Slider(const MenuFunction &fn, const std::string &name, bool usable) {
+  Label(fn, name, ImGui::GetFontSize() * 14.0f);
+  const char *format = fn.step >= 1.0f ? "%.0f" : fn.step >= 0.1f ? "%.1f" : "%.2f";
+  const ImGuiID id = ImGui::GetID("##v");
+  float value = editing == id ? typed[0] : usable ? fn.getNumber() : fn.min;
+  // room for the value at its right
+  const float number = ImGui::GetFontSize() * 3.5f;
+  ImGui::SetNextItemWidth(ImGui::CalcItemWidth() - number);
+  // acts while it is dragged, one with a question when it is let go
+  const bool live = !(fn.flags & FnConfirm);
+  if (FilledSlider("##v", &value, fn.min, fn.max) && live)
+    fn.setNumber(value);
+  if (!live) {
+    if (ImGui::IsItemActive()) {
+      editing = id;
+      typed[0] = value;
+    } else if (editing == id) {
+      editing = 0;
+    }
+    if (ImGui::IsItemDeactivatedAfterEdit()) {
+      const auto set = fn.setNumber;
+      Apply(fn, [set, value] { set(value); });
+    }
+  }
+  ImGui::SameLine();
+  ImGui::Text(format, value);
 }
 
 void Choice(const MenuFunction &fn, const std::string &name, bool usable) {
@@ -193,8 +208,10 @@ void DrawRow(const MenuFunction &fn) {
     Toggle(fn, name, usable);
     break;
   case FnKind::Number:
-  case FnKind::Slider:
     Number(fn, name, usable);
+    break;
+  case FnKind::Slider:
+    Slider(fn, name, usable);
     break;
   case FnKind::Choice:
     Choice(fn, name, usable);

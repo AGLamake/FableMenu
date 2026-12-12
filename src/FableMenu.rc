@@ -98,6 +98,12 @@ END
 
 
 
+// Golos Text and Alegreya, SIL Open Font License, see gui/fonts
+IDR_FONT_TEXT_LATIN     RCDATA  "gui\\fonts\\GolosText-latin.ttf"
+IDR_FONT_TEXT_CYRILLIC  RCDATA  "gui\\fonts\\GolosText-cyrillic.ttf"
+IDR_FONT_TITLE_LATIN    RCDATA  "gui\\fonts\\Alegreya-latin.otf"
+IDR_FONT_TITLE_CYRILLIC RCDATA  "gui\\fonts\\Alegreya-cyrillic.otf"
+
 #ifndef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
 //

@@ -197,7 +197,6 @@
     <ClInclude Include="fable\WorldMap.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="gui\dx9hook.h" />
-    <ClInclude Include="gui\font.h" />
     <ClInclude Include="gui\gui_impl_dx9.h" />
     <ClInclude Include="gui\imgui\imconfig.h" />
     <ClInclude Include="gui\imgui\imgui.h" />
@@ -252,6 +251,9 @@
     <ClInclude Include="plugin\ui\NewMenu.h" />
     <ClInclude Include="plugin\ui\Rows.h" />
     <ClInclude Include="plugin\ui\Strings.h" />
+    <ClInclude Include="plugin\ui\Theme.h" />
+    <ClInclude Include="plugin\ui\Widgets.h" />
+    <ClInclude Include="plugin\ui\IconPath.h" />
     <ClInclude Include="plugin\ui\sections\Sections.h" />
     <ClInclude Include="plugin\menu\ThingCards.h" />
     <ClInclude Include="plugin\BodyModels.h" />
@@ -414,6 +416,9 @@
     <ClCompile Include="plugin\ui\NewMenu.cpp" />
     <ClCompile Include="plugin\ui\Rows.cpp" />
     <ClCompile Include="plugin\ui\Strings.cpp" />
+    <ClCompile Include="plugin\ui\Theme.cpp" />
+    <ClCompile Include="plugin\ui\Widgets.cpp" />
+    <ClCompile Include="plugin\ui\Icons.cpp" />
     <ClCompile Include="plugin\ui\sections\HeroSection.cpp" />
     <ClCompile Include="plugin\ui\sections\SettingsSection.cpp" />
     <ClCompile Include="plugin\menu\MiscTab.cpp" />

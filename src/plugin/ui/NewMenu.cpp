@@ -4,6 +4,8 @@
 #include "MenuState.h"
 #include "Rows.h"
 #include "Strings.h"
+#include "Theme.h"
+#include "Widgets.h"
 #include "sections/Sections.h"
 #include "../menu/MenuCommon.h"
 
@@ -20,6 +22,7 @@ std::string flashId;
 double flashUntil = 0.0;
 bool flashScroll = false;
 
+std::string hintName;
 std::string hint;
 // the body starts from the top after a change of page
 bool toTop = false;
@@ -55,24 +58,28 @@ void NotMoved() {
 }
 
 void Rail(const std::vector<Section> &layout, int at, bool developer) {
+  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {ImGui::GetStyle().ItemSpacing.x, 3.0f});
+  // the rail of a narrow panel has no room for the names
+  const bool narrow = ImGui::GetContentRegionAvail().x < ImGui::GetFontSize() * 8.0f;
   const std::string *group = nullptr;
   for (int i = 0; i < (int)layout.size(); i++) {
     const Section &section = layout[i];
     if (!MenuState::Shown(section.dev, developer))
       continue;
     if (group && *group != section.group)
-      ImGui::Separator();
+      ThinLine();
     group = &section.group;
     ImGui::PushID(section.id.c_str());
-    if (ImGui::Selectable(Title("sec_" + section.id).c_str(), i == at) && i != at)
+    if (RailItem("##item", section.icon.c_str(), Title("sec_" + section.id).c_str(), i == at, narrow) && i != at)
       NewMenu::Open(section.id, openTab[section.id]);
     ImGui::PopID();
   }
 
   // until every section is here
-  ImGui::Separator();
-  if (ImGui::Selectable(Title("old_window").c_str(), GetMenu().m_bOldWindow))
+  ThinLine();
+  if (RailItem("##old", "window", Title("old_window").c_str(), GetMenu().m_bOldWindow, narrow))
     GetMenu().m_bOldWindow = !GetMenu().m_bOldWindow;
+  ImGui::PopStyleVar();
 }
 
 void Tabs(const Section &section, int at, bool developer) {
@@ -83,15 +90,15 @@ void Tabs(const Section &section, int at, bool developer) {
     if (!MenuState::Shown(tab.dev, developer) || tab.title.empty())
       continue;
     const std::string &title = Title(tab.title);
-    const float width = ImGui::CalcTextSize(title.c_str()).x;
+    const float width = ImGui::CalcTextSize(title.c_str()).x + ImGui::GetFontSize() * 0.7f;
     if (!first) {
-      ImGui::SameLine();
+      ImGui::SameLine(0.0f, 2.0f);
       if (ImGui::GetCursorPosX() + width > right)
         ImGui::NewLine();
     }
     first = false;
     ImGui::PushID(i);
-    if (ImGui::Selectable(title.c_str(), i == at, 0, {width, 0.0f}) && i != at) {
+    if (TabItem(title.c_str(), i == at) && i != at) {
       openTab[section.id] = i;
       PageChanged();
     }
@@ -106,20 +113,18 @@ bool BlockTitle(const Block &block) {
     return true;
   const std::string &title = Title(block.title);
   if (!block.folded) {
-    ImGui::SetWindowFontScale(1.15f);
+    ImGui::PushFont(HeadingFont());
     ImGui::TextUnformatted(title.c_str());
-    ImGui::SetWindowFontScale(1.0f);
+    ImGui::PopFont();
     return true;
   }
   const bool open = MenuState::IsOpen(toggled, block.title, true);
-  ImGui::SetNextItemOpen(open);
-  const bool now = ImGui::CollapsingHeader(title.c_str());
-  if (now != open) {
-    if (!toggled.erase(block.title))
-      toggled.insert(block.title);
-    Save();
-  }
-  return now;
+  if (!FoldHeader(title.c_str(), open))
+    return open;
+  if (!toggled.erase(block.title))
+    toggled.insert(block.title);
+  Save();
+  return !open;
 }
 
 void Items(const std::vector<const Item *> &items) {
@@ -161,7 +166,7 @@ void Body(const Tab &tab, bool developer) {
       else
         NotMoved();
     }
-    ImGui::Separator();
+    ThinLine();
     ImGui::PopID();
   }
   if (!drawn)
@@ -176,13 +181,13 @@ void Main(const Section &section, bool developer) {
   ImGui::InputTextWithHint("##find", Title("search").c_str(), find, sizeof(find));
   ImGui::EndDisabled();
 
-  ImGui::SetWindowFontScale(1.35f);
+  ImGui::PushFont(TitleFont());
   ImGui::TextUnformatted(Title("sec_" + section.id).c_str());
-  ImGui::SetWindowFontScale(1.0f);
+  ImGui::PopFont();
 
   const int at = MenuState::FindTab(section, openTab[section.id], developer);
   Tabs(section, at, developer);
-  ImGui::Separator();
+  ThinLine();
 
   const float hintHeight = ImGui::GetTextLineHeightWithSpacing() * 4.0f;
   ImGui::BeginChild("##body", {0.0f, -hintHeight});
@@ -190,13 +195,15 @@ void Main(const Section &section, bool developer) {
     ImGui::SetScrollY(0.0f);
     toTop = false;
   }
+  hintName.clear();
   hint.clear();
   if (at < (int)section.tabs.size())
     Body(section.tabs[at], developer);
   ImGui::EndChild();
 
-  ImGui::Separator();
+  ThinLine();
   ImGui::PushTextWrapPos(0.0f);
+  ImGui::TextUnformatted(hintName.c_str());
   ImGui::TextDisabled("%s", hint.c_str());
   ImGui::PopTextWrapPos();
 }
@@ -223,6 +230,8 @@ void NewMenu::Draw() {
   ImGui::SetNextWindowSize({panel.width, panel.height});
   ImGui::SetNextWindowBgAlpha(SettingsMgr->fMenuOpacity);
   const ImVec2 padding = ImGui::GetStyle().WindowPadding;
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 12.0f);
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0f, 0.0f});
   // stays behind the other windows of the menu
   ImGui::Begin("FableMenu###newmenu", nullptr,
@@ -230,7 +239,12 @@ void NewMenu::Draw() {
                    ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoScrollWithMouse);
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, padding);
 
-  ImGui::BeginChild("##rail", {panel.rail, 0.0f}, false, ImGuiWindowFlags_AlwaysUseWindowPadding);
+  // the rail is a shade darker
+  const ImVec2 corner = ImGui::GetWindowPos();
+  ImGui::GetWindowDrawList()->AddRectFilled(corner, {corner.x + panel.rail, corner.y + panel.height},
+                                            IM_COL32(0, 0, 0, 46), 12.0f, ImDrawFlags_RoundCornersLeft);
+  ImGui::BeginChild("##rail", {panel.rail, 0.0f}, false,
+                    ImGuiWindowFlags_AlwaysUseWindowPadding | ImGuiWindowFlags_NoScrollbar);
   Rail(layout, at, developer);
   ImGui::EndChild();
 
@@ -244,7 +258,7 @@ void NewMenu::Draw() {
 
   ImGui::PopStyleVar();
   ImGui::End();
-  ImGui::PopStyleVar();
+  ImGui::PopStyleVar(3);
 }
 
 void NewMenu::Open(const std::string &section, int tab) {
@@ -279,7 +293,8 @@ void NewMenu::Flash(const std::string &id) {
 const char *NewMenu::HoveredHint() { return hint.c_str(); }
 
 void NewMenu::SetHint(const std::string &name, const std::string &text) {
-  hint = text.empty() ? name : name + ". " + text;
+  hintName = name;
+  hint = text;
 }
 
 void NewMenu::MarkRow(const std::string &id) {

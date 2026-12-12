@@ -117,7 +117,7 @@ eSettingsManager::eSettingsManager()
 	iCameraMode = user.ReadInteger("Editor", "iCameraMode", -1);
 
 	// bad values in the ini are brought back to what the game and the menu can take
-	if (!(fMenuScale >= 1.0f))
+	if (!(fMenuScale >= MIN_MENU_SCALE))
 		fMenuScale = 1.0f;
 	else if (fMenuScale > MAX_MENU_SCALE)
 		fMenuScale = MAX_MENU_SCALE;

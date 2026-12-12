@@ -4,7 +4,7 @@
 
 void RegisterSettingsSection() {
   RegisterFunctions({
-      FnNumber("mscale", 0, 1.0f, eSettingsManager::MAX_MENU_SCALE, 0.1f, [] { return SettingsMgr->fMenuScale; },
+      FnNumber("mscale", 0, eSettingsManager::MIN_MENU_SCALE, eSettingsManager::MAX_MENU_SCALE, 0.1f, [] { return SettingsMgr->fMenuScale; },
                [](float scale) {
                  SettingsMgr->fMenuScale = scale;
                  SettingsMgr->SaveMenuScale();
