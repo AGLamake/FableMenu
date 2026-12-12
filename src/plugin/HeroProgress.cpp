@@ -65,6 +65,45 @@ bool Queue(const Request &request) {
   return true;
 }
 
+bool Apply(CThing *hero, CGameScriptInterface *script, const Request &request) {
+  if (!script || !IsLive(hero) || !CodeMatches())
+    return false;
+  auto *stats = (CTCHeroStats *)hero->GetTC(TCI_HERO_STATS);
+  if (!stats)
+    return false;
+
+  switch (request.action) {
+  case Action::Age:
+    script->SetHeroAge(request.value);
+    LogInfo("Hero age set to %.1f (now %.1f)", request.value, stats->m_fAge);
+    break;
+  case Action::Teenager:
+    script->SetHeroAsTeenager(request.amount != 0);
+    LogInfo("Hero teenager: %d", request.amount);
+    break;
+  case Action::Morality: {
+    // GiveHeroMorality takes a share of the maximum, like quest rewards do
+    const int max = stats->GetMoralityMax();
+    const int change = request.amount - stats->m_nMorality;
+    if (max > 0 && change)
+      script->GiveHeroMorality(static_cast<float>(change) / static_cast<float>(max));
+    LogInfo("Hero morality %d -> %d", request.amount - change, stats->m_nMorality);
+    break;
+  }
+  case Action::Renown:
+    script->GiveHeroRenownPoints(request.amount);
+    LogInfo("Hero renown %+d, level %d", request.amount, stats->m_nRenownLevel);
+    break;
+  case Action::RenownLevel:
+    stats->ForceRenownLevelTo(request.amount);
+    LogInfo("Hero renown level set to %d", stats->m_nRenownLevel);
+    break;
+  default:
+    break;
+  }
+  return true;
+}
+
 } // namespace
 
 bool Available() {
@@ -117,41 +156,21 @@ void Update(CThing *hero, CGameScriptInterface *script, bool loading) {
     request = pending;
     pending = {};
   }
-  if (request.action == Action::None || loading || !script || !IsLive(hero) || !CodeMatches())
+  if (request.action == Action::None || loading)
     return;
-  auto *stats = (CTCHeroStats *)hero->GetTC(TCI_HERO_STATS);
-  if (!stats)
-    return;
+  Apply(hero, script, request);
+}
 
-  switch (request.action) {
-  case Action::Age:
-    script->SetHeroAge(request.value);
-    LogInfo("Hero age set to %.1f (now %.1f)", request.value, stats->m_fAge);
-    break;
-  case Action::Teenager:
-    script->SetHeroAsTeenager(request.amount != 0);
-    LogInfo("Hero teenager: %d", request.amount);
-    break;
-  case Action::Morality: {
-    // GiveHeroMorality takes a share of the maximum, like quest rewards do
-    const int max = stats->GetMoralityMax();
-    const int change = request.amount - stats->m_nMorality;
-    if (max > 0 && change)
-      script->GiveHeroMorality(static_cast<float>(change) / static_cast<float>(max));
-    LogInfo("Hero morality %d -> %d", request.amount - change, stats->m_nMorality);
-    break;
-  }
-  case Action::Renown:
-    script->GiveHeroRenownPoints(request.amount);
-    LogInfo("Hero renown %+d, level %d", request.amount, stats->m_nRenownLevel);
-    break;
-  case Action::RenownLevel:
-    stats->ForceRenownLevelTo(request.amount);
-    LogInfo("Hero renown level set to %d", stats->m_nRenownLevel);
-    break;
-  default:
-    break;
-  }
+bool ApplyAge(CThing *hero, CGameScriptInterface *script, float age) {
+  return Apply(hero, script, {Action::Age, age});
+}
+
+bool ApplyMorality(CThing *hero, CGameScriptInterface *script, int morality) {
+  return Apply(hero, script, {Action::Morality, 0.0f, morality});
+}
+
+bool ApplyRenown(CThing *hero, CGameScriptInterface *script, int points) {
+  return Apply(hero, script, {Action::Renown, 0.0f, points});
 }
 
 } // namespace HeroProgress

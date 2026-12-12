@@ -16,6 +16,12 @@ bool RequestMorality(int morality);
 bool RequestRenown(int points);
 bool RequestRenownLevel(int level);
 
+// The same changes at once, from the world update only. False if this Fable.exe
+// differs or the hero is not there, nothing is changed then.
+bool ApplyAge(CThing *hero, CGameScriptInterface *script, float age);
+bool ApplyMorality(CThing *hero, CGameScriptInterface *script, int morality);
+bool ApplyRenown(CThing *hero, CGameScriptInterface *script, int points);
+
 void Update(CThing *hero, CGameScriptInterface *script, bool loading);
 
 } // namespace HeroProgress

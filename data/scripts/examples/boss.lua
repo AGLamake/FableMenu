@@ -7,3 +7,8 @@ for left = seconds, 1, -1 do
   wait(1)
 end
 notify("Go!")
+
+-- a burst of speed for ten seconds
+hero.speed = 2
+wait(10)
+hero.speed = 1

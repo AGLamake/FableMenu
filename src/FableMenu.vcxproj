@@ -124,6 +124,8 @@
     <ClInclude Include="plugin\script\ConsoleWindow.h" />
     <ClInclude Include="plugin\script\LuaBinds.h" />
     <ClInclude Include="plugin\script\LuaHost.h" />
+    <ClInclude Include="plugin\script\LuaObject.h" />
+    <ClInclude Include="plugin\script\LuaThing.h" />
     <ClInclude Include="plugin\script\LuaSandbox.h" />
     <ClInclude Include="plugin\script\LuaScripts.h" />
     <ClInclude Include="plugin\script\LuaTasks.h" />
@@ -546,6 +548,8 @@
     <ClCompile Include="plugin\script\ConsoleWindow.cpp" />
     <ClCompile Include="plugin\script\LuaBinds.cpp" />
     <ClCompile Include="plugin\script\LuaHost.cpp" />
+    <ClCompile Include="plugin\script\LuaObject.cpp" />
+    <ClCompile Include="plugin\script\LuaThing.cpp" />
     <ClCompile Include="plugin\script\LuaSandbox.cpp" />
     <ClCompile Include="plugin\script\LuaScripts.cpp" />
     <ClCompile Include="plugin\script\LuaTasks.cpp" />

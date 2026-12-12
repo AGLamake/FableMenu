@@ -2,6 +2,7 @@
 #include "LuaBinds.h"
 #include "LuaScripts.h"
 #include "LuaTasks.h"
+#include "LuaThing.h"
 #include "../../utils/ModPaths.h"
 #include "../../fable/World.h"
 #include "../../helper/StepTimer.h"
@@ -206,6 +207,7 @@ void Start() {
   }
   for (const Registered &fn : Functions())
     Install(state, fn);
+  LuaThing::Install(state);
   scheduler.reset(new LuaTasks::Scheduler(state, Messages()));
   const std::string scripts = ScriptsDir();
   CreateDirectoryW(Wide(scripts).c_str(), nullptr);
@@ -269,8 +271,10 @@ void CheckLoad(CWorld *wrld) {
   const bool changed = wrld && lastWorld && wrld != lastWorld;
   if (wrld)
     lastWorld = wrld;
-  if ((busy && !loading) || changed)
+  if ((busy && !loading) || changed) {
     StopTasks();
+    LuaThing::NewWorld();
+  }
   if (busy || changed)
     loading = true;
 }
