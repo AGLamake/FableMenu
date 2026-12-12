@@ -11,6 +11,7 @@
 #include "LuaTasks.h"
 #include "LuaThing.h"
 #include "LuaUse.h"
+#include "LuaXp.h"
 #include "../../utils/ModPaths.h"
 #include "../../fable/World.h"
 #include "../../helper/StepTimer.h"
@@ -300,6 +301,8 @@ void Start() {
       return LuaDeath::Enable(state, *scheduler);
     if (event == "pickup")
       return LuaPickup::Enable(state, *scheduler);
+    if (event == "xp")
+      return LuaXp::Enable(state, *scheduler);
     return event != "hit" || LuaHit::Enable(state, *scheduler);
   });
   LuaEvents::Forget();
@@ -328,6 +331,7 @@ void Stop() {
   LuaHit::Disable();
   LuaDeath::Disable();
   LuaPickup::Disable();
+  LuaXp::Disable();
   scheduler.reset();
   used.clear();
   LuaSandbox::Close(state);
@@ -422,11 +426,12 @@ void Update(CWorld *wrld) {
   loading = false;
   if (!state)
     return;
-  // hits and deaths the scripts cause themselves are not told to them
+  // hits, deaths and experience the scripts cause themselves are not told to them
   struct Busy {
     static void Set(bool busy) {
       LuaHit::SetBusy(busy);
       LuaDeath::SetBusy(busy);
+      LuaXp::SetBusy(busy);
     }
     Busy() { Set(true); }
     ~Busy() { Set(false); }

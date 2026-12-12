@@ -2,6 +2,7 @@
 #include "LuaDeath.h"
 #include "LuaHit.h"
 #include "LuaPickup.h"
+#include "LuaXp.h"
 #include "LuaThing.h"
 #include "LuaWatch.h"
 #include "../../fable/GameAccess.h"
@@ -100,6 +101,8 @@ void Update(lua_State *L, LuaTasks::Scheduler &scheduler, float seconds) {
     LuaDeath::Disable();
   if (!scheduler.Has("pickup"))
     LuaPickup::Disable();
+  if (!scheduler.Has("xp"))
+    LuaXp::Disable();
 
   slowAge += seconds;
   const bool slow = slowAge >= slowStep;

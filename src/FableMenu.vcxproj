@@ -130,6 +130,7 @@
     <ClInclude Include="plugin\script\LuaHit.h" />
     <ClInclude Include="plugin\script\LuaDeath.h" />
     <ClInclude Include="plugin\script\LuaPickup.h" />
+    <ClInclude Include="plugin\script\LuaXp.h" />
     <ClInclude Include="plugin\hooks\HitHook.h" />
     <ClInclude Include="plugin\hooks\HitDamage.h" />
     <ClInclude Include="plugin\script\LuaEvents.h" />
@@ -566,6 +567,7 @@
     <ClCompile Include="plugin\script\LuaHit.cpp" />
     <ClCompile Include="plugin\script\LuaDeath.cpp" />
     <ClCompile Include="plugin\script\LuaPickup.cpp" />
+    <ClCompile Include="plugin\script\LuaXp.cpp" />
     <ClCompile Include="plugin\hooks\HitHook.cpp" />
     <ClCompile Include="plugin\script\LuaEvents.cpp" />
     <ClCompile Include="plugin\script\LuaUse.cpp" />
