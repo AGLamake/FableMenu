@@ -3,6 +3,7 @@
 #include "LuaEvents.h"
 #include "LuaGame.h"
 #include "LuaHelp.h"
+#include "LuaHit.h"
 #include "LuaNative.h"
 #include "LuaScripts.h"
 #include "LuaTasks.h"
@@ -116,6 +117,8 @@ LuaTasks::Messages Messages() {
   messages.waitSeconds = GetLang().ReadString("Console", "con_wait_seconds", "waiting %.1f s");
   messages.waitFrames = GetLang().ReadString("Console", "con_wait_frames", "waiting %d frames");
   messages.unknownEvent = GetLang().ReadString("Console", "con_unknown_event", "unknown event '%s'");
+  messages.noEvent =
+      GetLang().ReadString("Console", "con_no_event", "event not available for this Fable.exe");
   return messages;
 }
 
@@ -259,6 +262,9 @@ void Start() {
   InstallHelp(state);
   namesAge = 1.0f;
   scheduler.reset(new LuaTasks::Scheduler(state, Messages()));
+  scheduler->OnSubscribe([](const std::string &event) {
+    return event != "hit" || LuaHit::Enable(state, *scheduler);
+  });
   LuaEvents::Forget();
   const std::string scripts = ScriptsDir();
   CreateDirectoryW(Wide(scripts).c_str(), nullptr);
@@ -282,6 +288,7 @@ void Stop() {
     std::lock_guard<std::mutex> lock(queueMutex);
     binds.reset();
   }
+  LuaHit::Disable();
   scheduler.reset();
   LuaSandbox::Close(state);
   state = nullptr;
@@ -364,6 +371,11 @@ void Update(CWorld *wrld) {
   loading = false;
   if (!state)
     return;
+  // hits the scripts cause themselves are not told to them
+  struct Busy {
+    Busy() { LuaHit::SetBusy(true); }
+    ~Busy() { LuaHit::SetBusy(false); }
+  } busy;
   LuaSandbox::SetInstructionLimit(state, InstructionLimit());
   if (loaded)
     Emit("load", 0);

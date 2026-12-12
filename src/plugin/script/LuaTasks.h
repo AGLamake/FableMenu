@@ -1,5 +1,6 @@
 #pragma once
 #include "LuaSandbox.h"
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -17,12 +18,17 @@ struct Messages {
   std::string waitSeconds = "waiting %.1f s";
   std::string waitFrames = "waiting %d frames";
   std::string unknownEvent = "unknown event '%s'";
+  std::string noEvent = "event not available for this Fable.exe";
 };
+
+// Called on the first on() of an event, false if it can't be watched
+using Subscribe = std::function<bool(const std::string &event)>;
 
 class Scheduler {
 public:
   // lives no longer than the state
   Scheduler(lua_State *state, Messages messages);
+  void OnSubscribe(Subscribe fn) { subscribe = std::move(fn); }
 
   // A line of the console as a new task; its results are printed
   void Run(const std::string &line, const std::string &label);
@@ -41,8 +47,9 @@ public:
   int Count() const;
   // true if on() added a handler of the event
   bool Has(const char *event) const;
-  // Calls the handlers of an event at once, the arguments are on top of the stack
-  void Emit(const char *event, int nargs);
+  // Calls the handlers of an event at once, the arguments are on top of the
+  // stack; false if one of them failed
+  bool Emit(const char *event, int nargs);
 
 private:
   struct Task {
@@ -83,6 +90,7 @@ private:
 
   lua_State *main;
   Messages messages;
+  Subscribe subscribe;
   std::vector<std::unique_ptr<Task>> list;
   std::vector<Handler> handlers;
   Task *running = nullptr;

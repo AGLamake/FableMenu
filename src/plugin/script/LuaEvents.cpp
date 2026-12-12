@@ -1,4 +1,5 @@
 #include "LuaEvents.h"
+#include "LuaHit.h"
 #include "LuaThing.h"
 #include "LuaWatch.h"
 #include "../../fable/GameAccess.h"
@@ -89,6 +90,10 @@ void Update(lua_State *L, LuaTasks::Scheduler &scheduler, float seconds) {
   } else {
     death.Forget();
   }
+
+  // the hook of the last handler is taken off
+  if (!scheduler.Has("hit"))
+    LuaHit::Disable();
 
   slowAge += seconds;
   const bool slow = slowAge >= slowStep;

@@ -5,3 +5,10 @@ for _, event in ipairs({"load", "region", "hour", "hero_death", "quest", "combat
   local id = on(event, function(...) print(event, ...) end)
   print(event, "id " .. id)
 end
+
+-- hit comes before the damage: e.damage can be changed, e.cancel = true
+local id = on("hit", function(e)
+  local attacker = e.attacker and tostring(e.attacker) or "nothing"
+  print("hit", tostring(e.target), "by " .. attacker, e.damage)
+end)
+print("hit", "id " .. tostring(id))

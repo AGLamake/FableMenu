@@ -1,5 +1,6 @@
 #include "SwordBlast.h"
 
+#include "hooks/HitHook.h"
 #include "menu/MenuCommon.h"
 #include "../gui/log.h"
 #include <atomic>
@@ -20,14 +21,10 @@ const int numBlasts = sizeof(blasts) / sizeof(blasts[0]);
 
 namespace {
 
-// CThingCreatureBase::OnHit, called for the creature that was hit
-constexpr uintptr_t onHit = 0x667D30;
 // creates an explosion thing of a definition at a point
 constexpr uintptr_t createExplosion = 0x80C460;
 
-using OnHitFn = void(__fastcall *)(CThing *, int, unsigned char *);
 using CreateExplosionFn = CThing *(__fastcall *)(int, const CVector *);
-OnHitFn originalOnHit = nullptr;
 
 std::atomic<int> chosen{-1};
 DWORD lastBlast = 0;
@@ -69,7 +66,9 @@ void Blow(CVector pos, int blast) {
     reinterpret_cast<CreateExplosionFn>(createExplosion)(def, &pos);
 }
 
-void __fastcall OnHit(CThing *victim, int edx, unsigned char *hit) {
+void OnHit(HitHook::Hit &event) {
+  CThing *victim = event.victim;
+  unsigned char *hit = event.params;
   const int blast = chosen.load();
   if (blast >= 0 && victim && hit && GetTickCount() - lastBlast > 500) {
     CThing *hero = Game::Hero();
@@ -81,30 +80,17 @@ void __fastcall OnHit(CThing *victim, int edx, unsigned char *hit) {
       LogInfo("Sword of Aeons blast: %s", blasts[blast].def);
     }
   }
-  originalOnHit(victim, edx, hit);
+  event.Pass();
 }
 
 } // namespace
 
 bool Install() {
   static bool failed = false;
-  if (originalOnHit)
-    return true;
   if (failed)
     return false;
-  auto *entry = reinterpret_cast<void *>(onHit);
-  failed = true;
-  if (Memory::MemEquals(onHit, {0x83, 0xec, 0x18, 0x53, 0x57, 0xc7, 0x44, 0x24}) &&
-      Memory::MemEquals(createExplosion, {0xa1, 0x1c, 0x8a, 0x3b, 0x01, 0x53, 0x56, 0x57}) &&
-      MH_CreateHook(entry, reinterpret_cast<void *>(&OnHit),
-                    reinterpret_cast<void **>(&originalOnHit)) == MH_OK) {
-    if (MH_EnableHook(entry) == MH_OK) {
-      failed = false;
-    } else {
-      MH_RemoveHook(entry);
-      originalOnHit = nullptr;
-    }
-  }
+  failed = !Memory::MemEquals(createExplosion, {0xa1, 0x1c, 0x8a, 0x3b, 0x01, 0x53, 0x56, 0x57}) ||
+           !HitHook::Add(OnHit);
   if (failed)
     LogWarning("Hit code does not match this Fable.exe, the sword blast is disabled");
   return !failed;

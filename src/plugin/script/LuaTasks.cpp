@@ -11,7 +11,7 @@ namespace {
 // a script that spawns in a loop should not eat the memory
 const int maxTasks = 256;
 
-const char *const events[] = {"load", "region", "hour", "hero_death", "quest", "combat"};
+const char *const events[] = {"load", "region", "hour", "hero_death", "quest", "combat", "hit"};
 
 std::string Format(const std::string &format, double value) {
   char text[256];
@@ -179,7 +179,7 @@ bool Scheduler::Has(const char *event) const {
                      [event](const Handler &handler) { return handler.event == event; });
 }
 
-void Scheduler::Emit(const char *event, int nargs) {
+bool Scheduler::Emit(const char *event, int nargs) {
   const int base = lua_gettop(main) - nargs;
   std::vector<int> ids;
   for (const Handler &handler : handlers) {
@@ -189,6 +189,7 @@ void Scheduler::Emit(const char *event, int nargs) {
   // wait() in a handler is an error
   Task *interrupted = running;
   running = nullptr;
+  bool done = true;
   for (int id : ids) {
     // a handler may remove the others
     const auto found = std::find_if(handlers.begin(), handlers.end(),
@@ -198,10 +199,11 @@ void Scheduler::Emit(const char *event, int nargs) {
     lua_rawgeti(main, LUA_REGISTRYINDEX, found->ref);
     for (int i = 1; i <= nargs; i++)
       lua_pushvalue(main, base + i);
-    LuaSandbox::Call(main, nargs, 0);
+    done = LuaSandbox::Call(main, nargs, 0) && done;
   }
   running = interrupted;
   lua_settop(main, base);
+  return done;
 }
 
 int Scheduler::Wait(lua_State *L, int frames, float seconds) {
@@ -290,6 +292,11 @@ int Scheduler::LuaOn(lua_State *L) {
     char text[256];
     snprintf(text, sizeof(text), self.messages.unknownEvent.c_str(), event);
     return luaL_error(L, "%s", text);
+  }
+  if (self.subscribe && !self.Has(event) && !self.subscribe(event)) {
+    lua_pushnil(L);
+    lua_pushstring(L, self.messages.noEvent.c_str());
+    return 2;
   }
   lua_settop(L, 2);
   const int ref = luaL_ref(L, LUA_REGISTRYINDEX);

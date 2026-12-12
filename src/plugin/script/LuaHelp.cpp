@@ -26,7 +26,7 @@ const Entry entries[] = {
     {"tasks", "()", "lists the tasks"},
     {"stop", "(id or name)", "stops tasks"},
     {"stopall", "()", "stops all other tasks"},
-    {"on", "(event, fn)", "calls a function on an event: load, region, hour, hero_death, quest, combat"},
+    {"on", "(event, fn)", "calls a function on an event: load, region, hour, hero_death, quest, combat, hit"},
     {"off", "(id)", "removes a handler of on()"},
     {"run", "(name, ...)", "runs a script of FableMenu\\scripts"},
     {"require", "(name)", "loads a script of FableMenu\\scripts as a module"},
