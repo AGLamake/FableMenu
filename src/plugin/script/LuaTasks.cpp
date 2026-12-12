@@ -1,5 +1,7 @@
 #include "LuaTasks.h"
 #include <algorithm>
+#include <cctype>
+#include <cmath>
 #include <cstdio>
 
 namespace LuaTasks {
@@ -11,7 +13,8 @@ namespace {
 // a script that spawns in a loop should not eat the memory
 const int maxTasks = 256;
 
-const char *const events[] = {"load", "region", "hour", "hero_death", "quest", "combat"};
+const char *const events[] = {"load",  "region", "hour", "hero_death",
+                              "quest", "combat", "hit",  "use"};
 
 std::string Format(const std::string &format, double value) {
   char text[256];
@@ -25,7 +28,24 @@ std::string Format(const std::string &format, int value) {
   return text;
 }
 
+bool SameName(const std::string &a, const std::string &b) {
+  return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](char x, char y) {
+           return toupper((unsigned char)x) == toupper((unsigned char)y);
+         });
+}
+
 } // namespace
+
+bool Matches(const UseTarget &target, const Use &use) {
+  if (!target.def.empty())
+    return SameName(target.def, use.def);
+  if (!target.place)
+    return true;
+  if (!target.region.empty() && !SameName(target.region, use.region))
+    return false;
+  const float x = use.x - target.x, y = use.y - target.y, z = use.z - target.z;
+  return x * x + y * y + z * z <= target.radius * target.radius;
+}
 
 Scheduler::Scheduler(lua_State *state, Messages texts) : main(state), messages(std::move(texts)) {
   const luaL_Reg functions[] = {{"wait", LuaWait},   {"wait_frames", LuaWaitFrames}, {"spawn", LuaSpawn},
@@ -179,16 +199,27 @@ bool Scheduler::Has(const char *event) const {
                      [event](const Handler &handler) { return handler.event == event; });
 }
 
-void Scheduler::Emit(const char *event, int nargs) {
+bool Scheduler::Emit(const char *event, int nargs) { return Call(event, nullptr, nargs); }
+
+void Scheduler::EmitUse(const Use &use, int nargs) { Call("use", &use, nargs); }
+
+bool Scheduler::UseReplaced(const Use &use) const {
+  return std::any_of(handlers.begin(), handlers.end(), [&use](const Handler &handler) {
+    return handler.event == "use" && handler.target.instead && Matches(handler.target, use);
+  });
+}
+
+bool Scheduler::Call(const char *event, const Use *use, int nargs) {
   const int base = lua_gettop(main) - nargs;
   std::vector<int> ids;
   for (const Handler &handler : handlers) {
-    if (handler.event == event)
+    if (handler.event == event && (!use || Matches(handler.target, *use)))
       ids.push_back(handler.id);
   }
   // wait() in a handler is an error
   Task *interrupted = running;
   running = nullptr;
+  bool done = true;
   for (int id : ids) {
     // a handler may remove the others
     const auto found = std::find_if(handlers.begin(), handlers.end(),
@@ -198,10 +229,11 @@ void Scheduler::Emit(const char *event, int nargs) {
     lua_rawgeti(main, LUA_REGISTRYINDEX, found->ref);
     for (int i = 1; i <= nargs; i++)
       lua_pushvalue(main, base + i);
-    LuaSandbox::Call(main, nargs, 0);
+    done = LuaSandbox::Call(main, nargs, 0) && done;
   }
   running = interrupted;
   lua_settop(main, base);
+  return done;
 }
 
 int Scheduler::Wait(lua_State *L, int frames, float seconds) {
@@ -280,10 +312,59 @@ int Scheduler::LuaStop(lua_State *L) {
 
 int Scheduler::LuaStopAll(lua_State *L) { return Self(L).Stop(L, 0, nullptr); }
 
+// the second argument of on("use"), no objects with destructors may be alive
+// while it is checked: a Lua error would skip them
+UseTarget Scheduler::CheckTarget(lua_State *L) {
+  bool good = false;
+  float point[3] = {};
+  float radius = UseTarget().radius;
+  const char *name = nullptr;
+  const char *region = nullptr;
+  if (lua_type(L, 2) == LUA_TSTRING) {
+    name = lua_tostring(L, 2);
+    good = *name != 0;
+  } else if (lua_istable(L, 2)) {
+    good = true;
+    for (int i = 0; i < 3; i++) {
+      const char *axis = i == 0 ? "x" : i == 1 ? "y" : "z";
+      if (lua_getfield(L, 2, axis) == LUA_TNIL) {
+        lua_pop(L, 1);
+        lua_geti(L, 2, i + 1);
+      }
+      good = good && lua_type(L, -1) == LUA_TNUMBER;
+      point[i] = static_cast<float>(lua_tonumber(L, -1));
+      good = good && std::isfinite(point[i]);
+      lua_pop(L, 1);
+    }
+    if (lua_getfield(L, 2, "radius") != LUA_TNIL) {
+      radius = static_cast<float>(lua_tonumber(L, -1));
+      good = good && lua_type(L, -1) == LUA_TNUMBER && std::isfinite(radius) && radius > 0;
+    }
+    lua_pop(L, 1);
+    // stays on the stack while it is used
+    if (lua_getfield(L, 2, "region") == LUA_TSTRING)
+      region = lua_tostring(L, -1);
+  }
+  if (!good)
+    luaL_error(L, "%s", messages.badTarget.c_str());
+  UseTarget target;
+  if (name) {
+    target.def = name;
+  } else {
+    target.place = true;
+    target.x = point[0];
+    target.y = point[1];
+    target.z = point[2];
+    target.radius = radius;
+    if (region)
+      target.region = region;
+  }
+  return target;
+}
+
 int Scheduler::LuaOn(lua_State *L) {
   Scheduler &self = Self(L);
   const char *event = luaL_checkstring(L, 1);
-  luaL_checktype(L, 2, LUA_TFUNCTION);
   const bool known = std::any_of(std::begin(events), std::end(events),
                                  [event](const char *name) { return std::string(name) == event; });
   if (!known) {
@@ -291,9 +372,29 @@ int Scheduler::LuaOn(lua_State *L) {
     snprintf(text, sizeof(text), self.messages.unknownEvent.c_str(), event);
     return luaL_error(L, "%s", text);
   }
-  lua_settop(L, 2);
+  UseTarget target;
+  // on("use", what, fn [, instead])
+  if (std::string(event) == "use" && !lua_isfunction(L, 2)) {
+    // the check leaves values above these
+    lua_settop(L, 4);
+    target = self.CheckTarget(L);
+    luaL_checktype(L, 3, LUA_TFUNCTION);
+    target.instead = lua_toboolean(L, 4) != 0;
+    lua_settop(L, 3);
+  } else {
+    luaL_checktype(L, 2, LUA_TFUNCTION);
+    // without a target nothing may replace the game
+    if (std::string(event) == "use" && lua_toboolean(L, 3))
+      return luaL_error(L, "%s", self.messages.badTarget.c_str());
+    lua_settop(L, 2);
+  }
+  if (self.subscribe && !self.Has(event) && !self.subscribe(event)) {
+    lua_pushnil(L);
+    lua_pushstring(L, self.messages.noEvent.c_str());
+    return 2;
+  }
   const int ref = luaL_ref(L, LUA_REGISTRYINDEX);
-  self.handlers.push_back({++self.lastHandler, event, ref});
+  self.handlers.push_back({++self.lastHandler, event, ref, target});
   lua_pushinteger(L, self.lastHandler);
   return 1;
 }

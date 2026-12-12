@@ -1,5 +1,6 @@
 #pragma once
 #include "LuaSandbox.h"
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -17,12 +18,39 @@ struct Messages {
   std::string waitSeconds = "waiting %.1f s";
   std::string waitFrames = "waiting %d frames";
   std::string unknownEvent = "unknown event '%s'";
+  std::string badTarget = "use needs an object name or a place {x, y, z}";
+  std::string noEvent = "event not available for this Fable.exe";
 };
+
+// What the hero has just used
+struct Use {
+  std::string def;
+  float x = 0, y = 0, z = 0;
+  std::string region;
+};
+
+// The things a handler of "use" is for: all of them, those of a definition or
+// those around a place
+struct UseTarget {
+  std::string def;
+  bool place = false;
+  float x = 0, y = 0, z = 0;
+  float radius = 2.0f;
+  std::string region;
+  // the script runs instead of the game's action
+  bool instead = false;
+};
+
+bool Matches(const UseTarget &target, const Use &use);
+
+// Called on the first on() of an event, false if it can't be watched
+using Subscribe = std::function<bool(const std::string &event)>;
 
 class Scheduler {
 public:
   // lives no longer than the state
   Scheduler(lua_State *state, Messages messages);
+  void OnSubscribe(Subscribe fn) { subscribe = std::move(fn); }
 
   // A line of the console as a new task; its results are printed
   void Run(const std::string &line, const std::string &label);
@@ -41,8 +69,13 @@ public:
   int Count() const;
   // true if on() added a handler of the event
   bool Has(const char *event) const;
-  // Calls the handlers of an event at once, the arguments are on top of the stack
-  void Emit(const char *event, int nargs);
+  // Calls the handlers of an event at once, the arguments are on top of the
+  // stack; false if one of them failed
+  bool Emit(const char *event, int nargs);
+  // The handlers of "use" that are for this thing, as Emit
+  void EmitUse(const Use &use, int nargs);
+  // true if one of them runs instead of the game
+  bool UseReplaced(const Use &use) const;
 
 private:
   struct Task {
@@ -62,8 +95,11 @@ private:
     int id;
     std::string event;
     int ref;
+    UseTarget target;
   };
 
+  bool Call(const char *event, const Use *use, int nargs);
+  UseTarget CheckTarget(lua_State *L);
   // takes the function and its arguments on top of L
   Task *Add(lua_State *L, int nargs, const std::string &label);
   void Resume(Task &task);
@@ -83,6 +119,7 @@ private:
 
   lua_State *main;
   Messages messages;
+  Subscribe subscribe;
   std::vector<std::unique_ptr<Task>> list;
   std::vector<Handler> handlers;
   Task *running = nullptr;

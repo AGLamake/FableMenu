@@ -52,6 +52,9 @@
     <Filter Include="Header Files\lua">
       <UniqueIdentifier>{0eeadf08-26dc-4f01-8eef-ab489bc23383}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\plugin\hooks">
+      <UniqueIdentifier>{6c1f2b7a-3e58-4d0e-9a41-5b2d8f0c7e13}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Header Files\plugin\script">
       <UniqueIdentifier>{9b5c7f52-1157-477a-9571-e3777aaedabc}</UniqueIdentifier>
     </Filter>
@@ -1275,6 +1278,15 @@
     <ClCompile Include="plugin\script\LuaEvents.cpp">
       <Filter>Header Files\plugin\script</Filter>
     </ClCompile>
+    <ClCompile Include="plugin\script\LuaUse.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\script\LuaHit.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\hooks\HitHook.cpp">
+      <Filter>Header Files\plugin\hooks</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\script\LuaHelp.cpp">
       <Filter>Header Files\plugin\script</Filter>
     </ClCompile>
@@ -1284,8 +1296,20 @@
     <ClInclude Include="plugin\script\LuaEvents.h">
       <Filter>Header Files\plugin\script</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\script\LuaUse.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\script\LuaWatch.h">
       <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaHit.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\hooks\HitHook.h">
+      <Filter>Header Files\plugin\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\hooks\HitDamage.h">
+      <Filter>Header Files\plugin\hooks</Filter>
     </ClInclude>
     <ClInclude Include="plugin\script\LuaHelp.h">
       <Filter>Header Files\plugin\script</Filter>

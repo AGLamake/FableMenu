@@ -3,10 +3,12 @@
 #include "LuaEvents.h"
 #include "LuaGame.h"
 #include "LuaHelp.h"
+#include "LuaHit.h"
 #include "LuaNative.h"
 #include "LuaScripts.h"
 #include "LuaTasks.h"
 #include "LuaThing.h"
+#include "LuaUse.h"
 #include "../../utils/ModPaths.h"
 #include "../../fable/World.h"
 #include "../../helper/StepTimer.h"
@@ -60,6 +62,12 @@ std::unique_ptr<LuaTasks::Scheduler> scheduler;
 // the pointer is under queueMutex, keys come from the window thread
 std::unique_ptr<LuaBinds::Binds> binds;
 StepTimer timer;
+// used things waiting for their handlers: a handle in the registry and what it was
+struct Used {
+  int ref;
+  LuaTasks::Use use;
+};
+std::vector<Used> used;
 // no world or a save being loaded: the things scripts hold are gone
 bool loading = true;
 CWorld *lastWorld = nullptr;
@@ -116,6 +124,10 @@ LuaTasks::Messages Messages() {
   messages.waitSeconds = GetLang().ReadString("Console", "con_wait_seconds", "waiting %.1f s");
   messages.waitFrames = GetLang().ReadString("Console", "con_wait_frames", "waiting %d frames");
   messages.unknownEvent = GetLang().ReadString("Console", "con_unknown_event", "unknown event '%s'");
+  messages.badTarget = GetLang().ReadString("Console", "con_bad_target",
+                                            "use needs an object name or a place {x, y, z}");
+  messages.noEvent =
+      GetLang().ReadString("Console", "con_no_event", "event not available for this Fable.exe");
   return messages;
 }
 
@@ -222,6 +234,26 @@ void Push(CommandKind kind, std::string code, std::string label) {
   queue.push_back({kind, std::move(code), std::move(label), 0});
 }
 
+// drops what waits for its handlers, the world it was in is gone
+void ForgetUsed() {
+  if (state) {
+    for (const Used &each : used)
+      luaL_unref(state, LUA_REGISTRYINDEX, each.ref);
+  }
+  used.clear();
+}
+
+void EmitUsed() {
+  std::vector<Used> waiting;
+  waiting.swap(used);
+  for (const Used &each : waiting) {
+    lua_rawgeti(state, LUA_REGISTRYINDEX, each.ref);
+    luaL_unref(state, LUA_REGISTRYINDEX, each.ref);
+    lua_pushstring(state, each.use.def.c_str());
+    scheduler->EmitUse(each.use, 2);
+  }
+}
+
 void StopTasks() {
   if (!scheduler)
     return;
@@ -259,6 +291,11 @@ void Start() {
   InstallHelp(state);
   namesAge = 1.0f;
   scheduler.reset(new LuaTasks::Scheduler(state, Messages()));
+  scheduler->OnSubscribe([](const std::string &event) {
+    if (event == "use")
+      return LuaUse::Install();
+    return event != "hit" || LuaHit::Enable(state, *scheduler);
+  });
   LuaEvents::Forget();
   const std::string scripts = ScriptsDir();
   CreateDirectoryW(Wide(scripts).c_str(), nullptr);
@@ -282,7 +319,9 @@ void Stop() {
     std::lock_guard<std::mutex> lock(queueMutex);
     binds.reset();
   }
+  LuaHit::Disable();
   scheduler.reset();
+  used.clear();
   LuaSandbox::Close(state);
   state = nullptr;
   std::lock_guard<std::mutex> lock(queueMutex);
@@ -330,6 +369,7 @@ void CheckLoad(CWorld *wrld) {
     lastWorld = wrld;
   if ((busy && !loading) || changed) {
     StopTasks();
+    ForgetUsed();
     LuaThing::NewWorld();
     LuaEvents::Forget();
   }
@@ -344,6 +384,16 @@ void Emit(const char *event, int nargs) {
     scheduler->Emit(event, nargs);
   else if (state)
     lua_pop(state, nargs);
+}
+
+bool ThingUsed(CThing *thing) {
+  // a handful is enough for one frame
+  if (!scheduler || loading || !scheduler->Has("use") || used.size() >= 16)
+    return false;
+  const LuaTasks::Use use = LuaThing::Describe(thing);
+  LuaThing::Push(state, thing);
+  used.push_back({luaL_ref(state, LUA_REGISTRYINDEX), use});
+  return scheduler->UseReplaced(use);
 }
 
 void Update(CWorld *wrld) {
@@ -364,6 +414,11 @@ void Update(CWorld *wrld) {
   loading = false;
   if (!state)
     return;
+  // hits the scripts cause themselves are not told to them
+  struct Busy {
+    Busy() { LuaHit::SetBusy(true); }
+    ~Busy() { LuaHit::SetBusy(false); }
+  } busy;
   LuaSandbox::SetInstructionLimit(state, InstructionLimit());
   if (loaded)
     Emit("load", 0);
@@ -389,6 +444,7 @@ void Update(CWorld *wrld) {
       break;
     }
   }
+  EmitUsed();
   LuaEvents::Update(state, *scheduler, seconds);
   scheduler->Update(seconds);
   KeepLabels();

@@ -194,6 +194,30 @@ static int GiveInventoryItem(CThing *hero, CGameDefinitionManager *defs, CTCInve
   return result;
 }
 
+// for scripts: one item by its name, -1 if it is not something to carry
+int GiveItemByName(CThing *hero, const char *itemName, int count) {
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  if (!hero || !defs || !AddCodeMatches() || !CategoryCodeMatches() || !SpecialCodeMatches())
+    return -1;
+  CCharString name((char *)itemName);
+  const int id = defs->GetDefGlobalIndexFromName(&name);
+  if (id <= 0 || FASTCallAndReturn<bool, 0x5D98F0, int>(id))
+    return -1;
+  const int category = ItemCategory(id);
+  if (category < 0)
+    return -1;
+  for (auto type : {TCI_INVENTORY, TCI_INVENTORY_AUGMENT, TCI_INVENTORY_WEAPONS, TCI_INVENTORY_CLOTHING, TCI_INVENTORY_QUESTS}) {
+    auto *inventory = (CTCInventoryBase *)hero->GetTC(type);
+    if (!inventory || !HasInventoryCategory(inventory, category))
+      continue;
+    int added = 0;
+    while (added < count && AddItem(inventory, id))
+      added++;
+    return added;
+  }
+  return -1;
+}
+
 void StopGivingItems() {
   if (IsGiving())
     givePotionState.store(4);
