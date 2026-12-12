@@ -2,7 +2,8 @@
 
 // English of the new menu: the comments under the same keys in lang.ini
 const EnglishString englishStrings[] = {
-    {"NewMenu", "old_window", "Old window"},
+    {"NewMenu", "old_window", "Old menu"},
+    {"NewMenu", "new_menu", "New menu"},
     {"NewMenu", "search", "Search (Ctrl+K)"},
     {"NewMenu", "not_moved", "Nothing here yet, all of it is in the old window."},
     {"NewMenu", "needs_game", "Needs a loaded game."},

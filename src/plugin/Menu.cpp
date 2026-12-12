@@ -44,7 +44,9 @@
 #include "menu/CameraParts.h"
 #include "menu/MenuCommon.h"
 #include "ui/Cards.h"
+#include "DeathExperience.h"
 #include "ui/NewMenu.h"
+#include "ui/Strings.h"
 #include "ui/sections/Sections.h"
 #include "BuildGhost.h"
 #include "Placement.h"
@@ -589,10 +591,15 @@ void FableMenu::Draw() {
 
   ImGui::GetIO().MouseDrawCursor = true;
 
-  NewMenu::Draw();
-  Cards::Draw();
-  if (m_bOldWindow)
+  // one menu at a time
+  if (SettingsMgr->bOldMenu) {
     DrawOldWindow();
+    if (!ImGui::IsAnyItemActive())
+      SaveChangedSettings();
+  } else {
+    NewMenu::Draw();
+    Cards::Draw();
+  }
 
   if (m_bSubmenuActive[SM_Settings])
     DrawSettings();
@@ -611,6 +618,16 @@ void FableMenu::Draw() {
   ConsoleWindow::Draw();
 }
 
+void FableMenu::SetOldMenu(bool old) {
+  SettingsMgr->bOldMenu = old;
+  SettingsMgr->SaveOldMenu();
+  // the windows of one menu do not stay with the other
+  for (bool &open : m_bSubmenuActive)
+    open = false;
+  m_bPressingKey = false;
+  CancelKeyCapture();
+}
+
 void FableMenu::DrawOldWindow() {
   bool open = true;
   ImGui::Begin(GetLang()
@@ -618,10 +635,12 @@ void FableMenu::DrawOldWindow() {
                    .c_str(),
                &open, ImGuiWindowFlags_MenuBar);
   if (!open)
-    m_bOldWindow = false;
+    m_bIsActive = false;
   {
     ImGui::SetWindowSize({600, 500}, ImGuiCond_Once);
     if (ImGui::BeginMenuBar()) {
+      if (ImGui::MenuItem(NewMenuText("NewMenu", "new_menu").c_str()))
+        SetOldMenu(false);
       if (ImGui::BeginMenu(GetLang()
                                .ReadString("Menu", "menu_settings", "Settings")
                                .c_str())) {
@@ -787,6 +806,7 @@ void HookWorldUpdate() {
     HeroHands::Update(nullptr);
     MapMarks::Update(nullptr);
     Cards::Forget();
+    DeathExperience::Forget();
     NpcWeapons::Update(nullptr);
     HeroWeapons::Update(nullptr);
     HeroAbilities::Update(nullptr, true, false);
@@ -844,6 +864,8 @@ void HookWorldUpdate() {
     MapMarks::Update(wrld);
     if (wrld->isLoadSave())
       Cards::Forget();
+    if (wrld->isLoadRegion() || wrld->isLoadSave())
+      DeathExperience::Forget();
     RestoreEffectSwaps();
     ItemLimits::Install();
     WeaponDamage::Install();

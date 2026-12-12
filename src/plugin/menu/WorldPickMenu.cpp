@@ -31,6 +31,9 @@ struct Picked {
 };
 
 Picked picked;
+// the windows of the old menu, the new one has cards
+FableMenu::CreatureDataWindow pickedCreature;
+FableMenu::ObjectDataWindow pickedObject;
 
 enum class Mode { Move, Rotate };
 
@@ -94,7 +97,13 @@ void Select(CThing *thing, int type, bool card = true) {
   picked.name = ThingName(picked.thing, picked.type);
   picked.deletable = CanDelete(picked.thing);
   ThingTransform::LogPhysics(picked.thing);
-  if (card)
+  const bool window = card && SettingsMgr->bOldMenu;
+  pickedCreature = {};
+  pickedCreature.creature = picked.type == 1 ? picked.thing : nullptr;
+  pickedCreature.isOpen = window && picked.type == 1;
+  pickedObject = {};
+  pickedObject.isOpen = window && picked.type != 1;
+  if (card && !SettingsMgr->bOldMenu)
     Cards::Open(thing, type);
 }
 
@@ -595,4 +604,11 @@ void FableMenu::DrawWorldPick() {
   }
 
   DrawGizmoWindow();
+  if (!SettingsMgr->bOldMenu)
+    return;
+  const std::string title = picked.name + "##picked";
+  if (picked.type == 1)
+    DrawCreatureData(title.c_str(), pickedCreature);
+  else if (pickedObject.isOpen)
+    DrawObjectData(title.c_str(), picked.thing, pickedObject);
 }

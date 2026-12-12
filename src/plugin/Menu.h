@@ -6,7 +6,7 @@
 #include "../helper/eKeyboardMan.h"
 #include <map>
 
-#define FABLEMENU_VERSION "0.8.1 (FRC)"
+#define FABLEMENU_VERSION "0.9.0 (FRC)"
 #define NUM_FACTIONS 30
 #define NUM_BRAIN_NAMES 113
 #define NUM_PARTICLES 1165
@@ -60,8 +60,6 @@ public:
 	bool     m_bPressingKey = false;
 	// a key is being chosen, in either menu
 	bool     WaitingForKey() const;
-	// the tabbed window, open from the new menu until all of it has moved there
-	bool     m_bOldWindow = false;
 	std::atomic<bool> m_bIsFocused{true};
 
 	bool	 freezeCam = false;
@@ -125,6 +123,8 @@ public:
 	void	 DrawQuestTab();
 	void	 DrawMiscTab();
 	void	 DrawWorldPick();
+	// the tabbed window in place of the new menu
+	void	 SetOldMenu(bool old);
 	void	 DrawNavWalls();
 	bool	 m_bShowNavWalls = false;
 

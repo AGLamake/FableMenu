@@ -115,6 +115,7 @@ eSettingsManager::eSettingsManager()
 	layoutName = user.ReadString("Editor", "sLayout", "");
 	bApplyLayout = user.ReadBoolean("Editor", "bApplyLayout", true);
 	bMarkSelected = user.ReadBoolean("Editor", "bMarkSelected", false);
+	bOldMenu = user.ReadBoolean("MenuSettings", "bOldMenu", false);
 	iCameraMode = user.ReadInteger("Editor", "iCameraMode", -1);
 
 	// bad values in the ini are brought back to what the game and the menu can take
@@ -225,6 +226,12 @@ void eSettingsManager::SaveMenuScale()
 {
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
+}
+
+void eSettingsManager::SaveOldMenu()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteBoolean("MenuSettings", "bOldMenu", bOldMenu);
 }
 
 void eSettingsManager::SaveMarkSelected()

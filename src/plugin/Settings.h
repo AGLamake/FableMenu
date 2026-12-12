@@ -56,6 +56,8 @@ public:
 	std::string layoutName;
 	bool bApplyLayout = true;
 	bool bMarkSelected = false;
+	// the tabbed menu instead of the new one
+	bool bOldMenu = false;
 	// -1 until the player picks a free camera type
 	int iCameraMode = -1;
 	
@@ -104,6 +106,7 @@ public:
 	void SaveMenuScale();
 	void SaveLayout();
 	void SaveMarkSelected();
+	void SaveOldMenu();
 	void SaveCameraMode(int mode);
 	void ResetKeys();
 	// a hotkey can't share its key with the menu, the free camera, jump or another hotkey

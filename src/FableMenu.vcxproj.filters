@@ -345,6 +345,9 @@
     <ClInclude Include="plugin\ui\Cards.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\DeathExperience.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\ui\MovedWindow.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
@@ -850,6 +853,9 @@
     </ClCompile>
     <ClCompile Include="plugin\ui\Cards.cpp">
       <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\DeathExperience.cpp">
+      <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\Rows.cpp">
       <Filter>Header Files\plugin\ui</Filter>

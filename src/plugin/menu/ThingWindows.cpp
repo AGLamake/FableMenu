@@ -6,6 +6,7 @@
 #include "../DefTable.h"
 #include "../NpcWeapons.h"
 #include "../Bodyguards.h"
+#include "../DeathExperience.h"
 #include "../HeroHands.h"
 #include "../MapMarks.h"
 #include "../ThingTransform.h"
@@ -56,38 +57,18 @@ static const char *const attitudeKeys[OPINION_ATTITUDE_TYPE_LAST][2] = {
     {"att_wife_hate", "Wife: Hate"},
 };
 
-// Experience of a creature: whether it leaves orbs and an orb on request
-static void DrawExperienceOrbs(CThing *creature) {
+static void DrawDeathExperience(CThing *creature) {
   CPlayer *plr = Game::MainPlayer();
-  CWorld *world = Game::World();
-  CGameScriptInterface *script = world ? world->GetScriptInterface() : nullptr;
-  if (!script || !plr || creature == plr->GetCharacterThing())
+  if (!plr || creature == plr->GetCharacterThing() || !DeathExperience::Supported())
     return;
-  if (CThing::CanSetExperienceOrbs()) {
-    bool leaves = creature->LeavesExperienceOrbs();
-    if (ImGui::Checkbox(GetLang().ReadString("CrtData", "cd_orbs", "Leaves experience orbs").c_str(), &leaves))
-      WorldActions::QueueOnThing(creature, [leaves](CWorld *, CThing *creature) {
-        creature->SetLeavesExperienceOrbs(leaves);
-      });
-    ImGui::SameLine();
-    ShowHelpMarker(GetLang().ReadString("CrtData", "cd_orbs_help",
-        "Whether this one scatters experience orbs when the hero kills it. Kinds worth no experience leave none either way; the setting is lost when the creature is loaded again.").c_str());
-  }
-  static int experience = 100;
-  ImGui::PushItemWidth(120);
-  ImGui::InputInt(GetLang().ReadString("CrtData", "cd_orb_value", "Experience in the orb").c_str(), &experience, 100, 1000);
+  int amount = DeathExperience::Amount(creature);
+  ImGui::PushItemWidth(ImGui::GetFontSize() * 9.0f);
+  if (ImGui::InputInt(GetLang().ReadString("CrtData", "cd_death_xp", "Experience left on death").c_str(), &amount, 100, 1000))
+    DeathExperience::Set(creature, (std::max)(0, (std::min)(amount, 1000000)));
   ImGui::PopItemWidth();
-  experience = (std::max)(1, (std::min)(experience, 1000000));
-  if (creature->GetPosition() &&
-      ImGui::Button(GetLang().ReadString("CrtData", "cd_orb_create", "Create an orb here").c_str())) {
-    const int amount = experience;
-    WorldActions::QueueOnThing(creature, [amount](CWorld *wrld, CThing *creature) {
-      CGameScriptInterface *script = wrld->GetScriptInterface();
-      const CVector *position = creature->GetPosition();
-      if (script && position)
-        script->CreateExperienceOrb(*position, amount);
-    });
-  }
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("CrtData", "cd_death_xp_help",
+      "Experience orbs the hero gets for killing this creature; 0 - none. Until changed, it is the value of its kind, to which bonuses of the hero are added; your number is given exactly. Forgotten when the area is loaded again.").c_str());
 }
 
 void FableMenu::DrawOpinionCollapse(CThing *creature) {
@@ -814,6 +795,7 @@ static void CreatureMain(FableMenu::CreatureDataWindow &window) {
     if (creature->m_fHealth > creature->m_fMaxHealth)
       creature->m_fMaxHealth = creature->m_fHealth;
   }
+  DrawDeathExperience(creature);
   if (ConfirmButton(
           GetLang().ReadString("CrtData", "cd_kill", "Kill").c_str(),
           GetLang()
@@ -904,7 +886,6 @@ static void CreatureBehavior(FableMenu::CreatureDataWindow &window) {
     ShowHelpMarker(GetLang().ReadString("CrtData", "cd_killable_help",
         "Changes the creature's killable flags. Other game rules may still prevent its death; killing important characters may disrupt quests.").c_str());
   }
-  DrawExperienceOrbs(creature);
   ImGui::Separator();
   ImGui::Text(
       "%s", GetLang().ReadString("CrtData", "cd_brain", "Brain").c_str());

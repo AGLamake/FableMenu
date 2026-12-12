@@ -103,10 +103,9 @@ void Rail(const std::vector<Section> &layout, int at, bool developer) {
     ImGui::PopID();
   }
 
-  // until every section is here
   ThinLine();
-  if (RailItem("##old", "window", Title("old_window").c_str(), GetMenu().m_bOldWindow, narrow))
-    GetMenu().m_bOldWindow = !GetMenu().m_bOldWindow;
+  if (RailItem("##old", "window", Title("old_window").c_str(), false, narrow))
+    GetMenu().SetOldMenu(true);
   ImGui::PopStyleVar();
 }
 
