@@ -1,15 +1,11 @@
 #include "MenuCommon.h"
+#include "QuestParts.h"
 #include "SearchList.h"
 #include <unordered_set>
 
-struct ListedQuest {
-  int index;
-  std::string name;
-};
-
 // Every quest once: the code's list repeats a few script names, and their rows
 // in quests.csv keep the indexes
-static const std::vector<ListedQuest> &ListedQuests() {
+const std::vector<ListedQuest> &ListedQuests() {
   static std::vector<ListedQuest> quests;
   static int generation = -1;
   if (generation != dictionaryGeneration) {
@@ -26,21 +22,13 @@ static const std::vector<ListedQuest> &ListedQuests() {
   return quests;
 }
 
-struct QuestFilter {
-  bool core = false;
-  bool optional = false;
-  bool scripts = false;
-  bool localized = false;
-};
-
-struct ActiveQuest {
-  int index;
-  bool hasCard;
-  std::string name;
-};
+QuestFilter &ShownQuests() {
+  static QuestFilter filter;
+  return filter;
+}
 
 // asks the game about every quest of the list, too slow for every frame
-static void ReadActiveQuests(CQuestManager *q, const QuestFilter &filter,
+void ReadActiveQuests(CQuestManager *q, const QuestFilter &filter,
                              std::vector<ActiveQuest> &quests) {
   quests.clear();
   for (const ListedQuest &quest : ListedQuests()) {
@@ -79,41 +67,23 @@ static void ReadActiveQuests(CQuestManager *q, const QuestFilter &filter,
   }
 }
 
-static void ActivateQuest(const std::string &name) {
-  CQuestManager *q = CQuestManager::Get();
-  if (!q)
-    return;
-  CCharString str((char *)name.c_str());
-  std::string message;
-  if (q->IsQuestActive(&str))
-    message = GetLang().ReadString("Quest", "quest_already_active",
-                                   "Quest \"%s\" is already active!");
-  else if (q->ActivateQuest(&str, false, true))
-    message = GetLang().ReadString("Quest", "quest_activated",
-                                   "Quest \"%s\" activated!");
-  else
-    message = GetLang().ReadString("Quest", "quest_failed",
-                                   "Failed to activate quest \"%s\"!");
-  Notifications->SetNotificationTime(2500);
-  Notifications->PushNotification(message.c_str(), name.c_str());
+void StopQuest(const char *name) {
+  // the list may be a little behind the game
+  WorldActions::Queue([name](CWorld *) {
+    CCharString str((char *)name);
+    CQuestManager *q = CQuestManager::Get();
+    if (q && q->IsQuestActive(&str))
+      q->DeactivateQuest(&str, 0);
+  });
 }
 
-static void DeactivateQuest(const std::string &name) {
-  CQuestManager *q = CQuestManager::Get();
-  if (!q)
-    return;
-  CCharString str((char *)name.c_str());
-  std::string message;
-  if (!q->IsQuestActive(&str)) {
-    message = GetLang().ReadString("Quest", "quest_not_active",
-                                   "Quest \"%s\" is not active!");
-  } else {
-    q->DeactivateQuest(&str, 0);
-    message = GetLang().ReadString("Quest", "quest_deactivated",
-                                   "Quest \"%s\" deactivated!");
-  }
-  Notifications->SetNotificationTime(2500);
-  Notifications->PushNotification(message.c_str(), name.c_str());
+void CompleteQuest(const char *name) {
+  WorldActions::Queue([name](CWorld *) {
+    CCharString str((char *)name);
+    CQuestManager *q = CQuestManager::Get();
+    if (q && q->IsQuestActive(&str))
+      q->SetQuestAsCompleted(&str, 0, 0, 0);
+  });
 }
 
 void FableMenu::DrawQuestTab() {
@@ -157,14 +127,14 @@ void FableMenu::DrawQuestTab() {
                             .ReadString("Quest", "quest_activate", "Activate")
                             .c_str(),
                         questWarning.c_str(), {-FLT_MIN, 0})) {
-        WorldActions::Queue([name = scriptName](CWorld *) { ActivateQuest(name); });
+        ActivateQuest(scriptName);
       }
       if (ConfirmButton(
               GetLang()
                   .ReadString("Quest", "quest_deactivate", "Deactivate")
                   .c_str(),
               questWarning.c_str(), {-FLT_MIN, 0})) {
-        WorldActions::Queue([name = scriptName](CWorld *) { DeactivateQuest(name); });
+        DeactivateQuest(scriptName);
       }
     }
   }
@@ -172,7 +142,7 @@ void FableMenu::DrawQuestTab() {
           GetLang()
               .ReadString("Tweaks", "quest_active", "Active Quests")
               .c_str())) {
-    static QuestFilter filter;
+    QuestFilter &filter = ShownQuests();
     static std::vector<ActiveQuest> quests;
     static int readFrame = 0;
     static int readGeneration = -1;
@@ -217,13 +187,7 @@ void FableMenu::DrawQuestTab() {
                   .ReadString("Tweaks", "quest_btn_deactivate", "Deactivate")
                   .c_str(),
               questWarning.c_str())) {
-        // the list may be a little behind the game
-        WorldActions::Queue([questName](CWorld *) {
-          CCharString name((char *)questName);
-          CQuestManager *q = CQuestManager::Get();
-          if (q && q->IsQuestActive(&name))
-            q->DeactivateQuest(&name, 0);
-        });
+        StopQuest(questName);
       }
       if (quest.hasCard) {
         ImGui::SameLine();
@@ -232,12 +196,7 @@ void FableMenu::DrawQuestTab() {
                     .ReadString("Tweaks", "quest_btn_complete", "Complete")
                     .c_str(),
                 questWarning.c_str())) {
-          WorldActions::Queue([questName](CWorld *) {
-            CCharString name((char *)questName);
-            CQuestManager *q = CQuestManager::Get();
-            if (q && q->IsQuestActive(&name))
-              q->SetQuestAsCompleted(&name, 0, 0, 0);
-          });
+          CompleteQuest(questName);
         }
       }
       ImGui::PopID();

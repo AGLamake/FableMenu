@@ -1,5 +1,6 @@
 #pragma once
 
+class CThing;
 class CWorld;
 
 // Saving on demand, beds and cutscene skipping. The menu only queues an
@@ -30,6 +31,8 @@ bool Busy();
 SaveBlock SaveBlocked();
 // asks the game, from the game thread
 SaveBlock CheckSave(CWorld *wrld);
+// a creature that is the hero's enemy close by, from the game thread
+bool EnemiesNearby(CThing *hero);
 // -1 until the first save, then 0 or 1
 int LastSaveResult();
 SaveBlock LastSaveBlock();

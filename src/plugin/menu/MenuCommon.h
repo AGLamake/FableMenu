@@ -105,6 +105,7 @@ static const GiveStyleCard giveStyleCards[] = {
 bool MatchesGiveGroup(int index, int group);
 void UpdateGivingItems(CWorld *wrld, CThing *hero);
 void StopGivingItems();
+int GiveItemByName(CThing *hero, const char *itemName, int count);
 
 extern std::atomic<bool> stopLastGuardTier;
 
@@ -184,6 +185,8 @@ private:
 };
 
 CLang &GetLang();
+// the name of an HK_ hotkey
+const std::string &HotkeyName(int hotkey);
 
 // printf into a string as long as the text needs
 std::string FormatText(const char *format, ...);
@@ -213,6 +216,8 @@ bool ConfirmButton(const char *label, const char *question,
 // developer items: Player tab, mode lists, manual name inputs
 bool DeveloperMode();
 std::string ToLowerUTF8(const char *text);
+// writes our key of a game action into the game's profile when it changes
+void SyncGameKey(const int *var, EGameAction action);
 
 // A search field that ignores the case of any letters. ImGuiTextFilter alone
 // does that only for latin ones, so lists keep lowered copies of their names.
@@ -386,8 +391,17 @@ void SelectThing(CThing *thing, int type);
 // editor camera go to its thing
 void CardFocused(CThing *thing, bool &wasFocused);
 
-void DrawCharacterModels(CThing *thing, bool hero);
-void DrawEyeModels(CThing *thing, bool hero);
+// What a tab of a card of the new menu shows
+enum class CardPart { Main, Behavior, Things, Content, Position, Look, More };
+void DrawCreaturePart(FableMenu::CreatureDataWindow &window, CardPart part);
+void DrawObjectPart(CThing *object, FableMenu::ObjectDataWindow &window, CardPart part, bool building);
+// SameLine, but to the next line if a button with this label does not fit
+void SameLineIfFits(const std::string &label);
+
+void DrawCharacterModels(CThing *thing, bool hero, const char *ownLabel = nullptr);
+void DrawEyeModels(CThing *thing, bool hero, const char *ownLabel = nullptr);
 // Looks of the weapons in the carry slots
-void DrawWeaponModels(CThing *holder, bool hero);
+// only draws one kind of weapon; with a label there is no help marker
+const int meleeOnly = 0, rangedOnly = 1;
+void DrawWeaponModels(CThing *holder, bool hero, int only = -1, const char *ownLabel = nullptr);
 void DrawCustomModel(CThing *thing, int &model, bool item);

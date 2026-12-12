@@ -4,12 +4,12 @@
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_win32.h"
 #include "imgui/imgui_impl_dx9.h"
-#include "font.h"
 
 #include "../plugin/Menu.h"
 #include "../plugin/Settings.h"
 #include "../plugin/FreeCamera.h"
 #include "../plugin/ItemIcons.h"
+#include "../plugin/ui/Theme.h"
 #include "../utils/ModPaths.h"
 #include "notifications.h"
 
@@ -118,96 +118,21 @@ bool GUIImplementationDX9::ImGui_Init(LPDIRECT3DDEVICE9 pDevice)
 
 void GUIImplementationDX9::ImGui_SetStyle()
 {
-	ImGuiStyle* style = &ImGui::GetStyle();
-	style->WindowRounding = 6.0f;
-	style->ItemSpacing = ImVec2(7, 5.5);
-	style->FrameRounding = 2.0f;
-	style->FramePadding = ImVec2(6, 4.25);
-	ImVec4* colors = style->Colors;
-
-	colors[ImGuiCol_FrameBg] = ImVec4(0.34f, 0.25f, 0.04f, 1.00f);
-	colors[ImGuiCol_FrameBgHovered] = ImVec4(0.70f, 0.55f, 0.22f, 1.00f);
-	colors[ImGuiCol_FrameBgActive] = ImVec4(0.51f, 0.40f, 0.15f, 1.00f);
-	colors[ImGuiCol_TitleBgActive] = ImVec4(0.51f, 0.40f, 0.15f, 1.00f);
-	colors[ImGuiCol_CheckMark] = ImVec4(0.90f, 0.65f, 0.32f, 1.00f);
-	colors[ImGuiCol_SliderGrab] = ImVec4(0.57f, 0.45f, 0.19f, 1.00f);
-	colors[ImGuiCol_SliderGrabActive] = ImVec4(0.70f, 0.55f, 0.22f, 1.00f);
-	colors[ImGuiCol_Button] = ImVec4(0.51f, 0.40f, 0.15f, 1.00f);
-	colors[ImGuiCol_ButtonHovered] = ImVec4(0.69f, 0.55f, 0.23f, 1.00f);
-	colors[ImGuiCol_ButtonActive] = ImVec4(0.62f, 0.48f, 0.18f, 1.00f);
-	colors[ImGuiCol_Header] = ImVec4(0.51f, 0.40f, 0.15f, 1.00f);
-	colors[ImGuiCol_HeaderHovered] = ImVec4(0.60f, 0.47f, 0.18f, 1.00f);
-	colors[ImGuiCol_HeaderActive] = ImVec4(0.51f, 0.40f, 0.15f, 1.00f);
-	colors[ImGuiCol_SeparatorHovered] = ImVec4(0.50f, 0.39f, 0.13f, 1.00f);
-	colors[ImGuiCol_SeparatorActive] = ImVec4(0.57f, 0.45f, 0.17f, 1.00f);
-	colors[ImGuiCol_ResizeGrip] = ImVec4(0.51f, 0.40f, 0.15f, 1.00f);
-	colors[ImGuiCol_ResizeGripHovered] = ImVec4(0.70f, 0.54f, 0.20f, 1.00f);
-	colors[ImGuiCol_ResizeGripActive] = ImVec4(0.65f, 0.51f, 0.21f, 1.00f);
-	colors[ImGuiCol_Tab] = ImVec4(0.51f, 0.40f, 0.15f, 1.00f);
-	colors[ImGuiCol_TabHovered] = ImVec4(0.70f, 0.55f, 0.22f, 1.00f);
-	colors[ImGuiCol_TabActive] = ImVec4(0.78f, 0.60f, 0.21f, 1.00f);
-	colors[ImGuiCol_TabUnfocused] = ImVec4(0.20f, 0.16f, 0.04f, 1.00f);
-	colors[ImGuiCol_TabUnfocusedActive] = ImVec4(0.42f, 0.32f, 0.03f, 1.00f);
-	colors[ImGuiCol_TextSelectedBg] = ImVec4(0.94f, 0.80f, 0.38f, 1.00f);
-	colors[ImGuiCol_NavHighlight] = ImVec4(0.92f, 0.68f, 0.00f, 1.00f);
-
 	ApplyMenuColor();
 	ImGui_ReloadFont();
 }
 
 void GUIImplementationDX9::ApplyMenuColor()
 {
-    ImVec4* colors = ImGui::GetStyle().Colors;
-    const float hues[] = { 0.0f, 0.50f, 0.20f, 0.67f };
-    const ImGuiCol accentColors[] = {
-        ImGuiCol_FrameBg, ImGuiCol_FrameBgHovered, ImGuiCol_FrameBgActive,
-        ImGuiCol_TitleBgActive, ImGuiCol_CheckMark, ImGuiCol_SliderGrab,
-        ImGuiCol_SliderGrabActive, ImGuiCol_Button, ImGuiCol_ButtonHovered,
-        ImGuiCol_ButtonActive, ImGuiCol_Header, ImGuiCol_HeaderHovered,
-        ImGuiCol_HeaderActive, ImGuiCol_SeparatorHovered, ImGuiCol_SeparatorActive,
-        ImGuiCol_ResizeGrip, ImGuiCol_ResizeGripHovered, ImGuiCol_ResizeGripActive,
-        ImGuiCol_Tab, ImGuiCol_TabHovered, ImGuiCol_TabActive,
-        ImGuiCol_TabUnfocused, ImGuiCol_TabUnfocusedActive,
-        ImGuiCol_TextSelectedBg, ImGuiCol_NavHighlight
-    };
-
-    static float baseHue[IM_ARRAYSIZE(accentColors)];
-    static float saturation[IM_ARRAYSIZE(accentColors)];
-    static float value[IM_ARRAYSIZE(accentColors)];
-    static bool initialized = false;
-    if (!initialized) {
-        for (int i = 0; i < IM_ARRAYSIZE(accentColors); i++) {
-            const ImVec4& color = colors[accentColors[i]];
-            ImGui::ColorConvertRGBtoHSV(color.x, color.y, color.z,
-                                        baseHue[i], saturation[i], value[i]);
-        }
-        initialized = true;
-    }
-
-    float customHue = 0.0f, customSaturation = 0.0f, customValue = 0.0f;
-    if (SettingsMgr->iMenuColor == 4)
-        ImGui::ColorConvertRGBtoHSV(SettingsMgr->customMenuColor[0], SettingsMgr->customMenuColor[1],
-                                    SettingsMgr->customMenuColor[2], customHue, customSaturation, customValue);
-
-    for (int i = 0; i < IM_ARRAYSIZE(accentColors); i++) {
-        ImVec4& color = colors[accentColors[i]];
-        float hue = SettingsMgr->iMenuColor == 4 ? customHue : baseHue[i] + hues[SettingsMgr->iMenuColor];
-        if (hue >= 1.0f) hue -= 1.0f;
-        float sat = SettingsMgr->iMenuColor == 4 ? customSaturation : saturation[i];
-        float val = SettingsMgr->iMenuColor == 4 ? customValue * value[i] / 0.78f : value[i];
-        if (val > 1.0f) val = 1.0f;
-        ImGui::ColorConvertHSVtoRGB(hue, sat, val,
-                                    color.x, color.y, color.z);
-    }
+	ApplyTheme(AccentColor(), SettingsMgr->fMenuOpacity);
 }
 
 void GUIImplementationDX9::ImGui_ReloadFont()
 {
-	float fontSize = 16.0f;
 	float fMenuScale = min(SettingsMgr->fMenuScale, SettingsMgr->MAX_MENU_SCALE);
 	ImGuiIO& io = ImGui::GetIO();
 	io.Fonts->Clear();
-	io.Fonts->AddFontFromMemoryCompressedTTF(Font_compressed_data, Font_compressed_size, fontSize * fMenuScale, NULL, io.Fonts->GetGlyphRangesCyrillic());
+	LoadFonts(fMenuScale);
 	io.Fonts->Build();
 
 	ImGui_ImplDX9_InvalidateDeviceObjects();
@@ -336,10 +261,13 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 		// bit 30 is set on auto-repeat while the key is held
 		if (lParam & (1 << 30))
 			break;
+		// bound keys first, the menu keeps its own unmodified ones
+		if (GetMenu().OnBindKey((int)wParam))
+			break;
 		if (wParam == SettingsMgr->iMenuOpenKey)
 		{
 			// the key may be typed into a text field or be the one to bind
-			if (!GetMenu().m_bPressingKey && !(GetMenu().m_bIsActive && ImGui::GetIO().WantTextInput))
+			if (!GetMenu().WaitingForKey() && !(GetMenu().m_bIsActive && ImGui::GetIO().WantTextInput))
 				GetMenu().OnActivate();
 		}
 		else

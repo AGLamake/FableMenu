@@ -28,6 +28,8 @@
 #include "HeroHands.h"
 #include "MapMarks.h"
 #include "NpcWeapons.h"
+#include "script/ConsoleWindow.h"
+#include "script/LuaHost.h"
 #include "HeroWeapons.h"
 #include "HeroAbilities.h"
 #include "AbilityTuning.h"
@@ -39,7 +41,13 @@
 #include "ItemModels.h"
 #include "../core.h"
 #include "../gui/log.h"
+#include "menu/CameraParts.h"
 #include "menu/MenuCommon.h"
+#include "ui/Cards.h"
+#include "DeathExperience.h"
+#include "ui/NewMenu.h"
+#include "ui/Strings.h"
+#include "ui/sections/Sections.h"
 #include "BuildGhost.h"
 #include "Placement.h"
 #include "HeroPreview.h"
@@ -94,6 +102,24 @@ CLang &GetLang() {
     return created;
   }();
   return *lang;
+}
+
+const std::string &HotkeyName(int hotkey) {
+  switch (hotkey) {
+  case HK_HERO_GOD_MODE: return GetLang().ReadString("Misc", "misc_hero_god", "Hero God Mode");
+  case HK_INFINITE_WILL: return GetLang().ReadString("Misc", "misc_inf_will", "Infinite Will");
+  case HK_SLOWMOTION: return GetLang().ReadString("Misc", "misc_slowmotion", "Slowmotion");
+  case HK_TELEPORT_TO_CAMERA:
+    return GetLang().ReadString("Camera", "cam_teleport_player", "Teleport Player To Camera Location");
+  case HK_TOGGLE_HUD: return GetLang().ReadString("Keys", "keys_toggle_hud", "Show/Hide HUD");
+  case HK_QUICK_SAVE: return GetLang().ReadString("Hotkeys", "hotkey_quick_save", "Save to AutoSave");
+  case HK_INFINITE_HEALTH: return GetLang().ReadString("Misc", "misc_inf_health", "Infinite Health");
+  case HK_HERO_JUMP: return GetLang().ReadString("Misc", "misc_hero_jump", "Enable Hero Jump");
+  case HK_HERO_SPRINT: return GetLang().ReadString("Misc", "misc_hero_sprint", "Enable Hero Sprint");
+  case HK_ENEMY_GOD_MODE: return GetLang().ReadString("World", "world_enemy_god_mode", "Enemy God Mode");
+  case HK_KILL_MODE: return GetLang().ReadString("World", "world_kill_mode", "Kill Mode");
+  default: return GetLang().ReadString("Camera", "cam_free_camera", "Free Camera");
+  }
 }
 
 bool FableMenu::ms_bFreeCam = false;
@@ -381,8 +407,29 @@ FableMenu::FableMenu() { strcpy_s(szFactionName, szFactions[0]); }
 
 void FableMenu::OnActivate() { m_bIsActive = !m_bIsActive; }
 
+bool FableMenu::OnBindKey(int key) {
+  if (!DeveloperMode() || WaitingForKey() || (m_bIsActive && ImGui::GetIO().WantTextInput))
+    return false;
+  return LuaHost::OnKey(key, (GetKeyState(VK_CONTROL) & 0x8000) != 0, (GetKeyState(VK_SHIFT) & 0x8000) != 0,
+                        (GetKeyState(VK_MENU) & 0x8000) != 0);
+}
+
+bool FableMenu::WaitingForKey() const { return m_bPressingKey || CapturingKey(); }
+
 void FableMenu::OnHotkey(int key) {
-  if (m_bPressingKey || (m_bIsActive && ImGui::GetIO().WantTextInput))
+  if (WaitingForKey())
+    return;
+  // the console key also closes the console while its input is focused
+  if (key == SettingsMgr->iConsoleKey && DeveloperMode()) {
+    ConsoleWindow::Toggle(m_bIsActive);
+    if (ConsoleWindow::IsOpen())
+      m_bIsActive = true;
+    return;
+  }
+  if (m_bIsActive && ImGui::GetIO().WantTextInput)
+    return;
+  // Ctrl+K is the search of the menu
+  if (m_bIsActive && key == 'K' && (GetKeyState(VK_CONTROL) & 0x8000))
     return;
   for (int i = 0; i < HK_COUNT; i++) {
     if (SettingsMgr->iHotkeys[i] == key)
@@ -465,12 +512,8 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
     if (bool *kill = plr->KillMode())
       toggle(HK_KILL_MODE, *kill, -1, "World", "world_kill_mode", "Kill Mode");
   if (pending & (1u << HK_FREE_CAMERA)) {
-    RestoreCameraMode();
-    if (m_nFreeCameraMode == FREE_CAMERA_EDITOR && !DeveloperMode())
-      m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
     // flying needs both, and either one keeps the game's camera off
-    const bool flying = ms_bFreeCam && m_bCustomCameraPos;
-    ms_bFreeCam = m_bCustomCameraPos = !flying;
+    SetFlying(!(ms_bFreeCam && m_bCustomCameraPos));
     NotifyHotkeyToggle(
         GetLang().ReadString("Camera", "cam_free_camera", "Free Camera"),
         ms_bFreeCam);
@@ -528,6 +571,10 @@ void FableMenu::Draw() {
   // waiting for a key only makes sense while the keys page is on screen
   if (!m_bIsActive || !m_bSubmenuActive[SM_Settings])
     m_bPressingKey = false;
+  if (!m_bIsActive) {
+    CancelKeyCapture();
+    SaveChangedSettings();
+  }
 
   // stays on screen with the menu closed, to walk up to a wall
   DrawNavWalls();
@@ -544,6 +591,44 @@ void FableMenu::Draw() {
 
   ImGui::GetIO().MouseDrawCursor = true;
 
+  // one menu at a time
+  if (SettingsMgr->bOldMenu) {
+    DrawOldWindow();
+    if (!ImGui::IsAnyItemActive())
+      SaveChangedSettings();
+  } else {
+    NewMenu::Draw();
+    Cards::Draw();
+  }
+
+  if (m_bSubmenuActive[SM_Settings])
+    DrawSettings();
+
+  DrawWorldPick();
+
+  if (m_bSubmenuActive[SM_Particle_List])
+    DrawParticleList();
+
+  if (m_bSubmenuActive[SM_Creature_List])
+    DrawCreatureList();
+
+  if (m_bSubmenuActive[SM_Object_List])
+    DrawObjectList();
+
+  ConsoleWindow::Draw();
+}
+
+void FableMenu::SetOldMenu(bool old) {
+  SettingsMgr->bOldMenu = old;
+  SettingsMgr->SaveOldMenu();
+  // the windows of one menu do not stay with the other
+  for (bool &open : m_bSubmenuActive)
+    open = false;
+  m_bPressingKey = false;
+  CancelKeyCapture();
+}
+
+void FableMenu::DrawOldWindow() {
   bool open = true;
   ImGui::Begin(GetLang()
                    .ReadString("Window", "main_window", "FableMenu by ermaccer")
@@ -554,6 +639,8 @@ void FableMenu::Draw() {
   {
     ImGui::SetWindowSize({600, 500}, ImGuiCond_Once);
     if (ImGui::BeginMenuBar()) {
+      if (ImGui::MenuItem(NewMenuText("NewMenu", "new_menu").c_str()))
+        SetOldMenu(false);
       if (ImGui::BeginMenu(GetLang()
                                .ReadString("Menu", "menu_settings", "Settings")
                                .c_str())) {
@@ -594,6 +681,10 @@ void FableMenu::Draw() {
         }
         ImGui::EndMenu();
       }
+      if (DeveloperMode() &&
+          ImGui::MenuItem(GetLang().ReadString("Console", "con_menu", "Console").c_str(), nullptr,
+                          ConsoleWindow::IsOpen()))
+        ConsoleWindow::SetOpen(!ConsoleWindow::IsOpen());
       ImGui::EndMenuBar();
     }
 
@@ -656,20 +747,6 @@ void FableMenu::Draw() {
           "%s", GetLang().ReadString("Preload", "not_ready", "Not ready!").c_str());
   }
   ImGui::End();
-
-  if (m_bSubmenuActive[SM_Settings])
-    DrawSettings();
-
-  DrawWorldPick();
-
-  if (m_bSubmenuActive[SM_Particle_List])
-    DrawParticleList();
-
-  if (m_bSubmenuActive[SM_Creature_List])
-    DrawCreatureList();
-
-  if (m_bSubmenuActive[SM_Object_List])
-    DrawObjectList();
 }
 
 void FableMenu::Process() {
@@ -722,11 +799,14 @@ void HookWorldUpdate() {
     UpdateRememberedToggles(nullptr);
     Travel::Update(nullptr);
     GameFlow::Update(nullptr, false);
+    LuaHost::Update(nullptr);
     WorldActions::Update(nullptr, true);
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
     HeroTattoos::Update(nullptr, true, false);
     HeroHands::Update(nullptr);
     MapMarks::Update(nullptr);
+    Cards::Forget();
+    DeathExperience::Forget();
     NpcWeapons::Update(nullptr);
     HeroWeapons::Update(nullptr);
     HeroAbilities::Update(nullptr, true, false);
@@ -743,6 +823,7 @@ void HookWorldUpdate() {
   UpdateRememberedToggles(wrld);
   Travel::Update(wrld);
   GameFlow::Update(wrld, GetMenu().m_bIsActive);
+  LuaHost::Update(wrld);
   WorldActions::Update(wrld, !wrld || wrld->isLoadRegion() || wrld->isLoadSave());
   // the preview lives only while the building window is in use
   if (!wrld || wrld->isLoadRegion() || wrld->isLoadSave() || !GetMenu().m_bIsActive ||
@@ -781,6 +862,10 @@ void HookWorldUpdate() {
                         wrld->isLoadRegion() || wrld->isLoadSave(), GetMenu().m_bIsActive);
     HeroHands::Update(wrld);
     MapMarks::Update(wrld);
+    if (wrld->isLoadSave())
+      Cards::Forget();
+    if (wrld->isLoadRegion() || wrld->isLoadSave())
+      DeathExperience::Forget();
     RestoreEffectSwaps();
     ItemLimits::Install();
     WeaponDamage::Install();
@@ -836,6 +921,8 @@ void HookWorldUpdate() {
 void HookRegularUpdate() {
   eMouse::UpdateMouse();
   GetMenu().Process();
+
+  LuaHost::CheckLoad(Game::World());
 
   if (!InGame()) {
     GetMenu().ProcessHotkeys(nullptr);

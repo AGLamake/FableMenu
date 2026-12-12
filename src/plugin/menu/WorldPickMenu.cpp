@@ -1,9 +1,11 @@
 #include "MenuCommon.h"
+#include "MakeParts.h"
 #include "../../fable/GameAccess.h"
 #include "../BuildGhost.h"
 #include "../Gizmo.h"
 #include "../HeroPreview.h"
 #include "../Placement.h"
+#include "../ui/Cards.h"
 #include "../ThingTransform.h"
 #include "../WorldPick.h"
 
@@ -29,6 +31,7 @@ struct Picked {
 };
 
 Picked picked;
+// the windows of the old menu, the new one has cards
 FableMenu::CreatureDataWindow pickedCreature;
 FableMenu::ObjectDataWindow pickedObject;
 
@@ -94,11 +97,14 @@ void Select(CThing *thing, int type, bool card = true) {
   picked.name = ThingName(picked.thing, picked.type);
   picked.deletable = CanDelete(picked.thing);
   ThingTransform::LogPhysics(picked.thing);
+  const bool window = card && SettingsMgr->bOldMenu;
   pickedCreature = {};
   pickedCreature.creature = picked.type == 1 ? picked.thing : nullptr;
-  pickedCreature.isOpen = card && picked.type == 1;
+  pickedCreature.isOpen = window && picked.type == 1;
   pickedObject = {};
-  pickedObject.isOpen = card && picked.type != 1;
+  pickedObject.isOpen = window && picked.type != 1;
+  if (card && !SettingsMgr->bOldMenu)
+    Cards::Open(thing, type);
 }
 
 void Pick(const WorldPick::Camera &camera) {
@@ -454,6 +460,21 @@ void HandleKeys() {
 
 } // namespace
 
+int GizmoMode() { return (int)gizmo.mode; }
+
+void SetGizmoMode(int mode) {
+  if (mode != (int)gizmo.mode)
+    drag.axis = -1;
+  gizmo.mode = (Mode)mode;
+}
+
+bool &GizmoLocal() { return gizmo.local; }
+bool &GizmoSnap() { return gizmo.snap; }
+float &GizmoMoveStep() { return gizmo.moveStep; }
+float &GizmoAngleStep() { return gizmo.angleStep; }
+bool CanUndoMove() { return !history.empty(); }
+void UndoMove() { UndoLast(); }
+
 void DrawGizmoOptions(CThing *thing) {
   int mode = (int)gizmo.mode;
   ImGui::RadioButton(GetLang().ReadString("Gizmo", "move", "Move (W)").c_str(), &mode, (int)Mode::Move);
@@ -583,6 +604,8 @@ void FableMenu::DrawWorldPick() {
   }
 
   DrawGizmoWindow();
+  if (!SettingsMgr->bOldMenu)
+    return;
   const std::string title = picked.name + "##picked";
   if (picked.type == 1)
     DrawCreatureData(title.c_str(), pickedCreature);

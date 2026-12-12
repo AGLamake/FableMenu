@@ -6,7 +6,7 @@
 #include "../helper/eKeyboardMan.h"
 #include <map>
 
-#define FABLEMENU_VERSION "0.8.1 (FRC)"
+#define FABLEMENU_VERSION "0.9.0 (FRC)"
 #define NUM_FACTIONS 30
 #define NUM_BRAIN_NAMES 113
 #define NUM_PARTICLES 1165
@@ -58,6 +58,8 @@ public:
 	std::atomic<bool> m_bIsActive{false};
 	bool	 m_bSubmenuActive[SM_Total] = {};
 	bool     m_bPressingKey = false;
+	// a key is being chosen, in either menu
+	bool     WaitingForKey() const;
 	std::atomic<bool> m_bIsFocused{true};
 
 	bool	 freezeCam = false;
@@ -86,12 +88,15 @@ public:
 
 	void	 OnActivate();
 	void	 OnHotkey(int key);
+	// a key bound from Lua: true if it was one
+	bool	 OnBindKey(int key);
 	// applies hotkeys pressed since the last update; without a world they are dropped
 	void	 ProcessHotkeys(CWorld* wrld);
 	// takes the camera type saved in user.ini, once
 	void	 RestoreCameraMode();
 
 	void	 Draw();
+	void	 DrawOldWindow();
 	void	 ShowStartupHint();
 	// the whole menu on a Fable.exe the mod is not for
 	void	 DrawUnsupported();
@@ -118,6 +123,8 @@ public:
 	void	 DrawQuestTab();
 	void	 DrawMiscTab();
 	void	 DrawWorldPick();
+	// the tabbed window in place of the new menu
+	void	 SetOldMenu(bool old);
 	void	 DrawNavWalls();
 	bool	 m_bShowNavWalls = false;
 

@@ -61,8 +61,8 @@ LANGUAGE LANG_RUSSIAN, SUBLANG_NEUTRAL
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,8,1,0
- PRODUCTVERSION 0,8,1,0
+ FILEVERSION 0,9,0,0
+ PRODUCTVERSION 0,9,0,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -79,12 +79,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Lamake"
             VALUE "FileDescription", "FableMenu (FRC)"
-            VALUE "FileVersion", "0.8.1.0"
+            VALUE "FileVersion", "0.9.0.0"
             VALUE "InternalName", "FableMenu.asi"
             VALUE "LegalCopyright", "Copyright (C) 2026"
             VALUE "OriginalFilename", "FableMenu.asi"
             VALUE "ProductName", "FableMenu"
-            VALUE "ProductVersion", "0.8.1.0"
+            VALUE "ProductVersion", "0.9.0.0"
         END
     END
     BLOCK "VarFileInfo"
@@ -97,6 +97,12 @@ END
 /////////////////////////////////////////////////////////////////////////////
 
 
+
+// Golos Text and Alegreya, SIL Open Font License, see gui/fonts
+IDR_FONT_TEXT_LATIN     RCDATA  "gui\\fonts\\GolosText-latin.ttf"
+IDR_FONT_TEXT_CYRILLIC  RCDATA  "gui\\fonts\\GolosText-cyrillic.ttf"
+IDR_FONT_TITLE_LATIN    RCDATA  "gui\\fonts\\Alegreya-latin.otf"
+IDR_FONT_TITLE_CYRILLIC RCDATA  "gui\\fonts\\Alegreya-cyrillic.otf"
 
 #ifndef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////

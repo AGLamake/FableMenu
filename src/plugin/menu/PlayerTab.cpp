@@ -1,6 +1,33 @@
 #include "MenuCommon.h"
+#include "HeroParts.h"
 #include "SearchList.h"
 #include "../../fable/GameAccess.h"
+
+void RespawnHero(const std::string &definition, bool uninit) {
+  // the old hero must not be left half removed, so all of it in one action;
+  // the queue drops it if the world is loading
+  WorldActions::Queue([definition, uninit,
+                       rubbishMovement = definition != "CREATURE_HERO_BALVERINE"](CWorld *) {
+    CPlayer *plr = Game::MainPlayer();
+    if (!plr || !CodePatches::Set(CodePatches::ReinitCharacter, !uninit))
+      return;
+    if (!FGlobals::GOverridePlayerStartPosFromConsole) {
+      FGlobals::GOverridePlayerStartPosFromConsole = 1;
+    }
+
+    FGlobals::GUseRubbishMovementMethod = rubbishMovement;
+
+    if (uninit) {
+      plr->UninitCharacter();
+    }
+
+    CCharString defName((char *)definition.c_str());
+    plr->InitCharacterAs(&defName);
+    CodePatches::Set(CodePatches::ReinitCharacter, false);
+    plr->AddMode(PLAYER_MODE_VIEW_HERO, 0);
+    plr->RemoveMode(PLAYER_MODE_VIEW_HERO);
+  });
+}
 
 void FableMenu::DrawPlayerTab() {
   CPlayer *plr = Game::MainPlayer();
@@ -181,29 +208,7 @@ void FableMenu::DrawPlayerTab() {
         playerCharacterDefinitionError = false;
       }
 
-      // the old hero must not be left half removed, so all of it in one action;
-      // the queue drops it if the world is loading
-      WorldActions::Queue([definition, uninit = uninitPlayerCharacter,
-                           rubbishMovement = playerDef != "CREATURE_HERO_BALVERINE"](CWorld *) {
-        CPlayer *plr = Game::MainPlayer();
-        if (!plr || !CodePatches::Set(CodePatches::ReinitCharacter, !uninit))
-          return;
-        if (!FGlobals::GOverridePlayerStartPosFromConsole) {
-          FGlobals::GOverridePlayerStartPosFromConsole = 1;
-        }
-
-        FGlobals::GUseRubbishMovementMethod = rubbishMovement;
-
-        if (uninit) {
-          plr->UninitCharacter();
-        }
-
-        CCharString defName((char *)definition.c_str());
-        plr->InitCharacterAs(&defName);
-        CodePatches::Set(CodePatches::ReinitCharacter, false);
-        plr->AddMode(PLAYER_MODE_VIEW_HERO, 0);
-        plr->RemoveMode(PLAYER_MODE_VIEW_HERO);
-      });
+      RespawnHero(definition, uninitPlayerCharacter);
     }
   }
 }

@@ -94,6 +94,55 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="lua\lapi.h" />
+    <ClInclude Include="lua\lauxlib.h" />
+    <ClInclude Include="lua\lcode.h" />
+    <ClInclude Include="lua\lctype.h" />
+    <ClInclude Include="lua\ldebug.h" />
+    <ClInclude Include="lua\ldo.h" />
+    <ClInclude Include="lua\lfunc.h" />
+    <ClInclude Include="lua\lgc.h" />
+    <ClInclude Include="lua\ljumptab.h" />
+    <ClInclude Include="lua\llex.h" />
+    <ClInclude Include="lua\llimits.h" />
+    <ClInclude Include="lua\lmem.h" />
+    <ClInclude Include="lua\lobject.h" />
+    <ClInclude Include="lua\lopcodes.h" />
+    <ClInclude Include="lua\lopnames.h" />
+    <ClInclude Include="lua\lparser.h" />
+    <ClInclude Include="lua\lprefix.h" />
+    <ClInclude Include="lua\lstate.h" />
+    <ClInclude Include="lua\lstring.h" />
+    <ClInclude Include="lua\ltable.h" />
+    <ClInclude Include="lua\ltm.h" />
+    <ClInclude Include="lua\lua.h" />
+    <ClInclude Include="lua\luaconf.h" />
+    <ClInclude Include="lua\lualib.h" />
+    <ClInclude Include="lua\lundump.h" />
+    <ClInclude Include="lua\lvm.h" />
+    <ClInclude Include="lua\lzio.h" />
+    <ClInclude Include="plugin\script\ConsoleWindow.h" />
+    <ClInclude Include="plugin\script\LuaBinds.h" />
+    <ClInclude Include="plugin\script\LuaHost.h" />
+    <ClInclude Include="plugin\script\LuaGame.h" />
+    <ClInclude Include="plugin\script\LuaGuard.h" />
+    <ClInclude Include="plugin\script\LuaHelp.h" />
+    <ClInclude Include="plugin\script\LuaHit.h" />
+    <ClInclude Include="plugin\script\LuaHook.h" />
+    <ClInclude Include="plugin\script\LuaDeath.h" />
+    <ClInclude Include="plugin\script\LuaPickup.h" />
+    <ClInclude Include="plugin\script\LuaXp.h" />
+    <ClInclude Include="plugin\hooks\HitHook.h" />
+    <ClInclude Include="plugin\hooks\HitDamage.h" />
+    <ClInclude Include="plugin\script\LuaEvents.h" />
+    <ClInclude Include="plugin\script\LuaUse.h" />
+    <ClInclude Include="plugin\script\LuaWatch.h" />
+    <ClInclude Include="plugin\script\LuaNative.h" />
+    <ClInclude Include="plugin\script\LuaObject.h" />
+    <ClInclude Include="plugin\script\LuaThing.h" />
+    <ClInclude Include="plugin\script\LuaSandbox.h" />
+    <ClInclude Include="plugin\script\LuaScripts.h" />
+    <ClInclude Include="plugin\script\LuaTasks.h" />
     <ClInclude Include="core.h" />
     <ClInclude Include="fable\BulletTime.h" />
     <ClInclude Include="fable\Creature.h" />
@@ -166,7 +215,6 @@
     <ClInclude Include="fable\WorldMap.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="gui\dx9hook.h" />
-    <ClInclude Include="gui\font.h" />
     <ClInclude Include="gui\gui_impl_dx9.h" />
     <ClInclude Include="gui\imgui\imconfig.h" />
     <ClInclude Include="gui\imgui\imgui.h" />
@@ -213,6 +261,35 @@
     <ClInclude Include="plugin\Menu.h" />
     <ClInclude Include="plugin\menu\MenuCommon.h" />
     <ClInclude Include="plugin\menu\SearchList.h" />
+    <ClInclude Include="plugin\ui\MenuFunction.h" />
+    <ClInclude Include="plugin\ui\LayoutSpec.h" />
+    <ClInclude Include="plugin\ui\FunctionRegistry.h" />
+    <ClInclude Include="plugin\ui\Layout.h" />
+    <ClInclude Include="plugin\ui\MenuState.h" />
+    <ClInclude Include="plugin\ui\NewMenu.h" />
+    <ClInclude Include="plugin\ui\Rows.h" />
+    <ClInclude Include="plugin\ui\Strings.h" />
+    <ClInclude Include="plugin\ui\Theme.h" />
+    <ClInclude Include="plugin\ui\Widgets.h" />
+    <ClInclude Include="plugin\ui\IconPath.h" />
+    <ClInclude Include="plugin\ui\MenuSearch.h" />
+    <ClInclude Include="plugin\ui\KeyCapture.h" />
+    <ClInclude Include="plugin\ui\PinList.h" />
+    <ClInclude Include="plugin\ui\CardStack.h" />
+    <ClInclude Include="plugin\ui\Cards.h" />
+    <ClInclude Include="plugin\DeathExperience.h" />
+    <ClInclude Include="plugin\ui\MovedWindow.h" />
+    <ClInclude Include="plugin\ui\MovedTable.h" />
+    <ClInclude Include="plugin\ui\sections\Sections.h" />
+    <ClInclude Include="plugin\ui\sections\HeroCommon.h" />
+    <ClInclude Include="plugin\menu\HeroParts.h" />
+    <ClInclude Include="plugin\menu\ItemParts.h" />
+    <ClInclude Include="plugin\menu\WorldParts.h" />
+    <ClInclude Include="plugin\menu\CameraParts.h" />
+    <ClInclude Include="plugin\menu\QuestParts.h" />
+    <ClInclude Include="plugin\menu\MakeParts.h" />
+    <ClInclude Include="plugin\menu\NearParts.h" />
+    <ClInclude Include="plugin\menu\VillageParts.h" />
     <ClInclude Include="plugin\menu\ThingCards.h" />
     <ClInclude Include="plugin\BodyModels.h" />
     <ClInclude Include="plugin\ItemModels.h" />
@@ -368,6 +445,32 @@
     <ClCompile Include="plugin\menu\HeroTab.cpp" />
     <ClCompile Include="plugin\menu\ListWindows.cpp" />
     <ClCompile Include="plugin\menu\SearchList.cpp" />
+    <ClCompile Include="plugin\ui\FunctionRegistry.cpp" />
+    <ClCompile Include="plugin\ui\Layout.cpp" />
+    <ClCompile Include="plugin\ui\English.cpp" />
+    <ClCompile Include="plugin\ui\NewMenu.cpp" />
+    <ClCompile Include="plugin\ui\Cards.cpp" />
+    <ClCompile Include="plugin\DeathExperience.cpp" />
+    <ClCompile Include="plugin\ui\Rows.cpp" />
+    <ClCompile Include="plugin\ui\Strings.cpp" />
+    <ClCompile Include="plugin\ui\Theme.cpp" />
+    <ClCompile Include="plugin\ui\Widgets.cpp" />
+    <ClCompile Include="plugin\ui\Icons.cpp" />
+    <ClCompile Include="plugin\ui\MovedWindow.cpp" />
+    <ClCompile Include="plugin\ui\MovedTable.cpp" />
+    <ClCompile Include="plugin\ui\sections\HomeSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\HeroSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\HeroAbilitySection.cpp" />
+    <ClCompile Include="plugin\ui\sections\HeroLookSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\ItemsSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\WorldSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\TravelSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\CameraSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\QuestSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\MakeSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\NearSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\VillageSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\SettingsSection.cpp" />
     <ClCompile Include="plugin\menu\MiscTab.cpp" />
     <ClCompile Include="plugin\menu\ObjectsTab.cpp" />
     <ClCompile Include="plugin\menu\PlayerTab.cpp" />
@@ -398,6 +501,138 @@
     <ClCompile Include="utils\GameExe.cpp" />
     <ClCompile Include="utils\ModPaths.cpp" />
     <ClCompile Include="utils\IniReader.cpp" />
+    <ClCompile Include="lua\lapi.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lauxlib.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lbaselib.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lcode.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lcorolib.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lctype.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\ldebug.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\ldo.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\ldump.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lfunc.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lgc.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\llex.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lmathlib.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lmem.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lobject.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lopcodes.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\loslib.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lparser.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lstate.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lstring.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lstrlib.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\ltable.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\ltablib.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\ltm.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lundump.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lutf8lib.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lvm.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="lua\lzio.c">
+      <CompileAs>CompileAsCpp</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+    <ClCompile Include="plugin\script\ConsoleWindow.cpp" />
+    <ClCompile Include="plugin\script\LuaBinds.cpp" />
+    <ClCompile Include="plugin\script\LuaHost.cpp" />
+    <ClCompile Include="plugin\script\LuaGame.cpp" />
+    <ClCompile Include="plugin\script\LuaGuard.cpp" />
+    <ClCompile Include="plugin\script\LuaHelp.cpp" />
+    <ClCompile Include="plugin\script\LuaHit.cpp" />
+    <ClCompile Include="plugin\script\LuaHook.cpp" />
+    <ClCompile Include="plugin\script\LuaDeath.cpp" />
+    <ClCompile Include="plugin\script\LuaPickup.cpp" />
+    <ClCompile Include="plugin\script\LuaXp.cpp" />
+    <ClCompile Include="plugin\hooks\HitHook.cpp" />
+    <ClCompile Include="plugin\script\LuaEvents.cpp" />
+    <ClCompile Include="plugin\script\LuaUse.cpp" />
+    <ClCompile Include="plugin\script\LuaNative.cpp" />
+    <ClCompile Include="plugin\script\LuaObject.cpp" />
+    <ClCompile Include="plugin\script\LuaThing.cpp" />
+    <ClCompile Include="plugin\script\LuaSandbox.cpp" />
+    <ClCompile Include="plugin\script\LuaScripts.cpp" />
+    <ClCompile Include="plugin\script\LuaTasks.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="FableMenu.rc" />

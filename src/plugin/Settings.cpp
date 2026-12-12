@@ -82,6 +82,16 @@ eSettingsManager::eSettingsManager()
 			iHotkeys[i] = 0;
 	}
 
+	iConsoleKey = ini.ReadInteger("Console", "iConsoleKey", 0);
+	if (iConsoleKey < 0 || iConsoleKey >= 0xFF || IsHotkeyConflict(iConsoleKey, &iConsoleKey))
+		iConsoleKey = 0;
+	iLuaInstructionLimit = ini.ReadInteger("Console", "iLuaInstructionLimit", 10000000);
+	if (iLuaInstructionLimit < 100000)
+		iLuaInstructionLimit = 10000000;
+	iConsoleHistory = ini.ReadInteger("Console", "iConsoleHistory", 100);
+	if (iConsoleHistory < 1 || iConsoleHistory > 10000)
+		iConsoleHistory = 100;
+
 	fMenuScale = user.ReadFloat("MenuSettings", "fMenuScale", 1.0f);
 	iMenuColor = user.ReadInteger("MenuSettings", "iMenuColor", 0);
 	if (iMenuColor < 0 || iMenuColor > 4)
@@ -92,15 +102,24 @@ eSettingsManager::eSettingsManager()
 	for (float& component : customMenuColor)
 		if (!(component >= 0.0f && component <= 1.0f)) component = 0.0f;
 
+	iMenuSide = user.ReadInteger("MenuSettings", "iMenuSide", 0) == 1;
+	fMenuOpacity = user.ReadFloat("MenuSettings", "fMenuOpacity", 0.96f);
+	if (!(fMenuOpacity >= 0.6f && fMenuOpacity <= 1.0f))
+		fMenuOpacity = 0.96f;
+	sOpenSection = user.ReadString("MenuSettings", "sOpenSection", "");
+	sToggledBlocks = user.ReadString("MenuSettings", "sToggledBlocks", "");
+	sPins = user.ReadString("MenuSettings", "sPins", "inf_hp,inf_will,god,sprint,jump,slowmo,freecam,itemlimit");
+
 	bRememberToggles = user.ReadBoolean("MenuSettings", "bRememberToggles", false);
 	bDeveloperMode = user.ReadBoolean("MenuSettings", "bDeveloperMode", false);
 	layoutName = user.ReadString("Editor", "sLayout", "");
 	bApplyLayout = user.ReadBoolean("Editor", "bApplyLayout", true);
 	bMarkSelected = user.ReadBoolean("Editor", "bMarkSelected", false);
+	bOldMenu = user.ReadBoolean("MenuSettings", "bOldMenu", false);
 	iCameraMode = user.ReadInteger("Editor", "iCameraMode", -1);
 
 	// bad values in the ini are brought back to what the game and the menu can take
-	if (!(fMenuScale >= 1.0f))
+	if (!(fMenuScale >= MIN_MENU_SCALE))
 		fMenuScale = 1.0f;
 	else if (fMenuScale > MAX_MENU_SCALE)
 		fMenuScale = MAX_MENU_SCALE;
@@ -148,12 +167,15 @@ void eSettingsManager::SaveSettings()
 	ini.WriteBoolean("Settings", "bAbsoluteMouse", bAbsoluteMouse);
 	for (int i = 0; i < HK_COUNT; i++)
 		ini.WriteInteger("Hotkeys", (char*)hotkeyNames[i], iHotkeys[i]);
+	ini.WriteInteger("Console", "iConsoleKey", iConsoleKey);
 
 	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
 	user.WriteInteger("MenuSettings", "iMenuColor", iMenuColor);
 	user.WriteFloat("MenuSettings", "fCustomColorR", customMenuColor[0]);
 	user.WriteFloat("MenuSettings", "fCustomColorG", customMenuColor[1]);
 	user.WriteFloat("MenuSettings", "fCustomColorB", customMenuColor[2]);
+	user.WriteInteger("MenuSettings", "iMenuSide", iMenuSide);
+	user.WriteFloat("MenuSettings", "fMenuOpacity", fMenuOpacity);
 	user.WriteInteger("Settings", "iFreeCameraKeyForward", iFreeCameraKeyForward);
 	user.WriteInteger("Settings", "iFreeCameraKeyBack", iFreeCameraKeyBack);
 	user.WriteInteger("Settings", "iFreeCameraKeyLeft", iFreeCameraKeyLeft);
@@ -185,6 +207,31 @@ void eSettingsManager::SaveDeveloperMode()
 {
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteBoolean("MenuSettings", "bDeveloperMode", bDeveloperMode);
+}
+
+void eSettingsManager::SaveMenuState()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteString("MenuSettings", "sOpenSection", sOpenSection.c_str());
+	user.WriteString("MenuSettings", "sToggledBlocks", sToggledBlocks.c_str());
+}
+
+void eSettingsManager::SavePins()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteString("MenuSettings", "sPins", sPins.c_str());
+}
+
+void eSettingsManager::SaveMenuScale()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
+}
+
+void eSettingsManager::SaveOldMenu()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteBoolean("MenuSettings", "bOldMenu", bOldMenu);
 }
 
 void eSettingsManager::SaveMarkSelected()
@@ -252,14 +299,16 @@ bool eSettingsManager::IsHotkeyConflict(int key, const int* var) const
 	for (const int& hotkey : iHotkeys)
 		if (&hotkey != var && hotkey == key)
 			return true;
-	if (var < iHotkeys || var >= iHotkeys + HK_COUNT)
+	if (var != &iConsoleKey && iConsoleKey == key)
+		return true;
+	if ((var < iHotkeys || var >= iHotkeys + HK_COUNT) && var != &iConsoleKey)
 		return false;
 
 	const int* others[] = { &iMenuOpenKey, &iFreeCameraKeyForward, &iFreeCameraKeyBack,
 		&iFreeCameraKeyLeft, &iFreeCameraKeyRight, &iFreeCameraKeyUp, &iFreeCameraKeyDown,
 		&iHeroJumpKey };
 	for (const int* other : others)
-		if (*other == key)
+		if (other != var && *other == key)
 			return true;
 	return false;
 }

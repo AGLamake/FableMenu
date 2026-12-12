@@ -1,8 +1,31 @@
 #include "MenuCommon.h"
 #include "SearchList.h"
+#include "WorldParts.h"
+#include "MakeParts.h"
 #include "../../fable/GameAccess.h"
 
-static const char *SaveBlockText(GameFlow::SaveBlock block) {
+static int weatherModes[3] = {};
+
+int WeatherChosen(int kind) { return weatherModes[kind]; }
+
+void ChooseWeather(int kind, int mode) {
+  weatherModes[kind] = mode;
+  SetWeatherMode(kind, mode);
+}
+
+void TeleportToSite(const std::string &name) {
+  WorldActions::Queue([name](CWorld *wrld) {
+    CBulletTimeManager *bulletTime = wrld->GetBulletTime();
+    if (FableMenu::ms_bSlowmotion && bulletTime) {
+      bulletTime->m_bActive = 0;
+    }
+
+    CCharString hsp_name((char *)name.c_str());
+    wrld->TeleportHeroToHSP(&hsp_name);
+  });
+}
+
+const char *SaveBlockText(GameFlow::SaveBlock block) {
   static std::string text;
   switch (block) {
   case GameFlow::SaveBlock::Loading:
@@ -218,6 +241,30 @@ static void DestroyParticles() {
   FableMenu::m_vAttachedParticles.clear();
 }
 
+bool QueueParticle(const std::string &name, const CVector &position, int attach) {
+  CCharString ccstrParticle((char *)name.c_str());
+  CParticleEmitterDatabase *emitterDatabase = CParticleEmitterDatabase::Get();
+  if (!emitterDatabase) {
+    LogWarning("The particle database is not loaded");
+    return true;
+  }
+  const int partId = emitterDatabase->GetEmitterTemplateHandleFromName(&ccstrParticle);
+  if (partId <= 0)
+    return false;
+  WorldActions::Queue([partId, at = position, attach](CWorld *) {
+    CreateParticle(partId, at, attach);
+  });
+  return true;
+}
+
+void QueueClearAttachments() {
+  WorldActions::Queue([](CWorld *) { ClearParticleAttachments(); });
+}
+
+void QueueDestroyParticles() {
+  WorldActions::Queue([](CWorld *) { DestroyParticles(); });
+}
+
 void FableMenu::DrawWorldTab() {
   CWorld *wrld = Game::World();
   if (wrld) {
@@ -254,7 +301,6 @@ void FableMenu::DrawWorldTab() {
     ImGui::Separator();
     if (WeatherControlAvailable() && ImGui::CollapsingHeader(
             GetLang().ReadString("World", "world_weather", "Weather").c_str())) {
-      static int weatherModes[3] = {};
       const std::string labels[] = {
           GetLang().ReadString("World", "weather_rain", "Rain"),
           GetLang().ReadString("World", "weather_snow", "Snow"),
@@ -267,12 +313,10 @@ void FableMenu::DrawWorldTab() {
           "Automatic lets the game control this weather effect. Off and On override it; each effect can be controlled separately.").c_str());
       for (int i = 0; i < 3; ++i) {
         ImGui::PushID(i);
-        if (ImGui::BeginCombo(labels[i].c_str(), choices[weatherModes[i]].c_str())) {
+        if (ImGui::BeginCombo(labels[i].c_str(), choices[WeatherChosen(i)].c_str())) {
           for (int j = 0; j < 3; ++j) {
-            if (ImGui::Selectable(choices[j].c_str(), weatherModes[i] == j)) {
-              weatherModes[i] = j;
-              SetWeatherMode(i, j);
-            }
+            if (ImGui::Selectable(choices[j].c_str(), WeatherChosen(i) == j))
+              ChooseWeather(i, j);
           }
           ImGui::EndCombo();
         }
@@ -395,17 +439,7 @@ void FableMenu::DrawWorldTab() {
     if (ImGui::Button(
             GetLang().ReadString("World", "world_teleport", "Teleport").c_str(),
             {-FLT_MIN, 0})) {
-      if (wrld) {
-        WorldActions::Queue([site = site](CWorld *wrld) {
-          CBulletTimeManager *bulletTime = wrld->GetBulletTime();
-          if (ms_bSlowmotion && bulletTime) {
-            bulletTime->m_bActive = 0;
-          }
-
-          CCharString hsp_name((char *)site.c_str());
-          wrld->TeleportHeroToHSP(&hsp_name);
-        });
-      }
+      TeleportToSite(site);
     }
     if (m_bForceLoadRegion) {
       ImGui::EndDisabled();
@@ -500,27 +534,8 @@ void FableMenu::DrawWorldTab() {
                 .ReadString("World", "world_create_particle", "Create Particle")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      CCharString ccstrParticle((char *)particleName.c_str());
-      CParticleEmitterDatabase *emitterDatabase =
-          CParticleEmitterDatabase::Get();
-      int partId =
-          emitterDatabase ? emitterDatabase->GetEmitterTemplateHandleFromName(&ccstrParticle) : 0;
-
-      if (!emitterDatabase) {
-        LogWarning("The particle database is not loaded");
-      } else if (partId <= 0) {
-        particleNameError = true;
-      } else {
-        if (particleNameError) {
-          particleNameError = false;
-        }
-
-        WorldActions::Queue([partId, at = particlePosition, attach = attachType](CWorld *) {
-          CreateParticle(partId, at, attach);
-        });
-      }
+      particleNameError = !QueueParticle(particleName, particlePosition, attachType);
     }
-
     if (particleNameError) {
       ImGui::Text("%s", GetLang()
                       .ReadString("World", "world_particle_error",
@@ -536,7 +551,7 @@ void FableMenu::DrawWorldTab() {
                                       "Clear Attachments")
                           .c_str(),
                       {140, 25})) {
-      WorldActions::Queue([](CWorld *) { ClearParticleAttachments(); });
+      QueueClearAttachments();
     }
     ImGui::SameLine();
     if (ImGui::Button(GetLang()
@@ -544,7 +559,7 @@ void FableMenu::DrawWorldTab() {
                                       "Destroy All Created Particles")
                           .c_str(),
                       {260, 25})) {
-      WorldActions::Queue([](CWorld *) { DestroyParticles(); });
+      QueueDestroyParticles();
     }
   }
 }

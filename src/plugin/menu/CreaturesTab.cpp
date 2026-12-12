@@ -2,6 +2,9 @@
 #include "SearchList.h"
 #include "DefNames.h"
 #include "ThingCards.h"
+#include "MakeParts.h"
+#include "NearParts.h"
+#include "VillageParts.h"
 #include "../../fable/GameAccess.h"
 #include "../HeroPreview.h"
 #include "../Bodyguards.h"
@@ -16,7 +19,7 @@ void DrawCreaturePreviewToggle() {
 }
 
 // the game can't raise NPCs, so spawn the same one where the body lies
-static void ReplaceDeadCreature(CThing *body) {
+void ReplaceDeadCreature(CThing *body) {
   WorldActions::QueueOnThing(body, [](CWorld *wrld, CThing *body) {
     const auto bodies = GetRegionDeadCreatures(wrld->GetThingSearchTools());
     if (std::find(bodies.begin(), bodies.end(), body) == bodies.end())
@@ -36,15 +39,6 @@ static void ReplaceDeadCreature(CThing *body) {
   });
 }
 
-struct SpawnRequest {
-  int id;
-  int count;
-  CVector position;
-  bool advanced;
-  bool follower;
-  std::string faction;
-};
-
 // The faction, and the hero's company for a follower
 static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &request) {
   if (!creature->HasTC(TCI_ENEMY)) {
@@ -56,8 +50,10 @@ static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &req
     LogWarning("Creature %d takes no faction", request.id);
     return;
   }
-  CCharString faction((char *)request.faction.c_str());
-  enemy->SetFaction(&faction);
+  if (!request.faction.empty()) {
+    CCharString faction((char *)request.faction.c_str());
+    enemy->SetFaction(&faction);
+  }
 
   if (!request.follower) {
     if (request.faction == "FACTION_HERO")
@@ -68,7 +64,7 @@ static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &req
   Bodyguards::Add(creature);
 }
 
-static void QueueSpawn(const SpawnRequest &request) {
+void QueueSpawn(const SpawnRequest &request) {
   if (!ThingTransform::Valid(request.position)) {
     LogWarning("Creature %d is not spawned, the position is wrong", request.id);
     return;
@@ -78,16 +74,56 @@ static void QueueSpawn(const SpawnRequest &request) {
     CVector position = request.position;
     for (int i = 1; i <= request.count; i++) {
       CThing *creature = CreateCreature(request.id, &position, 0);
-      if (creature && request.advanced && hero)
+      if (creature && (request.advanced || request.follower) && hero)
         SetUpSpawned(creature, hero, request);
     }
   });
 }
 
-static void DrawGuardRespawns(CTCVillage *village) {
+// the guard types of the village, level by level, with how many of each come
+void DrawGuardTiers(const CGuardRespawns &respawns) {
   static int nameTypes[8] = {};
   static std::string names[8];
 
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  for (int i = 0; i < respawns.tiers; i++) {
+    if (names[i].empty() || nameTypes[i] != respawns.types[i]) {
+      names[i].clear();
+      if (defs) {
+        CDefString defName;
+        CCharString text;
+        defs->GetDefNameFromGlobalIndex(&defName, respawns.types[i]);
+        CDefString::GetString(&text, defName.tablePos);
+        if (text.GetStringData())
+          names[i] = text.GetStringData();
+      }
+      nameTypes[i] = respawns.types[i];
+    }
+
+    ImGui::PushID(i);
+    if (i + 1 < respawns.tiers) {
+      int quantity = respawns.quantities[i];
+      char label[128];
+      snprintf(label, sizeof(label), "%d. %s", i + 1, names[i].c_str());
+      if (ImGui::InputInt(label, &quantity)) {
+        quantity = (std::min)((std::max)(quantity, 1), 10000);
+        WorldActions::Queue([i, quantity](CWorld *) {
+          if (CTCVillage *nearest = NearestVillage())
+            nearest->SetGuardRespawnQuantity(i, quantity);
+        });
+      }
+    } else {
+      ImGui::Text("%d. %s (%s)", i + 1, names[i].c_str(),
+                  GetLang()
+                      .ReadString("Village", "village_guard_endless",
+                                  "no limit")
+                      .c_str());
+    }
+    ImGui::PopID();
+  }
+}
+
+static void DrawGuardRespawns(CTCVillage *village) {
   ImGui::Separator();
   ImGui::TextUnformatted(GetLang()
                              .ReadString("Village", "village_guard_respawn",
@@ -134,42 +170,7 @@ static void DrawGuardRespawns(CTCVillage *village) {
     }
   }
 
-  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
-  for (int i = 0; i < respawns.tiers; i++) {
-    if (names[i].empty() || nameTypes[i] != respawns.types[i]) {
-      names[i].clear();
-      if (defs) {
-        CDefString defName;
-        CCharString text;
-        defs->GetDefNameFromGlobalIndex(&defName, respawns.types[i]);
-        CDefString::GetString(&text, defName.tablePos);
-        if (text.GetStringData())
-          names[i] = text.GetStringData();
-      }
-      nameTypes[i] = respawns.types[i];
-    }
-
-    ImGui::PushID(i);
-    if (i + 1 < respawns.tiers) {
-      int quantity = respawns.quantities[i];
-      char label[128];
-      snprintf(label, sizeof(label), "%d. %s", i + 1, names[i].c_str());
-      if (ImGui::InputInt(label, &quantity)) {
-        quantity = (std::min)((std::max)(quantity, 1), 10000);
-        WorldActions::Queue([i, quantity](CWorld *) {
-          if (CTCVillage *nearest = NearestVillage())
-            nearest->SetGuardRespawnQuantity(i, quantity);
-        });
-      }
-    } else {
-      ImGui::Text("%d. %s (%s)", i + 1, names[i].c_str(),
-                  GetLang()
-                      .ReadString("Village", "village_guard_endless",
-                                  "no limit")
-                      .c_str());
-    }
-    ImGui::PopID();
-  }
+  DrawGuardTiers(respawns);
 
   bool stop = stopLastGuardTier.load(std::memory_order_relaxed);
   if (ImGui::Checkbox(GetLang()
@@ -189,7 +190,7 @@ static void DrawGuardRespawns(CTCVillage *village) {
                      .c_str());
 }
 
-static bool PassesFilter(CThing *creature, int filter) {
+bool PassesFilter(CThing *creature, int filter) {
   switch (filter) {
   case 0: return creature->GetCreatureType() == NOT_HUMAN;
   case 1: return creature->GetCreatureType() == HUMAN_CHILD;
@@ -335,7 +336,8 @@ void FableMenu::DrawCreaturesTab()
         spawnedId = creatureId;
         if (crashes)
           LogWarning("Creature %d is marked as crashing the game", creatureId);
-        QueueSpawn({creatureId, creatureCount, creaturePosition, advanced, playerFollower, szFactionName});
+        QueueSpawn({creatureId, creatureCount, creaturePosition, advanced, advanced && playerFollower,
+                    advanced ? szFactionName : ""});
       }
     }
   }

@@ -56,6 +56,8 @@ public:
 	std::string layoutName;
 	bool bApplyLayout = true;
 	bool bMarkSelected = false;
+	// the tabbed menu instead of the new one
+	bool bOldMenu = false;
 	// -1 until the player picks a free camera type
 	int iCameraMode = -1;
 	
@@ -73,12 +75,25 @@ public:
 
 	int iHotkeys[HK_COUNT] = {};
 
+	// Lua console, developer mode only; 0 = no key
+	int iConsoleKey = 0;
+	int iLuaInstructionLimit = 10000000;
+	int iConsoleHistory = 100;
+
 
 	eMouseSettings mouse;
+	static constexpr float MIN_MENU_SCALE = 0.8f;
 	static constexpr float MAX_MENU_SCALE = 4.0f;
 	float fMenuScale;
 	int iMenuColor = 0;
 	float customMenuColor[3] = { 0.78f, 0.60f, 0.21f };
+	// the new menu: 0 on the left, 1 on the right
+	int iMenuSide = 0;
+	float fMenuOpacity = 0.96f;
+	// where the player left it, and the blocks folded otherwise than usual
+	std::string sOpenSection;
+	std::string sToggledBlocks;
+	std::string sPins;
 	// folder name in FableMenu\lang, "en" is the built-in English
 	std::string language;
 
@@ -86,8 +101,12 @@ public:
 	void SaveLanguage();
 	void SaveRememberToggles();
 	void SaveDeveloperMode();
+	void SaveMenuState();
+	void SavePins();
+	void SaveMenuScale();
 	void SaveLayout();
 	void SaveMarkSelected();
+	void SaveOldMenu();
 	void SaveCameraMode(int mode);
 	void ResetKeys();
 	// a hotkey can't share its key with the menu, the free camera, jump or another hotkey

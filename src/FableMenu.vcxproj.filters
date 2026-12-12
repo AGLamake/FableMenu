@@ -22,6 +22,9 @@
     <Filter Include="Header Files\plugin">
       <UniqueIdentifier>{3afdb301-6a3d-4fad-a4d0-7deaced6094d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\plugin\ui">
+      <UniqueIdentifier>{E56030E2-F231-49A4-9C1D-9DB020AF2300}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Header Files\plugin\menu">
       <UniqueIdentifier>{c2b5e7a4-1f63-4d8e-9a2b-6e4f0d3c8a71}</UniqueIdentifier>
     </Filter>
@@ -42,6 +45,18 @@
     </Filter>
     <Filter Include="Header Files\fable\ThingComponents">
       <UniqueIdentifier>{fa94bbca-ee7f-4ba1-b017-1d9de9081604}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\lua">
+      <UniqueIdentifier>{f3dce68e-b639-4d22-93f7-d068ea9093ca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\lua">
+      <UniqueIdentifier>{0eeadf08-26dc-4f01-8eef-ab489bc23383}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\plugin\hooks">
+      <UniqueIdentifier>{6c1f2b7a-3e58-4d0e-9a41-5b2d8f0c7e13}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\plugin\script">
+      <UniqueIdentifier>{9b5c7f52-1157-477a-9571-e3777aaedabc}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -168,9 +183,6 @@
     <ClInclude Include="gui\dx9hook.h">
       <Filter>Header Files\gui</Filter>
     </ClInclude>
-    <ClInclude Include="gui\font.h">
-      <Filter>Header Files\gui</Filter>
-    </ClInclude>
     <ClInclude Include="gui\gui_impl_dx9.h">
       <Filter>Header Files\gui</Filter>
     </ClInclude>
@@ -284,6 +296,93 @@
     </ClInclude>
     <ClInclude Include="plugin\menu\ThingCards.h">
       <Filter>Header Files\plugin\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\MenuFunction.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\LayoutSpec.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\FunctionRegistry.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Layout.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\MenuState.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\NewMenu.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Rows.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Strings.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Theme.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Widgets.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\IconPath.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\KeyCapture.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\MenuSearch.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\PinList.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\CardStack.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Cards.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\DeathExperience.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\MovedWindow.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\MovedTable.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+     <ClInclude Include="plugin\ui\sections\HeroCommon.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\menu\HeroParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\menu\WorldParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\menu\CameraParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\menu\QuestParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\menu\MakeParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\menu\NearParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\menu\VillageParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\menu\ItemParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\sections\Sections.h">
+      <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
     <ClInclude Include="plugin\menu\SearchList.h">
       <Filter>Header Files\plugin\menu</Filter>
@@ -701,6 +800,84 @@
     <ClCompile Include="plugin\menu\ListWindows.cpp">
       <Filter>Header Files\plugin\menu</Filter>
     </ClCompile>
+    <ClCompile Include="plugin\ui\FunctionRegistry.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\MovedWindow.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\MovedTable.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+     <ClCompile Include="plugin\ui\sections\HeroAbilitySection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\HeroLookSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\WorldSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\TravelSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\CameraSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\QuestSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\MakeSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\NearSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\VillageSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\ItemsSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\HomeSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Layout.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\English.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\NewMenu.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Cards.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\DeathExperience.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Rows.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Strings.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Theme.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Widgets.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Icons.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\HeroSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\SettingsSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\menu\SearchList.cpp">
       <Filter>Header Files\plugin\menu</Filter>
     </ClCompile>
@@ -939,5 +1116,296 @@
     <None Include="..\lang\ru.ini">
       <Filter>Resource Files</Filter>
     </None>
+    <ClCompile Include="lua\lapi.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lauxlib.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lbaselib.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lcode.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lcorolib.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lctype.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ldebug.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ldo.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ldump.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lfunc.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lgc.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\llex.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lmathlib.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lmem.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lobject.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lopcodes.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\loslib.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lparser.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lstate.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lstring.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lstrlib.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ltable.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ltablib.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\ltm.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lundump.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lutf8lib.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lvm.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClCompile Include="lua\lzio.c">
+      <Filter>Source Files\lua</Filter>
+    </ClCompile>
+    <ClInclude Include="lua\lapi.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lauxlib.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lcode.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lctype.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\ldebug.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\ldo.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lfunc.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lgc.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\ljumptab.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\llex.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\llimits.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lmem.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lobject.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lopcodes.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lopnames.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lparser.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lprefix.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lstate.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lstring.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\ltable.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\ltm.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lua.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\luaconf.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lualib.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lundump.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lvm.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClInclude Include="lua\lzio.h">
+      <Filter>Header Files\lua</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\ConsoleWindow.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\ConsoleWindow.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaHost.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaHost.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaSandbox.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaSandbox.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaScripts.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaScripts.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaBinds.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaBinds.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaObject.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaObject.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaThing.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaThing.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaGame.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaGame.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaEvents.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\script\LuaUse.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\script\LuaHit.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\script\LuaHook.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\script\LuaDeath.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\script\LuaPickup.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\script\LuaXp.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\hooks\HitHook.cpp">
+      <Filter>Header Files\plugin\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\script\LuaHelp.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\script\LuaGuard.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaEvents.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaUse.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaWatch.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaHit.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaHook.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaDeath.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaPickup.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaXp.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\hooks\HitHook.h">
+      <Filter>Header Files\plugin\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\hooks\HitDamage.h">
+      <Filter>Header Files\plugin\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaHelp.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaGuard.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaNative.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaNative.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaTasks.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaTasks.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

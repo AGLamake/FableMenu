@@ -1,6 +1,14 @@
 #include "MenuCommon.h"
+#include "CameraParts.h"
 #include "../EditorCamera.h"
 #include "../../fable/GameAccess.h"
+
+void SetFlying(bool fly) {
+  GetMenu().RestoreCameraMode();
+  if (GetMenu().m_nFreeCameraMode == FREE_CAMERA_EDITOR && !DeveloperMode())
+    GetMenu().m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
+  FableMenu::ms_bFreeCam = FableMenu::m_bCustomCameraPos = fly;
+}
 
 void FableMenu::DrawCameraTab() {
   if (TheCamera) {
