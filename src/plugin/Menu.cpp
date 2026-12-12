@@ -42,6 +42,7 @@
 #include "../core.h"
 #include "../gui/log.h"
 #include "menu/MenuCommon.h"
+#include "ui/NewMenu.h"
 #include "BuildGhost.h"
 #include "Placement.h"
 #include "HeroPreview.h"
@@ -555,13 +556,35 @@ void FableMenu::Draw() {
 
   ImGui::GetIO().MouseDrawCursor = true;
 
+  NewMenu::Draw();
+  if (m_bOldWindow)
+    DrawOldWindow();
+
+  if (m_bSubmenuActive[SM_Settings])
+    DrawSettings();
+
+  DrawWorldPick();
+
+  if (m_bSubmenuActive[SM_Particle_List])
+    DrawParticleList();
+
+  if (m_bSubmenuActive[SM_Creature_List])
+    DrawCreatureList();
+
+  if (m_bSubmenuActive[SM_Object_List])
+    DrawObjectList();
+
+  ConsoleWindow::Draw();
+}
+
+void FableMenu::DrawOldWindow() {
   bool open = true;
   ImGui::Begin(GetLang()
                    .ReadString("Window", "main_window", "FableMenu by ermaccer")
                    .c_str(),
                &open, ImGuiWindowFlags_MenuBar);
   if (!open)
-    m_bIsActive = false;
+    m_bOldWindow = false;
   {
     ImGui::SetWindowSize({600, 500}, ImGuiCond_Once);
     if (ImGui::BeginMenuBar()) {
@@ -671,22 +694,6 @@ void FableMenu::Draw() {
           "%s", GetLang().ReadString("Preload", "not_ready", "Not ready!").c_str());
   }
   ImGui::End();
-
-  if (m_bSubmenuActive[SM_Settings])
-    DrawSettings();
-
-  DrawWorldPick();
-
-  if (m_bSubmenuActive[SM_Particle_List])
-    DrawParticleList();
-
-  if (m_bSubmenuActive[SM_Creature_List])
-    DrawCreatureList();
-
-  if (m_bSubmenuActive[SM_Object_List])
-    DrawObjectList();
-
-  ConsoleWindow::Draw();
 }
 
 void FableMenu::Process() {

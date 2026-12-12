@@ -102,6 +102,13 @@ eSettingsManager::eSettingsManager()
 	for (float& component : customMenuColor)
 		if (!(component >= 0.0f && component <= 1.0f)) component = 0.0f;
 
+	iMenuSide = user.ReadInteger("MenuSettings", "iMenuSide", 0) == 1;
+	fMenuOpacity = user.ReadFloat("MenuSettings", "fMenuOpacity", 0.96f);
+	if (!(fMenuOpacity >= 0.6f && fMenuOpacity <= 1.0f))
+		fMenuOpacity = 0.96f;
+	sOpenSection = user.ReadString("MenuSettings", "sOpenSection", "");
+	sToggledBlocks = user.ReadString("MenuSettings", "sToggledBlocks", "");
+
 	bRememberToggles = user.ReadBoolean("MenuSettings", "bRememberToggles", false);
 	bDeveloperMode = user.ReadBoolean("MenuSettings", "bDeveloperMode", false);
 	layoutName = user.ReadString("Editor", "sLayout", "");
@@ -196,6 +203,19 @@ void eSettingsManager::SaveDeveloperMode()
 {
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteBoolean("MenuSettings", "bDeveloperMode", bDeveloperMode);
+}
+
+void eSettingsManager::SaveMenuState()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteString("MenuSettings", "sOpenSection", sOpenSection.c_str());
+	user.WriteString("MenuSettings", "sToggledBlocks", sToggledBlocks.c_str());
+}
+
+void eSettingsManager::SaveMenuScale()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
 }
 
 void eSettingsManager::SaveMarkSelected()

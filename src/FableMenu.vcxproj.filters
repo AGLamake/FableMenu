@@ -309,6 +309,21 @@
     <ClInclude Include="plugin\ui\Layout.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\ui\MenuState.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\NewMenu.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Rows.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Strings.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\sections\Sections.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\menu\SearchList.h">
       <Filter>Header Files\plugin\menu</Filter>
     </ClInclude>
@@ -729,6 +744,24 @@
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\Layout.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\English.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\NewMenu.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Rows.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Strings.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\HeroSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\SettingsSection.cpp">
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\menu\SearchList.cpp">

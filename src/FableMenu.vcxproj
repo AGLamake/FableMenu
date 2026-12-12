@@ -247,6 +247,11 @@
     <ClInclude Include="plugin\ui\LayoutSpec.h" />
     <ClInclude Include="plugin\ui\FunctionRegistry.h" />
     <ClInclude Include="plugin\ui\Layout.h" />
+    <ClInclude Include="plugin\ui\MenuState.h" />
+    <ClInclude Include="plugin\ui\NewMenu.h" />
+    <ClInclude Include="plugin\ui\Rows.h" />
+    <ClInclude Include="plugin\ui\Strings.h" />
+    <ClInclude Include="plugin\ui\sections\Sections.h" />
     <ClInclude Include="plugin\menu\ThingCards.h" />
     <ClInclude Include="plugin\BodyModels.h" />
     <ClInclude Include="plugin\ItemModels.h" />
@@ -404,6 +409,12 @@
     <ClCompile Include="plugin\menu\SearchList.cpp" />
     <ClCompile Include="plugin\ui\FunctionRegistry.cpp" />
     <ClCompile Include="plugin\ui\Layout.cpp" />
+    <ClCompile Include="plugin\ui\English.cpp" />
+    <ClCompile Include="plugin\ui\NewMenu.cpp" />
+    <ClCompile Include="plugin\ui\Rows.cpp" />
+    <ClCompile Include="plugin\ui\Strings.cpp" />
+    <ClCompile Include="plugin\ui\sections\HeroSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\SettingsSection.cpp" />
     <ClCompile Include="plugin\menu\MiscTab.cpp" />
     <ClCompile Include="plugin\menu\ObjectsTab.cpp" />
     <ClCompile Include="plugin\menu\PlayerTab.cpp" />

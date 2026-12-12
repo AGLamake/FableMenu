@@ -84,6 +84,12 @@ public:
 	float fMenuScale;
 	int iMenuColor = 0;
 	float customMenuColor[3] = { 0.78f, 0.60f, 0.21f };
+	// the new menu: 0 on the left, 1 on the right
+	int iMenuSide = 0;
+	float fMenuOpacity = 0.96f;
+	// where the player left it, and the blocks folded otherwise than usual
+	std::string sOpenSection;
+	std::string sToggledBlocks;
 	// folder name in FableMenu\lang, "en" is the built-in English
 	std::string language;
 
@@ -91,6 +97,8 @@ public:
 	void SaveLanguage();
 	void SaveRememberToggles();
 	void SaveDeveloperMode();
+	void SaveMenuState();
+	void SaveMenuScale();
 	void SaveLayout();
 	void SaveMarkSelected();
 	void SaveCameraMode(int mode);
