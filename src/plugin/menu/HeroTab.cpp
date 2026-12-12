@@ -1,5 +1,6 @@
 #include "MenuCommon.h"
 #include "DefNames.h"
+#include "HeroParts.h"
 #include "SearchList.h"
 #include "../../fable/GameAccess.h"
 #include "../HeroOutfit.h"
@@ -18,7 +19,7 @@
 #include "../HeroSize.h"
 #include <unordered_map>
 
-void DrawCharacterModels(CThing *thing, bool hero) {
+void DrawCharacterModels(CThing *thing, bool hero, const char *ownLabel) {
   const auto source = CharacterAppearance::BodyModel(thing);
   const auto models = FableBody::CompatibleModels(hero, source);
   if (!models.begin) {
@@ -32,7 +33,7 @@ void DrawCharacterModels(CThing *thing, bool hero) {
   const auto preview = CharacterAppearance::PreviewModel(thing);
   const auto &label = GetLang().ReadString("Appearance", "ap_model", "Body ModelID");
   ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
-  if (ImGui::BeginCombo(label.c_str(), std::to_string(preview ? preview : source).c_str())) {
+  if (ImGui::BeginCombo(ownLabel ? ownLabel : label.c_str(), std::to_string(preview ? preview : source).c_str())) {
     for (auto model = models.begin; model != models.end; ++model) {
       const auto option = std::to_string(*model);
       if (ImGui::Selectable(option.c_str(), *model == (preview ? preview : source)))
@@ -40,13 +41,17 @@ void DrawCharacterModels(CThing *thing, bool hero) {
     }
     ImGui::EndCombo();
   }
+  if (ownLabel) {
+    ImGui::EndDisabled();
+    return;
+  }
   ImGui::SameLine();
   ImGui::EndDisabled();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_model_help",
       "Select the original ModelID to restore it. Loading resets previews. Eyes, clothes and hairstyles may use separate meshes. Clothes can clip through a different body, and hair built into the mesh stays visible.").c_str());
 }
 
-void DrawEyeModels(CThing *thing, bool hero) {
+void DrawEyeModels(CThing *thing, bool hero, const char *ownLabel) {
   struct EyeMesh {
     unsigned int id;
     const char *name;
@@ -79,7 +84,7 @@ void DrawEyeModels(CThing *thing, bool hero) {
 
   ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
   if (ImGui::BeginCombo(
-          GetLang().ReadString("Appearance", "ap_eyes", "Eyes (experimental)").c_str(),
+          ownLabel ? ownLabel : GetLang().ReadString("Appearance", "ap_eyes", "Eyes (experimental)").c_str(),
           shown.c_str())) {
     if (ImGui::Selectable(own.c_str(), current == 0))
       CharacterAppearance::RequestEyes(thing, 0, hero);
@@ -92,9 +97,11 @@ void DrawEyeModels(CThing *thing, bool hero) {
     ImGui::EndCombo();
   }
   ImGui::EndDisabled();
-  ImGui::SameLine();
-  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_eyes_help",
-      "Replaces or hides the eye mesh the game attaches to the head. Not tested on every character; loading a save returns the creature's own eyes.").c_str());
+  if (!ownLabel) {
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Appearance", "ap_eyes_help",
+        "Replaces or hides the eye mesh the game attaches to the head. Not tested on every character; loading a save returns the creature's own eyes.").c_str());
+  }
 
   const auto status = CharacterAppearance::LastModelResult(thing);
   if (status == CharacterAppearance::ModelResult::Missing ||
@@ -277,7 +284,7 @@ static std::string WeaponModelName(const FableItems::ItemModel &model) {
   return isPairEmpty(translated) ? model.object : translated.second.translate;
 }
 
-void DrawWeaponModels(CThing *holder, bool hero) {
+void DrawWeaponModels(CThing *holder, bool hero, int only, const char *ownLabel) {
   CTCCarrying *carrying = (CTCCarrying *)holder->GetTC(TCI_CARRYING);
   CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
   if (!carrying || !defs)
@@ -316,8 +323,12 @@ void DrawWeaponModels(CThing *holder, bool hero) {
     const auto preview = CharacterAppearance::PreviewModel(weapon);
     const auto current = group.Find(preview ? preview : source);
     const bool melee = group.begin == FableItems::meleeModels;
-    const auto &label = GetLang().ReadString("Appearance", melee ? "ap_weapon_melee" : "ap_weapon_ranged",
-        melee ? "Melee weapon model" : "Ranged weapon model") + "##WeaponModel" + std::to_string(i);
+    if (only >= 0 && only != (melee ? meleeOnly : rangedOnly))
+      continue;
+    const auto &label = (ownLabel ? std::string(ownLabel)
+                                  : GetLang().ReadString("Appearance", melee ? "ap_weapon_melee" : "ap_weapon_ranged",
+                                        melee ? "Melee weapon model" : "Ranged weapon model")) +
+        "##WeaponModel" + std::to_string(i);
     ImGui::BeginDisabled(busy);
     SearchPick pick;
     if (SearchCombo(label.c_str(), current ? WeaponModelName(*current) : ownName, [&](SearchRows &rows) {
@@ -332,6 +343,11 @@ void DrawWeaponModels(CThing *holder, bool hero) {
     ImGui::EndDisabled();
     if (!hero)
       DrawModelResult(CharacterAppearance::LastModelResult(weapon));
+  }
+  if (ownLabel) {
+    if (!shown)
+      ImGui::TextDisabled("%s", GetLang().ReadString("Weapon", "weapon_so_selected_weapon", "No selected weapon").c_str());
+    return;
   }
   if (!shown) {
     if (!hero)
@@ -456,7 +472,7 @@ static std::string HandLookName(unsigned int mesh) {
   return std::to_string(mesh);
 }
 
-static void DrawHeroHandItem() {
+void DrawHeroHandItem(const char *ownLabel) {
   const int current = HeroHands::Requested();
   const unsigned int look = HeroHands::RequestedLook();
   const auto &label = GetLang().ReadString("Appearance", "ap_hand_item", "Item in left hand (experimental)");
@@ -464,7 +480,7 @@ static void DrawHeroHandItem() {
   SearchPick pick;
   // looks go after the items, by their meshes
   const int firstLook = HeroHands::numItems;
-  if (SearchCombo(label.c_str(), preview, [firstLook](SearchRows &rows) {
+  if (SearchCombo(ownLabel ? ownLabel : label.c_str(), preview, [firstLook](SearchRows &rows) {
         for (int i = -1; i < HeroHands::numItems; ++i)
           AddSearchRow(rows, i, HandItemName(i));
         for (int i = 0; i < HeroHands::numProps; ++i)
@@ -479,9 +495,11 @@ static void DrawHeroHandItem() {
     else
       HeroHands::RequestLook(pick.id - firstLook);
   }
-  ImGui::SameLine();
-  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hand_help",
-      "Only for looks. The item leaves the hand when you draw a weapon, pick something up, save or change region, and comes back once the hands are free. It is not saved. Shields and weapons are drawn on a spade: the game sees a spade in the hand.").c_str());
+  if (!ownLabel) {
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hand_help",
+        "Only for looks. The item leaves the hand when you draw a weapon, pick something up, save or change region, and comes back once the hands are free. It is not saved. Shields and weapons are drawn on a spade: the game sees a spade in the hand.").c_str());
+  }
 
   const char *key = nullptr;
   const char *message = nullptr;
@@ -505,19 +523,23 @@ static void DrawHeroHandItem() {
     ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", key, message).c_str());
 }
 
-static void DrawHeroHair(CThing *hero) {
+void DrawHeroHair(CThing *hero, const char *ownLabel) {
   if (!hero->GetTC(TCI_HERO_ATTACHABLE_APPEARANCE_MODIFIERS))
     return;
   const auto &label = GetLang().ReadString("Appearance", "ap_hair", "Change hairstyle");
   ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
   SearchPick pick;
-  if (SearchCombo(label.c_str(), label, [](SearchRows &rows) {
+  if (SearchCombo(ownLabel ? ownLabel : label.c_str(), label, [](SearchRows &rows) {
         for (int i = 0; i < IM_ARRAYSIZE(giveStyleCards); ++i)
           if (giveStyleCards[i].hairKey)
             AddSearchRow(rows, i, GetLang().ReadString("Appearance", giveStyleCards[i].hairKey,
                                                        giveStyleCards[i].hairLabel));
       }, -1, pick, false, ImGuiComboFlags_NoPreview))
     CharacterAppearance::RequestHair(hero, giveStyleCards[pick.id].model);
+  if (ownLabel) {
+    ImGui::EndDisabled();
+    return;
+  }
   ImGui::SameLine();
   ImGui::EndDisabled();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_hair_help",
@@ -619,7 +641,7 @@ static void DrawHeroRenown(CTCHeroStats *stats) {
   }
 }
 
-static std::string TattooName(int card) {
+std::string TattooName(int card) {
   const auto &tattoo = HeroTattoos::cards[card];
   auto id = object_original_to_id.find(tattoo.object);
   if (id != object_original_to_id.end()) {
@@ -630,24 +652,23 @@ static std::string TattooName(int card) {
   return tattoo.name;
 }
 
-static void DrawHeroTattoos() {
-  const auto state = HeroTattoos::GetState();
-  if (!state.available)
-    return;
+void DrawTattooPicker(const HeroTattoos::State &state, const char *ownLabel) {
   const auto &label = GetLang().ReadString("Appearance", "ap_tattoo", "Add tattoo");
   ImGui::BeginDisabled(state.busy);
   SearchPick pick;
   // the ones already on the hero are not there
-  if (SearchCombo(label.c_str(), label, [&state](SearchRows &rows) {
+  if (SearchCombo(ownLabel ? ownLabel : label.c_str(), label, [&state](SearchRows &rows) {
         for (int i = 0; i < HeroTattoos::numCards; ++i)
           if (std::find(state.worn.begin(), state.worn.end(), i) == state.worn.end())
             AddSearchRow(rows, i, TattooName(i));
       }, -1, pick, false, ImGuiComboFlags_NoPreview))
     HeroTattoos::RequestAdd(pick.id);
-  ImGui::SameLine();
-  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_tattoo_help",
-      "Works like the game's tattoo cards: the tattoo applies immediately and is kept when you save. A new tattoo replaces the one on the same part of the body.").c_str());
+  ImGui::EndDisabled();
+}
 
+// removeAll is off where a row of its own does that
+void DrawWornTattoos(const HeroTattoos::State &state, bool removeAll) {
+  ImGui::BeginDisabled(state.busy);
   if (!state.worn.empty() || state.unknown) {
     ImGui::TextUnformatted(GetLang().ReadString("Appearance", "ap_tattoo_worn", "Tattoos on the hero:").c_str());
     const auto &remove = GetLang().ReadString("Appearance", "ap_tattoo_remove", "Remove");
@@ -665,13 +686,25 @@ static void DrawHeroTattoos() {
       ImGui::TextWrapped(GetLang().ReadString("Appearance", "ap_tattoo_unknown",
           "Tattoos not in this list: %d, so they can only be removed all at once.").c_str(),
           state.unknown);
-    if (ImGui::Button(GetLang().ReadString("Appearance", "ap_tattoo_remove_all", "Remove all tattoos").c_str()))
+    if (removeAll &&
+        ImGui::Button(GetLang().ReadString("Appearance", "ap_tattoo_remove_all", "Remove all tattoos").c_str()))
       HeroTattoos::RequestRemoveAll();
   }
   ImGui::EndDisabled();
 }
 
-static std::vector<std::string> EntryNames(const HeroAbilities::Entry *entries, int count) {
+static void DrawHeroTattoos() {
+  const auto state = HeroTattoos::GetState();
+  if (!state.available)
+    return;
+  DrawTattooPicker(state, nullptr);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang().ReadString("Appearance", "ap_tattoo_help",
+      "Works like the game's tattoo cards: the tattoo applies immediately and is kept when you save. A new tattoo replaces the one on the same part of the body.").c_str());
+  DrawWornTattoos(state, true);
+}
+
+std::vector<std::string> EntryNames(const HeroAbilities::Entry *entries, int count) {
   std::vector<std::string> names;
   for (int i = 0; i < count; ++i) {
     std::string name = entries[i].name;
@@ -700,6 +733,46 @@ static std::vector<std::string> EntryNames(const HeroAbilities::Entry *entries, 
   return numbered;
 }
 
+void DrawAbilityChecks(const HeroAbilities::State &state) {
+  const auto names = EntryNames(HeroAbilities::abilities, HeroAbilities::numAbilities);
+  for (int i = 0; i < HeroAbilities::numAbilities; ++i) {
+    bool learned = state.ability[i];
+    ImGui::PushID(i);
+    if (ImGui::Checkbox(names[i].c_str(), &learned))
+      HeroAbilities::RequestAbility(i, learned);
+    // levels are counted from zero by the game
+    const int level = state.level[i], top = state.maxLevel[i];
+    if (state.ability[i] && top > 0) {
+      ImGui::SameLine(ImGui::GetFontSize() * 18.0f);
+      ImGui::BeginDisabled(level <= 0);
+      if (ImGui::SmallButton("-"))
+        HeroAbilities::RequestLevel(i, level - 1);
+      ImGui::EndDisabled();
+      ImGui::SameLine();
+      ImGui::Text("%d / %d", level + 1, top + 1);
+      ImGui::SameLine();
+      ImGui::BeginDisabled(level >= top);
+      if (ImGui::SmallButton("+"))
+        HeroAbilities::RequestLevel(i, level + 1);
+      ImGui::EndDisabled();
+    }
+    ImGui::PopID();
+  }
+}
+
+void DrawExpressionChecks(const HeroAbilities::State &state) {
+  const auto names = EntryNames(HeroAbilities::expressions, HeroAbilities::numExpressions);
+  for (int i = 0; i < HeroAbilities::numExpressions; ++i) {
+    bool learned = state.expression[i];
+    ImGui::PushID(i);
+    ImGui::BeginDisabled(learned);
+    if (ImGui::Checkbox(names[i].c_str(), &learned) && learned)
+      HeroAbilities::RequestExpression(i);
+    ImGui::EndDisabled();
+    ImGui::PopID();
+  }
+}
+
 static void DrawHeroAbilityLists() {
   const auto state = HeroAbilities::GetState();
   if (!state.available)
@@ -708,45 +781,13 @@ static void DrawHeroAbilityLists() {
   if (ImGui::TreeNode(GetLang().ReadString("Exp", "exp_abilities", "Abilities").c_str())) {
     ImGui::TextWrapped("%s", GetLang().ReadString("Exp", "exp_abilities_help",
         "Checked abilities are learned. Unchecking removes the ability the way quests in the game take it away. - and + change the level without spending experience.").c_str());
-    const auto names = EntryNames(HeroAbilities::abilities, HeroAbilities::numAbilities);
-    for (int i = 0; i < HeroAbilities::numAbilities; ++i) {
-      bool learned = state.ability[i];
-      ImGui::PushID(i);
-      if (ImGui::Checkbox(names[i].c_str(), &learned))
-        HeroAbilities::RequestAbility(i, learned);
-      // levels are counted from zero by the game
-      const int level = state.level[i], top = state.maxLevel[i];
-      if (state.ability[i] && top > 0) {
-        ImGui::SameLine(260);
-        ImGui::BeginDisabled(level <= 0);
-        if (ImGui::SmallButton("-"))
-          HeroAbilities::RequestLevel(i, level - 1);
-        ImGui::EndDisabled();
-        ImGui::SameLine();
-        ImGui::Text("%d / %d", level + 1, top + 1);
-        ImGui::SameLine();
-        ImGui::BeginDisabled(level >= top);
-        if (ImGui::SmallButton("+"))
-          HeroAbilities::RequestLevel(i, level + 1);
-        ImGui::EndDisabled();
-      }
-      ImGui::PopID();
-    }
+    DrawAbilityChecks(state);
     ImGui::TreePop();
   }
   if (ImGui::TreeNode(GetLang().ReadString("Exp", "exp_expressions", "Expressions").c_str())) {
     ImGui::TextWrapped("%s", GetLang().ReadString("Exp", "exp_expressions_help",
         "Checked expressions are learned. The game can't forget an expression, so they can only be added.").c_str());
-    const auto names = EntryNames(HeroAbilities::expressions, HeroAbilities::numExpressions);
-    for (int i = 0; i < HeroAbilities::numExpressions; ++i) {
-      bool learned = state.expression[i];
-      ImGui::PushID(i);
-      ImGui::BeginDisabled(learned);
-      if (ImGui::Checkbox(names[i].c_str(), &learned) && learned)
-        HeroAbilities::RequestExpression(i);
-      ImGui::EndDisabled();
-      ImGui::PopID();
-    }
+    DrawExpressionChecks(state);
     ImGui::TreePop();
   }
   ImGui::EndDisabled();
@@ -771,7 +812,7 @@ static const std::unordered_map<int, int> &ParticleHandles() {
   return handles;
 }
 
-static std::string EffectName(int handle) {
+std::string EffectName(int handle) {
   const auto &handles = ParticleHandles();
   const auto found = handles.find(handle);
   if (found != handles.end())
@@ -790,7 +831,7 @@ static int EffectHandle(const std::string &name) {
   return database ? database->GetEmitterTemplateHandleFromName(&text) : 0;
 }
 
-static void SaveEffectSwaps() {
+void SaveEffectSwaps() {
   CIniReader user((char *)MOD_USER_INI);
   int count = 0;
   for (int i = 0; i < SpellEffects::SwapSlots(); ++i) {
@@ -824,7 +865,7 @@ void RestoreEffectSwaps() {
 }
 
 // -1 until one is picked, 0 for the first line
-static int CreatureCombo(const char *label, int current, SearchList &list, const std::string &first) {
+int CreatureCombo(const char *label, int current, SearchList &list, const std::string &first) {
   std::string preview = first;
   if (current > 0) {
     const Translation *creature = getById(crt_dir, current);
@@ -890,34 +931,8 @@ static void DrawRushTarget() {
       "Always rushes straight ahead, even with an enemy nearby or locked on. Only for the hero.").c_str());
 }
 
-static void DrawAbilityTuning() {
+void DrawAbilityTable(int ability) {
   using namespace AbilityValues;
-  ImGui::SeparatorText(GetLang().ReadString("Abilities", "title", "Ability strength").c_str());
-  if (AbilityTuning::Failed()) {
-    ImGui::TextDisabled("%s", GetLang().ReadString("Spell", "spell_fx_unavailable",
-        "Not available in this version of the game.").c_str());
-    DrawSummonCreature();
-    return;
-  }
-  if (!AbilityTuning::Ready())
-    return;
-  ImGui::TextWrapped("%s", GetLang().ReadString("Abilities", "help",
-      "Counts from the next use of the ability, for enemies who use it too. Remembered after a restart. Ctrl+click a slider to type any number: very large ones can hang or crash the game.").c_str());
-
-  static int ability = 0;
-  const auto names = EntryNames(HeroAbilities::abilities, HeroAbilities::numAbilities);
-  // the changed ones are marked
-  const auto title = [&names](int i) { return AbilityTuning::AnyChosen(i) ? names[i] + " *" : names[i]; };
-  if (ImGui::BeginCombo(GetLang().ReadString("Abilities", "ability", "Ability").c_str(), title(ability).c_str(),
-                        ImGuiComboFlags_HeightLarge)) {
-    for (int i = 0; i < HeroAbilities::numAbilities; ++i) {
-      const auto label = title(i) + "##ability" + std::to_string(i);
-      if (ImGui::Selectable(label.c_str(), ability == i))
-        ability = i;
-    }
-    ImGui::EndCombo();
-  }
-
   if (ImGui::BeginTable("##abilitytuning", 1 + numLevels)) {
     ImGui::TableSetupColumn("##name", ImGuiTableColumnFlags_WidthFixed);
     for (int level = 0; level < numLevels; ++level)
@@ -954,6 +969,37 @@ static void DrawAbilityTuning() {
     }
     ImGui::EndTable();
   }
+}
+
+static void DrawAbilityTuning() {
+  using namespace AbilityValues;
+  ImGui::SeparatorText(GetLang().ReadString("Abilities", "title", "Ability strength").c_str());
+  if (AbilityTuning::Failed()) {
+    ImGui::TextDisabled("%s", GetLang().ReadString("Spell", "spell_fx_unavailable",
+        "Not available in this version of the game.").c_str());
+    DrawSummonCreature();
+    return;
+  }
+  if (!AbilityTuning::Ready())
+    return;
+  ImGui::TextWrapped("%s", GetLang().ReadString("Abilities", "help",
+      "Counts from the next use of the ability, for enemies who use it too. Remembered after a restart. Ctrl+click a slider to type any number: very large ones can hang or crash the game.").c_str());
+
+  static int ability = 0;
+  const auto names = EntryNames(HeroAbilities::abilities, HeroAbilities::numAbilities);
+  // the changed ones are marked
+  const auto title = [&names](int i) { return AbilityTuning::AnyChosen(i) ? names[i] + " *" : names[i]; };
+  if (ImGui::BeginCombo(GetLang().ReadString("Abilities", "ability", "Ability").c_str(), title(ability).c_str(),
+                        ImGuiComboFlags_HeightLarge)) {
+    for (int i = 0; i < HeroAbilities::numAbilities; ++i) {
+      const auto label = title(i) + "##ability" + std::to_string(i);
+      if (ImGui::Selectable(label.c_str(), ability == i))
+        ability = i;
+    }
+    ImGui::EndCombo();
+  }
+
+  DrawAbilityTable(ability);
   if (ability == HeroAbilities::summonSpell)
     DrawSummonCreature();
   if (ability == HeroAbilities::assassinRush)
@@ -1046,6 +1092,29 @@ static void DrawSwordBlast() {
       "While the hero holds the Sword of Aeons, every creature hit by it explodes. The blast hurts everyone around, the hero too. Save before trying. Off again after the game is restarted.").c_str());
 }
 
+// full is set while there is no room for another swap
+void DrawSwapList(bool &full) {
+  for (int i = 0; i < SpellEffects::SwapSlots(); ++i) {
+    int from = 0, to = 0;
+    if (!SpellEffects::GetSwap(i, from, to))
+      continue;
+    ImGui::BulletText("%s -> %s", EffectName(from).c_str(), EffectName(to).c_str());
+    ImGui::SameLine();
+    const auto restore = GetLang().ReadString("Spell", "spell_fx_restore", "Restore") + "##fxswap" + std::to_string(i);
+    if (ImGui::SmallButton(restore.c_str())) {
+      SpellEffects::Swap(from, from);
+      SaveEffectSwaps();
+      full = false;
+    }
+  }
+  if (SpellEffects::SwapCount() &&
+      ImGui::Button(GetLang().ReadString("Spell", "spell_fx_restore_all", "Restore all").c_str())) {
+    SpellEffects::ClearSwaps();
+    SaveEffectSwaps();
+    full = false;
+  }
+}
+
 static void DrawSpellEffects() {
   ImGui::SeparatorText(GetLang().ReadString("Spell", "spell_fx_text", "Ability effects (experimental)").c_str());
   if (!SpellEffects::Install()) {
@@ -1098,28 +1167,12 @@ static void DrawSpellEffects() {
     ImGui::TextWrapped("%s", GetLang().ReadString("Spell", "spell_fx_full",
         "Too many swaps: restore one first.").c_str());
 
-  for (int i = 0; i < SpellEffects::SwapSlots(); ++i) {
-    int from = 0, to = 0;
-    if (!SpellEffects::GetSwap(i, from, to))
-      continue;
-    ImGui::BulletText("%s -> %s", EffectName(from).c_str(), EffectName(to).c_str());
-    ImGui::SameLine();
-    const auto restore = GetLang().ReadString("Spell", "spell_fx_restore", "Restore") + "##fxswap" + std::to_string(i);
-    if (ImGui::SmallButton(restore.c_str())) {
-      SpellEffects::Swap(from, from);
-      SaveEffectSwaps();
-      full = false;
-    }
-  }
-  if (SpellEffects::SwapCount() &&
-      ImGui::Button(GetLang().ReadString("Spell", "spell_fx_restore_all", "Restore all").c_str())) {
-    SpellEffects::ClearSwaps();
-    SaveEffectSwaps();
-    full = false;
-  }
+  DrawSwapList(full);
 }
 
-static void SetMovementType(int type) {
+int movementType = DEFAULT_MOVEMENT;
+
+void SetMovementType(int type) {
   const struct {
     CodePatches::Id patch;
     int type;
@@ -1824,8 +1877,6 @@ void FableMenu::DrawHeroTab() {
           LimitedFloat(movementNames[i].c_str(), &speed, 0.0f, 100.0f);
         }
 
-        static int movementType = -1;
-
         ImGui::Separator();
         ImGui::Text("%s", GetLang()
                         .ReadString("Haste", "haste_move_type", "Movement Type")
@@ -1904,12 +1955,12 @@ void FableMenu::DrawHeroTab() {
       DrawCharacterModels(t, true);
       if (DeveloperMode())
         DrawEyeModels(t, true);
-      DrawHeroHair(t);
+      DrawHeroHair(t, nullptr);
       DrawHeroTattoos();
       DrawWeaponModels(t, true);
       DrawHeroSize();
       if (DeveloperMode())
-        DrawHeroHandItem();
+        DrawHeroHandItem(nullptr);
       DrawAppearanceCollapse(t);
     }
     if (physics) {

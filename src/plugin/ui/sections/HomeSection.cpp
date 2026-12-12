@@ -17,7 +17,8 @@ void Pinned(const std::string &) {
   for (const std::string &id : pins) {
     const MenuFunction *fn = FindFunction(id);
     MenuState::Place place;
-    if (!fn || !MenuState::FindPlace(MenuLayout(), id, place) || !MenuState::Shown(place.dev, DeveloperMode()))
+    if (!fn || !MenuState::FindPlace(MenuLayout(), id, place) ||
+        !MenuState::Shown(place.dev || (fn->flags & FnDev), DeveloperMode()))
       continue;
     DrawRow(*fn);
     drawn = true;

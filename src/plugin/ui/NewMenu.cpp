@@ -197,8 +197,10 @@ void Body(const Tab &tab, bool developer) {
 void CollectEntries() {
   entries.clear();
   const auto add = [](const std::string &id, const std::string &path, bool dev) {
-    if (!FindFunction(id))
+    const MenuFunction *fn = FindFunction(id);
+    if (!fn)
       return;
+    dev = dev || (fn->flags & FnDev);
     const std::string &name = NewMenuText("Functions", id);
     if (name.empty())
       return;
@@ -414,6 +416,8 @@ void NewMenu::Flash(const std::string &id) {
   flashUntil = ImGui::GetTime() + 1.8;
   flashScroll = true;
 }
+
+bool NewMenu::Flashing(const std::string &id) { return id == flashId && flashScroll && ImGui::GetTime() <= flashUntil; }
 
 const char *NewMenu::HoveredHint() { return hint.c_str(); }
 

@@ -66,11 +66,20 @@ void Toggle(const MenuFunction &fn, const std::string &name, bool usable) {
     set(false);
 }
 
+void Range(const MenuFunction &fn, bool usable, float &min, float &max) {
+  min = fn.min;
+  max = fn.max;
+  if (usable && fn.range)
+    fn.range(min, max);
+}
+
 void Number(const MenuFunction &fn, const std::string &name, bool usable) {
   Label(fn, name, ImGui::GetFontSize() * 10.0f);
-  float value = usable ? fn.getNumber() : fn.min;
-  float result = fn.min;
-  if (NumberStepper("##v", &value, fn.step) && InputLimits::Accept(value, fn.min, fn.max, result)) {
+  float min, max;
+  Range(fn, usable, min, max);
+  float value = usable ? fn.getNumber() : min;
+  float result = min;
+  if (NumberStepper("##v", &value, fn.step) && InputLimits::Accept(value, min, max, result)) {
     const auto set = fn.setNumber;
     Apply(fn, [set, result] { set(result); });
   }
@@ -80,13 +89,15 @@ void Slider(const MenuFunction &fn, const std::string &name, bool usable) {
   Label(fn, name, ImGui::GetFontSize() * 14.0f);
   const char *format = fn.step >= 1.0f ? "%.0f" : fn.step >= 0.1f ? "%.1f" : "%.2f";
   const ImGuiID id = ImGui::GetID("##v");
-  float value = editing == id ? typed[0] : usable ? fn.getNumber() : fn.min;
+  float min, max;
+  Range(fn, usable, min, max);
+  float value = editing == id ? typed[0] : usable ? fn.getNumber() : min;
   // room for the value at its right
   const float number = ImGui::GetFontSize() * 3.5f;
   ImGui::SetNextItemWidth(ImGui::CalcItemWidth() - number);
   // acts while it is dragged, one with a question when it is let go
-  const bool live = !(fn.flags & FnConfirm);
-  if (FilledSlider("##v", &value, fn.min, fn.max) && live)
+  const bool live = !(fn.flags & (FnConfirm | FnOnRelease));
+  if (FilledSlider("##v", &value, min, max) && live)
     fn.setNumber(value);
   if (!live) {
     if (ImGui::IsItemActive()) {
@@ -198,7 +209,7 @@ void Button(const MenuFunction &fn, const std::string &name) {
 } // namespace
 
 void DrawRow(const MenuFunction &fn) {
-  const bool usable = IsAvailable(fn.flags, InGame(), DeveloperMode());
+  const bool usable = IsAvailable(fn.flags, InGame(), DeveloperMode()) && (!fn.ready || fn.ready());
   // nothing to say yes to once the world is gone
   if (!usable && asking == fn.id)
     CancelConfirm();
@@ -236,6 +247,11 @@ void DrawRow(const MenuFunction &fn) {
   case FnKind::Block:
     if (usable)
       fn.draw(std::string());
+    else if (fn.id[0] != '~') {
+      // a greyed name stays where the row is
+      RowLabel(fn, 0.0f);
+      ImGui::NewLine();
+    }
     break;
   }
   ImGui::EndDisabled();
@@ -260,6 +276,11 @@ void DrawRow(const MenuFunction &fn) {
   if (fn.flags & FnConfirm)
     DrawConfirm(fn.id.c_str(), NewMenuText("Functions", fn.id + "_confirm").c_str(), asked);
   ImGui::PopID();
+}
+
+void RowLabel(const MenuFunction &fn, float control) {
+  const std::string &name = NewMenuText("Functions", fn.id);
+  Label(fn, name.empty() ? fn.id : name, control);
 }
 
 void DrawConfirm(const char *id, const char *text, const std::function<void()> &yes) {

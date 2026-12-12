@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "HeroParts.h"
 #include "SearchList.h"
 #include "../../fable/GameAccess.h"
 #include "../DefTable.h"
@@ -371,24 +372,29 @@ void DrawAnimationCollapse(CThing *thing) {
     if (!thing->HasTC(TCI_SCRIPTED_CONTROL))
       return;
 
-    Notifications->SetNotificationTime(2500);
-    Notifications->PushNotification("%s", animationName.c_str());
-    QueueOnTC<CTCScriptedControl>(
-        thing, TCI_SCRIPTED_CONTROL,
-        [animationName = animationName, lastFrame = stayOnLastFrame, loop = looping, loops = numLoops,
-         movement = useMovement, priority = animPriority, wait = waitForAnimToFinish,
-         physics = usePhysics, look = allowLooking](CTCScriptedControl *scriptControl) {
-          CTCScriptedControl::CActionBase *animation =
-              (CTCScriptedControl::CActionBase *)GameMalloc(GameSize::PlayAnimation);
-          if (!animation)
-            return;
-          CCharString name((char *)animationName.c_str());
-          new (animation) CActionPlayAnimation(
-              animation, &name, lastFrame, loop, loops, movement,
-              priority, 0, wait, physics, false, look);
-          scriptControl->AddAction(animation);
-        });
+    PlayAnimation(thing, {animationName, stayOnLastFrame, looping, numLoops, useMovement, animPriority,
+                          waitForAnimToFinish, usePhysics, allowLooking});
   }
+}
+
+void PlayAnimation(CThing *thing, const AnimationOptions &options) {
+  if (!thing->HasTC(TCI_SCRIPTED_CONTROL))
+    return;
+
+  Notifications->SetNotificationTime(2500);
+  Notifications->PushNotification("%s", options.name.c_str());
+  QueueOnTC<CTCScriptedControl>(
+      thing, TCI_SCRIPTED_CONTROL, [options](CTCScriptedControl *scriptControl) {
+        CTCScriptedControl::CActionBase *animation =
+            (CTCScriptedControl::CActionBase *)GameMalloc(GameSize::PlayAnimation);
+        if (!animation)
+          return;
+        CCharString name((char *)options.name.c_str());
+        new (animation) CActionPlayAnimation(
+            animation, &name, options.stayOnLastFrame, options.looping, options.loops, options.useMovement,
+            options.priority, 0, options.wait, options.usePhysics, false, options.allowLooking);
+        scriptControl->AddAction(animation);
+      });
 }
 
 // The weapon leaves the hand a while after the action starts, so the patch stays
@@ -400,12 +406,7 @@ void UpdateDropPatch() {
     CodePatches::Set(CodePatches::DropSheathed, false);
 }
 
-static void DrawDropCarried(CThing *thing, bool destroyDropped) {
-  PatchGuard guard(CodePatches::DropSheathed);
-  if (ImGui::Button(
-          GetLang()
-              .ReadString("Actions", "act_drop_carried", "Drop Carried")
-              .c_str())) {
+void DropCarried(CThing *thing, bool destroyDropped) {
     WorldActions::QueueOnThing(thing, [destroy = destroyDropped](CWorld *, CThing *thing) {
       // swords are put away instead of dropped without it
       if (!CodePatches::Set(CodePatches::DropSheathed, true))
@@ -428,7 +429,15 @@ static void DrawDropCarried(CThing *thing, bool destroyDropped) {
           item->RemoveFromInventory();
       }
     });
-  }
+}
+
+static void DrawDropCarried(CThing *thing, bool destroyDropped) {
+  PatchGuard guard(CodePatches::DropSheathed);
+  if (ImGui::Button(
+          GetLang()
+              .ReadString("Actions", "act_drop_carried", "Drop Carried")
+              .c_str()))
+    DropCarried(thing, destroyDropped);
 }
 
 void FableMenu::DrawActionsCollapse(CThing *thing) {

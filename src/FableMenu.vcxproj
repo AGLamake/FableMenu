@@ -266,6 +266,8 @@
     <ClInclude Include="plugin\ui\MovedWindow.h" />
     <ClInclude Include="plugin\ui\MovedTable.h" />
     <ClInclude Include="plugin\ui\sections\Sections.h" />
+    <ClInclude Include="plugin\ui\sections\HeroCommon.h" />
+    <ClInclude Include="plugin\menu\HeroParts.h" />
     <ClInclude Include="plugin\menu\ThingCards.h" />
     <ClInclude Include="plugin\BodyModels.h" />
     <ClInclude Include="plugin\ItemModels.h" />
@@ -434,6 +436,8 @@
     <ClCompile Include="plugin\ui\MovedTable.cpp" />
     <ClCompile Include="plugin\ui\sections\HomeSection.cpp" />
     <ClCompile Include="plugin\ui\sections\HeroSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\HeroAbilitySection.cpp" />
+    <ClCompile Include="plugin\ui\sections\HeroLookSection.cpp" />
     <ClCompile Include="plugin\ui\sections\SettingsSection.cpp" />
     <ClCompile Include="plugin\menu\MiscTab.cpp" />
     <ClCompile Include="plugin\menu\ObjectsTab.cpp" />

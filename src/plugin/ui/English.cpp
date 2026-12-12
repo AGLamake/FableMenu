@@ -851,5 +851,7 @@ const EnglishString englishStrings[] = {
     {"Functions", "mopacity", "Background opacity"},
     {"Functions", "mopacity_hint", "How much the game shows through the menu."},
     {"Functions", "setsave_hint", "Changes are written to user.ini and FableMenu.ini at once."},
+    {"Functions", "physon", "Physics"},
+    {"Functions", "physon_hint", "Turning physics off can stop movement and interactions."},
 };
 const int englishStringCount = sizeof(englishStrings) / sizeof(englishStrings[0]);

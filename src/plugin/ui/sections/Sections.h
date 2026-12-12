@@ -3,6 +3,9 @@
 // Each section of the new menu registers its functions once, before it is drawn
 void RegisterHomeSection();
 void RegisterHeroSection();
+// parts of the hero section, called by it
+void RegisterHeroAbilities();
+void RegisterHeroLooks();
 void RegisterSettingsSection();
 
 // Settings save themselves. Changed marks them, Save writes the marked ones

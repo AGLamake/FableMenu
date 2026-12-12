@@ -14,7 +14,7 @@ const char *const menuLayoutText = R"(
 = hero_gold : ~gold
 = hero_movement : jump sprint slowmo
 => hero_movement_speed : movetype mvslow mvwalk mvjog mvrun mvroll adr
-=> hero_limits_physics : canweapon canwill grav coll inoff inon
+=> hero_limits_physics : canweapon canwill grav coll physon inoff inon
 => hero_exact_position : pos vel fwd up
 => hero_flags_multipliers : sndmul vismul chicken sexdone gaydone
 + hp maxhp mp maxmp gold

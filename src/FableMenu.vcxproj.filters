@@ -342,6 +342,12 @@
     <ClInclude Include="plugin\ui\MovedTable.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
+     <ClInclude Include="plugin\ui\sections\HeroCommon.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\menu\HeroParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\ui\sections\Sections.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
@@ -768,6 +774,12 @@
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\MovedTable.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+     <ClCompile Include="plugin\ui\sections\HeroAbilitySection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\HeroLookSection.cpp">
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\sections\HomeSection.cpp">

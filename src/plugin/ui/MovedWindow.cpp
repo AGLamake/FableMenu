@@ -1,4 +1,5 @@
 #include "MovedWindow.h"
+#include "FunctionRegistry.h"
 #include "Layout.h"
 #include "MenuState.h"
 #include "MovedTable.h"
@@ -52,7 +53,9 @@ bool DrawMovedWindow(bool developer, std::string &id) {
     for (int i = 0; i < movedFunctionCount; i++) {
       const MovedFunction &moved = movedFunctions[i];
       MenuState::Place place;
-      if (!MenuState::FindPlace(MenuLayout(), moved.id, place) || !MenuState::Shown(place.dev, developer))
+      const MenuFunction *fn = FindFunction(moved.id);
+      if (!MenuState::FindPlace(MenuLayout(), moved.id, place) ||
+          !MenuState::Shown(place.dev || (fn && (fn->flags & FnDev)), developer))
         continue;
       const std::string &name = NewMenuText("Functions", moved.id);
       const std::string &old = NewMenuText("Functions", std::string(moved.id) + "_old");

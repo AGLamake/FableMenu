@@ -390,8 +390,10 @@ void SelectThing(CThing *thing, int type);
 // editor camera go to its thing
 void CardFocused(CThing *thing, bool &wasFocused);
 
-void DrawCharacterModels(CThing *thing, bool hero);
-void DrawEyeModels(CThing *thing, bool hero);
+void DrawCharacterModels(CThing *thing, bool hero, const char *ownLabel = nullptr);
+void DrawEyeModels(CThing *thing, bool hero, const char *ownLabel = nullptr);
 // Looks of the weapons in the carry slots
-void DrawWeaponModels(CThing *holder, bool hero);
+// only draws one kind of weapon; with a label there is no help marker
+const int meleeOnly = 0, rangedOnly = 1;
+void DrawWeaponModels(CThing *holder, bool hero, int only = -1, const char *ownLabel = nullptr);
 void DrawCustomModel(CThing *thing, int &model, bool item);

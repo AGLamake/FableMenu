@@ -15,6 +15,7 @@ enum FnFlags : unsigned {
   FnPinnable = 8,  // can be pinned to Home
   FnHotkey = 16,   // can get a key
   FnRestart = 32,  // takes effect after a game restart
+  FnOnRelease = 64, // a slider acts when it is let go
 };
 
 enum class FnKind { Toggle, Number, Slider, Choice, Color, Vector, Text, Button, Block };
@@ -25,6 +26,10 @@ struct MenuFunction {
   unsigned flags = 0;
   // Number and Slider; a whole step means a whole number
   float min = 0.0f, max = 0.0f, step = 0.0f;
+  // min and max that only the game knows
+  std::function<void(float &, float &)> range;
+  // false greys the row: the hero has nothing to do it with
+  std::function<bool()> ready;
 
   std::function<bool()> getBool;
   std::function<void(bool)> setBool;

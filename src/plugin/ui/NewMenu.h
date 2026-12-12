@@ -12,6 +12,8 @@ void Draw();
 void Open(const std::string &section, int tab = 0);
 // Scrolls to a function of the open section and lights it up for a moment
 void Flash(const std::string &id);
+// the function being shown to the player, a block may have to unfold it
+bool Flashing(const std::string &id);
 // What the line at the bottom says now
 const char *HoveredHint();
 
