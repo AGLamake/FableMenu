@@ -308,6 +308,11 @@ void CGameScriptInterface::CameraMoveBetweenLookingAt(const CVector* start_pos, 
     CallMethod<0x892530, CGameScriptInterface*, const CVector*, const CVector*, const CVector*, float, float>(this, start_pos, end_pos, look_at_pos, num_secs, fov);
 }
 
+void CGameScriptInterface::CameraDefault()
+{
+    CallMethod<0x890FF0, CGameScriptInterface*>(this);
+}
+
 bool CGameScriptInterface::IsCameraInScriptedMode()
 {
     return CallMethodAndReturn<bool, 0x88ECC0, CGameScriptInterface*>(this);

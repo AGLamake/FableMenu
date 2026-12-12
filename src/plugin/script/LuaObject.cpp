@@ -105,14 +105,16 @@ void PushVector(lua_State *L, float x, float y, float z) {
   lua_setmetatable(L, -2);
 }
 
-void CheckVector(lua_State *L, const char *name, float (&vector)[3]) {
-  if (!lua_istable(L, 2))
+void CheckVector(lua_State *L, const char *name, float (&vector)[3]) { ReadVector(L, 2, name, vector); }
+
+void ReadVector(lua_State *L, int index, const char *name, float (&vector)[3]) {
+  if (!lua_istable(L, index))
     Error(L, messages.needVector, name);
   float value[3];
   for (int i = 0; i < 3; i++) {
-    if (lua_getfield(L, 2, axes[i]) == LUA_TNIL) {
+    if (lua_getfield(L, index, axes[i]) == LUA_TNIL) {
       lua_pop(L, 1);
-      lua_geti(L, 2, i + 1);
+      lua_geti(L, index, i + 1);
     }
     if (lua_type(L, -1) != LUA_TNUMBER || !std::isfinite(lua_tonumber(L, -1)))
       Error(L, messages.needVector, name);
