@@ -5,6 +5,7 @@
 #include "../Gizmo.h"
 #include "../HeroPreview.h"
 #include "../Placement.h"
+#include "../ui/Cards.h"
 #include "../ThingTransform.h"
 #include "../WorldPick.h"
 
@@ -30,8 +31,6 @@ struct Picked {
 };
 
 Picked picked;
-FableMenu::CreatureDataWindow pickedCreature;
-FableMenu::ObjectDataWindow pickedObject;
 
 enum class Mode { Move, Rotate };
 
@@ -95,11 +94,8 @@ void Select(CThing *thing, int type, bool card = true) {
   picked.name = ThingName(picked.thing, picked.type);
   picked.deletable = CanDelete(picked.thing);
   ThingTransform::LogPhysics(picked.thing);
-  pickedCreature = {};
-  pickedCreature.creature = picked.type == 1 ? picked.thing : nullptr;
-  pickedCreature.isOpen = card && picked.type == 1;
-  pickedObject = {};
-  pickedObject.isOpen = card && picked.type != 1;
+  if (card)
+    Cards::Open(thing, type);
 }
 
 void Pick(const WorldPick::Camera &camera) {
@@ -599,9 +595,4 @@ void FableMenu::DrawWorldPick() {
   }
 
   DrawGizmoWindow();
-  const std::string title = picked.name + "##picked";
-  if (picked.type == 1)
-    DrawCreatureData(title.c_str(), pickedCreature);
-  else if (pickedObject.isOpen)
-    DrawObjectData(title.c_str(), picked.thing, pickedObject);
 }

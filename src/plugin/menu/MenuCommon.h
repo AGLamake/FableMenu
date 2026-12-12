@@ -391,6 +391,13 @@ void SelectThing(CThing *thing, int type);
 // editor camera go to its thing
 void CardFocused(CThing *thing, bool &wasFocused);
 
+// What a tab of a card of the new menu shows
+enum class CardPart { Main, Behavior, Things, Content, Position, Look, More };
+void DrawCreaturePart(FableMenu::CreatureDataWindow &window, CardPart part);
+void DrawObjectPart(CThing *object, FableMenu::ObjectDataWindow &window, CardPart part, bool building);
+// SameLine, but to the next line if a button with this label does not fit
+void SameLineIfFits(const std::string &label);
+
 void DrawCharacterModels(CThing *thing, bool hero, const char *ownLabel = nullptr);
 void DrawEyeModels(CThing *thing, bool hero, const char *ownLabel = nullptr);
 // Looks of the weapons in the carry slots

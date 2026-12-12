@@ -1,11 +1,11 @@
 #include "Sections.h"
 #include "HeroCommon.h"
+#include "../Cards.h"
 #include "../NewMenu.h"
 #include "../Strings.h"
 #include "../../WorldActions.h"
 #include "../../menu/DefNames.h"
 #include "../../menu/NearParts.h"
-#include "../../menu/ThingCards.h"
 
 // The creatures and objects of the location
 
@@ -14,9 +14,6 @@ namespace {
 // -1 all, see PassesFilter
 int filter = -1;
 char creatureFind[64] = "";
-ThingCards<FableMenu::CreatureDataWindow> creatureCards;
-ThingCards<FableMenu::ObjectDataWindow> objectCards;
-ThingCards<FableMenu::ObjectDataWindow> buildingCards;
 DefNameCache buildingNames;
 DefNameCache creatureNames;
 DefNameCache objectNames;
@@ -112,7 +109,6 @@ void ReplaceButton(CThing *body) {
 void CreatureList() {
   static std::vector<CThing *> creatures, bodies, shown;
   Creatures(creatures, bodies);
-  creatureCards.Keep(creatures);
 
   ImGui::SetNextItemWidth(-FLT_MIN);
   ImGui::InputTextWithHint("##find", NewMenuText("NewMenu", "near_find").c_str(), creatureFind,
@@ -138,7 +134,7 @@ void CreatureList() {
         ImGui::AlignTextToFramePadding();
         if (!IsDeadOrBody(creature)) {
           if (Row(Name(creature), false, 0.0f))
-            creatureCards.Toggle(creature, {creature, true});
+            Cards::Open(creature, 1);
         } else {
           ImGui::TextUnformatted((Name(creature) + " (" + dead + ")").c_str());
           if (std::find(bodies.begin(), bodies.end(), creature) != bodies.end()) {
@@ -153,21 +149,12 @@ void CreatureList() {
   }
   DrawFunction("killall");
   DrawFunction("tpall");
-
-  creatureCards.ForEach<CThing>([](CThing *creature, auto &card) {
-    if (IsDeadOrBody(creature))
-      return false;
-    const std::string title = CardTitle(Name(creature), "creature", card.number);
-    GetMenu().DrawCreatureData(title.c_str(), card.window);
-    return card.window.isOpen;
-  });
 }
 
 void ObjectList() {
   static char find[64] = "";
   static std::vector<CThing *> objects, shown;
   GetRegionThings(5, objects);
-  objectCards.Keep(objects);
 
   ImGui::SetNextItemWidth(-FLT_MIN);
   ImGui::InputTextWithHint("##find", NewMenuText("NewMenu", "near_find").c_str(), find, IM_ARRAYSIZE(find));
@@ -190,18 +177,12 @@ void ObjectList() {
         ImGui::PushID(i);
         ImGui::AlignTextToFramePadding();
         if (Row(objectNames.Get(shown[i], object_dir).display, false, 0.0f))
-          objectCards.Toggle(shown[i], {true});
+          Cards::Open(shown[i], 5);
         ImGui::PopID();
       }
     }
     ImGui::EndChild();
   }
-
-  objectCards.ForEach<CThing>([](CThing *object, auto &card) {
-    const std::string title = CardTitle(objectNames.Get(object, object_dir).display, "object", card.number);
-    GetMenu().DrawObjectData(title.c_str(), object, card.window);
-    return card.window.isOpen;
-  });
 }
 
 // acts on the buildings of the location that have this component
@@ -220,7 +201,6 @@ void OpenDoors() {
 void BuildingList() {
   static std::vector<CThing *> buildings;
   GetRegionThings(3, buildings);
-  buildingCards.Keep(buildings);
 
   // making and keeping what was placed is the developer's
   if (DeveloperMode()) {
@@ -251,18 +231,12 @@ void BuildingList() {
         ImGui::PushID(i);
         ImGui::AlignTextToFramePadding();
         if (Row(buildingNames.Get(buildings[i], building_dir).display, false, 0.0f))
-          buildingCards.Toggle(buildings[i], {true});
+          Cards::Open(buildings[i], 3);
         ImGui::PopID();
       }
     }
     ImGui::EndChild();
   }
-
-  buildingCards.ForEach<CThing>([](CThing *building, auto &card) {
-    const std::string title = CardTitle(buildingNames.Get(building, building_dir).display, "building", card.number);
-    GetMenu().DrawObjectData(title.c_str(), building, card.window);
-    return card.window.isOpen;
-  });
 }
 
 void Near(const std::string &arg) {

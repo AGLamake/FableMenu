@@ -275,6 +275,8 @@
     <ClInclude Include="plugin\ui\MenuSearch.h" />
     <ClInclude Include="plugin\ui\KeyCapture.h" />
     <ClInclude Include="plugin\ui\PinList.h" />
+    <ClInclude Include="plugin\ui\CardStack.h" />
+    <ClInclude Include="plugin\ui\Cards.h" />
     <ClInclude Include="plugin\ui\MovedWindow.h" />
     <ClInclude Include="plugin\ui\MovedTable.h" />
     <ClInclude Include="plugin\ui\sections\Sections.h" />
@@ -446,6 +448,7 @@
     <ClCompile Include="plugin\ui\Layout.cpp" />
     <ClCompile Include="plugin\ui\English.cpp" />
     <ClCompile Include="plugin\ui\NewMenu.cpp" />
+    <ClCompile Include="plugin\ui\Cards.cpp" />
     <ClCompile Include="plugin\ui\Rows.cpp" />
     <ClCompile Include="plugin\ui\Strings.cpp" />
     <ClCompile Include="plugin\ui\Theme.cpp" />

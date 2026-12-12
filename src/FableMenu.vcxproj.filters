@@ -339,6 +339,12 @@
     <ClInclude Include="plugin\ui\PinList.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\ui\CardStack.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\Cards.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\ui\MovedWindow.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
@@ -840,6 +846,9 @@
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\NewMenu.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\Cards.cpp">
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\Rows.cpp">

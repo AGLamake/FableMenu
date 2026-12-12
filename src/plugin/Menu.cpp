@@ -43,6 +43,7 @@
 #include "../gui/log.h"
 #include "menu/CameraParts.h"
 #include "menu/MenuCommon.h"
+#include "ui/Cards.h"
 #include "ui/NewMenu.h"
 #include "ui/sections/Sections.h"
 #include "BuildGhost.h"
@@ -589,6 +590,7 @@ void FableMenu::Draw() {
   ImGui::GetIO().MouseDrawCursor = true;
 
   NewMenu::Draw();
+  Cards::Draw();
   if (m_bOldWindow)
     DrawOldWindow();
 
@@ -784,6 +786,7 @@ void HookWorldUpdate() {
     HeroTattoos::Update(nullptr, true, false);
     HeroHands::Update(nullptr);
     MapMarks::Update(nullptr);
+    Cards::Forget();
     NpcWeapons::Update(nullptr);
     HeroWeapons::Update(nullptr);
     HeroAbilities::Update(nullptr, true, false);
@@ -839,6 +842,8 @@ void HookWorldUpdate() {
                         wrld->isLoadRegion() || wrld->isLoadSave(), GetMenu().m_bIsActive);
     HeroHands::Update(wrld);
     MapMarks::Update(wrld);
+    if (wrld->isLoadSave())
+      Cards::Forget();
     RestoreEffectSwaps();
     ItemLimits::Install();
     WeaponDamage::Install();
