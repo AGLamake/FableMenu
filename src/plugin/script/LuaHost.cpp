@@ -5,6 +5,7 @@
 #include "LuaHelp.h"
 #include "LuaDeath.h"
 #include "LuaHit.h"
+#include "LuaPickup.h"
 #include "LuaNative.h"
 #include "LuaScripts.h"
 #include "LuaTasks.h"
@@ -297,6 +298,8 @@ void Start() {
       return LuaUse::Install();
     if (event == "death")
       return LuaDeath::Enable(state, *scheduler);
+    if (event == "pickup")
+      return LuaPickup::Enable(state, *scheduler);
     return event != "hit" || LuaHit::Enable(state, *scheduler);
   });
   LuaEvents::Forget();
@@ -324,6 +327,7 @@ void Stop() {
   }
   LuaHit::Disable();
   LuaDeath::Disable();
+  LuaPickup::Disable();
   scheduler.reset();
   used.clear();
   LuaSandbox::Close(state);
