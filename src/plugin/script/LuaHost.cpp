@@ -1,5 +1,6 @@
 #include "LuaHost.h"
 #include "LuaBinds.h"
+#include "LuaGame.h"
 #include "LuaScripts.h"
 #include "LuaTasks.h"
 #include "LuaThing.h"
@@ -199,6 +200,7 @@ void Start() {
   if (state)
     return;
   Register(nullptr, "notify", Notify, "notify");
+  LuaGame::Register();
   state = LuaSandbox::Open(AddLine, InstructionLimit(),
                            GetLang().ReadString("Console", "con_too_long", "script ran too long without wait()"));
   if (!state) {

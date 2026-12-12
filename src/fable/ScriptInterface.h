@@ -146,6 +146,8 @@ public:
 	void CameraMoveToPosAndLookAtPos(const CVector* from_pos, const CVector* to_pos, float no_seconds_movement);
 	void CameraMoveBetweenLookingAt(const CVector* start_pos, const CVector* end_pos, const CVector* look_at_pos, float num_secs, float fov);
 	bool IsCameraInScriptedMode();
+	// back to the camera behind the hero
+	void CameraDefault();
 	bool IsCameraPosOnScreen(const CVector* pos);
 	void CameraEarthquakeIntensityAtPos(const CVector* pos, float intensity, float duration);
 	void CameraShake(float intensity, float duration);

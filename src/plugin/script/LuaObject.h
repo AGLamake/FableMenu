@@ -35,7 +35,9 @@ int CheckInt(lua_State *L, const char *name);
 
 // {x=, y=, z=} that prints as its numbers
 void PushVector(lua_State *L, float x, float y, float z);
-// Reads {x=, y=, z=} or {x, y, z} of the new value
+// Reads {x=, y=, z=} or {x, y, z} at the index, an error otherwise
+void ReadVector(lua_State *L, int index, const char *name, float (&vector)[3]);
+// The same for the new value of the property
 void CheckVector(lua_State *L, const char *name, float (&vector)[3]);
 
 } // namespace LuaObject
