@@ -86,6 +86,8 @@ public:
 
 	void	 OnActivate();
 	void	 OnHotkey(int key);
+	// a key bound from Lua: true if it was one
+	bool	 OnBindKey(int key);
 	// applies hotkeys pressed since the last update; without a world they are dropped
 	void	 ProcessHotkeys(CWorld* wrld);
 	// takes the camera type saved in user.ini, once

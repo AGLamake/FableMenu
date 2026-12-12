@@ -295,45 +295,14 @@ void FableMenu::DrawSettings() {
     ShowHelpMarker(GetLang().ReadString("Keys", "keys_hotkeys_help",
         "Work while playing, with the menu open or closed. Not assigned by default; a key already used by the menu, the free camera, jump or another hotkey can't be chosen.").c_str());
     ImGui::Separator();
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_HERO_GOD_MODE],
-               GetLang().ReadString("Misc", "misc_hero_god", "Hero God Mode").c_str(),
-               "hk_god");
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_INFINITE_WILL],
-               GetLang().ReadString("Misc", "misc_inf_will", "Infinite Will").c_str(),
-               "hk_will");
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_SLOWMOTION],
-               GetLang().ReadString("Misc", "misc_slowmotion", "Slowmotion").c_str(),
-               "hk_slowmo");
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_TELEPORT_TO_CAMERA],
-               GetLang()
-                   .ReadString("Camera", "cam_teleport_player",
-                               "Teleport Player To Camera Location")
-                   .c_str(),
-               "hk_teleport");
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_TOGGLE_HUD],
-               GetLang().ReadString("Keys", "keys_toggle_hud", "Show/Hide HUD").c_str(),
-               "hk_hud");
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_QUICK_SAVE],
-               GetLang().ReadString("Hotkeys", "hotkey_quick_save", "Save to AutoSave").c_str(),
-               "hk_save");
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_INFINITE_HEALTH],
-               GetLang().ReadString("Misc", "misc_inf_health", "Infinite Health").c_str(),
-               "hk_health");
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_HERO_JUMP],
-               GetLang().ReadString("Misc", "misc_hero_jump", "Enable Hero Jump").c_str(),
-               "hk_jump");
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_HERO_SPRINT],
-               GetLang().ReadString("Misc", "misc_hero_sprint", "Enable Hero Sprint").c_str(),
-               "hk_sprint");
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_ENEMY_GOD_MODE],
-               GetLang().ReadString("World", "world_enemy_god_mode", "Enemy God Mode").c_str(),
-               "hk_enemygod");
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_KILL_MODE],
-               GetLang().ReadString("World", "world_kill_mode", "Kill Mode").c_str(),
-               "hk_killmode");
-    HotkeyBind(&SettingsMgr->iHotkeys[HK_FREE_CAMERA],
-               GetLang().ReadString("Camera", "cam_free_camera", "Free Camera").c_str(),
-               "hk_freecam");
+    // in the order of the hotkeys
+    {
+      static const char *const hotkeyIds[] = {"hk_god",      "hk_will",    "hk_slowmo",  "hk_teleport",
+                                                      "hk_hud",      "hk_save",    "hk_health",  "hk_jump",
+                                                      "hk_sprint",   "hk_enemygod", "hk_killmode", "hk_freecam"};
+      for (int i = 0; i < HK_COUNT; i++)
+        HotkeyBind(&SettingsMgr->iHotkeys[i], HotkeyName(i).c_str(), hotkeyIds[i]);
+    }
     if (DeveloperMode())
       HotkeyBind(&SettingsMgr->iConsoleKey,
                  GetLang().ReadString("Console", "keys_console", "Lua console").c_str(), "hk_console");

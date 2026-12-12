@@ -30,6 +30,8 @@ void CheckLoad(CWorld *wrld);
 // A task running the function, the registry reference is taken over; 0 if it
 // did not start. Game thread only.
 int Spawn(int functionRef, std::string label);
+// A key pressed in the game window: true if a bind of it will run
+bool OnKey(int vk, bool ctrl, bool shift, bool alt);
 // The scripts folder, UTF-8 with a trailing backslash
 std::string ScriptsDir();
 // From any thread: run(name) and stop(name) of the next Update

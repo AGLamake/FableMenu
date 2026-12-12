@@ -98,6 +98,24 @@ CLang &GetLang() {
   return *lang;
 }
 
+const std::string &HotkeyName(int hotkey) {
+  switch (hotkey) {
+  case HK_HERO_GOD_MODE: return GetLang().ReadString("Misc", "misc_hero_god", "Hero God Mode");
+  case HK_INFINITE_WILL: return GetLang().ReadString("Misc", "misc_inf_will", "Infinite Will");
+  case HK_SLOWMOTION: return GetLang().ReadString("Misc", "misc_slowmotion", "Slowmotion");
+  case HK_TELEPORT_TO_CAMERA:
+    return GetLang().ReadString("Camera", "cam_teleport_player", "Teleport Player To Camera Location");
+  case HK_TOGGLE_HUD: return GetLang().ReadString("Keys", "keys_toggle_hud", "Show/Hide HUD");
+  case HK_QUICK_SAVE: return GetLang().ReadString("Hotkeys", "hotkey_quick_save", "Save to AutoSave");
+  case HK_INFINITE_HEALTH: return GetLang().ReadString("Misc", "misc_inf_health", "Infinite Health");
+  case HK_HERO_JUMP: return GetLang().ReadString("Misc", "misc_hero_jump", "Enable Hero Jump");
+  case HK_HERO_SPRINT: return GetLang().ReadString("Misc", "misc_hero_sprint", "Enable Hero Sprint");
+  case HK_ENEMY_GOD_MODE: return GetLang().ReadString("World", "world_enemy_god_mode", "Enemy God Mode");
+  case HK_KILL_MODE: return GetLang().ReadString("World", "world_kill_mode", "Kill Mode");
+  default: return GetLang().ReadString("Camera", "cam_free_camera", "Free Camera");
+  }
+}
+
 bool FableMenu::ms_bFreeCam = false;
 bool FableMenu::m_bCustomCameraPos = false;
 bool FableMenu::ms_bDisableHUD = false;
@@ -382,6 +400,13 @@ void GetRegionDeadCreatures(CThingSearchTools* search, std::vector<CThing*> &res
 FableMenu::FableMenu() { strcpy_s(szFactionName, szFactions[0]); }
 
 void FableMenu::OnActivate() { m_bIsActive = !m_bIsActive; }
+
+bool FableMenu::OnBindKey(int key) {
+  if (!DeveloperMode() || m_bPressingKey || (m_bIsActive && ImGui::GetIO().WantTextInput))
+    return false;
+  return LuaHost::OnKey(key, (GetKeyState(VK_CONTROL) & 0x8000) != 0, (GetKeyState(VK_SHIFT) & 0x8000) != 0,
+                        (GetKeyState(VK_MENU) & 0x8000) != 0);
+}
 
 void FableMenu::OnHotkey(int key) {
   if (m_bPressingKey)

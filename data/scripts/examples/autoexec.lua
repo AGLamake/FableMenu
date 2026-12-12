@@ -5,3 +5,6 @@
 on("load", function()
   notify("Save loaded")
 end)
+
+-- F6 runs the countdown of boss.lua; a key the menu uses is refused
+bind("F6", "examples/boss")

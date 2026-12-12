@@ -184,6 +184,8 @@ private:
 };
 
 CLang &GetLang();
+// the name of an HK_ hotkey
+const std::string &HotkeyName(int hotkey);
 
 // printf into a string as long as the text needs
 std::string FormatText(const char *format, ...);

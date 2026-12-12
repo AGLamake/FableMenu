@@ -336,6 +336,9 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 		// bit 30 is set on auto-repeat while the key is held
 		if (lParam & (1 << 30))
 			break;
+		// bound keys first, the menu keeps its own unmodified ones
+		if (GetMenu().OnBindKey((int)wParam))
+			break;
 		if (wParam == SettingsMgr->iMenuOpenKey)
 		{
 			// the key may be typed into a text field or be the one to bind
