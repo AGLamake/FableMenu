@@ -116,8 +116,8 @@ const char *const menuLayoutText = R"(
 = world_screen : hud minimap hideauto parton
 => world_careful : updai updobj trade fade spdmul
 # world_saving
-= world_save : save checkpoint
-= world_sleep : beds
+= world_save : save checkpoint ~savestate
+= world_sleep : beds ~bedstate
 @ quests scroll
 # quests_active_now
 = - : ~quests_on

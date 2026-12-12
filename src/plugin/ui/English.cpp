@@ -419,7 +419,7 @@ const EnglishString englishStrings[] = {
     {"Functions", "freeze", "Stop time"},
     {"Functions", "freeze_hint", "The clock stands still. Everything else in the world moves."},
     {"Functions", "tspeed", "Time speed"},
-    {"Functions", "tspeed_hint", "How fast the clock runs: 1 is as in the game, 10 is ten times faster."},
+    {"Functions", "tspeed_hint", "How fast the clock runs: the higher, the faster. Freeze time overrides it."},
     {"Functions", "rain", "Rain"},
     {"Functions", "rain_hint", "Auto lets the game control the weather."},
     {"Functions", "snow", "Snow"},

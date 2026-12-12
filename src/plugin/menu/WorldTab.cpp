@@ -1,8 +1,18 @@
 #include "MenuCommon.h"
 #include "SearchList.h"
+#include "WorldParts.h"
 #include "../../fable/GameAccess.h"
 
-static const char *SaveBlockText(GameFlow::SaveBlock block) {
+static int weatherModes[3] = {};
+
+int WeatherChosen(int kind) { return weatherModes[kind]; }
+
+void ChooseWeather(int kind, int mode) {
+  weatherModes[kind] = mode;
+  SetWeatherMode(kind, mode);
+}
+
+const char *SaveBlockText(GameFlow::SaveBlock block) {
   static std::string text;
   switch (block) {
   case GameFlow::SaveBlock::Loading:
@@ -254,7 +264,6 @@ void FableMenu::DrawWorldTab() {
     ImGui::Separator();
     if (WeatherControlAvailable() && ImGui::CollapsingHeader(
             GetLang().ReadString("World", "world_weather", "Weather").c_str())) {
-      static int weatherModes[3] = {};
       const std::string labels[] = {
           GetLang().ReadString("World", "weather_rain", "Rain"),
           GetLang().ReadString("World", "weather_snow", "Snow"),
@@ -267,12 +276,10 @@ void FableMenu::DrawWorldTab() {
           "Automatic lets the game control this weather effect. Off and On override it; each effect can be controlled separately.").c_str());
       for (int i = 0; i < 3; ++i) {
         ImGui::PushID(i);
-        if (ImGui::BeginCombo(labels[i].c_str(), choices[weatherModes[i]].c_str())) {
+        if (ImGui::BeginCombo(labels[i].c_str(), choices[WeatherChosen(i)].c_str())) {
           for (int j = 0; j < 3; ++j) {
-            if (ImGui::Selectable(choices[j].c_str(), weatherModes[i] == j)) {
-              weatherModes[i] = j;
-              SetWeatherMode(i, j);
-            }
+            if (ImGui::Selectable(choices[j].c_str(), WeatherChosen(i) == j))
+              ChooseWeather(i, j);
           }
           ImGui::EndCombo();
         }

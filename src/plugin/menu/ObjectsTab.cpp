@@ -1,8 +1,31 @@
 #include "MenuCommon.h"
+#include "WorldParts.h"
 #include "SearchList.h"
 #include "DefNames.h"
 #include "ThingCards.h"
 #include "../../fable/GameAccess.h"
+
+static bool takeShopGoods = false;
+
+bool TakeShopGoods() { return takeShopGoods; }
+
+void SetTakeShopGoods(bool take) {
+  takeShopGoods = take;
+  CodePatches::Set(CodePatches::TakeStockItems, take);
+  // queued first: the list of the region is read on the game thread
+  WorldActions::Queue([take](CWorld *) {
+    for (CThing *item : GetRegionThings(5)) {
+      if (!item->HasTC(TCI_STOCK_ITEM))
+        continue;
+      if (take) {
+        CCharString addToInventory((char *)"CTCActionUsePutInInventory");
+        item->AddTC(&addToInventory, 0, 0);
+      } else if (item->HasTC(TCI_ON_ACTION_USE)) {
+        item->RemoveTC(TCI_ON_ACTION_USE);
+      }
+    }
+  });
+}
 
 void FableMenu::DrawObjectsTab() {
   static CVector position = {};
@@ -188,7 +211,7 @@ void FableMenu::DrawObjectsTab() {
     GetRegionThings(5, allObjects);
     cards.Keep(allObjects);
     static SearchFilter filter;
-    static bool canTakeStockItems;
+    bool take = TakeShopGoods();
     bool stockChanged;
     {
       PatchGuard guard(CodePatches::TakeStockItems);
@@ -196,31 +219,10 @@ void FableMenu::DrawObjectsTab() {
                                          .ReadString("Objects", "obj_can_take_shop",
                                                      "Can Take Shop Items")
                                          .c_str(),
-                                     &canTakeStockItems);
+                                     &take);
     }
-    if (stockChanged) {
-      CodePatches::Set(CodePatches::TakeStockItems, canTakeStockItems);
-      std::vector<CThing *> stockItems;
-      for (CThing *object : allObjects) {
-        if (object->HasTC(TCI_STOCK_ITEM))
-          stockItems.push_back(object);
-      }
-      if (canTakeStockItems) {
-        for (CThing *stockItem : stockItems) {
-          WorldActions::QueueOnThing(stockItem, [](CWorld *, CThing *stockItem) {
-            CCharString AddToInventory((char *)"CTCActionUsePutInInventory");
-            stockItem->AddTC(&AddToInventory, 0, 0);
-          });
-        }
-      } else {
-        for (CThing *stockItem : stockItems) {
-          WorldActions::QueueOnThing(stockItem, [](CWorld *, CThing *stockItem) {
-            if (stockItem->HasTC(TCI_ON_ACTION_USE))
-              stockItem->RemoveTC(TCI_ON_ACTION_USE);
-          });
-        }
-      }
-    }
+    if (stockChanged)
+      SetTakeShopGoods(take);
     ImGui::SameLine();
     ShowHelpMarker(GetLang().ReadString("Objects", "obj_stock_help",
         "Changes how stock items in the current location can be picked up. Switching it off also removes their action-use component; use caution with shops.").c_str());

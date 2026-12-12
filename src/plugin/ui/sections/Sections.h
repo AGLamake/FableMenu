@@ -8,6 +8,7 @@ void RegisterHeroAbilities();
 void RegisterHeroLooks();
 void RegisterSettingsSection();
 void RegisterItemsSection();
+void RegisterWorldSection();
 
 // Settings save themselves. Changed marks them, Save writes the marked ones
 void SettingsChanged();

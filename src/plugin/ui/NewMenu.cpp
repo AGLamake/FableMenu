@@ -50,6 +50,7 @@ void Load() {
   RegisterHeroSection();
   RegisterSettingsSection();
   RegisterItemsSection();
+  RegisterWorldSection();
   openSection = SettingsMgr->sOpenSection;
   toggled = MenuState::ParseList(SettingsMgr->sToggledBlocks);
   pins = ParsePins(SettingsMgr->sPins, [](const std::string &id) {
