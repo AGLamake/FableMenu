@@ -58,6 +58,9 @@ const Entry entries[] = {
     {"native.read", "(address, type)", "reads memory"},
     {"native.write", "(address, type, value)", "writes memory"},
     {"native.call", "(address, convention, result, ...)", "calls a function of the game"},
+    {"native.hook", "(address, convention, signature, fn)", "calls fn instead of a function, returns an id"},
+    {"native.unhook", "(id)", "takes a hook off"},
+    {"call_original", "(...)", "in a hook: calls the function, without arguments with its own"},
 
     {"game.register_timer", "()", "a new timer, returns its id"},
     {"game.deregister_timer", "(id)", "removes a timer"},
