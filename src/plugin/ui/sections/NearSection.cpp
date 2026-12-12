@@ -2,6 +2,7 @@
 #include "HeroCommon.h"
 #include "../NewMenu.h"
 #include "../Strings.h"
+#include "../../WorldActions.h"
 #include "../../menu/DefNames.h"
 #include "../../menu/NearParts.h"
 #include "../../menu/ThingCards.h"
@@ -15,6 +16,8 @@ int filter = -1;
 char creatureFind[64] = "";
 ThingCards<FableMenu::CreatureDataWindow> creatureCards;
 ThingCards<FableMenu::ObjectDataWindow> objectCards;
+ThingCards<FableMenu::ObjectDataWindow> buildingCards;
+DefNameCache buildingNames;
 DefNameCache creatureNames;
 DefNameCache objectNames;
 
@@ -201,9 +204,72 @@ void ObjectList() {
   });
 }
 
+// acts on the buildings of the location that have this component
+template <typename T> void OnBuildings(ETCInterfaceType type, void (*change)(T *)) {
+  for (CThing *building : GetRegionThings(3))
+    if (building->HasTC(type))
+      QueueOnTC<T>(building, type, change);
+}
+
+void OpenDoors() {
+  for (CThing *object : GetRegionThings(5))
+    if (object->HasTC(TCI_DOOR) && object->HasTC(TCI_ANIMATION))
+      QueueOnTC<CTCDoor>(object, TCI_DOOR, [](CTCDoor *door) { door->Open(true); });
+}
+
+void BuildingList() {
+  static std::vector<CThing *> buildings;
+  GetRegionThings(3, buildings);
+  buildingCards.Keep(buildings);
+
+  // making and keeping what was placed is the developer's
+  if (DeveloperMode()) {
+    if (ImGui::Button(NewMenuText("NewMenu", "near_build").c_str()))
+      NewMenu::Open("make", 2);
+    ImGui::SameLine();
+    if (ImGui::Button(NewMenuText("NewMenu", "near_keep").c_str()))
+      NewMenu::Open("make", 5);
+  }
+  DrawFunction("doors");
+  DrawFunction("ownall");
+  DrawFunction("evict");
+
+  int shops = 0;
+  for (CThing *building : buildings)
+    if (building->HasTC(TCI_SHOP))
+      ++shops;
+  ImGui::Text(GetLang().ReadString("Objects", "obj_shops_in_region", "Shops In Region: %d").c_str(), shops);
+
+  if (!buildings.empty()) {
+    const float height = (std::min)((int)buildings.size(), 10) * ImGui::GetFrameHeightWithSpacing() +
+                         ImGui::GetStyle().WindowPadding.y * 2;
+    ImGui::BeginChild("##buildings", {0.0f, height}, true);
+    ImGuiListClipper clipper;
+    clipper.Begin((int)buildings.size(), ImGui::GetFrameHeightWithSpacing());
+    while (clipper.Step()) {
+      for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
+        ImGui::PushID(i);
+        ImGui::AlignTextToFramePadding();
+        if (Row(buildingNames.Get(buildings[i], building_dir).display, false, 0.0f))
+          buildingCards.Toggle(buildings[i], {true});
+        ImGui::PopID();
+      }
+    }
+    ImGui::EndChild();
+  }
+
+  buildingCards.ForEach<CThing>([](CThing *building, auto &card) {
+    const std::string title = CardTitle(buildingNames.Get(building, building_dir).display, "building", card.number);
+    GetMenu().DrawObjectData(title.c_str(), building, card.window);
+    return card.window.isOpen;
+  });
+}
+
 void Near(const std::string &arg) {
   if (arg == "crt")
     CreatureList();
+  else if (arg == "bld")
+    BuildingList();
   else
     ObjectList();
   Note(NewMenuText("NewMenu", "near_world"));
@@ -229,5 +295,15 @@ void RegisterNearSection() {
       FnChoice("cfilter", FnInGame, FilterNames, [] { return filter + 1; }, [](int choice) { filter = choice - 1; }),
       FnButton("killall", FnInGame | FnConfirm | FnPinnable, KillShown),
       FnButton("tpall", FnInGame | FnPinnable, CallShown),
+      FnButton("doors", FnInGame | FnPinnable, OpenDoors),
+      FnButton("ownall", FnInGame | FnConfirm | FnPinnable,
+               [] {
+                 OnBuildings<CTCBuyableHouse>(TCI_BUYABLE_HOUSE,
+                                              [](CTCBuyableHouse *house) { house->SetOwnedByPlayer(true); });
+               }),
+      FnButton("evict", FnInGame | FnConfirm | FnPinnable,
+               [] {
+                 OnBuildings<CTCBuyableHouse>(TCI_BUYABLE_HOUSE, [](CTCBuyableHouse *house) { house->Evict(); });
+               }),
   });
 }

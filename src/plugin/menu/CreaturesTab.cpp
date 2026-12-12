@@ -4,6 +4,7 @@
 #include "ThingCards.h"
 #include "MakeParts.h"
 #include "NearParts.h"
+#include "VillageParts.h"
 #include "../../fable/GameAccess.h"
 #include "../HeroPreview.h"
 #include "../Bodyguards.h"
@@ -79,10 +80,50 @@ void QueueSpawn(const SpawnRequest &request) {
   });
 }
 
-static void DrawGuardRespawns(CTCVillage *village) {
+// the guard types of the village, level by level, with how many of each come
+void DrawGuardTiers(const CGuardRespawns &respawns) {
   static int nameTypes[8] = {};
   static std::string names[8];
 
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  for (int i = 0; i < respawns.tiers; i++) {
+    if (names[i].empty() || nameTypes[i] != respawns.types[i]) {
+      names[i].clear();
+      if (defs) {
+        CDefString defName;
+        CCharString text;
+        defs->GetDefNameFromGlobalIndex(&defName, respawns.types[i]);
+        CDefString::GetString(&text, defName.tablePos);
+        if (text.GetStringData())
+          names[i] = text.GetStringData();
+      }
+      nameTypes[i] = respawns.types[i];
+    }
+
+    ImGui::PushID(i);
+    if (i + 1 < respawns.tiers) {
+      int quantity = respawns.quantities[i];
+      char label[128];
+      snprintf(label, sizeof(label), "%d. %s", i + 1, names[i].c_str());
+      if (ImGui::InputInt(label, &quantity)) {
+        quantity = (std::min)((std::max)(quantity, 1), 10000);
+        WorldActions::Queue([i, quantity](CWorld *) {
+          if (CTCVillage *nearest = NearestVillage())
+            nearest->SetGuardRespawnQuantity(i, quantity);
+        });
+      }
+    } else {
+      ImGui::Text("%d. %s (%s)", i + 1, names[i].c_str(),
+                  GetLang()
+                      .ReadString("Village", "village_guard_endless",
+                                  "no limit")
+                      .c_str());
+    }
+    ImGui::PopID();
+  }
+}
+
+static void DrawGuardRespawns(CTCVillage *village) {
   ImGui::Separator();
   ImGui::TextUnformatted(GetLang()
                              .ReadString("Village", "village_guard_respawn",
@@ -129,42 +170,7 @@ static void DrawGuardRespawns(CTCVillage *village) {
     }
   }
 
-  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
-  for (int i = 0; i < respawns.tiers; i++) {
-    if (names[i].empty() || nameTypes[i] != respawns.types[i]) {
-      names[i].clear();
-      if (defs) {
-        CDefString defName;
-        CCharString text;
-        defs->GetDefNameFromGlobalIndex(&defName, respawns.types[i]);
-        CDefString::GetString(&text, defName.tablePos);
-        if (text.GetStringData())
-          names[i] = text.GetStringData();
-      }
-      nameTypes[i] = respawns.types[i];
-    }
-
-    ImGui::PushID(i);
-    if (i + 1 < respawns.tiers) {
-      int quantity = respawns.quantities[i];
-      char label[128];
-      snprintf(label, sizeof(label), "%d. %s", i + 1, names[i].c_str());
-      if (ImGui::InputInt(label, &quantity)) {
-        quantity = (std::min)((std::max)(quantity, 1), 10000);
-        WorldActions::Queue([i, quantity](CWorld *) {
-          if (CTCVillage *nearest = NearestVillage())
-            nearest->SetGuardRespawnQuantity(i, quantity);
-        });
-      }
-    } else {
-      ImGui::Text("%d. %s (%s)", i + 1, names[i].c_str(),
-                  GetLang()
-                      .ReadString("Village", "village_guard_endless",
-                                  "no limit")
-                      .c_str());
-    }
-    ImGui::PopID();
-  }
+  DrawGuardTiers(respawns);
 
   bool stop = stopLastGuardTier.load(std::memory_order_relaxed);
   if (ImGui::Checkbox(GetLang()

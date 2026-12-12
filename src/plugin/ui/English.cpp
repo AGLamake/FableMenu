@@ -86,6 +86,8 @@ const EnglishString englishStrings[] = {
     {"NewMenu", "make_less", "Less"},
     {"NewMenu", "near_find", "Find nearby"},
     {"NewMenu", "near_world", "You can also click a thing in the world."},
+    {"NewMenu", "near_build", "Build a new one"},
+    {"NewMenu", "near_keep", "Save the layout"},
     {"NewMenu", "sec_world", "World"},
     {"NewMenu", "world_time_weather", "Time and weather"},
     {"NewMenu", "world_time_day", "Time of day"},

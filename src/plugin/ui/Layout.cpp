@@ -66,7 +66,7 @@ const char *const menuLayoutText = R"(
 # vil_attitude_guards
 = - : ~vilhead
 = vil_attitude_hero : ~vatt
-= vil_guards : vguards vglvl vgstop
+= vil_guards : vguards vglvl vgstop ~guards
 + vatt vcrimes
 # vil_residents
 = - : ~residents

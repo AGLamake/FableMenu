@@ -14,6 +14,7 @@ void RegisterCameraSection();
 void RegisterQuestSection();
 void RegisterMakeSection();
 void RegisterNearSection();
+void RegisterVillageSection();
 
 // Settings save themselves. Changed marks them, Save writes the marked ones
 void SettingsChanged();
