@@ -351,6 +351,9 @@
     <ClInclude Include="plugin\ChestKeys.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\FishWeight.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\ui\MovedWindow.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
@@ -861,6 +864,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ChestKeys.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\FishWeight.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\Rows.cpp">

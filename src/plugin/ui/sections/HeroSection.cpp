@@ -1,5 +1,6 @@
 #include "Sections.h"
 #include "HeroCommon.h"
+#include "../../FishWeight.h"
 #include "../NewMenu.h"
 #include "../Strings.h"
 #include "../../CodePatches.h"
@@ -453,6 +454,10 @@ void RegisterHeroSection() {
       Count("xpk", InputLimits::maxExperience, 1000.0f, [] { return Experience(EXPERIENCE_SKILL); }),
       // the weight of a catch is counted from it
       Count("fishlvl", 100, 1.0f, FishingLevel),
+      When(FishWeight::Supported, FnToggle("fishset", flags, FishWeight::Enabled, FishWeight::SetEnabled)),
+      When(FishWeight::Supported,
+           FnNumber("fishwgt", flags, 1.0f, 10000.0f, 10.0f, [] { return (float)FishWeight::Weight(); },
+                    [](float value) { FishWeight::SetWeight(InputLimits::Clamp((int)value, 1, 10000)); })),
 
       FnBlock("~moral", 0, Moral),
       Morality(),
