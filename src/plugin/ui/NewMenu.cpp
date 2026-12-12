@@ -52,6 +52,7 @@ void Load() {
   RegisterItemsSection();
   RegisterWorldSection();
   RegisterTravelSection();
+  RegisterCameraSection();
   openSection = SettingsMgr->sOpenSection;
   toggled = MenuState::ParseList(SettingsMgr->sToggledBlocks);
   pins = ParsePins(SettingsMgr->sPins, [](const std::string &id) {

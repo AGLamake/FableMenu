@@ -84,7 +84,7 @@ void Sample(CWorldMap *map, CTCCreatureNavigation *navigation, const CVector &ce
 
 // whose walls are to be shown, null while there is nobody
 CThing *WalledHero() {
-  CWorld *wrld = GetMenu().m_bShowNavWalls ? Game::World() : nullptr;
+  CWorld *wrld = GetMenu().m_bShowNavWalls && DeveloperMode() ? Game::World() : nullptr;
   return wrld && !wrld->isLoadRegion() && !wrld->isLoadSave() ? Game::Hero() : nullptr;
 }
 

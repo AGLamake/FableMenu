@@ -354,6 +354,9 @@
     <ClInclude Include="plugin\menu\WorldParts.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\menu\CameraParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\menu\ItemParts.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
@@ -795,6 +798,9 @@
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\sections\TravelSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\CameraSection.cpp">
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\sections\ItemsSection.cpp">

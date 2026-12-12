@@ -41,6 +41,7 @@
 #include "ItemModels.h"
 #include "../core.h"
 #include "../gui/log.h"
+#include "menu/CameraParts.h"
 #include "menu/MenuCommon.h"
 #include "ui/NewMenu.h"
 #include "ui/sections/Sections.h"
@@ -508,12 +509,8 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
     if (bool *kill = plr->KillMode())
       toggle(HK_KILL_MODE, *kill, -1, "World", "world_kill_mode", "Kill Mode");
   if (pending & (1u << HK_FREE_CAMERA)) {
-    RestoreCameraMode();
-    if (m_nFreeCameraMode == FREE_CAMERA_EDITOR && !DeveloperMode())
-      m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
     // flying needs both, and either one keeps the game's camera off
-    const bool flying = ms_bFreeCam && m_bCustomCameraPos;
-    ms_bFreeCam = m_bCustomCameraPos = !flying;
+    SetFlying(!(ms_bFreeCam && m_bCustomCameraPos));
     NotifyHotkeyToggle(
         GetLang().ReadString("Camera", "cam_free_camera", "Free Camera"),
         ms_bFreeCam);
