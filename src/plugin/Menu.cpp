@@ -856,6 +856,8 @@ void HookRegularUpdate() {
   eMouse::UpdateMouse();
   GetMenu().Process();
 
+  LuaHost::CheckLoad(Game::World());
+
   if (!InGame()) {
     GetMenu().ProcessHotkeys(nullptr);
     return;

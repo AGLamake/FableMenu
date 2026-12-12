@@ -20,13 +20,19 @@ lua_State *Open(Output out, long long instructionLimit, const std::string &tooLo
 void Close(lua_State *L);
 void SetInstructionLimit(lua_State *L, long long limit);
 
-// One line of the console: printed back as an expression if it is one,
-// otherwise run as a statement. Errors come with a traceback.
-void RunLine(lua_State *L, const std::string &line);
+// Pushes one line of the console as a function: an expression returns its
+// values, anything else is a statement. False and the error printed otherwise.
+bool Compile(lua_State *L, const std::string &line);
+// Prints the top count values as print does and pops them
+void PrintValues(lua_State *L, int count);
+// lua_resume with the instruction limit starting over
+int Resume(lua_State *thread, lua_State *from, int nargs, int *nresults);
 // Calls the function on top of the stack with nargs below it, under the
 // instruction limit; false and the error printed if it fails
 bool Call(lua_State *L, int nargs, int nresults);
 
 void Print(lua_State *L, LineKind kind, const std::string &text);
+// Counts a call that is far slower than an instruction, such as a line printed
+void Charge(lua_State *L);
 
 } // namespace LuaSandbox

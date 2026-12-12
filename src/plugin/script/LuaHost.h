@@ -20,10 +20,18 @@ void Start();
 void Stop();
 bool Running();
 
-// From any thread; runs in the next Update
+// From any thread; starts as a task in the next Update
 void Submit(std::string code, std::string label);
-// From HookWorldUpdate: follows developer mode and runs what was submitted
+// From HookWorldUpdate: follows developer mode, starts what was submitted and
+// continues the tasks. Nothing runs while the game is loading.
 void Update(CWorld *wrld);
+// From the game thread every frame, loading screens too: a load stops the tasks
+void CheckLoad(CWorld *wrld);
+// A task running the function, the registry reference is taken over; 0 if it
+// did not start. Game thread only.
+int Spawn(int functionRef, std::string label);
+// Calls the handlers of on(event), the arguments are on top of the stack
+void Emit(const char *event, int nargs);
 
 // Into the console and the log
 void Print(LineKind kind, const char *format, ...);
