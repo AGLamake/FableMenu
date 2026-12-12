@@ -1,4 +1,5 @@
 #include "ConsoleWindow.h"
+#include "LuaHelp.h"
 #include "LuaHost.h"
 #include "LuaScripts.h"
 #include "../menu/MenuCommon.h"
@@ -21,6 +22,9 @@ bool showScripts = false;
 std::vector<std::string> scripts;
 // when the folder was read last
 double scanned = -1;
+// variants of the last Tab, shown while the line stays as it was left
+std::string hints;
+std::string hintsFor;
 
 ImVec4 Color(LuaHost::LineKind kind) {
   switch (kind) {
@@ -70,7 +74,30 @@ void DrawScripts() {
   ImGui::EndChild();
 }
 
+// variants that fit on the hint line
+const size_t maxHints = 16;
+
+void CompleteWord(ImGuiInputTextCallbackData *data) {
+  const size_t start = LuaHelp::WordStart(data->Buf, data->CursorPos);
+  const std::string word(data->Buf + start, data->CursorPos - start);
+  const LuaHelp::Completion completion = LuaHelp::Complete(LuaHost::Names(), word);
+  if (completion.word != word) {
+    data->DeleteChars((int)start, (int)word.size());
+    data->InsertChars((int)start, completion.word.c_str());
+  }
+  hints.clear();
+  for (size_t i = 0; i < completion.options.size() && i < maxHints; i++)
+    hints += (i ? "  " : "Tab: ") + completion.options[i];
+  if (completion.options.size() > maxHints)
+    hints += "  ...";
+  hintsFor = data->Buf;
+}
+
 int OnInput(ImGuiInputTextCallbackData *data) {
+  if (data->EventFlag == ImGuiInputTextFlags_CallbackCompletion) {
+    CompleteWord(data);
+    return 0;
+  }
   if (data->EventFlag != ImGuiInputTextFlags_CallbackHistory || history.empty())
     return 0;
   const int last = (int)history.size() - 1;
@@ -131,7 +158,9 @@ void Draw() {
     DrawScripts();
   ImGui::Separator();
 
-  const float footer = ImGui::GetFrameHeightWithSpacing() + ImGui::GetStyle().ItemSpacing.y;
+  const bool hinted = !hints.empty() && hintsFor == input;
+  const float footer = ImGui::GetFrameHeightWithSpacing() + ImGui::GetStyle().ItemSpacing.y +
+                       (hinted ? ImGui::GetTextLineHeightWithSpacing() : 0.0f);
   ImGui::BeginChild("##output", {0, -footer}, false, ImGuiWindowFlags_HorizontalScrollbar);
   const std::vector<LuaHost::Line> lines = LuaHost::Lines();
   // stay at the bottom unless the reader scrolled up
@@ -156,7 +185,8 @@ void Draw() {
   ImGui::SetNextItemWidth(-1.0f);
   if (ImGui::InputTextWithHint("##input", GetLang().ReadString("Console", "con_input", "Lua code, Enter runs it").c_str(),
                                input, IM_ARRAYSIZE(input),
-                               ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CallbackHistory,
+                               ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CallbackHistory |
+                                   ImGuiInputTextFlags_CallbackCompletion,
                                OnInput)) {
     const std::string line = input;
     if (line.find_first_not_of(" \t") != std::string::npos) {
@@ -166,7 +196,10 @@ void Draw() {
     input[0] = '\0';
     // Enter takes the focus away from the field
     focusInput = true;
+    hints.clear();
   }
+  if (hinted)
+    ImGui::TextDisabled("%s", hints.c_str());
   ImGui::End();
 }
 

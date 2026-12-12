@@ -422,10 +422,9 @@ int GiveMorality(lua_State *L) {
 struct Entry {
   const char *name;
   lua_CFunction function;
-  const char *help;
 };
 
-#define GAME_ENTRY(name, function) {name, function, "game." name}
+#define GAME_ENTRY(name, function) {name, function}
 const Entry entries[] = {
     GAME_ENTRY("register_timer", RegisterTimer),
     GAME_ENTRY("deregister_timer", DeregisterTimer),
@@ -491,7 +490,7 @@ const Entry entries[] = {
 
 void Register() {
   for (const Entry &entry : entries)
-    LuaHost::Register("game", entry.name, entry.function, entry.help);
+    LuaHost::Register("game", entry.name, entry.function);
 }
 
 } // namespace LuaGame
