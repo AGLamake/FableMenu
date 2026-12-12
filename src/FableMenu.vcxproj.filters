@@ -1233,6 +1233,18 @@
     <ClInclude Include="plugin\script\LuaBinds.h">
       <Filter>Header Files\plugin\script</Filter>
     </ClInclude>
+    <ClCompile Include="plugin\script\LuaObject.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaObject.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClCompile Include="plugin\script\LuaThing.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaThing.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
     <ClCompile Include="plugin\script\LuaTasks.cpp">
       <Filter>Header Files\plugin\script</Filter>
     </ClCompile>
