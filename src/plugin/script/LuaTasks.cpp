@@ -42,23 +42,28 @@ Scheduler &Scheduler::Self(lua_State *L) {
   return *static_cast<Scheduler *>(lua_touserdata(L, lua_upvalueindex(1)));
 }
 
-Scheduler::Task *Scheduler::Add(lua_State *L, const std::string &label) {
+Scheduler::Task *Scheduler::Add(lua_State *L, int nargs, const std::string &label) {
   if (Count() >= maxTasks) {
-    lua_pop(L, 1);
+    lua_pop(L, nargs + 1);
     return nullptr;
   }
   lua_State *thread = lua_newthread(L);
   const int ref = luaL_ref(L, LUA_REGISTRYINDEX);
-  lua_xmove(L, thread, 1);
+  if (!lua_checkstack(thread, nargs + 1)) {
+    luaL_unref(L, LUA_REGISTRYINDEX, ref);
+    lua_pop(L, nargs + 1);
+    return nullptr;
+  }
+  lua_xmove(L, thread, nargs + 1);
   // starts at the next update
-  list.emplace_back(new Task{++lastId, label, thread, ref, false, false, 1, 0});
+  list.emplace_back(new Task{++lastId, label, thread, ref, false, false, nargs, 1, 0});
   return list.back().get();
 }
 
 void Scheduler::Run(const std::string &line, const std::string &label) {
   if (!LuaSandbox::Compile(main, line))
     return;
-  if (Task *task = Add(main, label))
+  if (Task *task = Add(main, 0, label))
     task->print = true;
   else
     LuaSandbox::Print(main, LineKind::Error, messages.tooMany);
@@ -67,8 +72,21 @@ void Scheduler::Run(const std::string &line, const std::string &label) {
 int Scheduler::Spawn(int functionRef, const std::string &label) {
   lua_rawgeti(main, LUA_REGISTRYINDEX, functionRef);
   luaL_unref(main, LUA_REGISTRYINDEX, functionRef);
-  const Task *task = Add(main, label);
+  return Start(main, 0, label);
+}
+
+int Scheduler::Start(lua_State *L, int nargs, const std::string &label) {
+  const Task *task = Add(L, nargs, label);
   return task ? task->id : 0;
+}
+
+std::vector<std::string> Scheduler::Labels() const {
+  std::vector<std::string> labels;
+  for (const auto &task : list) {
+    if (!task->stopped)
+      labels.push_back(task->label);
+  }
+  return labels;
 }
 
 void Scheduler::Resume(Task &task) {
@@ -77,7 +95,9 @@ void Scheduler::Resume(Task &task) {
   task.seconds = 0;
   running = &task;
   int count = 0;
-  const int status = LuaSandbox::Resume(task.thread, main, 0, &count);
+  const int nargs = task.nargs;
+  task.nargs = 0;
+  const int status = LuaSandbox::Resume(task.thread, main, nargs, &count);
   running = nullptr;
   if (status == LUA_YIELD) {
     lua_pop(task.thread, count);
@@ -146,6 +166,14 @@ int Scheduler::StopAll() {
   return count;
 }
 
+void Scheduler::Stop(const std::string &label) {
+  for (const auto &task : list) {
+    if (task->label == label)
+      task->stopped = true;
+  }
+  Sweep();
+}
+
 void Scheduler::Emit(const char *event, int nargs) {
   const int base = lua_gettop(main) - nargs;
   std::vector<int> ids;
@@ -195,7 +223,7 @@ int Scheduler::LuaSpawn(lua_State *L) {
   Scheduler &self = Self(L);
   luaL_checktype(L, 1, LUA_TFUNCTION);
   lua_pushvalue(L, 1);
-  const Task *task = self.Add(L, self.running ? self.running->label : "event");
+  const Task *task = self.Add(L, 0, self.running ? self.running->label : "event");
   if (!task)
     return luaL_error(L, "%s", self.messages.tooMany.c_str());
   lua_pushinteger(L, task->id);

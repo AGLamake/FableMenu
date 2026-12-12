@@ -1,7 +1,9 @@
 #include "ConsoleWindow.h"
 #include "LuaHost.h"
+#include "LuaScripts.h"
 #include "../menu/MenuCommon.h"
 #include "../Settings.h"
+#include <algorithm>
 #include <atomic>
 
 namespace ConsoleWindow {
@@ -15,6 +17,10 @@ std::vector<std::string> history;
 int historyAt = -1;
 bool focusInput = false;
 size_t shownLines = 0;
+bool showScripts = false;
+std::vector<std::string> scripts;
+// when the folder was read last
+double scanned = -1;
 
 ImVec4 Color(LuaHost::LineKind kind) {
   switch (kind) {
@@ -27,6 +33,41 @@ ImVec4 Color(LuaHost::LineKind kind) {
   default:
     return ImGui::GetStyleColorVec4(ImGuiCol_Text);
   }
+}
+
+void DrawScripts() {
+  if (ImGui::GetTime() - scanned > 1.0 || scanned < 0) {
+    scripts = LuaScripts::List(LuaHost::ScriptsDir());
+    scanned = ImGui::GetTime();
+  }
+  const float height = ImGui::GetFrameHeightWithSpacing() * 6;
+  ImGui::BeginChild("##scripts", {0, height}, true);
+  if (scripts.empty())
+    ImGui::TextDisabled("%s", GetLang()
+                                  .ReadString("Console", "con_no_scripts", "No scripts in FableMenu\\scripts")
+                                  .c_str());
+  const std::vector<std::string> running = LuaHost::RunningLabels();
+  const std::string &run = GetLang().ReadString("Console", "con_run", "Run");
+  const std::string &stop = GetLang().ReadString("Console", "con_stop", "Stop");
+  for (const std::string &name : scripts) {
+    ImGui::PushID(name.c_str());
+    const bool active = std::find(running.begin(), running.end(), name) != running.end();
+    if (ImGui::SmallButton(run.c_str()))
+      LuaHost::RunScript(name);
+    ImGui::SameLine();
+    ImGui::BeginDisabled(!active);
+    if (ImGui::SmallButton(stop.c_str()))
+      LuaHost::StopScript(name);
+    ImGui::EndDisabled();
+    ImGui::SameLine();
+    if (active)
+      ImGui::TextColored(Color(LuaHost::LineKind::Info), "%s  %s", name.c_str(),
+                         GetLang().ReadString("Console", "con_running", "running").c_str());
+    else
+      ImGui::TextUnformatted(name.c_str());
+    ImGui::PopID();
+  }
+  ImGui::EndChild();
 }
 
 int OnInput(ImGuiInputTextCallbackData *data) {
@@ -80,7 +121,14 @@ void Draw() {
   if (ImGui::Button(GetLang().ReadString("Console", "con_clear", "Clear").c_str()))
     LuaHost::ClearLines();
   ImGui::SameLine();
+  if (ImGui::Button(GetLang().ReadString("Console", "con_scripts", "Scripts").c_str())) {
+    showScripts = !showScripts;
+    scanned = -1;
+  }
+  ImGui::SameLine();
   ImGui::TextDisabled("%s", LuaHost::Running() ? LUA_RELEASE : "");
+  if (showScripts)
+    DrawScripts();
   ImGui::Separator();
 
   const float footer = ImGui::GetFrameHeightWithSpacing() + ImGui::GetStyle().ItemSpacing.y;

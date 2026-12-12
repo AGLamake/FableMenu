@@ -1,5 +1,8 @@
 #include "LuaHost.h"
+#include "LuaBinds.h"
+#include "LuaScripts.h"
 #include "LuaTasks.h"
+#include "../../utils/ModPaths.h"
 #include "../../fable/World.h"
 #include "../../helper/StepTimer.h"
 #include "../../gui/log.h"
@@ -26,9 +29,13 @@ struct Registered {
   const char *help;
 };
 
+enum class CommandKind { Line, RunScript, StopScript, Bind };
 struct Command {
+  CommandKind kind;
+  // a line of Lua or the name of a script
   std::string code;
   std::string label;
+  int key;
 };
 
 lua_State *state = nullptr;
@@ -39,8 +46,12 @@ std::deque<Line> lines;
 
 std::mutex queueMutex;
 std::vector<Command> queue;
+// under queueMutex too
+std::vector<std::string> labels;
 
 std::unique_ptr<LuaTasks::Scheduler> scheduler;
+// the pointer is under queueMutex, keys come from the window thread
+std::unique_ptr<LuaBinds::Binds> binds;
 StepTimer timer;
 // no world or a save being loaded: the things scripts hold are gone
 bool loading = true;
@@ -101,14 +112,84 @@ LuaTasks::Messages Messages() {
   return messages;
 }
 
+LuaScripts::Messages ScriptMessages() {
+  LuaScripts::Messages messages;
+  messages.badName = GetLang().ReadString("Console", "con_bad_name", "bad script name '%s'");
+  messages.noScript = GetLang().ReadString("Console", "con_no_script", "no script '%s'");
+  messages.tooMany = GetLang().ReadString("Console", "con_too_many", "too many tasks");
+  return messages;
+}
+
+LuaBinds::Messages BindMessages() {
+  LuaBinds::Messages messages;
+  messages.unknownKey = GetLang().ReadString("Console", "con_unknown_key", "unknown key '%s'");
+  messages.taken = GetLang().ReadString("Console", "con_key_taken", "%s is used by the menu: %s");
+  messages.none = GetLang().ReadString("Console", "con_no_binds", "no binds");
+  messages.function = GetLang().ReadString("Console", "con_bind_function", "function");
+  messages.tooMany = GetLang().ReadString("Console", "con_too_many", "too many tasks");
+  return messages;
+}
+
+// what of the menu a key without modifiers works as
+std::string KeyOwner(int key) {
+  if (key == SettingsMgr->iMenuOpenKey)
+    return GetLang().ReadString("Keys", "keys_open_close", "Open/Close Menu");
+  if (key == SettingsMgr->iConsoleKey)
+    return GetLang().ReadString("Console", "keys_console", "Lua console");
+  if (key == SettingsMgr->iHeroJumpKey)
+    return GetLang().ReadString("Keys", "keys_jump", "Jump");
+  const int camera[] = {SettingsMgr->iFreeCameraKeyForward, SettingsMgr->iFreeCameraKeyBack,
+                        SettingsMgr->iFreeCameraKeyLeft,    SettingsMgr->iFreeCameraKeyRight,
+                        SettingsMgr->iFreeCameraKeyUp,      SettingsMgr->iFreeCameraKeyDown};
+  for (int moving : camera) {
+    if (key == moving)
+      return GetLang().ReadString("Keys", "keys_camera", "Camera");
+  }
+  for (int i = 0; i < HK_COUNT; i++) {
+    if (key == SettingsMgr->iHotkeys[i])
+      return HotkeyName(i);
+  }
+  return "";
+}
+
+void KeepLabels() {
+  std::vector<std::string> running = scheduler ? scheduler->Labels() : std::vector<std::string>();
+  std::lock_guard<std::mutex> lock(queueMutex);
+  labels.swap(running);
+}
+
+// the script as a task labelled with its name
+void StartScript(const std::string &name) {
+  if (!LuaScripts::Load(state, ScriptsDir(), name, ScriptMessages())) {
+    Print(LineKind::Error, "%s", lua_tostring(state, -1));
+    lua_pop(state, 1);
+  } else if (!scheduler->Start(state, 0, name)) {
+    Print(LineKind::Error, "%s", ScriptMessages().tooMany.c_str());
+  }
+}
+
+void Push(CommandKind kind, std::string code, std::string label) {
+  if (!running)
+    return;
+  std::lock_guard<std::mutex> lock(queueMutex);
+  queue.push_back({kind, std::move(code), std::move(label), 0});
+}
+
 void StopTasks() {
   if (!scheduler)
     return;
   const int count = scheduler->StopAll();
+  KeepLabels();
   if (count)
     Print(LineKind::Info,
           GetLang().ReadString("Console", "con_stopped_load", "The game is loading, tasks stopped: %d").c_str(),
           count);
+}
+
+std::wstring Wide(const std::string &text) {
+  wchar_t wide[MAX_PATH * 2] = {};
+  MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, wide, MAX_PATH * 2 - 1);
+  return wide;
 }
 
 } // namespace
@@ -126,28 +207,60 @@ void Start() {
   for (const Registered &fn : Functions())
     Install(state, fn);
   scheduler.reset(new LuaTasks::Scheduler(state, Messages()));
+  const std::string scripts = ScriptsDir();
+  CreateDirectoryW(Wide(scripts).c_str(), nullptr);
+  LuaScripts::Install(state, *scheduler, scripts, ScriptMessages());
+  {
+    std::lock_guard<std::mutex> lock(queueMutex);
+    binds.reset(new LuaBinds::Binds(state, *scheduler, scripts, ScriptMessages(), BindMessages(), KeyOwner));
+  }
   running = true;
   Print(LineKind::Info, GetLang().ReadString("Console", "con_ready", "%s is ready.").c_str(), LUA_RELEASE);
+  // runs once the world is there
+  if (LuaScripts::Exists(scripts, "autoexec"))
+    StartScript("autoexec");
 }
 
 void Stop() {
   if (!state)
     return;
   running = false;
+  {
+    std::lock_guard<std::mutex> lock(queueMutex);
+    binds.reset();
+  }
   scheduler.reset();
   LuaSandbox::Close(state);
   state = nullptr;
   std::lock_guard<std::mutex> lock(queueMutex);
   queue.clear();
+  labels.clear();
 }
 
 bool Running() { return running; }
 
-void Submit(std::string code, std::string label) {
-  if (!running)
-    return;
+void Submit(std::string code, std::string label) { Push(CommandKind::Line, std::move(code), std::move(label)); }
+void RunScript(std::string name) { Push(CommandKind::RunScript, std::move(name), ""); }
+void StopScript(std::string name) { Push(CommandKind::StopScript, std::move(name), ""); }
+
+bool OnKey(int vk, bool ctrl, bool shift, bool alt) {
+  const int flags = (ctrl ? LuaBinds::ctrlFlag : 0) | (shift ? LuaBinds::shiftFlag : 0) |
+                    (alt ? LuaBinds::altFlag : 0);
+  // a key given to the menu after it was bound stays the menu's
+  if (!flags && !KeyOwner(vk).empty())
+    return false;
   std::lock_guard<std::mutex> lock(queueMutex);
-  queue.push_back({std::move(code), std::move(label)});
+  if (!binds || !binds->Has(vk | flags))
+    return false;
+  queue.push_back({CommandKind::Bind, "", "", vk | flags});
+  return true;
+}
+
+std::string ScriptsDir() { return GetModDirUTF8() + "scripts\\"; }
+
+std::vector<std::string> RunningLabels() {
+  std::lock_guard<std::mutex> lock(queueMutex);
+  return labels;
 }
 
 void CheckLoad(CWorld *wrld) {
@@ -196,10 +309,24 @@ void Update(CWorld *wrld) {
     commands.swap(queue);
   }
   for (const Command &command : commands) {
-    AddLine(LineKind::Input, "> " + command.code);
-    scheduler->Run(command.code, command.label);
+    switch (command.kind) {
+    case CommandKind::Line:
+      AddLine(LineKind::Input, "> " + command.code);
+      scheduler->Run(command.code, command.label);
+      break;
+    case CommandKind::RunScript:
+      StartScript(command.code);
+      break;
+    case CommandKind::StopScript:
+      scheduler->Stop(command.code);
+      break;
+    case CommandKind::Bind:
+      binds->Fire(command.key);
+      break;
+    }
   }
   scheduler->Update(seconds);
+  KeepLabels();
 }
 
 void Print(LineKind kind, const char *format, ...) {

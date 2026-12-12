@@ -122,8 +122,10 @@
     <ClInclude Include="lua\lvm.h" />
     <ClInclude Include="lua\lzio.h" />
     <ClInclude Include="plugin\script\ConsoleWindow.h" />
+    <ClInclude Include="plugin\script\LuaBinds.h" />
     <ClInclude Include="plugin\script\LuaHost.h" />
     <ClInclude Include="plugin\script\LuaSandbox.h" />
+    <ClInclude Include="plugin\script\LuaScripts.h" />
     <ClInclude Include="plugin\script\LuaTasks.h" />
     <ClInclude Include="core.h" />
     <ClInclude Include="fable\BulletTime.h" />
@@ -564,8 +566,10 @@
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
     </ClCompile>
     <ClCompile Include="plugin\script\ConsoleWindow.cpp" />
+    <ClCompile Include="plugin\script\LuaBinds.cpp" />
     <ClCompile Include="plugin\script\LuaHost.cpp" />
     <ClCompile Include="plugin\script\LuaSandbox.cpp" />
+    <ClCompile Include="plugin\script\LuaScripts.cpp" />
     <ClCompile Include="plugin\script\LuaTasks.cpp" />
   </ItemGroup>
   <ItemGroup>
