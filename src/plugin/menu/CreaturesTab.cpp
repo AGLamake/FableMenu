@@ -2,6 +2,7 @@
 #include "SearchList.h"
 #include "DefNames.h"
 #include "ThingCards.h"
+#include "MakeParts.h"
 #include "../../fable/GameAccess.h"
 #include "../HeroPreview.h"
 #include "../Bodyguards.h"
@@ -36,15 +37,6 @@ static void ReplaceDeadCreature(CThing *body) {
   });
 }
 
-struct SpawnRequest {
-  int id;
-  int count;
-  CVector position;
-  bool advanced;
-  bool follower;
-  std::string faction;
-};
-
 // The faction, and the hero's company for a follower
 static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &request) {
   if (!creature->HasTC(TCI_ENEMY)) {
@@ -56,8 +48,10 @@ static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &req
     LogWarning("Creature %d takes no faction", request.id);
     return;
   }
-  CCharString faction((char *)request.faction.c_str());
-  enemy->SetFaction(&faction);
+  if (!request.faction.empty()) {
+    CCharString faction((char *)request.faction.c_str());
+    enemy->SetFaction(&faction);
+  }
 
   if (!request.follower) {
     if (request.faction == "FACTION_HERO")
@@ -68,7 +62,7 @@ static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &req
   Bodyguards::Add(creature);
 }
 
-static void QueueSpawn(const SpawnRequest &request) {
+void QueueSpawn(const SpawnRequest &request) {
   if (!ThingTransform::Valid(request.position)) {
     LogWarning("Creature %d is not spawned, the position is wrong", request.id);
     return;
@@ -78,7 +72,7 @@ static void QueueSpawn(const SpawnRequest &request) {
     CVector position = request.position;
     for (int i = 1; i <= request.count; i++) {
       CThing *creature = CreateCreature(request.id, &position, 0);
-      if (creature && request.advanced && hero)
+      if (creature && (request.advanced || request.follower) && hero)
         SetUpSpawned(creature, hero, request);
     }
   });
@@ -335,7 +329,8 @@ void FableMenu::DrawCreaturesTab()
         spawnedId = creatureId;
         if (crashes)
           LogWarning("Creature %d is marked as crashing the game", creatureId);
-        QueueSpawn({creatureId, creatureCount, creaturePosition, advanced, playerFollower, szFactionName});
+        QueueSpawn({creatureId, creatureCount, creaturePosition, advanced, advanced && playerFollower,
+                    advanced ? szFactionName : ""});
       }
     }
   }

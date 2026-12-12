@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "MakeParts.h"
 #include "../../fable/GameAccess.h"
 #include "../BuildGhost.h"
 #include "../Gizmo.h"
@@ -453,6 +454,21 @@ void HandleKeys() {
 }
 
 } // namespace
+
+int GizmoMode() { return (int)gizmo.mode; }
+
+void SetGizmoMode(int mode) {
+  if (mode != (int)gizmo.mode)
+    drag.axis = -1;
+  gizmo.mode = (Mode)mode;
+}
+
+bool &GizmoLocal() { return gizmo.local; }
+bool &GizmoSnap() { return gizmo.snap; }
+float &GizmoMoveStep() { return gizmo.moveStep; }
+float &GizmoAngleStep() { return gizmo.angleStep; }
+bool CanUndoMove() { return !history.empty(); }
+void UndoMove() { UndoLast(); }
 
 void DrawGizmoOptions(CThing *thing) {
   int mode = (int)gizmo.mode;

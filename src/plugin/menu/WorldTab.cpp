@@ -1,6 +1,7 @@
 #include "MenuCommon.h"
 #include "SearchList.h"
 #include "WorldParts.h"
+#include "MakeParts.h"
 #include "../../fable/GameAccess.h"
 
 static int weatherModes[3] = {};
@@ -238,6 +239,30 @@ static void DestroyParticles() {
   }
   FableMenu::m_vCreatedParticles.clear();
   FableMenu::m_vAttachedParticles.clear();
+}
+
+bool QueueParticle(const std::string &name, const CVector &position, int attach) {
+  CCharString ccstrParticle((char *)name.c_str());
+  CParticleEmitterDatabase *emitterDatabase = CParticleEmitterDatabase::Get();
+  if (!emitterDatabase) {
+    LogWarning("The particle database is not loaded");
+    return true;
+  }
+  const int partId = emitterDatabase->GetEmitterTemplateHandleFromName(&ccstrParticle);
+  if (partId <= 0)
+    return false;
+  WorldActions::Queue([partId, at = position, attach](CWorld *) {
+    CreateParticle(partId, at, attach);
+  });
+  return true;
+}
+
+void QueueClearAttachments() {
+  WorldActions::Queue([](CWorld *) { ClearParticleAttachments(); });
+}
+
+void QueueDestroyParticles() {
+  WorldActions::Queue([](CWorld *) { DestroyParticles(); });
 }
 
 void FableMenu::DrawWorldTab() {
@@ -509,27 +534,8 @@ void FableMenu::DrawWorldTab() {
                 .ReadString("World", "world_create_particle", "Create Particle")
                 .c_str(),
             {-FLT_MIN, 0})) {
-      CCharString ccstrParticle((char *)particleName.c_str());
-      CParticleEmitterDatabase *emitterDatabase =
-          CParticleEmitterDatabase::Get();
-      int partId =
-          emitterDatabase ? emitterDatabase->GetEmitterTemplateHandleFromName(&ccstrParticle) : 0;
-
-      if (!emitterDatabase) {
-        LogWarning("The particle database is not loaded");
-      } else if (partId <= 0) {
-        particleNameError = true;
-      } else {
-        if (particleNameError) {
-          particleNameError = false;
-        }
-
-        WorldActions::Queue([partId, at = particlePosition, attach = attachType](CWorld *) {
-          CreateParticle(partId, at, attach);
-        });
-      }
+      particleNameError = !QueueParticle(particleName, particlePosition, attachType);
     }
-
     if (particleNameError) {
       ImGui::Text("%s", GetLang()
                       .ReadString("World", "world_particle_error",
@@ -545,7 +551,7 @@ void FableMenu::DrawWorldTab() {
                                       "Clear Attachments")
                           .c_str(),
                       {140, 25})) {
-      WorldActions::Queue([](CWorld *) { ClearParticleAttachments(); });
+      QueueClearAttachments();
     }
     ImGui::SameLine();
     if (ImGui::Button(GetLang()
@@ -553,7 +559,7 @@ void FableMenu::DrawWorldTab() {
                                       "Destroy All Created Particles")
                           .c_str(),
                       {260, 25})) {
-      WorldActions::Queue([](CWorld *) { DestroyParticles(); });
+      QueueDestroyParticles();
     }
   }
 }

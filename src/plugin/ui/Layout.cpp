@@ -91,8 +91,8 @@ const char *const menuLayoutText = R"(
 = - : ~make_orb
 + orbval orbmake
 # make_layout
-= make_file : lname lsave lload lauto
-= make_mouse_grid : gmode gspace gsnap gstep gang gundo
+=? make_file : lname lsave lload lauto ~layoutstate
+=? make_mouse_grid : gmode gspace gsnap gstep gang gundo
 @ travel map
 # travel_places
 = - : ~places

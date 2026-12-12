@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "MakeParts.h"
 #include "WorldParts.h"
 #include "SearchList.h"
 #include "DefNames.h"
@@ -24,6 +25,16 @@ void SetTakeShopGoods(bool take) {
         item->RemoveTC(TCI_ON_ACTION_USE);
       }
     }
+  });
+}
+
+void QueueObject(int id, const CVector &position) {
+  if (!ThingTransform::Valid(position)) {
+    LogWarning("Object %d is not created, the position is wrong", id);
+    return;
+  }
+  WorldActions::Queue([id, at = position](CWorld *) mutable {
+    CreateThing(id, &at, 0, 0, 0, "newObj");
   });
 }
 
@@ -93,12 +104,7 @@ void FableMenu::DrawObjectsTab() {
       LogDebug("Creating object %d", objectId);
       if (crashes)
         LogWarning("Object %d is marked as crashing the game", objectId);
-      if (!ThingTransform::Valid(position))
-        LogWarning("Object %d is not created, the position is wrong", objectId);
-      else
-        WorldActions::Queue([id = objectId, at = position](CWorld *) mutable {
-          CreateThing(id, &at, 0, 0, 0, "newObj");
-        });
+      QueueObject(objectId, position);
     }
   }
   if (ImGui::CollapsingHeader(

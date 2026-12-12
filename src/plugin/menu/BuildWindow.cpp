@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "MakeParts.h"
 #include "../BuildGhost.h"
 #include "../BuildList.h"
 #include "../Placement.h"
@@ -254,6 +255,29 @@ void DrawGhostControls() {
 } // namespace
 
 void HoldGhost() { follow = false; }
+
+float &BuildDistance() { return distance; }
+float &BuildHeading() { return heading; }
+bool BuildFollows() { return follow; }
+
+void SetBuildFollows(bool on) {
+  // keep the way it was turned with the rings
+  ThingTransform::State state;
+  CThing *ghost = BuildGhost::Thing();
+  if (on && !follow && ghost && ThingTransform::CanRotate(ghost) && ThingTransform::Read(ghost, state)) {
+    ghostOrientation = state.orientation;
+    heading = 0;
+  }
+  follow = on;
+}
+
+void PlaceByMouse(const BuildList::Item &item, bool creature) {
+  if (!TheCamera)
+    return;
+  buildWindowOpen = true;
+  risky = {};
+  Choose(item, creature);
+}
 
 void DrawBuildWindow() {
   if (!buildWindowOpen || !TheCamera)
