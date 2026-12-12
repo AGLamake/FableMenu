@@ -267,6 +267,8 @@ const EnglishString englishStrings[] = {
     {"Functions", "title_hint", "The title changes as soon as you pick it."},
     {"Functions", "age", "Age"},
     {"Functions", "age_hint", "Face and hair change at once; the age goes into the save."},
+    {"Functions", "fishlvl", "Fishing level"},
+    {"Functions", "fishlvl_hint", "The higher the level is above that of the fish, the heavier the catch."},
     {"Functions", "teen", "Young hero"},
     {"Functions", "teen_hint", "The hero's body as before finishing the Guild training."},
     {"Functions", "mstr", "Muscles"},

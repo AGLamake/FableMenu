@@ -83,6 +83,11 @@ int *Experience(int kind) {
   return kind < 0 ? &exp->m_nGeneralExperience : &exp->m_pExperience[kind];
 }
 
+int *FishingLevel() {
+  CTCHeroExperience *exp = HeroTC<CTCHeroExperience>(TCI_HERO_EXPERIENCE);
+  return exp ? &exp->m_nFishingLevel : nullptr;
+}
+
 float *MoveSpeed(int type) {
   CThing *hero = Game::Hero();
   return hero ? (float *)((int)hero + 0x18C + type * sizeof(int)) : nullptr;
@@ -446,6 +451,8 @@ void RegisterHeroSection() {
       Count("xps", InputLimits::maxExperience, 1000.0f, [] { return Experience(EXPERIENCE_STRENGTH); }),
       Count("xpw", InputLimits::maxExperience, 1000.0f, [] { return Experience(EXPERIENCE_WILL); }),
       Count("xpk", InputLimits::maxExperience, 1000.0f, [] { return Experience(EXPERIENCE_SKILL); }),
+      // the weight of a catch is counted from it
+      Count("fishlvl", 100, 1.0f, FishingLevel),
 
       FnBlock("~moral", 0, Moral),
       Morality(),

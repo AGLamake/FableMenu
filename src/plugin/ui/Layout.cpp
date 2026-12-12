@@ -19,7 +19,7 @@ const char *const menuLayoutText = R"(
 => hero_flags_multipliers : sndmul vismul chicken sexdone gaydone
 + hp maxhp mp maxmp gold
 # hero_progress
-= hero_experience : ~orbs
+= hero_experience : ~orbs fishlvl
 = hero_good_evil : ~moral
 = hero_renown : renlvl renpts rengive ?rentotal ?reninlvl
 = hero_title : title
