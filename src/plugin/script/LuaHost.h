@@ -30,6 +30,13 @@ void CheckLoad(CWorld *wrld);
 // A task running the function, the registry reference is taken over; 0 if it
 // did not start. Game thread only.
 int Spawn(int functionRef, std::string label);
+// The scripts folder, UTF-8 with a trailing backslash
+std::string ScriptsDir();
+// From any thread: run(name) and stop(name) of the next Update
+void RunScript(std::string name);
+void StopScript(std::string name);
+// Labels of the running tasks, from any thread
+std::vector<std::string> RunningLabels();
 // Calls the handlers of on(event), the arguments are on top of the stack
 void Emit(const char *event, int nargs);
 

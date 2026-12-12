@@ -1,5 +1,7 @@
 #include "LuaHost.h"
+#include "LuaScripts.h"
 #include "LuaTasks.h"
+#include "../../utils/ModPaths.h"
 #include "../../fable/World.h"
 #include "../../helper/StepTimer.h"
 #include "../../gui/log.h"
@@ -26,7 +28,10 @@ struct Registered {
   const char *help;
 };
 
+enum class CommandKind { Line, RunScript, StopScript };
 struct Command {
+  CommandKind kind;
+  // a line of Lua or the name of a script
   std::string code;
   std::string label;
 };
@@ -39,6 +44,8 @@ std::deque<Line> lines;
 
 std::mutex queueMutex;
 std::vector<Command> queue;
+// under queueMutex too
+std::vector<std::string> labels;
 
 std::unique_ptr<LuaTasks::Scheduler> scheduler;
 StepTimer timer;
@@ -101,14 +108,52 @@ LuaTasks::Messages Messages() {
   return messages;
 }
 
+LuaScripts::Messages ScriptMessages() {
+  LuaScripts::Messages messages;
+  messages.badName = GetLang().ReadString("Console", "con_bad_name", "bad script name '%s'");
+  messages.noScript = GetLang().ReadString("Console", "con_no_script", "no script '%s'");
+  messages.tooMany = GetLang().ReadString("Console", "con_too_many", "too many tasks");
+  return messages;
+}
+
+void KeepLabels() {
+  std::vector<std::string> running = scheduler ? scheduler->Labels() : std::vector<std::string>();
+  std::lock_guard<std::mutex> lock(queueMutex);
+  labels.swap(running);
+}
+
+// the script as a task labelled with its name
+void StartScript(const std::string &name) {
+  if (!LuaScripts::Load(state, ScriptsDir(), name, ScriptMessages())) {
+    Print(LineKind::Error, "%s", lua_tostring(state, -1));
+    lua_pop(state, 1);
+  } else if (!scheduler->Start(state, 0, name)) {
+    Print(LineKind::Error, "%s", ScriptMessages().tooMany.c_str());
+  }
+}
+
+void Push(CommandKind kind, std::string code, std::string label) {
+  if (!running)
+    return;
+  std::lock_guard<std::mutex> lock(queueMutex);
+  queue.push_back({kind, std::move(code), std::move(label)});
+}
+
 void StopTasks() {
   if (!scheduler)
     return;
   const int count = scheduler->StopAll();
+  KeepLabels();
   if (count)
     Print(LineKind::Info,
           GetLang().ReadString("Console", "con_stopped_load", "The game is loading, tasks stopped: %d").c_str(),
           count);
+}
+
+std::wstring Wide(const std::string &text) {
+  wchar_t wide[MAX_PATH * 2] = {};
+  MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, wide, MAX_PATH * 2 - 1);
+  return wide;
 }
 
 } // namespace
@@ -126,8 +171,14 @@ void Start() {
   for (const Registered &fn : Functions())
     Install(state, fn);
   scheduler.reset(new LuaTasks::Scheduler(state, Messages()));
+  const std::string scripts = ScriptsDir();
+  CreateDirectoryW(Wide(scripts).c_str(), nullptr);
+  LuaScripts::Install(state, *scheduler, scripts, ScriptMessages());
   running = true;
   Print(LineKind::Info, GetLang().ReadString("Console", "con_ready", "%s is ready.").c_str(), LUA_RELEASE);
+  // runs once the world is there
+  if (LuaScripts::Exists(scripts, "autoexec"))
+    StartScript("autoexec");
 }
 
 void Stop() {
@@ -139,15 +190,20 @@ void Stop() {
   state = nullptr;
   std::lock_guard<std::mutex> lock(queueMutex);
   queue.clear();
+  labels.clear();
 }
 
 bool Running() { return running; }
 
-void Submit(std::string code, std::string label) {
-  if (!running)
-    return;
+void Submit(std::string code, std::string label) { Push(CommandKind::Line, std::move(code), std::move(label)); }
+void RunScript(std::string name) { Push(CommandKind::RunScript, std::move(name), ""); }
+void StopScript(std::string name) { Push(CommandKind::StopScript, std::move(name), ""); }
+
+std::string ScriptsDir() { return GetModDirUTF8() + "scripts\\"; }
+
+std::vector<std::string> RunningLabels() {
   std::lock_guard<std::mutex> lock(queueMutex);
-  queue.push_back({std::move(code), std::move(label)});
+  return labels;
 }
 
 void CheckLoad(CWorld *wrld) {
@@ -196,10 +252,21 @@ void Update(CWorld *wrld) {
     commands.swap(queue);
   }
   for (const Command &command : commands) {
-    AddLine(LineKind::Input, "> " + command.code);
-    scheduler->Run(command.code, command.label);
+    switch (command.kind) {
+    case CommandKind::Line:
+      AddLine(LineKind::Input, "> " + command.code);
+      scheduler->Run(command.code, command.label);
+      break;
+    case CommandKind::RunScript:
+      StartScript(command.code);
+      break;
+    case CommandKind::StopScript:
+      scheduler->Stop(command.code);
+      break;
+    }
   }
   scheduler->Update(seconds);
+  KeepLabels();
 }
 
 void Print(LineKind kind, const char *format, ...) {

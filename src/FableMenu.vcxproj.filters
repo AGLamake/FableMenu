@@ -1131,6 +1131,12 @@
     <ClInclude Include="plugin\script\LuaSandbox.h">
       <Filter>Header Files\plugin\script</Filter>
     </ClInclude>
+    <ClCompile Include="plugin\script\LuaScripts.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
+    <ClInclude Include="plugin\script\LuaScripts.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
     <ClCompile Include="plugin\script\LuaTasks.cpp">
       <Filter>Header Files\plugin\script</Filter>
     </ClCompile>

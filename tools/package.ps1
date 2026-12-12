@@ -21,6 +21,9 @@ $files = @(
 foreach ($file in Get-ChildItem (Join-Path $root 'data') -File -Filter '*.csv' | Sort-Object Name) {
     $files += @{ Name = "FableMenu/data/$($file.Name)"; Path = $file.FullName }
 }
+foreach ($file in Get-ChildItem (Join-Path $root 'data/scripts/examples') -File -Filter '*.lua' | Sort-Object Name) {
+    $files += @{ Name = "FableMenu/scripts/examples/$($file.Name)"; Path = $file.FullName }
+}
 foreach ($language in Get-ChildItem (Join-Path $root 'lang') -Directory | Sort-Object Name) {
     foreach ($file in Get-ChildItem $language.FullName -File | Where-Object { $_.Extension -in '.ini', '.csv' } | Sort-Object Name) {
         $files += @{ Name = "FableMenu/lang/$($language.Name)/$($file.Name)"; Path = $file.FullName }

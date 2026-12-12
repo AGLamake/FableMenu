@@ -29,9 +29,15 @@ public:
   // A function kept in the registry, the reference is taken over.
   // Returns the task id, 0 when there are too many.
   int Spawn(int functionRef, const std::string &label);
+  // A function and nargs arguments on top of L, both are popped. Returns as Spawn.
+  int Start(lua_State *L, int nargs, const std::string &label);
+  // of the tasks that are still running
+  std::vector<std::string> Labels() const;
   // Starts new tasks and continues the ones whose wait is over
   void Update(float seconds);
   int StopAll();
+  // the tasks with the label; not from inside a task
+  void Stop(const std::string &label);
   int Count() const;
   // Calls the handlers of an event at once, the arguments are on top of the stack
   void Emit(const char *event, int nargs);
@@ -44,6 +50,8 @@ private:
     int ref;
     bool print;
     bool stopped;
+    // values under the function for its first run
+    int nargs;
     // left to wait: frames if not zero, otherwise seconds
     int frames;
     float seconds;
@@ -54,8 +62,8 @@ private:
     int ref;
   };
 
-  // takes the function on top of L
-  Task *Add(lua_State *L, const std::string &label);
+  // takes the function and its arguments on top of L
+  Task *Add(lua_State *L, int nargs, const std::string &label);
   void Resume(Task &task);
   void Sweep();
   int Stop(lua_State *L, int id, const char *label);
