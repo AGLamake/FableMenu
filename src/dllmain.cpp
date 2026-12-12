@@ -8,6 +8,7 @@
 
 #include "fable/HUD.h"
 #include "fable/GameCamera.h"
+#include "fable/ThingComponents/Wife.h"
 #include "helper/eMouse.h"
 #include "helper/InstallHook.h"
 #include "plugin/HeroHands.h"
@@ -101,6 +102,7 @@ static void PatchGame()
 	CheckPatch(InjectHook(0xB5237F, HookEngineWeatherConstructor, PATCH_CALL), 0xB5237F);
 	InitializeWeatherControl();
 	HeroHands::GuardItems();
+	GuardWifeUpdate();
 
 	// change dinput coop level
 	CheckPatch(Patch<char>(0xAB5786 + 1, 10), 0xAB5786);

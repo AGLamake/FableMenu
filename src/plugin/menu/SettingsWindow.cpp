@@ -334,6 +334,9 @@ void FableMenu::DrawSettings() {
     HotkeyBind(&SettingsMgr->iHotkeys[HK_FREE_CAMERA],
                GetLang().ReadString("Camera", "cam_free_camera", "Free Camera").c_str(),
                "hk_freecam");
+    if (DeveloperMode())
+      HotkeyBind(&SettingsMgr->iConsoleKey,
+                 GetLang().ReadString("Console", "keys_console", "Lua console").c_str(), "hk_console");
     ImGui::Separator();
 
     if (m_bPressingKey) {
