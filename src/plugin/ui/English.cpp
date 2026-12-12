@@ -84,6 +84,8 @@ const EnglishString englishStrings[] = {
     {"NewMenu", "make_need_editor", "The mouse places with the editor camera: developer mode, the Camera section."},
     {"NewMenu", "make_more", "More"},
     {"NewMenu", "make_less", "Less"},
+    {"NewMenu", "near_find", "Find nearby"},
+    {"NewMenu", "near_world", "You can also click a thing in the world."},
     {"NewMenu", "sec_world", "World"},
     {"NewMenu", "world_time_weather", "Time and weather"},
     {"NewMenu", "world_time_day", "Time of day"},

@@ -363,6 +363,9 @@
     <ClInclude Include="plugin\menu\MakeParts.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\menu\NearParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\menu\ItemParts.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
@@ -813,6 +816,9 @@
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\sections\MakeSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\NearSection.cpp">
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\sections\ItemsSection.cpp">

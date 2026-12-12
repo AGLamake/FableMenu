@@ -285,6 +285,7 @@
     <ClInclude Include="plugin\menu\CameraParts.h" />
     <ClInclude Include="plugin\menu\QuestParts.h" />
     <ClInclude Include="plugin\menu\MakeParts.h" />
+    <ClInclude Include="plugin\menu\NearParts.h" />
     <ClInclude Include="plugin\menu\ThingCards.h" />
     <ClInclude Include="plugin\BodyModels.h" />
     <ClInclude Include="plugin\ItemModels.h" />
@@ -461,6 +462,7 @@
     <ClCompile Include="plugin\ui\sections\CameraSection.cpp" />
     <ClCompile Include="plugin\ui\sections\QuestSection.cpp" />
     <ClCompile Include="plugin\ui\sections\MakeSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\NearSection.cpp" />
     <ClCompile Include="plugin\ui\sections\SettingsSection.cpp" />
     <ClCompile Include="plugin\menu\MiscTab.cpp" />
     <ClCompile Include="plugin\menu\ObjectsTab.cpp" />

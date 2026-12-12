@@ -55,6 +55,7 @@ void Load() {
   RegisterCameraSection();
   RegisterQuestSection();
   RegisterMakeSection();
+  RegisterNearSection();
   openSection = SettingsMgr->sOpenSection;
   toggled = MenuState::ParseList(SettingsMgr->sToggledBlocks);
   pins = ParsePins(SettingsMgr->sPins, [](const std::string &id) {

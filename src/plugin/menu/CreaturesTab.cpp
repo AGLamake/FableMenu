@@ -3,6 +3,7 @@
 #include "DefNames.h"
 #include "ThingCards.h"
 #include "MakeParts.h"
+#include "NearParts.h"
 #include "../../fable/GameAccess.h"
 #include "../HeroPreview.h"
 #include "../Bodyguards.h"
@@ -17,7 +18,7 @@ void DrawCreaturePreviewToggle() {
 }
 
 // the game can't raise NPCs, so spawn the same one where the body lies
-static void ReplaceDeadCreature(CThing *body) {
+void ReplaceDeadCreature(CThing *body) {
   WorldActions::QueueOnThing(body, [](CWorld *wrld, CThing *body) {
     const auto bodies = GetRegionDeadCreatures(wrld->GetThingSearchTools());
     if (std::find(bodies.begin(), bodies.end(), body) == bodies.end())
@@ -183,7 +184,7 @@ static void DrawGuardRespawns(CTCVillage *village) {
                      .c_str());
 }
 
-static bool PassesFilter(CThing *creature, int filter) {
+bool PassesFilter(CThing *creature, int filter) {
   switch (filter) {
   case 0: return creature->GetCreatureType() == NOT_HUMAN;
   case 1: return creature->GetCreatureType() == HUMAN_CHILD;
