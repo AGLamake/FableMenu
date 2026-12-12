@@ -12,3 +12,9 @@ local id = on("hit", function(e)
   print("hit", tostring(e.target), "by " .. attacker, e.damage)
 end)
 print("hit", "id " .. tostring(id))
+
+-- death: e.killer is who attacked the creature last, if anyone did
+local died = on("death", function(e)
+  print("death", tostring(e.target), "after " .. tostring(e.killer))
+end)
+print("death", "id " .. tostring(died))

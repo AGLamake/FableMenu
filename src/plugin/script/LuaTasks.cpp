@@ -14,7 +14,8 @@ namespace {
 const int maxTasks = 256;
 
 const char *const events[] = {"load",  "region", "hour", "hero_death",
-                              "quest", "combat", "hit",  "use"};
+                              "quest", "combat", "hit",  "use",
+                              "death"};
 
 std::string Format(const std::string &format, double value) {
   char text[256];
