@@ -18,3 +18,10 @@ local died = on("death", function(e)
   print("death", tostring(e.target), "after " .. tostring(e.killer))
 end)
 print("death", "id " .. tostring(died))
+
+-- pickup: e.item goes into the inventory of e.creature, e.cancel = true
+-- leaves it where it is
+local picked = on("pickup", function(e)
+  print("pickup", tostring(e.item), "by " .. tostring(e.creature))
+end)
+print("pickup", "id " .. tostring(picked))
