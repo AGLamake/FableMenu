@@ -348,6 +348,9 @@
     <ClInclude Include="plugin\menu\HeroParts.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\menu\ItemParts.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\ui\sections\Sections.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
@@ -780,6 +783,9 @@
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\sections\HeroLookSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\ItemsSection.cpp">
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\sections\HomeSection.cpp">

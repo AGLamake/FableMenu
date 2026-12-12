@@ -272,6 +272,7 @@
     <ClInclude Include="plugin\ui\sections\Sections.h" />
     <ClInclude Include="plugin\ui\sections\HeroCommon.h" />
     <ClInclude Include="plugin\menu\HeroParts.h" />
+    <ClInclude Include="plugin\menu\ItemParts.h" />
     <ClInclude Include="plugin\menu\ThingCards.h" />
     <ClInclude Include="plugin\BodyModels.h" />
     <ClInclude Include="plugin\ItemModels.h" />
@@ -442,6 +443,7 @@
     <ClCompile Include="plugin\ui\sections\HeroSection.cpp" />
     <ClCompile Include="plugin\ui\sections\HeroAbilitySection.cpp" />
     <ClCompile Include="plugin\ui\sections\HeroLookSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\ItemsSection.cpp" />
     <ClCompile Include="plugin\ui\sections\SettingsSection.cpp" />
     <ClCompile Include="plugin\menu\MiscTab.cpp" />
     <ClCompile Include="plugin\menu\ObjectsTab.cpp" />

@@ -54,7 +54,7 @@ const char *const menuLayoutText = R"(
 = items_damage : wdmg wdmgreset
 = items_sword_aeons : blast
 =? items_npc_weapons : npcweapon
-+ augname augset augclear
++ augname
 | game
 @ near eye
 # near_creatures

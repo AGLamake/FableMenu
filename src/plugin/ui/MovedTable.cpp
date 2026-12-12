@@ -50,8 +50,6 @@ const MovedFunction movedFunctions[] = {
     {"mkid", "was_3"},
     {"npcweapon", "was_4"},
     {"augname", "was_4"},
-    {"augset", "was_4"},
-    {"augclear", "was_4"},
     {"auglimit", "was_4"},
     {"augslot", "was_4"},
     {"adr", "was_5"},
