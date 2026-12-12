@@ -105,6 +105,7 @@ static const GiveStyleCard giveStyleCards[] = {
 bool MatchesGiveGroup(int index, int group);
 void UpdateGivingItems(CWorld *wrld, CThing *hero);
 void StopGivingItems();
+int GiveItemByName(CThing *hero, const char *itemName, int count);
 
 extern std::atomic<bool> stopLastGuardTier;
 

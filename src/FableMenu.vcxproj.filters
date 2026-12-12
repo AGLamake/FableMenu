@@ -1167,6 +1167,9 @@
     <ClCompile Include="plugin\script\LuaEvents.cpp">
       <Filter>Header Files\plugin\script</Filter>
     </ClCompile>
+    <ClCompile Include="plugin\script\LuaUse.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\script\LuaHit.cpp">
       <Filter>Header Files\plugin\script</Filter>
     </ClCompile>
@@ -1180,6 +1183,9 @@
       <Filter>Header Files\plugin\script</Filter>
     </ClCompile>
     <ClInclude Include="plugin\script\LuaEvents.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaUse.h">
       <Filter>Header Files\plugin\script</Filter>
     </ClInclude>
     <ClInclude Include="plugin\script\LuaWatch.h">

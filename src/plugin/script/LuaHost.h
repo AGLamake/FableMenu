@@ -4,6 +4,7 @@
 #include <vector>
 
 class CWorld;
+class CThing;
 
 // The one Lua state of the mod. It lives only in developer mode and runs only
 // in the game thread (Update); the console window and the keys just queue
@@ -43,6 +44,9 @@ std::vector<std::string> RunningLabels();
 std::vector<std::string> Names();
 // Calls the handlers of on(event), the arguments are on top of the stack
 void Emit(const char *event, int nargs);
+// The hero is using the thing, game thread. Its handlers of on("use") run at
+// the next Update; true if one of them is to run instead of the game
+bool ThingUsed(CThing *thing);
 
 // Into the console and the log
 void Print(LineKind kind, const char *format, ...);

@@ -1,5 +1,6 @@
 #pragma once
 #include "LuaSandbox.h"
+#include "LuaTasks.h"
 #include <string>
 
 class CThing;
@@ -18,6 +19,9 @@ void NewWorld();
 // of the day from 0 to 23, -1 if unknown
 std::string RegionName();
 int Hour();
+
+// what on("use") needs to know of a thing
+LuaTasks::Use Describe(CThing *thing);
 
 // nil for a null thing
 void Push(lua_State *L, CThing *thing);

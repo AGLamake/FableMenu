@@ -4,6 +4,7 @@
 #include "../../fable/GameAccess.h"
 #include "../../fable/Pointer.h"
 #include "../../fable/ThingSearchTools.h"
+#include "../GiveAllItems.h"
 #include "../../gui/log.h"
 #include "../GameTime.h"
 #include "../HeroProgress.h"
@@ -33,6 +34,8 @@ struct Texts {
   std::string cantMove = "can't move there: the map is not loaded";
   std::string positive = "'%s' has to be above zero";
   std::string noStats = "the hero has no such value now";
+  std::string badDef = "no object or creature '%s'";
+  std::string cantGive = "'%s' can't be put into the inventory";
 } texts;
 
 int Error(lua_State *L, const std::string &text) { return luaL_error(L, "%s", text.c_str()); }
@@ -69,6 +72,12 @@ CTCHaste *Haste(lua_State *L) {
   if (!haste)
     Error(L, texts.noStats);
   return haste;
+}
+
+int Error(lua_State *L, const std::string &format, const char *name) {
+  char text[256];
+  snprintf(text, sizeof(text), format.c_str(), name);
+  return luaL_error(L, "%s", text);
 }
 
 float CheckPositive(lua_State *L, const char *name) {
@@ -213,6 +222,29 @@ int SetSpeed(lua_State *L) {
   return 0;
 }
 
+// hero.give(def [, count]), returns how many went into the inventory
+int Give(lua_State *L) {
+  const char *name = luaL_checkstring(L, 1);
+  const lua_Integer count = luaL_optinteger(L, 2, 1);
+  CThing *hero = Game::Hero();
+  if (!hero)
+    Error(L, texts.noHero);
+  if (!object_original_to_id.count(name))
+    Error(L, texts.badDef, name);
+  const int added = GiveItemByName(hero, name, static_cast<int>(count < 1 ? 1 : count > 100 ? 100 : count));
+  if (added < 0)
+    Error(L, texts.cantGive, name);
+  lua_pushinteger(L, added);
+  return 1;
+}
+
+int GetGive(lua_State *L) {
+  if (!IsHero(L))
+    Error(L, texts.noStats);
+  lua_pushcfunction(L, Give);
+  return 1;
+}
+
 const LuaObject::Property thingProperties[] = {{"health", GetHealth, SetHealth},
                                                {"max_health", GetMaxHealth, SetMaxHealth},
                                                {"pos", GetPos, SetPos},
@@ -226,6 +258,7 @@ const LuaObject::Property thingProperties[] = {{"health", GetHealth, SetHealth},
                                                {"age", GetAge, SetAge},
                                                {"morality", GetMorality, SetMorality},
                                                {"renown", GetRenown, SetRenown},
+                                               {"give", GetGive, nullptr},
                                                {nullptr, nullptr, nullptr}};
 
 int ThingToString(lua_State *L) {
@@ -319,10 +352,45 @@ int GetFind(lua_State *L) {
   return 1;
 }
 
+// the definitions the menu itself can make
+bool IsCreature(const char *name) {
+  for (const auto &entry : crt_dir) {
+    if (entry.second.original == name)
+      return true;
+  }
+  return false;
+}
+
+// world.spawn(def, pos), returns what was made
+int Spawn(lua_State *L) {
+  const char *name = luaL_checkstring(L, 1);
+  float value[3];
+  LuaObject::ReadVector(L, 2, "pos", value);
+  CheckWorld(L);
+  const bool creature = IsCreature(name);
+  if (!creature && !object_original_to_id.count(name))
+    Error(L, texts.badDef, name);
+  const int id = DefIndex(name);
+  if (id <= 0)
+    Error(L, texts.badDef, name);
+  CVector position;
+  position.X = value[0];
+  position.Y = value[1];
+  position.Z = value[2];
+  Push(L, creature ? CreateCreature(id, &position, 0) : CreateThing(id, &position, 0, 0, 0, (char *)"obj"));
+  return 1;
+}
+
+int GetSpawn(lua_State *L) {
+  lua_pushcfunction(L, Spawn);
+  return 1;
+}
+
 const LuaObject::Property worldProperties[] = {{"time", GetTime, SetTime},
                                                {"region", GetRegion, nullptr},
                                                {"hero", GetHero, nullptr},
                                                {"find", GetFind, nullptr},
+                                               {"spawn", GetSpawn, nullptr},
                                                {nullptr, nullptr, nullptr}};
 
 void ReadTexts() {
@@ -338,6 +406,8 @@ void ReadTexts() {
   texts.cantMove = GetLang().ReadString("Console", "con_cant_move", "can't move there: the map is not loaded");
   texts.positive = GetLang().ReadString("Console", "con_positive", "'%s' has to be above zero");
   texts.noStats = GetLang().ReadString("Console", "con_no_stats", "the hero has no such value now");
+  texts.badDef = GetLang().ReadString("Console", "con_bad_def", "no object or creature '%s'");
+  texts.cantGive = GetLang().ReadString("Console", "con_cant_give", "'%s' can't be put into the inventory");
 }
 
 } // namespace
@@ -369,6 +439,18 @@ int Hour() {
 }
 
 void NewWorld() { generation++; }
+
+LuaTasks::Use Describe(CThing *thing) {
+  LuaTasks::Use use;
+  use.def = DefName(thing);
+  if (const CVector *position = thing->GetPosition()) {
+    use.x = position->X;
+    use.y = position->Y;
+    use.z = position->Z;
+  }
+  use.region = RegionName();
+  return use;
+}
 
 void Push(lua_State *L, CThing *thing) {
   if (thing)
