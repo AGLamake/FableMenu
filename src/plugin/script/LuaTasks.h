@@ -39,6 +39,8 @@ public:
   // the tasks with the label; not from inside a task
   void Stop(const std::string &label);
   int Count() const;
+  // true if on() added a handler of the event
+  bool Has(const char *event) const;
   // Calls the handlers of an event at once, the arguments are on top of the stack
   void Emit(const char *event, int nargs);
 

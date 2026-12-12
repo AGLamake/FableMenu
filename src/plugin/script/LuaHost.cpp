@@ -1,5 +1,6 @@
 #include "LuaHost.h"
 #include "LuaBinds.h"
+#include "LuaEvents.h"
 #include "LuaGame.h"
 #include "LuaHelp.h"
 #include "LuaNative.h"
@@ -258,6 +259,7 @@ void Start() {
   InstallHelp(state);
   namesAge = 1.0f;
   scheduler.reset(new LuaTasks::Scheduler(state, Messages()));
+  LuaEvents::Forget();
   const std::string scripts = ScriptsDir();
   CreateDirectoryW(Wide(scripts).c_str(), nullptr);
   LuaScripts::Install(state, *scheduler, scripts, ScriptMessages());
@@ -329,6 +331,7 @@ void CheckLoad(CWorld *wrld) {
   if ((busy && !loading) || changed) {
     StopTasks();
     LuaThing::NewWorld();
+    LuaEvents::Forget();
   }
   if (busy || changed)
     loading = true;
@@ -386,6 +389,7 @@ void Update(CWorld *wrld) {
       break;
     }
   }
+  LuaEvents::Update(state, *scheduler, seconds);
   scheduler->Update(seconds);
   KeepLabels();
   // a command may have made new names

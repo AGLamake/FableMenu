@@ -1,5 +1,6 @@
 #pragma once
 #include "LuaSandbox.h"
+#include <string>
 
 class CThing;
 
@@ -12,6 +13,11 @@ namespace LuaThing {
 void Install(lua_State *L);
 // Every handle made before is gone, called when a load starts
 void NewWorld();
+
+// of the loaded world: the name of the region, "" if unknown, and the hour
+// of the day from 0 to 23, -1 if unknown
+std::string RegionName();
+int Hour();
 
 // nil for a null thing
 void Push(lua_State *L, CThing *thing);

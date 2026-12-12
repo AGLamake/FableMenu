@@ -11,7 +11,7 @@ namespace {
 // a script that spawns in a loop should not eat the memory
 const int maxTasks = 256;
 
-const char *const events[] = {"load"};
+const char *const events[] = {"load", "region", "hour", "hero_death", "quest", "combat"};
 
 std::string Format(const std::string &format, double value) {
   char text[256];
@@ -172,6 +172,11 @@ void Scheduler::Stop(const std::string &label) {
       task->stopped = true;
   }
   Sweep();
+}
+
+bool Scheduler::Has(const char *event) const {
+  return std::any_of(handlers.begin(), handlers.end(),
+                     [event](const Handler &handler) { return handler.event == event; });
 }
 
 void Scheduler::Emit(const char *event, int nargs) {

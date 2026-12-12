@@ -1,6 +1,7 @@
 #include "QuestManager.h"
 #include "QuestSnapshot.h"
 #include "../core.h"
+#include "../utils/MemoryMgr.h"
 
 CQuestManager* CQuestManager::Get()
 {
@@ -15,6 +16,13 @@ bool CQuestManager::ActivateQuest(CCharString* name, bool game, bool load_resour
 bool CQuestManager::IsQuestActive(CCharString* name)
 {
 	return CallMethodAndReturn<bool, 0x4AF610, CQuestManager*, CCharString*>(this, name);
+}
+
+bool CQuestManager::IsQuestCompleted(CCharString* name)
+{
+	if (!Memory::MemEquals(0x4B0FC0, {0x51, 0x55, 0x56, 0x8b, 0xf1, 0x8b, 0x46, 0x60}))
+		return false;
+	return CallMethodAndReturn<bool, 0x4B0FC0, CQuestManager*, CCharString*>(this, name);
 }
 
 bool CQuestManager::IsQuestCardActive(CCharString* name)

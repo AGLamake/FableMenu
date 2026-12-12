@@ -12,6 +12,8 @@ public:
 
 	bool ActivateQuest(CCharString* name, bool game, bool load_resources);
 	bool IsQuestActive(CCharString* name);
+	// false on a different Fable.exe
+	bool IsQuestCompleted(CCharString* name);
 	bool IsQuestCardActive(CCharString* name);
 	bool IsAnyQuestActive();
 	// always false with GEnableRegionLockingSaveSystem off
