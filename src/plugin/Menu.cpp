@@ -28,6 +28,8 @@
 #include "HeroHands.h"
 #include "MapMarks.h"
 #include "NpcWeapons.h"
+#include "script/ConsoleWindow.h"
+#include "script/LuaHost.h"
 #include "HeroWeapons.h"
 #include "HeroAbilities.h"
 #include "AbilityTuning.h"
@@ -382,7 +384,16 @@ FableMenu::FableMenu() { strcpy_s(szFactionName, szFactions[0]); }
 void FableMenu::OnActivate() { m_bIsActive = !m_bIsActive; }
 
 void FableMenu::OnHotkey(int key) {
-  if (m_bPressingKey || (m_bIsActive && ImGui::GetIO().WantTextInput))
+  if (m_bPressingKey)
+    return;
+  // the console key also closes the console while its input is focused
+  if (key == SettingsMgr->iConsoleKey && DeveloperMode()) {
+    ConsoleWindow::Toggle(m_bIsActive);
+    if (ConsoleWindow::IsOpen())
+      m_bIsActive = true;
+    return;
+  }
+  if (m_bIsActive && ImGui::GetIO().WantTextInput)
     return;
   for (int i = 0; i < HK_COUNT; i++) {
     if (SettingsMgr->iHotkeys[i] == key)
@@ -594,6 +605,10 @@ void FableMenu::Draw() {
         }
         ImGui::EndMenu();
       }
+      if (DeveloperMode() &&
+          ImGui::MenuItem(GetLang().ReadString("Console", "con_menu", "Console").c_str(), nullptr,
+                          ConsoleWindow::IsOpen()))
+        ConsoleWindow::SetOpen(!ConsoleWindow::IsOpen());
       ImGui::EndMenuBar();
     }
 
@@ -670,6 +685,8 @@ void FableMenu::Draw() {
 
   if (m_bSubmenuActive[SM_Object_List])
     DrawObjectList();
+
+  ConsoleWindow::Draw();
 }
 
 void FableMenu::Process() {
@@ -722,6 +739,7 @@ void HookWorldUpdate() {
     UpdateRememberedToggles(nullptr);
     Travel::Update(nullptr);
     GameFlow::Update(nullptr, false);
+    LuaHost::Update(nullptr);
     WorldActions::Update(nullptr, true);
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
     HeroTattoos::Update(nullptr, true, false);
@@ -743,6 +761,7 @@ void HookWorldUpdate() {
   UpdateRememberedToggles(wrld);
   Travel::Update(wrld);
   GameFlow::Update(wrld, GetMenu().m_bIsActive);
+  LuaHost::Update(wrld);
   WorldActions::Update(wrld, !wrld || wrld->isLoadRegion() || wrld->isLoadSave());
   // the preview lives only while the building window is in use
   if (!wrld || wrld->isLoadRegion() || wrld->isLoadSave() || !GetMenu().m_bIsActive ||

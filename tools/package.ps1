@@ -16,6 +16,7 @@ $files = @(
     @{ Name = 'FableMenu.asi'; Path = $Asi }
     @{ Name = 'dinput8.dll'; Path = $Loader }
     @{ Name = 'FableMenu/FableMenu.example.ini'; Path = (Join-Path $root 'data/FableMenu.ini') }
+    @{ Name = 'FableMenu/licenses/lua.txt'; Path = (Join-Path $root 'src/lua/LICENSE') }
 )
 foreach ($file in Get-ChildItem (Join-Path $root 'data') -File -Filter '*.csv' | Sort-Object Name) {
     $files += @{ Name = "FableMenu/data/$($file.Name)"; Path = $file.FullName }

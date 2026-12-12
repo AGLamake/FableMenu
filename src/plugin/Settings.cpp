@@ -82,6 +82,16 @@ eSettingsManager::eSettingsManager()
 			iHotkeys[i] = 0;
 	}
 
+	iConsoleKey = ini.ReadInteger("Console", "iConsoleKey", 0);
+	if (iConsoleKey < 0 || iConsoleKey >= 0xFF || IsHotkeyConflict(iConsoleKey, &iConsoleKey))
+		iConsoleKey = 0;
+	iLuaInstructionLimit = ini.ReadInteger("Console", "iLuaInstructionLimit", 10000000);
+	if (iLuaInstructionLimit < 100000)
+		iLuaInstructionLimit = 10000000;
+	iConsoleHistory = ini.ReadInteger("Console", "iConsoleHistory", 100);
+	if (iConsoleHistory < 1 || iConsoleHistory > 10000)
+		iConsoleHistory = 100;
+
 	fMenuScale = user.ReadFloat("MenuSettings", "fMenuScale", 1.0f);
 	iMenuColor = user.ReadInteger("MenuSettings", "iMenuColor", 0);
 	if (iMenuColor < 0 || iMenuColor > 4)
@@ -148,6 +158,7 @@ void eSettingsManager::SaveSettings()
 	ini.WriteBoolean("Settings", "bAbsoluteMouse", bAbsoluteMouse);
 	for (int i = 0; i < HK_COUNT; i++)
 		ini.WriteInteger("Hotkeys", (char*)hotkeyNames[i], iHotkeys[i]);
+	ini.WriteInteger("Console", "iConsoleKey", iConsoleKey);
 
 	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
 	user.WriteInteger("MenuSettings", "iMenuColor", iMenuColor);
@@ -252,14 +263,16 @@ bool eSettingsManager::IsHotkeyConflict(int key, const int* var) const
 	for (const int& hotkey : iHotkeys)
 		if (&hotkey != var && hotkey == key)
 			return true;
-	if (var < iHotkeys || var >= iHotkeys + HK_COUNT)
+	if (var != &iConsoleKey && iConsoleKey == key)
+		return true;
+	if ((var < iHotkeys || var >= iHotkeys + HK_COUNT) && var != &iConsoleKey)
 		return false;
 
 	const int* others[] = { &iMenuOpenKey, &iFreeCameraKeyForward, &iFreeCameraKeyBack,
 		&iFreeCameraKeyLeft, &iFreeCameraKeyRight, &iFreeCameraKeyUp, &iFreeCameraKeyDown,
 		&iHeroJumpKey };
 	for (const int* other : others)
-		if (*other == key)
+		if (other != var && *other == key)
 			return true;
 	return false;
 }

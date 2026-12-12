@@ -73,6 +73,11 @@ public:
 
 	int iHotkeys[HK_COUNT] = {};
 
+	// Lua console, developer mode only; 0 = no key
+	int iConsoleKey = 0;
+	int iLuaInstructionLimit = 10000000;
+	int iConsoleHistory = 100;
+
 
 	eMouseSettings mouse;
 	static constexpr float MAX_MENU_SCALE = 4.0f;
