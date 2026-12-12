@@ -9,6 +9,7 @@ void RegisterHeroLooks();
 void RegisterSettingsSection();
 void RegisterItemsSection();
 void RegisterWorldSection();
+void RegisterTravelSection();
 
 // Settings save themselves. Changed marks them, Save writes the marked ones
 void SettingsChanged();

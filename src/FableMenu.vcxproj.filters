@@ -794,6 +794,9 @@
     <ClCompile Include="plugin\ui\sections\WorldSection.cpp">
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
+    <ClCompile Include="plugin\ui\sections\TravelSection.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\ui\sections\ItemsSection.cpp">
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>

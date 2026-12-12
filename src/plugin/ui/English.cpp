@@ -75,6 +75,8 @@ const EnglishString englishStrings[] = {
     {"NewMenu", "travel_where_guild_seal", "Where the Guild Seal returns"},
     {"NewMenu", "travel_followers", "Followers"},
     {"NewMenu", "travel_region", "Region"},
+    {"NewMenu", "travel_search", "Where to go"},
+    {"NewMenu", "travel_go", "Go"},
     {"NewMenu", "sec_world", "World"},
     {"NewMenu", "world_time_weather", "Time and weather"},
     {"NewMenu", "world_time_day", "Time of day"},

@@ -12,6 +12,18 @@ void ChooseWeather(int kind, int mode) {
   SetWeatherMode(kind, mode);
 }
 
+void TeleportToSite(const std::string &name) {
+  WorldActions::Queue([name](CWorld *wrld) {
+    CBulletTimeManager *bulletTime = wrld->GetBulletTime();
+    if (FableMenu::ms_bSlowmotion && bulletTime) {
+      bulletTime->m_bActive = 0;
+    }
+
+    CCharString hsp_name((char *)name.c_str());
+    wrld->TeleportHeroToHSP(&hsp_name);
+  });
+}
+
 const char *SaveBlockText(GameFlow::SaveBlock block) {
   static std::string text;
   switch (block) {
@@ -402,17 +414,7 @@ void FableMenu::DrawWorldTab() {
     if (ImGui::Button(
             GetLang().ReadString("World", "world_teleport", "Teleport").c_str(),
             {-FLT_MIN, 0})) {
-      if (wrld) {
-        WorldActions::Queue([site = site](CWorld *wrld) {
-          CBulletTimeManager *bulletTime = wrld->GetBulletTime();
-          if (ms_bSlowmotion && bulletTime) {
-            bulletTime->m_bActive = 0;
-          }
-
-          CCharString hsp_name((char *)site.c_str());
-          wrld->TeleportHeroToHSP(&hsp_name);
-        });
-      }
+      TeleportToSite(site);
     }
     if (m_bForceLoadRegion) {
       ImGui::EndDisabled();

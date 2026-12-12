@@ -101,9 +101,9 @@ const char *const menuLayoutText = R"(
 = - : ~portals
 + portall
 # travel_marks_followers
-= travel_minimap_mark : mark marktp markoff
-= travel_where_guild_seal : recall recallback
-= travel_followers : gather
+= travel_minimap_mark : mark marktp markoff ~markstate
+= travel_where_guild_seal : recall recallback ~recallstate
+= travel_followers : gather ~followerstate
 = travel_region : qreg nobounds reload
 @ world sun
 # world_time_weather

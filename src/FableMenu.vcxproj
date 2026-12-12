@@ -451,6 +451,7 @@
     <ClCompile Include="plugin\ui\sections\HeroLookSection.cpp" />
     <ClCompile Include="plugin\ui\sections\ItemsSection.cpp" />
     <ClCompile Include="plugin\ui\sections\WorldSection.cpp" />
+    <ClCompile Include="plugin\ui\sections\TravelSection.cpp" />
     <ClCompile Include="plugin\ui\sections\SettingsSection.cpp" />
     <ClCompile Include="plugin\menu\MiscTab.cpp" />
     <ClCompile Include="plugin\menu\ObjectsTab.cpp" />
