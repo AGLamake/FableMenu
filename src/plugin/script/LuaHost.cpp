@@ -1,4 +1,7 @@
 #include "LuaHost.h"
+#include "LuaTasks.h"
+#include "../../fable/World.h"
+#include "../../helper/StepTimer.h"
 #include "../../gui/log.h"
 #include "../../gui/notifications.h"
 #include "../menu/MenuCommon.h"
@@ -6,6 +9,7 @@
 #include <atomic>
 #include <cstdarg>
 #include <deque>
+#include <memory>
 #include <mutex>
 
 namespace LuaHost {
@@ -36,6 +40,12 @@ std::deque<Line> lines;
 std::mutex queueMutex;
 std::vector<Command> queue;
 
+std::unique_ptr<LuaTasks::Scheduler> scheduler;
+StepTimer timer;
+// no world or a save being loaded: the things scripts hold are gone
+bool loading = true;
+CWorld *lastWorld = nullptr;
+
 std::vector<Registered> &Functions() {
   static std::vector<Registered> functions;
   return functions;
@@ -54,6 +64,7 @@ void AddLine(LineKind kind, const std::string &text) {
 
 int Notify(lua_State *L) {
   const char *text = luaL_checkstring(L, 1);
+  LuaSandbox::Charge(L);
   Notifications->SetNotificationTime(3000);
   Notifications->PushNotification("%s", text);
   return 0;
@@ -78,6 +89,28 @@ void Install(lua_State *L, const Registered &fn) {
 
 long long InstructionLimit() { return SettingsMgr->iLuaInstructionLimit; }
 
+LuaTasks::Messages Messages() {
+  LuaTasks::Messages messages;
+  messages.waitOutside = GetLang().ReadString("Console", "con_wait_outside",
+                                              "wait() works only inside a task, start one with spawn(fn)");
+  messages.tooMany = GetLang().ReadString("Console", "con_too_many", "too many tasks");
+  messages.noTasks = GetLang().ReadString("Console", "con_no_tasks", "no tasks");
+  messages.waitSeconds = GetLang().ReadString("Console", "con_wait_seconds", "waiting %.1f s");
+  messages.waitFrames = GetLang().ReadString("Console", "con_wait_frames", "waiting %d frames");
+  messages.unknownEvent = GetLang().ReadString("Console", "con_unknown_event", "unknown event '%s'");
+  return messages;
+}
+
+void StopTasks() {
+  if (!scheduler)
+    return;
+  const int count = scheduler->StopAll();
+  if (count)
+    Print(LineKind::Info,
+          GetLang().ReadString("Console", "con_stopped_load", "The game is loading, tasks stopped: %d").c_str(),
+          count);
+}
+
 } // namespace
 
 void Start() {
@@ -92,6 +125,7 @@ void Start() {
   }
   for (const Registered &fn : Functions())
     Install(state, fn);
+  scheduler.reset(new LuaTasks::Scheduler(state, Messages()));
   running = true;
   Print(LineKind::Info, GetLang().ReadString("Console", "con_ready", "%s is ready.").c_str(), LUA_RELEASE);
 }
@@ -100,6 +134,7 @@ void Stop() {
   if (!state)
     return;
   running = false;
+  scheduler.reset();
   LuaSandbox::Close(state);
   state = nullptr;
   std::lock_guard<std::mutex> lock(queueMutex);
@@ -115,25 +150,56 @@ void Submit(std::string code, std::string label) {
   queue.push_back({std::move(code), std::move(label)});
 }
 
-void Update(CWorld *) {
+void CheckLoad(CWorld *wrld) {
+  const bool busy = !wrld || wrld->isLoadSave();
+  // another world means another load, even if it went by between two calls
+  const bool changed = wrld && lastWorld && wrld != lastWorld;
+  if (wrld)
+    lastWorld = wrld;
+  if ((busy && !loading) || changed)
+    StopTasks();
+  if (busy || changed)
+    loading = true;
+}
+
+int Spawn(int functionRef, std::string label) { return scheduler ? scheduler->Spawn(functionRef, label) : 0; }
+
+void Emit(const char *event, int nargs) {
+  if (scheduler)
+    scheduler->Emit(event, nargs);
+  else if (state)
+    lua_pop(state, nargs);
+}
+
+void Update(CWorld *wrld) {
   if (SettingsMgr->bDeveloperMode != (state != nullptr)) {
     if (SettingsMgr->bDeveloperMode)
       Start();
     else
       Stop();
   }
+  CheckLoad(wrld);
+  const float seconds = timer.Step();
+  // commands wait for the world
+  if (!wrld || wrld->isLoadSave() || wrld->isLoadRegion())
+    return;
+  const bool loaded = loading;
+  loading = false;
   if (!state)
     return;
+  LuaSandbox::SetInstructionLimit(state, InstructionLimit());
+  if (loaded)
+    Emit("load", 0);
   std::vector<Command> commands;
   {
     std::lock_guard<std::mutex> lock(queueMutex);
     commands.swap(queue);
   }
-  LuaSandbox::SetInstructionLimit(state, InstructionLimit());
   for (const Command &command : commands) {
     AddLine(LineKind::Input, "> " + command.code);
-    LuaSandbox::RunLine(state, command.code);
+    scheduler->Run(command.code, command.label);
   }
+  scheduler->Update(seconds);
 }
 
 void Print(LineKind kind, const char *format, ...) {

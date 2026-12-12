@@ -124,6 +124,7 @@
     <ClInclude Include="plugin\script\ConsoleWindow.h" />
     <ClInclude Include="plugin\script\LuaHost.h" />
     <ClInclude Include="plugin\script\LuaSandbox.h" />
+    <ClInclude Include="plugin\script\LuaTasks.h" />
     <ClInclude Include="core.h" />
     <ClInclude Include="fable\BulletTime.h" />
     <ClInclude Include="fable\Creature.h" />
@@ -560,6 +561,7 @@
     <ClCompile Include="plugin\script\ConsoleWindow.cpp" />
     <ClCompile Include="plugin\script\LuaHost.cpp" />
     <ClCompile Include="plugin\script\LuaSandbox.cpp" />
+    <ClCompile Include="plugin\script\LuaTasks.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="FableMenu.rc" />

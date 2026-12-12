@@ -1,0 +1,83 @@
+#pragma once
+#include "LuaSandbox.h"
+#include <memory>
+#include <string>
+#include <vector>
+
+// Coroutines of one Lua state: every run is a task that can wait, and event
+// handlers. Adds wait, wait_frames, spawn, tasks, stop, stopall, on and off.
+// Knows nothing about the game: the caller counts the time.
+namespace LuaTasks {
+
+// texts shown to the player, the specifiers have to stay
+struct Messages {
+  std::string waitOutside = "wait() works only inside a task, start one with spawn(fn)";
+  std::string tooMany = "too many tasks";
+  std::string noTasks = "no tasks";
+  std::string waitSeconds = "waiting %.1f s";
+  std::string waitFrames = "waiting %d frames";
+  std::string unknownEvent = "unknown event '%s'";
+};
+
+class Scheduler {
+public:
+  // lives no longer than the state
+  Scheduler(lua_State *state, Messages messages);
+
+  // A line of the console as a new task; its results are printed
+  void Run(const std::string &line, const std::string &label);
+  // A function kept in the registry, the reference is taken over.
+  // Returns the task id, 0 when there are too many.
+  int Spawn(int functionRef, const std::string &label);
+  // Starts new tasks and continues the ones whose wait is over
+  void Update(float seconds);
+  int StopAll();
+  int Count() const;
+  // Calls the handlers of an event at once, the arguments are on top of the stack
+  void Emit(const char *event, int nargs);
+
+private:
+  struct Task {
+    int id;
+    std::string label;
+    lua_State *thread;
+    int ref;
+    bool print;
+    bool stopped;
+    // left to wait: frames if not zero, otherwise seconds
+    int frames;
+    float seconds;
+  };
+  struct Handler {
+    int id;
+    std::string event;
+    int ref;
+  };
+
+  // takes the function on top of L
+  Task *Add(lua_State *L, const std::string &label);
+  void Resume(Task &task);
+  void Sweep();
+  int Stop(lua_State *L, int id, const char *label);
+  int Wait(lua_State *L, int frames, float seconds);
+
+  static Scheduler &Self(lua_State *L);
+  static int LuaWait(lua_State *L);
+  static int LuaWaitFrames(lua_State *L);
+  static int LuaSpawn(lua_State *L);
+  static int LuaTaskList(lua_State *L);
+  static int LuaStop(lua_State *L);
+  static int LuaStopAll(lua_State *L);
+  static int LuaOn(lua_State *L);
+  static int LuaOff(lua_State *L);
+
+  lua_State *main;
+  Messages messages;
+  std::vector<std::unique_ptr<Task>> list;
+  std::vector<Handler> handlers;
+  Task *running = nullptr;
+  int lastId = 0;
+  int lastHandler = 0;
+};
+
+} // namespace LuaTasks
