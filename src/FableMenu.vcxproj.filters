@@ -348,6 +348,9 @@
     <ClInclude Include="plugin\DeathExperience.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\ChestKeys.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\ui\MovedWindow.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
@@ -855,6 +858,9 @@
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\DeathExperience.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ChestKeys.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\Rows.cpp">

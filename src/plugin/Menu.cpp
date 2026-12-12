@@ -44,6 +44,7 @@
 #include "menu/CameraParts.h"
 #include "menu/MenuCommon.h"
 #include "ui/Cards.h"
+#include "ChestKeys.h"
 #include "DeathExperience.h"
 #include "ui/NewMenu.h"
 #include "ui/Strings.h"
@@ -861,6 +862,7 @@ void HookWorldUpdate() {
     HeroTattoos::Update(plr ? plr->GetCharacterThing() : nullptr,
                         wrld->isLoadRegion() || wrld->isLoadSave(), GetMenu().m_bIsActive);
     HeroHands::Update(wrld);
+    ChestKeys::Install();
     MapMarks::Update(wrld);
     if (wrld->isLoadSave())
       Cards::Forget();

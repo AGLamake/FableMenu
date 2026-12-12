@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../ChestKeys.h"
 #include "../ContainerList.h"
 #include "../ItemIcons.h"
 
@@ -168,6 +169,46 @@ void DrawGold(CThing *object) {
 
 } // namespace
 
+namespace {
+
+// one number with its reset button
+void KeyNumber(const std::string &label, const char *id, int shown, bool changed, CThing *chest,
+               void (*set)(CThing *, int)) {
+  ImGui::PushID(id);
+  ImGui::PushItemWidth(ImGui::GetFontSize() * 7.0f);
+  if (ImGui::InputInt(label.c_str(), &shown))
+    set(chest, (std::max)(0, (std::min)(shown, 99)));
+  ImGui::PopItemWidth();
+  ImGui::SameLine();
+  ImGui::BeginDisabled(!changed);
+  if (ImGui::Button(GetLang().ReadString("ObjData", "od_keys_reset", "Reset").c_str()))
+    set(chest, -1);
+  ImGui::EndDisabled();
+  ImGui::PopID();
+}
+
+void DrawChestKeys(CThing *chest) {
+  const int original = ChestKeys::Original(chest);
+  if (original <= 0)
+    return;
+  const int kind = ChestKeys::OfKind(chest), own = ChestKeys::Own(chest);
+  const int ofKind = kind >= 0 ? kind : original;
+  ImGui::Text(GetLang().ReadString("ObjData", "od_keys_needed", "Keys needed to open: %d").c_str(),
+              own >= 0 ? own : ofKind);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang()
+                     .ReadString("ObjData", "od_keys_help",
+                                 "The number for this chest wins over the number for its kind. Both are kept by "
+                                 "the menu, also after the game is restarted. A chest already opened stays open.")
+                     .c_str());
+  KeyNumber(GetLang().ReadString("ObjData", "od_keys_own", "This chest only"), "own", own >= 0 ? own : ofKind,
+            own >= 0, chest, ChestKeys::SetOwn);
+  KeyNumber(GetLang().ReadString("ObjData", "od_keys_kind", "All chests of this kind"), "kind", ofKind,
+            kind >= 0, chest, ChestKeys::SetKind);
+}
+
+} // namespace
+
 void DrawContainer(CThing *object) {
   ContainerList *list = Items(object);
   if (!list)
@@ -182,6 +223,7 @@ void DrawContainer(CThing *object) {
       QueueOnTC<CTCChest>(object, TCI_CONTAINER, [](CTCChest *chest) { chest->Open(); });
     if (ImGui::Button(GetLang().ReadString("ObjData", "od_close", "Close").c_str(), {-FLT_MIN, 0}))
       QueueOnTC<CTCChest>(object, TCI_CONTAINER, [](CTCChest *chest) { chest->Close(); });
+    DrawChestKeys(object);
   }
 
   if (!ImGui::CollapsingHeader(GetLang().ReadString("ObjData", "od_contents", "Contents").c_str()))
