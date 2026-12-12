@@ -5,6 +5,7 @@
 #include "LuaHelp.h"
 #include "LuaDeath.h"
 #include "LuaHit.h"
+#include "LuaHook.h"
 #include "LuaPickup.h"
 #include "LuaNative.h"
 #include "LuaScripts.h"
@@ -187,9 +188,33 @@ void RegisterNative() {
       GetLang().ReadString("Console", "con_no_this", "thiscall needs the object as the first argument");
   // a thing is passed to a call as its address
   LuaNative::Configure([](lua_State *L, int index) -> void * { return LuaThing::Check(L, index); }, messages);
-  const luaL_Reg *functions = LuaNative::Functions();
-  for (int i = 0; functions[i].name; i++)
-    Register("native", functions[i].name, functions[i].func);
+  for (const luaL_Reg *functions : {LuaNative::Functions(), LuaHook::Functions()}) {
+    for (int i = 0; functions[i].name; i++)
+      Register("native", functions[i].name, functions[i].func);
+  }
+}
+
+void OpenHooks(lua_State *L) {
+  LuaHook::Messages messages;
+  messages.badSignature = GetLang().ReadString("Console", "con_hook_signature",
+                                               "bad signature '%s', expected like \"i32,ptr->void\"");
+  messages.badConvention = GetLang().ReadString("Console", "con_bad_convention",
+                                                "unknown convention '%s', use cdecl, stdcall or thiscall");
+  messages.noThis =
+      GetLang().ReadString("Console", "con_no_this", "thiscall needs the object as the first argument");
+  messages.tooMany = GetLang().ReadString("Console", "con_hook_full", "no more than %d hooks");
+  messages.taken = GetLang().ReadString("Console", "con_hook_taken", "address 0x%08X is hooked already");
+  messages.failed = GetLang().ReadString("Console", "con_hook_failed", "can't hook the address 0x%08X");
+  messages.outside =
+      GetLang().ReadString("Console", "con_hook_outside", "call_original works only inside a hook handler");
+  messages.badCount =
+      GetLang().ReadString("Console", "con_hook_count", "call_original takes %d arguments or none");
+  messages.badResult = GetLang().ReadString("Console", "con_hook_result",
+                                            "the hook handler returned a value of a wrong type");
+  messages.crashed = GetLang().ReadString("Console", "con_game_crashed",
+                                          "game call crashed, save into a new slot and restart the game");
+  LuaHook::Open(
+      L, [](lua_State *L, int index) -> void * { return LuaThing::Check(L, index); }, messages);
 }
 
 void InstallHelp(lua_State *L) {
@@ -291,6 +316,7 @@ void Start() {
   for (const Registered &fn : Functions())
     Install(state, fn);
   LuaThing::Install(state);
+  OpenHooks(state);
   InstallHelp(state);
   namesAge = 1.0f;
   scheduler.reset(new LuaTasks::Scheduler(state, Messages()));
@@ -332,6 +358,7 @@ void Stop() {
   LuaDeath::Disable();
   LuaPickup::Disable();
   LuaXp::Disable();
+  LuaHook::Close();
   scheduler.reset();
   used.clear();
   LuaSandbox::Close(state);
@@ -409,6 +436,9 @@ bool ThingUsed(CThing *thing) {
 }
 
 void Update(CWorld *wrld) {
+  // a hooked function may call into the game loop, the state is busy then
+  if (LuaHook::Active())
+    return;
   if (SettingsMgr->bDeveloperMode != (state != nullptr)) {
     if (SettingsMgr->bDeveloperMode)
       Start();

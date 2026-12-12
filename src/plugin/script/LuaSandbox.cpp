@@ -10,6 +10,8 @@ struct Context {
   long long limit;
   long long count;
   std::string tooLong;
+  // calls and resumes that are under way
+  int running;
 };
 
 // the hook is called every this many instructions
@@ -49,6 +51,37 @@ void Rearm(lua_State *L) {
   lua_sethook(L, CountHook, LUA_MASKCOUNT, hookStep);
 }
 
+struct Running {
+  explicit Running(lua_State *L) : context(Get(L)) { context->running++; }
+  ~Running() { context->running--; }
+  Context *context;
+};
+
+bool Protected(lua_State *L, int nargs, int nresults) {
+  const int base = lua_gettop(L) - nargs;
+  lua_pushcfunction(L, [](lua_State *L) -> int {
+    const char *message = lua_tostring(L, 1);
+    if (!message)
+      message = luaL_tolstring(L, 1, nullptr);
+    luaL_traceback(L, L, message, 1);
+    return 1;
+  });
+  lua_insert(L, base);
+  int status;
+  {
+    Running running(L);
+    status = lua_pcall(L, nargs, nresults, base);
+  }
+  lua_remove(L, base);
+  if (status != LUA_OK) {
+    const char *message = lua_tostring(L, -1);
+    Print(L, LineKind::Error, message ? message : "error");
+    lua_pop(L, 1);
+    return false;
+  }
+  return true;
+}
+
 // the values from index 'first' to the top, as print shows them
 std::string Join(lua_State *L, int first) {
   std::string text;
@@ -68,14 +101,6 @@ int PrintFunction(lua_State *L) {
   Spend(L, slowCost);
   Print(L, LineKind::Output, Join(L, 1));
   return 0;
-}
-
-int Traceback(lua_State *L) {
-  const char *message = lua_tostring(L, 1);
-  if (!message)
-    message = luaL_tolstring(L, 1, nullptr);
-  luaL_traceback(L, L, message, 1);
-  return 1;
 }
 
 // load with text chunks only: a compiled chunk can break the state
@@ -125,7 +150,7 @@ lua_State *Open(Output out, long long instructionLimit, const std::string &tooLo
   lua_State *L = luaL_newstate();
   if (!L)
     return nullptr;
-  *static_cast<Context **>(lua_getextraspace(L)) = new Context{std::move(out), instructionLimit, 0, tooLong};
+  *static_cast<Context **>(lua_getextraspace(L)) = new Context{std::move(out), instructionLimit, 0, tooLong, 0};
 
   Require(L, LUA_GNAME, luaopen_base);
   Require(L, LUA_STRLIBNAME, luaopen_string);
@@ -178,19 +203,15 @@ void Print(lua_State *L, LineKind kind, const std::string &text) {
 }
 
 bool Call(lua_State *L, int nargs, int nresults) {
-  const int base = lua_gettop(L) - nargs;
-  lua_pushcfunction(L, Traceback);
-  lua_insert(L, base);
   Rearm(L);
-  const int status = lua_pcall(L, nargs, nresults, base);
-  lua_remove(L, base);
-  if (status != LUA_OK) {
-    const char *message = lua_tostring(L, -1);
-    Print(L, LineKind::Error, message ? message : "error");
-    lua_pop(L, 1);
-    return false;
-  }
-  return true;
+  return Protected(L, nargs, nresults);
+}
+
+bool CallInside(lua_State *L, int nargs, int nresults) {
+  if (!Get(L)->running)
+    return Call(L, nargs, nresults);
+  lua_sethook(L, CountHook, LUA_MASKCOUNT, hookStep);
+  return Protected(L, nargs, nresults);
 }
 
 bool Compile(lua_State *L, const std::string &line) {
@@ -223,6 +244,7 @@ void PrintValues(lua_State *L, int count) {
 
 int Resume(lua_State *thread, lua_State *from, int nargs, int *nresults) {
   Rearm(thread);
+  Running running(thread);
   return lua_resume(thread, from, nargs, nresults);
 }
 

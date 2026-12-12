@@ -128,6 +128,7 @@
     <ClInclude Include="plugin\script\LuaGuard.h" />
     <ClInclude Include="plugin\script\LuaHelp.h" />
     <ClInclude Include="plugin\script\LuaHit.h" />
+    <ClInclude Include="plugin\script\LuaHook.h" />
     <ClInclude Include="plugin\script\LuaDeath.h" />
     <ClInclude Include="plugin\script\LuaPickup.h" />
     <ClInclude Include="plugin\script\LuaXp.h" />
@@ -608,6 +609,7 @@
     <ClCompile Include="plugin\script\LuaGuard.cpp" />
     <ClCompile Include="plugin\script\LuaHelp.cpp" />
     <ClCompile Include="plugin\script\LuaHit.cpp" />
+    <ClCompile Include="plugin\script\LuaHook.cpp" />
     <ClCompile Include="plugin\script\LuaDeath.cpp" />
     <ClCompile Include="plugin\script\LuaPickup.cpp" />
     <ClCompile Include="plugin\script\LuaXp.cpp" />

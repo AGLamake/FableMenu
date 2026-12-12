@@ -1305,6 +1305,9 @@
     <ClCompile Include="plugin\script\LuaHit.cpp">
       <Filter>Header Files\plugin\script</Filter>
     </ClCompile>
+    <ClCompile Include="plugin\script\LuaHook.cpp">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\script\LuaDeath.cpp">
       <Filter>Header Files\plugin\script</Filter>
     </ClCompile>
@@ -1333,6 +1336,9 @@
       <Filter>Header Files\plugin\script</Filter>
     </ClInclude>
     <ClInclude Include="plugin\script\LuaHit.h">
+      <Filter>Header Files\plugin\script</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\script\LuaHook.h">
       <Filter>Header Files\plugin\script</Filter>
     </ClInclude>
     <ClInclude Include="plugin\script\LuaDeath.h">

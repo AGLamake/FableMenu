@@ -30,6 +30,9 @@ int Resume(lua_State *thread, lua_State *from, int nargs, int *nresults);
 // Calls the function on top of the stack with nargs below it, under the
 // instruction limit; false and the error printed if it fails
 bool Call(lua_State *L, int nargs, int nresults);
+// The same for code the game runs in the middle of a run, whose instruction
+// limit it shares
+bool CallInside(lua_State *L, int nargs, int nresults);
 
 void Print(lua_State *L, LineKind kind, const std::string &text);
 // Counts a call that is far slower than an instruction, such as a line printed
