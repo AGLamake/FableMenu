@@ -77,6 +77,8 @@ const EnglishString englishStrings[] = {
     {"NewMenu", "travel_region", "Region"},
     {"NewMenu", "travel_search", "Where to go"},
     {"NewMenu", "travel_go", "Go"},
+    {"NewMenu", "quest_none", "No active quests. You can turn one on in the All Quests tab."},
+    {"NewMenu", "quest_search", "Find a quest"},
     {"NewMenu", "sec_world", "World"},
     {"NewMenu", "world_time_weather", "Time and weather"},
     {"NewMenu", "world_time_day", "Time of day"},

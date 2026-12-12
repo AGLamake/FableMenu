@@ -11,6 +11,7 @@ void RegisterItemsSection();
 void RegisterWorldSection();
 void RegisterTravelSection();
 void RegisterCameraSection();
+void RegisterQuestSection();
 
 // Settings save themselves. Changed marks them, Save writes the marked ones
 void SettingsChanged();
