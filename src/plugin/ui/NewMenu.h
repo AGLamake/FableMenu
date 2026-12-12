@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <vector>
 
 // The panel of the new menu: sections on the side, tabs, blocks and a hint line.
 // Where things stand is the table in Layout.cpp; functions nobody registered yet
@@ -13,6 +14,11 @@ void Open(const std::string &section, int tab = 0);
 void Flash(const std::string &id);
 // What the line at the bottom says now
 const char *HoveredHint();
+
+// The functions shown on Home
+const std::vector<std::string> &Pins();
+bool IsPinned(const std::string &id);
+void PinOrUnpin(const std::string &id);
 
 // for the rows
 void SetHint(const std::string &name, const std::string &hint);

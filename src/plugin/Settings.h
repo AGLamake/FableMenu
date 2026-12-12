@@ -91,6 +91,7 @@ public:
 	// where the player left it, and the blocks folded otherwise than usual
 	std::string sOpenSection;
 	std::string sToggledBlocks;
+	std::string sPins;
 	// folder name in FableMenu\lang, "en" is the built-in English
 	std::string language;
 
@@ -99,6 +100,7 @@ public:
 	void SaveRememberToggles();
 	void SaveDeveloperMode();
 	void SaveMenuState();
+	void SavePins();
 	void SaveMenuScale();
 	void SaveLayout();
 	void SaveMarkSelected();

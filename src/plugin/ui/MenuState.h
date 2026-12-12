@@ -41,8 +41,10 @@ inline std::vector<const LayoutSpec::Item *> ShownItems(const LayoutSpec::Block 
   return items;
 }
 
+// The tab and block of a function in the section; the block is empty for those
+// drawn inside special blocks
 inline bool FindItem(const LayoutSpec::Section &section, const std::string &id, int &tab, std::string &block) {
-  for (int i = 0; i < (int)section.tabs.size(); i++)
+  for (int i = 0; i < (int)section.tabs.size(); i++) {
     for (const LayoutSpec::Block &each : section.tabs[i].blocks)
       for (const LayoutSpec::Item &item : each.items)
         if (item.id == id) {
@@ -50,6 +52,39 @@ inline bool FindItem(const LayoutSpec::Section &section, const std::string &id, 
           block = each.title;
           return true;
         }
+    for (const std::string &inner : section.tabs[i].inner)
+      if (inner == id) {
+        tab = i;
+        block.clear();
+        return true;
+      }
+  }
+  return false;
+}
+
+struct Place {
+  int section, tab;
+  // only a developer gets to see it there
+  bool dev;
+};
+
+inline bool FindPlace(const std::vector<LayoutSpec::Section> &layout, const std::string &id, Place &place) {
+  for (int s = 0; s < (int)layout.size(); s++) {
+    for (int t = 0; t < (int)layout[s].tabs.size(); t++) {
+      const LayoutSpec::Tab &tab = layout[s].tabs[t];
+      const bool dev = layout[s].dev || tab.dev;
+      for (const LayoutSpec::Block &block : tab.blocks)
+        for (const LayoutSpec::Item &item : block.items)
+          if (item.id == id) {
+            place = {s, t, dev || block.dev || item.dev};
+            return true;
+          }
+      if (std::find(tab.inner.begin(), tab.inner.end(), id) != tab.inner.end()) {
+        place = {s, t, dev};
+        return true;
+      }
+    }
+  }
   return false;
 }
 

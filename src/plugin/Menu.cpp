@@ -421,6 +421,9 @@ void FableMenu::OnHotkey(int key) {
   }
   if (m_bIsActive && ImGui::GetIO().WantTextInput)
     return;
+  // Ctrl+K is the search of the menu
+  if (m_bIsActive && key == 'K' && (GetKeyState(VK_CONTROL) & 0x8000))
+    return;
   for (int i = 0; i < HK_COUNT; i++) {
     if (SettingsMgr->iHotkeys[i] == key)
       m_nPendingHotkeys |= 1u << i;

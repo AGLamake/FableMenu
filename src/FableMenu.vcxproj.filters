@@ -327,6 +327,18 @@
     <ClInclude Include="plugin\ui\IconPath.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\ui\MenuSearch.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\PinList.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\MovedWindow.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\ui\MovedTable.h">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\ui\sections\Sections.h">
       <Filter>Header Files\plugin\ui</Filter>
     </ClInclude>
@@ -747,6 +759,15 @@
       <Filter>Header Files\plugin\menu</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\FunctionRegistry.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\MovedWindow.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\MovedTable.cpp">
+      <Filter>Header Files\plugin\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ui\sections\HomeSection.cpp">
       <Filter>Header Files\plugin\ui</Filter>
     </ClCompile>
     <ClCompile Include="plugin\ui\Layout.cpp">

@@ -241,6 +241,17 @@ void DrawRow(const MenuFunction &fn) {
     NewMenu::SetHint(name, NewMenuText("Functions", fn.id + "_hint"));
   NewMenu::MarkRow(fn.id);
 
+  if (fn.flags & FnPinnable) {
+    if (ImGui::IsMouseReleased(ImGuiMouseButton_Right) &&
+        ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+      ImGui::OpenPopup("##pin");
+    if (ImGui::BeginPopup("##pin")) {
+      if (ImGui::MenuItem(NewMenuText("NewMenu", NewMenu::IsPinned(fn.id) ? "unpin" : "pin").c_str()))
+        NewMenu::PinOrUnpin(fn.id);
+      ImGui::EndPopup();
+    }
+  }
+
   if (fn.flags & FnConfirm)
     DrawConfirm(fn.id.c_str(), NewMenuText("Functions", fn.id + "_confirm").c_str(), asked);
   ImGui::PopID();

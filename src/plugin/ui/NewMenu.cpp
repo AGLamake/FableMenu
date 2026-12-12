@@ -1,7 +1,10 @@
 #include "NewMenu.h"
 #include "FunctionRegistry.h"
 #include "Layout.h"
+#include "MenuSearch.h"
 #include "MenuState.h"
+#include "MovedWindow.h"
+#include "PinList.h"
 #include "Rows.h"
 #include "Strings.h"
 #include "Theme.h"
@@ -17,6 +20,17 @@ bool loaded = false;
 std::string openSection;
 std::map<std::string, int> openTab;
 std::set<std::string> toggled;
+std::vector<std::string> pins;
+
+char find[128] = {};
+// Ctrl+K was pressed
+bool toFind = false;
+// what the results below were found for
+std::string searched;
+std::string searchedLang;
+bool searchedDeveloper = false;
+std::vector<SearchEntry> entries;
+std::vector<int> results;
 
 std::string flashId;
 double flashUntil = 0.0;
@@ -32,10 +46,15 @@ void Load() {
   if (loaded)
     return;
   loaded = true;
+  RegisterHomeSection();
   RegisterHeroSection();
   RegisterSettingsSection();
   openSection = SettingsMgr->sOpenSection;
   toggled = MenuState::ParseList(SettingsMgr->sToggledBlocks);
+  pins = ParsePins(SettingsMgr->sPins, [](const std::string &id) {
+    MenuState::Place place;
+    return MenuState::FindPlace(MenuLayout(), id, place);
+  });
 }
 
 void Save() {
@@ -70,7 +89,8 @@ void Rail(const std::vector<Section> &layout, int at, bool developer) {
       ThinLine();
     group = &section.group;
     ImGui::PushID(section.id.c_str());
-    if (RailItem("##item", section.icon.c_str(), Title("sec_" + section.id).c_str(), i == at, narrow) && i != at)
+    // a click on the open section leaves the results of the search
+    if (RailItem("##item", section.icon.c_str(), Title("sec_" + section.id).c_str(), i == at, narrow) && (i != at || find[0]))
       NewMenu::Open(section.id, openTab[section.id]);
     ImGui::PopID();
   }
@@ -173,13 +193,112 @@ void Body(const Tab &tab, bool developer) {
     NotMoved();
 }
 
-void Main(const Section &section, bool developer) {
-  // the search is not here yet
-  char find[2] = {};
-  ImGui::BeginDisabled();
+// Every function that is in place, with where it stands
+void CollectEntries() {
+  entries.clear();
+  const auto add = [](const std::string &id, const std::string &path, bool dev) {
+    if (!FindFunction(id))
+      return;
+    const std::string &name = NewMenuText("Functions", id);
+    if (name.empty())
+      return;
+    entries.push_back({id, ToLowerUTF8(name.c_str()), ToLowerUTF8(NewMenuText("Functions", id + "_hint").c_str()),
+                       path, dev});
+  };
+  for (const Section &section : MenuLayout())
+    for (const Tab &tab : section.tabs) {
+      std::string path = Title("sec_" + section.id);
+      if (!tab.title.empty())
+        path += " \xE2\x80\xBA " + Title(tab.title);
+      const bool dev = section.dev || tab.dev;
+      for (const Block &block : tab.blocks)
+        for (const Item &item : block.items)
+          if (!item.special)
+            add(item.id, path, dev || block.dev || item.dev);
+      for (const std::string &id : tab.inner)
+        add(id, path, dev);
+    }
+}
+
+void Search(bool developer) {
+  const std::string lowered = ToLowerUTF8(find);
+  const std::string &lang = GetLang().Code();
+  if (lowered == searched && lang == searchedLang && developer == searchedDeveloper)
+    return;
+  searched = lowered;
+  searchedLang = lang;
+  searchedDeveloper = developer;
+  CollectEntries();
+  results = SearchMenu(entries, lowered, developer, 30);
+}
+
+void GoTo(const std::string &id) {
+  MenuState::Place place;
+  if (!MenuState::FindPlace(MenuLayout(), id, place))
+    return;
+  NewMenu::Open(MenuLayout()[place.section].id, place.tab);
+  NewMenu::Flash(id);
+}
+
+void Results(bool enter) {
+  std::string chosen;
+  if (results.empty())
+    ImGui::TextDisabled("%s", Title("nothing_found").c_str());
+  else if (enter)
+    chosen = entries[results[0]].id;
+  const float line = ImGui::GetTextLineHeight();
+  for (int index : results) {
+    const SearchEntry &entry = entries[index];
+    const std::string &name = NewMenuText("Functions", entry.id);
+    ImGui::PushID(entry.id.c_str());
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    if (ImGui::Selectable("##result", false, 0, {0.0f, line * 2.0f}))
+      chosen = entry.id;
+    if (ImGui::IsItemHovered() || (ImGui::GetIO().NavVisible && ImGui::IsItemFocused()))
+      NewMenu::SetHint(name, NewMenuText("Functions", entry.id + "_hint"));
+    ImDrawList *draw = ImGui::GetWindowDrawList();
+    draw->AddText(at, ImGui::GetColorU32(ImGuiCol_Text), name.c_str());
+    draw->AddText({at.x, at.y + line}, ImGui::GetColorU32(ImGuiCol_TextDisabled), entry.path.c_str());
+    ImGui::PopID();
+  }
+  if (!chosen.empty())
+    GoTo(chosen);
+}
+
+// The search field; true on Enter
+bool FindField() {
+  if (toFind) {
+    ImGui::SetWindowFocus();
+    ImGui::SetKeyboardFocusHere();
+    toFind = false;
+  }
   ImGui::SetNextItemWidth(-FLT_MIN);
-  ImGui::InputTextWithHint("##find", Title("search").c_str(), find, sizeof(find));
-  ImGui::EndDisabled();
+  return ImGui::InputTextWithHint("##find", Title("search").c_str(), find, sizeof(find),
+                                  ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_EscapeClearsAll);
+}
+
+void HintArea() {
+  ThinLine();
+  ImGui::PushTextWrapPos(0.0f);
+  ImGui::TextUnformatted(hintName.c_str());
+  ImGui::TextDisabled("%s", hint.c_str());
+  ImGui::PopTextWrapPos();
+}
+
+void Main(const Section &section, bool developer) {
+  const bool enter = FindField();
+  const float hintHeight = ImGui::GetTextLineHeightWithSpacing() * 4.0f;
+  if (find[0]) {
+    Search(developer);
+    ImGui::BeginChild("##results", {0.0f, -hintHeight});
+    hintName.clear();
+    hint.clear();
+    Results(enter);
+    ImGui::EndChild();
+    HintArea();
+    return;
+  }
+  searched.clear();
 
   ImGui::PushFont(TitleFont());
   ImGui::TextUnformatted(Title("sec_" + section.id).c_str());
@@ -189,7 +308,6 @@ void Main(const Section &section, bool developer) {
   Tabs(section, at, developer);
   ThinLine();
 
-  const float hintHeight = ImGui::GetTextLineHeightWithSpacing() * 4.0f;
   ImGui::BeginChild("##body", {0.0f, -hintHeight});
   if (toTop) {
     ImGui::SetScrollY(0.0f);
@@ -200,12 +318,7 @@ void Main(const Section &section, bool developer) {
   if (at < (int)section.tabs.size())
     Body(section.tabs[at], developer);
   ImGui::EndChild();
-
-  ThinLine();
-  ImGui::PushTextWrapPos(0.0f);
-  ImGui::TextUnformatted(hintName.c_str());
-  ImGui::TextDisabled("%s", hint.c_str());
-  ImGui::PopTextWrapPos();
+  HintArea();
 }
 
 } // namespace
@@ -222,6 +335,8 @@ void NewMenu::Draw() {
     return;
   const bool developer = DeveloperMode();
   const int at = MenuState::FindSection(layout, openSection, developer);
+  if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_K, false))
+    toFind = true;
 
   const ImVec2 screen = ImGui::GetIO().DisplaySize;
   const MenuState::Panel panel =
@@ -259,12 +374,17 @@ void NewMenu::Draw() {
   ImGui::PopStyleVar();
   ImGui::End();
   ImGui::PopStyleVar(3);
+
+  std::string moved;
+  if (DrawMovedWindow(developer, moved))
+    GoTo(moved);
 }
 
 void NewMenu::Open(const std::string &section, int tab) {
   Load();
   openSection = section;
   openTab[section] = tab;
+  find[0] = '\0';
   PageChanged();
   Save();
 }
@@ -291,6 +411,16 @@ void NewMenu::Flash(const std::string &id) {
 }
 
 const char *NewMenu::HoveredHint() { return hint.c_str(); }
+
+const std::vector<std::string> &NewMenu::Pins() { return pins; }
+
+bool NewMenu::IsPinned(const std::string &id) { return std::find(pins.begin(), pins.end(), id) != pins.end(); }
+
+void NewMenu::PinOrUnpin(const std::string &id) {
+  TogglePin(pins, id);
+  SettingsMgr->sPins = JoinPins(pins);
+  SettingsMgr->SavePins();
+}
 
 void NewMenu::SetHint(const std::string &name, const std::string &text) {
   hintName = name;

@@ -108,6 +108,7 @@ eSettingsManager::eSettingsManager()
 		fMenuOpacity = 0.96f;
 	sOpenSection = user.ReadString("MenuSettings", "sOpenSection", "");
 	sToggledBlocks = user.ReadString("MenuSettings", "sToggledBlocks", "");
+	sPins = user.ReadString("MenuSettings", "sPins", "inf_hp,inf_will,god,sprint,jump,slowmo,freecam,itemlimit");
 
 	bRememberToggles = user.ReadBoolean("MenuSettings", "bRememberToggles", false);
 	bDeveloperMode = user.ReadBoolean("MenuSettings", "bDeveloperMode", false);
@@ -210,6 +211,12 @@ void eSettingsManager::SaveMenuState()
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteString("MenuSettings", "sOpenSection", sOpenSection.c_str());
 	user.WriteString("MenuSettings", "sToggledBlocks", sToggledBlocks.c_str());
+}
+
+void eSettingsManager::SavePins()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteString("MenuSettings", "sPins", sPins.c_str());
 }
 
 void eSettingsManager::SaveMenuScale()
