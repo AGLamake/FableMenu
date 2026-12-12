@@ -25,3 +25,10 @@ local picked = on("pickup", function(e)
   print("pickup", tostring(e.item), "by " .. tostring(e.creature))
 end)
 print("pickup", "id " .. tostring(picked))
+
+
+-- xp: e.kind is general, strength, skill or will, e.amount can be changed
+local gained = on("xp", function(e)
+  print("xp", e.kind, e.amount)
+end)
+print("xp", "id " .. tostring(gained))

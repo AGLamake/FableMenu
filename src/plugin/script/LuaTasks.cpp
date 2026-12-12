@@ -15,7 +15,7 @@ const int maxTasks = 256;
 
 const char *const events[] = {"load",  "region", "hour", "hero_death",
                               "quest", "combat", "hit",  "use",
-                              "death", "pickup"};
+                              "death", "pickup", "xp"};
 
 std::string Format(const std::string &format, double value) {
   char text[256];
