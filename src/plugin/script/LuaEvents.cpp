@@ -1,4 +1,5 @@
 #include "LuaEvents.h"
+#include "LuaDeath.h"
 #include "LuaHit.h"
 #include "LuaThing.h"
 #include "LuaWatch.h"
@@ -94,6 +95,8 @@ void Update(lua_State *L, LuaTasks::Scheduler &scheduler, float seconds) {
   // the hook of the last handler is taken off
   if (!scheduler.Has("hit"))
     LuaHit::Disable();
+  if (!scheduler.Has("death"))
+    LuaDeath::Disable();
 
   slowAge += seconds;
   const bool slow = slowAge >= slowStep;

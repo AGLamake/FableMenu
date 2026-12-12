@@ -3,6 +3,7 @@
 #include "LuaEvents.h"
 #include "LuaGame.h"
 #include "LuaHelp.h"
+#include "LuaDeath.h"
 #include "LuaHit.h"
 #include "LuaNative.h"
 #include "LuaScripts.h"
@@ -294,6 +295,8 @@ void Start() {
   scheduler->OnSubscribe([](const std::string &event) {
     if (event == "use")
       return LuaUse::Install();
+    if (event == "death")
+      return LuaDeath::Enable(state, *scheduler);
     return event != "hit" || LuaHit::Enable(state, *scheduler);
   });
   LuaEvents::Forget();
@@ -320,6 +323,7 @@ void Stop() {
     binds.reset();
   }
   LuaHit::Disable();
+  LuaDeath::Disable();
   scheduler.reset();
   used.clear();
   LuaSandbox::Close(state);
@@ -414,10 +418,14 @@ void Update(CWorld *wrld) {
   loading = false;
   if (!state)
     return;
-  // hits the scripts cause themselves are not told to them
+  // hits and deaths the scripts cause themselves are not told to them
   struct Busy {
-    Busy() { LuaHit::SetBusy(true); }
-    ~Busy() { LuaHit::SetBusy(false); }
+    static void Set(bool busy) {
+      LuaHit::SetBusy(busy);
+      LuaDeath::SetBusy(busy);
+    }
+    Busy() { Set(true); }
+    ~Busy() { Set(false); }
   } busy;
   LuaSandbox::SetInstructionLimit(state, InstructionLimit());
   if (loaded)
