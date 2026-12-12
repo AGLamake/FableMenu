@@ -257,21 +257,26 @@ void PushHandle(lua_State *L, CThing *thing) {
     handle->thing = new CIntelligentPointer(thing);
 }
 
-// hours of the day, from 0 to 24; the game keeps the day as 0..1
-float &DayTime(lua_State *L) {
-  CWorld *world = CheckWorld(L);
-  char *time = *reinterpret_cast<char **>(reinterpret_cast<char *>(world) + 28);
+// the game keeps the day as 0..1, null without a world
+float *DayTime() {
+  CWorld *world = Game::World();
+  char *time = world ? *reinterpret_cast<char **>(reinterpret_cast<char *>(world) + 28) : nullptr;
+  return time ? reinterpret_cast<float *>(time + 8) : nullptr;
+}
+
+float &CheckDayTime(lua_State *L) {
+  float *time = DayTime();
   if (!time)
     Error(L, texts.noWorld);
-  return *reinterpret_cast<float *>(time + 8);
+  return *time;
 }
 
 int GetTime(lua_State *L) {
-  lua_pushnumber(L, DayTime(L) * 24.0);
+  lua_pushnumber(L, CheckDayTime(L) * 24.0);
   return 1;
 }
 int SetTime(lua_State *L) {
-  float &time = DayTime(L);
+  float &time = CheckDayTime(L);
   const double hours = fmod(LuaObject::CheckNumber(L, "time"), 24.0);
   time = static_cast<float>((hours < 0 ? hours + 24.0 : hours) / 24.0);
   return 0;
@@ -284,13 +289,8 @@ bool RegionNameMatches() {
 }
 
 int GetRegion(lua_State *L) {
-  CGameScriptInterface *script = Script(L);
-  const char *name = nullptr;
-  if (script && RegionNameMatches()) {
-    if (CCharString *region = CallMethodAndReturn<CCharString *, 0x88E340, CGameScriptInterface *>(script))
-      name = region->GetStringData();
-  }
-  lua_pushstring(L, name ? name : "");
+  CheckWorld(L);
+  lua_pushstring(L, RegionName().c_str());
   return 1;
 }
 
@@ -351,6 +351,21 @@ void Install(lua_State *L) {
   lua_newuserdatauv(L, 1, 0);
   luaL_setmetatable(L, worldType);
   lua_setglobal(L, "world");
+}
+
+std::string RegionName() {
+  CWorld *world = Game::World();
+  CGameScriptInterface *script = world ? world->GetScriptInterface() : nullptr;
+  if (!script || !RegionNameMatches())
+    return "";
+  CCharString *region = CallMethodAndReturn<CCharString *, 0x88E340, CGameScriptInterface *>(script);
+  const char *name = region ? region->GetStringData() : nullptr;
+  return name ? name : "";
+}
+
+int Hour() {
+  const float *time = DayTime();
+  return time && *time >= 0.0f && *time <= 1.0f ? static_cast<int>(*time * 24.0f) % 24 : -1;
 }
 
 void NewWorld() { generation++; }

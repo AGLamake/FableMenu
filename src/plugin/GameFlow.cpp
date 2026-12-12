@@ -61,22 +61,6 @@ bool IsActiveThing(const CThing *thing) {
   return (flags & 4) && (flags & 8) && !(flags & 1) && !(flags & 0x20);
 }
 
-bool EnemiesNearby(CThing *hero) {
-  const CVector heroPos = *hero->GetPosition();
-  for (CThing *creature : GetRegionThings(1)) {
-    if (creature == hero || !IsActiveThing(creature) || IsDeadOrBody(creature) ||
-        !creature->HasTC(TCI_ENEMY))
-      continue;
-    const CVector *pos = creature->GetPosition();
-    const float dx = pos->X - heroPos.X, dy = pos->Y - heroPos.Y, dz = pos->Z - heroPos.Z;
-    if (dx * dx + dy * dy + dz * dz > enemyRadius * enemyRadius)
-      continue;
-    auto *enemy = reinterpret_cast<CTCEnemy *>(creature->GetTC(TCI_ENEMY));
-    if (enemy && enemy->IsEnemyOf(hero))
-      return true;
-  }
-  return false;
-}
 
 void Save(CWorld *wrld, bool checkPoint) {
   const SaveBlock block = CheckSave(wrld);
@@ -112,6 +96,23 @@ void OpenBeds(CWorld *wrld) {
 }
 
 } // namespace
+
+bool EnemiesNearby(CThing *hero) {
+  const CVector heroPos = *hero->GetPosition();
+  for (CThing *creature : GetRegionThings(1)) {
+    if (creature == hero || !IsActiveThing(creature) || IsDeadOrBody(creature) ||
+        !creature->HasTC(TCI_ENEMY))
+      continue;
+    const CVector *pos = creature->GetPosition();
+    const float dx = pos->X - heroPos.X, dy = pos->Y - heroPos.Y, dz = pos->Z - heroPos.Z;
+    if (dx * dx + dy * dy + dz * dz > enemyRadius * enemyRadius)
+      continue;
+    auto *enemy = reinterpret_cast<CTCEnemy *>(creature->GetTC(TCI_ENEMY));
+    if (enemy && enemy->IsEnemyOf(hero))
+      return true;
+  }
+  return false;
+}
 
 SaveBlock CheckSave(CWorld *wrld) {
   CGameScriptInterface *script = wrld->GetScriptInterface();

@@ -127,6 +127,8 @@
     <ClInclude Include="plugin\script\LuaGame.h" />
     <ClInclude Include="plugin\script\LuaGuard.h" />
     <ClInclude Include="plugin\script\LuaHelp.h" />
+    <ClInclude Include="plugin\script\LuaEvents.h" />
+    <ClInclude Include="plugin\script\LuaWatch.h" />
     <ClInclude Include="plugin\script\LuaNative.h" />
     <ClInclude Include="plugin\script\LuaObject.h" />
     <ClInclude Include="plugin\script\LuaThing.h" />
@@ -555,6 +557,7 @@
     <ClCompile Include="plugin\script\LuaGame.cpp" />
     <ClCompile Include="plugin\script\LuaGuard.cpp" />
     <ClCompile Include="plugin\script\LuaHelp.cpp" />
+    <ClCompile Include="plugin\script\LuaEvents.cpp" />
     <ClCompile Include="plugin\script\LuaNative.cpp" />
     <ClCompile Include="plugin\script\LuaObject.cpp" />
     <ClCompile Include="plugin\script\LuaThing.cpp" />
