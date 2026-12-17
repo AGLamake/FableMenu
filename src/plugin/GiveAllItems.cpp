@@ -1,10 +1,11 @@
 #include "menu/MenuCommon.h"
+#include "ItemLimits.h"
 
 std::atomic<int> givePotionState{0};
 std::atomic<int> givePotionGroups{0};
+std::atomic<int> givePotionCount{1};
 std::atomic<int> giveItemResults[IM_ARRAYSIZE(giveItems)]{};
 std::atomic<bool> giveItemCancel{false};
-std::atomic<bool> giveItemDryRun{true};
 std::atomic<CThing *> givePotionHero{nullptr};
 
 static const char *giveAbilityNames[] = {
@@ -30,8 +31,10 @@ static const char *giveAbilityNames[] = {
 };
 
 bool MatchesGiveGroup(int index, int group) {
+  if (group >= giveKindGroupBase) return giveItems[index].kind == group - giveKindGroupBase;
   if (group >= giveSuitGroupBase) return IsGiveSuitPart(group - giveSuitGroupBase, giveItems[index].name);
-  return group == 25 || giveItems[index].group == group;
+  if (group == 25) return giveItems[index].group != giveTrophyGroup;
+  return giveItems[index].group == group;
 }
 
 // A category with no definition holds 0, -1 or a stale pointer where the definition goes, and the game
@@ -144,14 +147,12 @@ static bool GiveExpression(CThing *hero, const char *itemName) {
 static int GiveSpecialItem(CThing *hero, CGameDefinitionManager *defs, const GiveItemSpec &item) {
   bool learned = false;
   bool styleAvailable = false;
-  if (!giveItemDryRun.load()) {
-    if (item.group == 29)
-      styleAvailable = GiveStyle(hero, defs, item.name);
-    else if (item.group == 30)
-      learned = GiveAbility(hero, item.name);
-    else
-      learned = GiveExpression(hero, item.name);
-  }
+  if (item.group == 29)
+    styleAvailable = GiveStyle(hero, defs, item.name);
+  else if (item.group == 30)
+    learned = GiveAbility(hero, item.name);
+  else
+    learned = GiveExpression(hero, item.name);
   LogInfo("Giving item %s: %s", item.name,
           styleAvailable ? "style card available" : learned ? "learning requested" : "not tested: special definition");
   return styleAvailable ? 9 : learned ? 8 : 5;
@@ -185,12 +186,11 @@ static int GiveInventoryItem(CThing *hero, CGameDefinitionManager *defs, CTCInve
       }
     }
   }
-  const bool dryRun = giveItemDryRun.load();
-  const bool added = compatible && !dryRun && AddItem(inventory, id);
-  const int previousCount = compatible && !dryRun && !added ? CountItems(inventory, id) : 0;
-  const int result = dryRun && compatible ? 3 : added ? 1 : previousCount > 0 ? 4 : compatible && !dryRun ? 7 : 2;
+  const bool added = compatible && AddItem(inventory, id);
+  const int previousCount = compatible && !added ? CountItems(inventory, id) : 0;
+  const int result = added ? 1 : previousCount > 0 ? 4 : compatible ? 7 : 2;
   LogInfo("Giving item %s: %s (category %d, existing %d, compatible %d)", itemName,
-          result == 3 ? "category available" : added ? "added" : "failed", category, previousCount, compatible ? 1 : 0);
+          added ? "added" : "failed", category, previousCount, compatible ? 1 : 0);
   return result;
 }
 
@@ -216,6 +216,31 @@ int GiveItemByName(CThing *hero, const char *itemName, int count) {
     return added;
   }
   return -1;
+}
+
+bool GiveCountable(int index, int defId) {
+  const int group = giveItems[index].group;
+  return (group < 29 || group > 31) && InventoryOfGroup(group) == TCI_INVENTORY && defId > 0 &&
+         ItemLimits::Carried(defId) > 1;
+}
+
+// one entry of the list, on the game thread
+void GiveListedItem(CThing *hero, int index, int count) {
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  if (!hero || !defs)
+    return;
+  const GiveItemSpec &item = giveItems[index];
+  if (item.group >= 29 && item.group <= 31) {
+    giveItemResults[index].store(GiveSpecialItem(hero, defs, item));
+    return;
+  }
+  auto *inventory = (CTCInventoryBase *)hero->GetTC(InventoryOfGroup(item.group));
+  if (!inventory || !AddCodeMatches() || !CategoryCodeMatches() || !CountCodeMatches() || !SpecialCodeMatches())
+    return;
+  const int result = GiveInventoryItem(hero, defs, inventory, item.name);
+  giveItemResults[index].store(result);
+  if (result == 1 && count > 1)
+    GiveItemByName(hero, item.name, count - 1);
 }
 
 void StopGivingItems() {
@@ -259,6 +284,10 @@ void UpdateGivingItems(CWorld *wrld, CThing *hero) {
       return;
     }
     result = GiveInventoryItem(hero, defs, inventory, item.name);
+    const int count = givePotionCount.load();
+    CCharString defName((char *)item.name);
+    if (result == 1 && count > 1 && GiveCountable(giveIndex, defs->GetDefGlobalIndexFromName(&defName)))
+      GiveItemByName(hero, item.name, count - 1);
   }
   giveItemResults[giveIndex].store(result);
   ++giveIndex;

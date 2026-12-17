@@ -8,14 +8,14 @@ OrchardFarmGoodHSP,Яблочный двор (добро)
 FocalSitesHSP,Ведьмин Лес
 OakvaleHSP,Оуквэйл
 ArenaInsideHSP,Арена (внутри)
-arenacellshsp,Камеры арены
+arenacellshsp,Камеры Арены (arenacellshsp)
 ArenaHSP,Арена
 ArenaHOHHSP,Зал Героев
 BanditCampBossHSP,Шатер Два-Ножа
 BanditCampResHSP,Лагерь Два-Ножа
 BanditCampHSP,Разбойничий лагерь
 BanditCampPath2HSP,Тропа в лагере бандитов 2
-BanditCampPathEntranceHSP,Вход на тропу (лагерь бандитов)
+BanditCampPathEntranceHSP,Орлиная тропа
 BarrowFieldsHSP,Холмово поле
 BordelloHSP,Темнолесский буардель
 BowerstoneJailHSP,Бауэрстоунская тюрьма
@@ -23,35 +23,35 @@ BowerstonePoshHSP,Северный Бауэрстоун
 BowerstoneSlumsHSP,Южный Бауэрстоун
 BowerstoneSlumsWarehousesHSP,Склады (Южный Бауэрстоун)
 TavernCellarHSP,Погреб таверны (Южный Бауэрстоун)
-starthsp,Начальная локация
+starthsp,Creature Hub (тестовая локация)
 DarkwoodHSP,Темнолесье
-MinionCampHSP,Лагерь миньонов
-DarkwoodTraderCampHSP,Лагерь торговцев (Темнолесье)
+MinionCampHSP,Запретный лагерь Два-Ножа
+DarkwoodTraderCampHSP,Темнолесский форт
 HookCoastGatewayHSP,Ворота Крючего берега
-ChapelEvilHSP,Часовня Зла
+ChapelEvilHSP,Капище Скорма
 FishermanHSP,Рыбачья гавань
-FrescoDomeHSP,Купол с фресками
+FrescoDomeHSP,Палата Судеб
 GibbetWoodsHSP,Висельный лес
 GrannysHouseHSP,Розовый домик
-GraveyardHSP,Кладбищенский сад
+GraveyardHSP,Мертвецкое поле
 GraveyardCircleHSP,Круг мертвых
 GraveyardPathHSP,Старая кладбищенская тропа
-GraveyardSecretPassage1HSP,Тайный проход (кладбище)
-GWTeleportHSP,Телепорт (Чащоба)
-Greatwood3HSP,Чащоба 3
-GreatwoodBanditTollHSP,Застава бандитов (Чащоба)
+GraveyardSecretPassage1HSP,Подземный тоннель
+GWTeleportHSP,Чащобный портал
+Greatwood3HSP,Чащобное ущелье (Greatwood3HSP)
+GreatwoodBanditTollHSP,Чащоба: разбойничья застава
 GreatwoodHSP,Чащоба
 GreatwoodLakeHSP,Чащобное озеро
 GreyHallHSP,Дом Греев
 GuildWoodsHSP,Гильдейский лес
-HauntedHouseHSP,Дом с привидениями
-HauntedHouseCellarHSP,Подвал дома с привидениями
-HeroDuelHSP,Дуэль героев
+HauntedHouseHSP,Дом Греев
+HauntedHouseCellarHSP,Погреб дома Греев
+HeroDuelHSP,Пещера Висельного Холма
 GuildHSP,Гильдия Героев
-TempIan01HSP,Временная локация 01
+TempIan01HSP,Временная локация 01 (TempIan01HSP)
 HookCoastHSP,Крючий берег
 KnotholeGladeHSP,Нотхоул Глэйд
-KrakenChamberHSP,Зал Кракена
+KrakenChamberHSP,Палата Кракена (KrakenChamberHSP)
 LookoutPointHSP,Смотровая площадь
 LostBayHSP,Затерянная бухта
 GreyBedroomHSP,Спальня леди Грей
@@ -59,24 +59,24 @@ NorthernWastesHSP,Северные пустоши
 NorthernWastes2HSP,Северные предгорья
 NorthernWastes3HSP,Поселок Белогорье
 OakVale2HSP,Оуквэйл 2
-MemorialGardenHSP,Мемориальный сад
+MemorialGardenHSP,Кладбищенский сад
 OrchardFarmHSP,Яблочный двор
-PicnicAreaHSP,Поляна для пикника
+PicnicAreaHSP,Парк
 PrisonHSP,Баргейтская темница
 HeroTortureHSP,Пыточная камера
 PrisonRaceStartHSP,Старт гонки (тюрьма)
 PrisonPathHSP,Тюремная тропа
 PrisonSecretPassageHSP,Подземный проход
-PrisonSecretPassageExteriorHSP,Выход из тайного прохода (тюрьма)
+PrisonSecretPassageExteriorHSP,Тропа
 PrisonTortureHSP,Пыточная камера
 SnowspireHSP,Поселок Белогорье
 NOVStartHSP,Начало (Оуквэйл из детства)
 SingingStonesHSP,Ведьмины Камни
-AmbushScamHSP,Засада (обман)
-Witchwood3HSP,Ведьмин лес 3
-WitchWood2HSP,Ведьмин лес 2
+AmbushScamHSP,Засада-обман (AmbushScamHSP)
+Witchwood3HSP,Храм Аво
+WitchWood2HSP,Ведьмины Камни (WitchWood2HSP)
 WitchwoodCavernHSP,Ведьмина Пещера
-DDBanditTollHSP,Темнолесье (Дверь)
+DDBanditTollHSP,Дверь у разбойничьей заставы (DDBanditTollHSP)
 DDBordelloHSP,Темнолесский буардель (Дверь)
 DDBarrowFieldsHSP,Холмово поле (Дверь)
 DD_BCP,Орлиная тропа (Дверь)
@@ -90,6 +90,6 @@ DDHauntedHouseHSP,Дом с привидениями (Дверь)
 DDLookoutPointHSP,Смотровая площадь (Дверь)
 DDNecropolisHSP,Некрополь (Дверь)
 DesertedFarmHSP,Заброшенная ферма
-DRAGONHSP,Драконья скала
-ExecutionTreeHSP,Дерево казней
-HangingTreeHSP,Висельное дерево
+DRAGONHSP,Причуда Архона
+ExecutionTreeHSP,Холм Палача
+HangingTreeHSP,Висельное дерево (HangingTreeHSP)

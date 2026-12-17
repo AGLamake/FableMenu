@@ -103,14 +103,41 @@ bool Write(CThing *thing, const State &state) {
   return true;
 }
 
-bool MapLoadedAt(const CVector &position) {
+bool Turn(CThing *thing, const CVector &facing) {
+  CTCPhysicsStandard *physics = Physics(thing);
+  const Kind *kind = KnownKind(physics);
+  if (!kind || !kind->turns || !VtablesMatch() || !Valid(facing))
+    return false;
+  RHSet orientation = *physics->GetRHSet();
+  orientation.Forward = facing;
+  orientation.Up = CVector(0, 0, 1);
+  using SetRHSet = void(__thiscall *)(CTCPhysicsStandard *, const RHSet *);
+  const uintptr_t *slots = reinterpret_cast<const uintptr_t *>(kind->vtable);
+  reinterpret_cast<SetRHSet>(slots[resetRHSet / 4])(physics, &orientation);
+  return true;
+}
+
+namespace {
+
+// 0 where there is no map or this Fable.exe differs
+int MapAt(CWorldMap *&map, const CVector &position) {
   // GetMapNumberAt checks the bounds and gives 0 outside every map
   static const bool matches = Memory::MemEquals(0x4FC0C0, {0x53, 0x8B, 0x5C, 0x24, 0x08, 0x56}) &&
                               Memory::MemEquals(0x4FC050, {0x8B, 0x44, 0x24, 0x04, 0x8B, 0x49, 0x20});
-  CWorldMap *map = matches ? CThing::GetWorldMap() : nullptr;
-  if (!map)
-    return false;
-  const int number = map->GetMapNumberAt(&position);
+  map = matches ? CThing::GetWorldMap() : nullptr;
+  return map ? map->GetMapNumberAt(&position) : 0;
+}
+
+} // namespace
+
+bool OnAnyMap(const CVector &position) {
+  CWorldMap *map = nullptr;
+  return MapAt(map, position) > 0;
+}
+
+bool MapLoadedAt(const CVector &position) {
+  CWorldMap *map = nullptr;
+  const int number = MapAt(map, position);
   return number > 0 && map->IsMapLoaded(number);
 }
 

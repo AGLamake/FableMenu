@@ -36,10 +36,14 @@ bool CanRotate(CThing *thing);
 bool Bounds(CThing *thing, CVector &center, float &radius);
 // Physics kind of the thing, for the log
 void LogPhysics(CThing *thing);
+// Only the turn of Write, a walking thing keeps going
+bool Turn(CThing *thing, const CVector &facing);
 // Puts the thing there at once, the way the game resets a thing it places:
 // no sliding from the old place. False if the state is not valid, the physics
 // is of a kind we do not know or this Fable.exe differs
 bool Write(CThing *thing, const State &state);
+// Whether there is a map under this point, loaded or not
+bool OnAnyMap(const CVector &position);
 // Whether the map under this point is loaded, so a thing put there has ground
 bool MapLoadedAt(const CVector &position);
 // Moves the thing, keeping its orientation, with Write. Only to a loaded map;

@@ -23,8 +23,6 @@ struct Patch {
 // Bytes after the changed ones are there to tell the right place from a
 // look-alike; they are the same on both sides.
 const Patch patches[Count] = {
-    // CCamera: the field of view is written back every frame
-    {"CameraFov", {{0xA0BEE2, {0x89, 0x41, 0x2C}, {0x90, 0x90, 0x90}}}},
     // the clock's store of the new time
     {"FreezeTime", {{0x6BBA58, {0xD9, 0x56, 0x08}, {0x90, 0x90, 0x90}}}},
     // cmp eax, 2 on the number of bodyguards

@@ -11,7 +11,9 @@
 //
 //   | hero                 the following sections form the group grp_hero ("|" alone: no title)
 //   @ hero hero            section sec_hero with the icon "hero"; "@?" only in developer mode
-//   # hero_state           tab; "#?" only in developer mode
+//   # hero_state           page of the section; "#?" only in developer mode
+//   # -                    the page of the section itself
+//   ## hero_state          page under the last "#" one, "###" under the last "##"
 //   = hero_gold : a b ~c   block with its functions; "=>" folded, "=?" developer, "=>?" both
 //   + hp maxhp             functions drawn inside the tab's special blocks
 //
@@ -33,9 +35,14 @@ struct Block {
   std::vector<Item> items;
 };
 
+// A page of a section. They go down a tree: the first one, with no title, is the
+// section itself
 struct Tab {
   std::string title;
   bool dev = false;
+  // the page it is opened from, -1 for the page of the section
+  int parent = -1;
+  int depth = 0;
   std::vector<Block> blocks;
   std::vector<std::string> inner;
 };
@@ -116,6 +123,18 @@ inline std::vector<Section> ParseLayout(const char *text, std::vector<std::strin
       Tab tab;
       tab.title = title(words[1]);
       tab.dev = dev;
+      if (!tab.title.empty()) {
+        tab.depth = (int)std::count(words[0].begin(), words[0].end(), '#');
+        for (int i = (int)tabs.size() - 1; i >= 0 && tab.parent < 0; i--)
+          if (tabs[i].depth == tab.depth - 1)
+            tab.parent = i;
+        if (tab.parent < 0 && tab.depth > 1) {
+          fail("no page above");
+          continue;
+        }
+        // nobody but a developer gets below a developer page
+        tab.dev = dev || (tab.parent >= 0 && tabs[tab.parent].dev);
+      }
       tabs.push_back(tab);
       continue;
     }

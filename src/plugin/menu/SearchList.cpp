@@ -1,4 +1,7 @@
 #include "SearchList.h"
+#include "../Favorites.h"
+#include "../Settings.h"
+#include "../ui/Widgets.h"
 
 namespace {
 
@@ -18,7 +21,7 @@ std::string Trimmed(const std::string &text) {
   return begin == std::string::npos ? "" : text.substr(begin, text.find_last_not_of(" \t") - begin + 1);
 }
 
-bool DrawPopup(const SearchRows &rows, int current, SearchPick &pick, bool manual) {
+bool DrawPopup(const SearchRows &rows, int current, SearchPick &pick, bool manual, const char *favorites) {
   const bool opened = ImGui::IsWindowAppearing();
   if (opened) {
     filter.Clear();
@@ -32,16 +35,21 @@ bool DrawPopup(const SearchRows &rows, int current, SearchPick &pick, bool manua
 
   std::vector<const SearchRow *> shown;
   float widest = 0;
-  int selected = -1;
   for (const SearchRow &row : rows) {
     // of all the rows, or the popup would change its width while typing
     widest = (std::max)(widest, ImGui::CalcTextSize(row.shown.c_str()).x);
-    if (!filter.Pass(row.search))
-      continue;
-    if (row.id == current)
-      selected = (int)shown.size();
-    shown.push_back(&row);
+    if (filter.Pass(row.search) && !(row.crashes && HideCrashing()))
+      shown.push_back(&row);
   }
+  // a row with no name, as the game's choice, keeps its place above them
+  if (favorites)
+    std::stable_partition(shown.begin(), shown.end(), [favorites](const SearchRow *row) {
+      return row->value.empty() || Favorites::Has(favorites, row->value);
+    });
+  int selected = -1;
+  for (int i = 0; i < (int)shown.size(); i++)
+    if (shown[i]->id == current)
+      selected = i;
 
   const SearchRow *chosen = entered && !text.empty() ? EnteredRow(shown, ToLowerUTF8(text.c_str())) : nullptr;
   bool typed = manual && entered && !text.empty() && !chosen;
@@ -55,7 +63,8 @@ bool DrawPopup(const SearchRows &rows, int current, SearchPick &pick, bool manua
   const ImGuiStyle &style = ImGui::GetStyle();
   const float line = ImGui::GetTextLineHeightWithSpacing();
   const int lines = (std::max)(1, (std::min)((int)shown.size(), 16));
-  const float width = (std::min)(widest + style.ScrollbarSize + style.ItemSpacing.x,
+  const float star = favorites ? ImGui::GetFontSize() * 1.2f + style.ItemSpacing.x : 0.0f;
+  const float width = (std::min)(widest + star + style.ScrollbarSize + style.ItemSpacing.x,
                                  ImGui::GetIO().DisplaySize.x * 0.8f);
   ImGui::BeginChild("##rows", {(std::max)(width, ImGui::GetContentRegionAvail().x), lines * line});
   if (opened && selected > 0)
@@ -66,6 +75,10 @@ bool DrawPopup(const SearchRows &rows, int current, SearchPick &pick, bool manua
     for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
       const SearchRow &row = *shown[i];
       ImGui::PushID(i);
+      if (favorites) {
+        FavoriteStar(favorites, row.value, ImGui::GetTextLineHeight());
+        ImGui::SameLine();
+      }
       if (row.crashes)
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, 0.45f, 0.45f, 1.f));
       if (ImGui::Selectable(row.shown.c_str(), i == selected))
@@ -89,6 +102,8 @@ bool DrawPopup(const SearchRows &rows, int current, SearchPick &pick, bool manua
 
 } // namespace
 
+bool HideCrashing() { return !SettingsMgr->bShowCrashing && !SettingsMgr->bOldMenu; }
+
 void AddSearchRow(SearchRows &rows, int id, const std::string &name, const std::string &value, bool crashes) {
   const std::string shown = value.empty() || value == name ? name : name + " [" + value + "]";
   rows.push_back({id, value, shown, ToLowerUTF8(shown.c_str()), crashes});
@@ -107,21 +122,21 @@ void AddSearchRows(SearchRows &rows, const std::map<std::string, Translation> &d
 }
 
 bool SearchCombo(const char *label, const std::string &preview, const SearchRows &rows, int current,
-                 SearchPick &pick, bool manual, int flags) {
+                 SearchPick &pick, bool manual, int flags, const char *favorites) {
   if (!ImGui::BeginCombo(label, preview.c_str(), flags | ImGuiComboFlags_HeightLargest))
     return false;
-  const bool picked = DrawPopup(rows, current, pick, manual);
+  const bool picked = DrawPopup(rows, current, pick, manual, favorites);
   ImGui::EndCombo();
   return picked;
 }
 
 bool SearchCombo(const char *label, const std::string &preview, const std::function<void(SearchRows &)> &fill,
-                 int current, SearchPick &pick, bool manual, int flags) {
+                 int current, SearchPick &pick, bool manual, int flags, const char *favorites) {
   if (!ImGui::BeginCombo(label, preview.c_str(), flags | ImGuiComboFlags_HeightLargest))
     return false;
   SearchRows rows;
   fill(rows);
-  const bool picked = DrawPopup(rows, current, pick, manual);
+  const bool picked = DrawPopup(rows, current, pick, manual, favorites);
   ImGui::EndCombo();
   return picked;
 }

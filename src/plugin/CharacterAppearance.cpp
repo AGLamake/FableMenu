@@ -2,6 +2,8 @@
 
 #include "BodyModels.h"
 #include "ItemModels.h"
+#include "NpcModels.h"
+#include "WornHide.h"
 #include "../core.h"
 #include "../fable/GameDefinitionManager.h"
 #include "../fable/Thing.h"
@@ -54,6 +56,8 @@ struct Preview {
   unsigned int source;
   unsigned int desired;
   unsigned int rendered = 0;
+  // the body of an NPC, drawn without what belongs to the hero's own mesh
+  bool npc = false;
 };
 
 std::mutex stateMutex;
@@ -127,6 +131,7 @@ bool DrawPreview(DrawMesh draw, void *mesh, CTCGraphicAppearance *appearance, vo
   auto &bankIndex = Field<unsigned int>(appearance, 0x44);
   unsigned int replacement = 0;
   bool refresh = false;
+  bool npc = false;
   {
     std::lock_guard<std::mutex> lock(stateMutex);
     auto it = previews.find(target.uid);
@@ -134,6 +139,7 @@ bool DrawPreview(DrawMesh draw, void *mesh, CTCGraphicAppearance *appearance, vo
       auto &preview = it->second;
       replacement = preview.source == bankIndex ? preview.desired : 0;
       refresh = preview.rendered != replacement;
+      npc = preview.npc && replacement;
       preview.rendered = replacement;
       if (!replacement)
         previews.erase(it);
@@ -152,9 +158,25 @@ bool DrawPreview(DrawMesh draw, void *mesh, CTCGraphicAppearance *appearance, vo
     reason = refreshGraphics;
   if (replacement)
     bankIndex = replacement;
+  // With texture morphs or hidden materials the game builds a morphed mesh.
+  // They name the textures and materials of the hero's body.
+  auto &textureMorphs = Field<void *>(drawInfo, 0x10);
+  auto &hiddenMaterials = Field<void *>(drawInfo, 0x14);
+  auto &morphed = Field<unsigned char>(drawInfo, 0x20);
+  const auto savedMorphs = textureMorphs;
+  const auto savedMaterials = hiddenMaterials;
+  const auto savedMorphed = morphed;
+  if (npc) {
+    textureMorphs = nullptr;
+    hiddenMaterials = nullptr;
+    morphed = 0;
+  }
   const bool drawn = draw(mesh, appearance, drawInfo);
   bankIndex = savedIndex;
   reason = savedReason;
+  textureMorphs = savedMorphs;
+  hiddenMaterials = savedMaterials;
+  morphed = savedMorphed;
   if (refresh)
     LogInfo("Model %u -> %u", savedIndex, replacement ? replacement : savedIndex);
   return drawn;
@@ -280,7 +302,8 @@ struct LoadedMesh {
   }
 };
 
-ModelResult ValidateModel(unsigned int source, unsigned int replacement, bool animated) {
+ModelResult ValidateModel(unsigned int source, unsigned int replacement, bool animated,
+                          bool humanoid = false) {
   if (!Memory::MemEquals(0x70c0d0, {0xa1, 0xa0, 0x86, 0x3b, 0x01, 0x8b, 0x48, 0x24}) ||
       !Memory::MemEquals(0x9cc210, {0x8b, 0x41, 0x5c, 0x85, 0xc0, 0x8b, 0x44, 0x24, 0x04}) ||
       !Memory::MemEquals(0xa25e70, {0x53, 0x55, 0x8b, 0x6c, 0x24, 0x10, 0x83, 0xfd, 0x03}) ||
@@ -335,8 +358,10 @@ ModelResult ValidateModel(unsigned int source, unsigned int replacement, bool an
   const auto second = Field<const FableBody::SkeletonBone *>(candidate.data, 0x9c);
   const auto firstCount = Field<unsigned int>(original.data, 0x98);
   const auto secondCount = Field<unsigned int>(candidate.data, 0x98);
-  return FableBody::MatchingSkeletons(first, firstCount, second, secondCount)
-      ? ModelResult::Applied : ModelResult::Incompatible;
+  const bool fits = humanoid
+      ? FableBody::HumanoidSkeleton(first, firstCount, second, secondCount)
+      : FableBody::MatchingSkeletons(first, firstCount, second, secondCount);
+  return fits ? ModelResult::Applied : ModelResult::Incompatible;
 }
 
 bool ApplyHair(CThing *hero, const char *definition) {
@@ -462,6 +487,16 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
         entry.second.desired = 0;
     }
   }
+  // the clothes and hair are hidden for as long as the hero has another body
+  bool npcShown = false;
+  if (hero && !loading) {
+    const auto own = Identify(hero);
+    std::lock_guard<std::mutex> lock(stateMutex);
+    const auto it = previews.find(own.uid);
+    npcShown = it != previews.end() && it->second.target.thing == hero && it->second.npc &&
+               it->second.desired;
+  }
+  WornHide::HideAll(npcShown);
   if (!hero || loading || !request.target.thing)
     return;
 
@@ -536,9 +571,13 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
   const auto source = Field<unsigned int>(appearance, 0x44);
   if (request.model == source)
     request.model = 0;
+  const bool npc = request.hero && request.model && NpcModels::Find(request.model) &&
+                   FableBody::CompatibleModels(true, source).begin;
   if (request.model) {
     auto result = ModelResult::Applied;
-    if (request.item && !request.custom &&
+    if (npc)
+      result = ValidateModel(source, request.model, true, true);
+    else if (request.item && !request.custom &&
         !FableItems::CanReplace(source, request.model, animated))
       result = ModelResult::Incompatible;
     else if (request.item || (request.custom && !request.hero))
@@ -555,7 +594,8 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
       }
       result = ModelResult::Unavailable;
     }
-    if (result != ModelResult::Applied || !(animated ? InstallBodyHook() : InstallStaticHook())) {
+    if (result != ModelResult::Applied || !(animated ? InstallBodyHook() : InstallStaticHook()) ||
+        (npc && !WornHide::HideAll(true))) {
       if (result == ModelResult::Applied)
         result = ModelResult::Unavailable;
       finishRequest(result);
@@ -570,12 +610,15 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
     if (it != previews.end() && it->second.target.thing == thing &&
         it->second.source == source) {
       it->second.desired = request.model;
+      it->second.npc = npc;
     } else if (request.model) {
-      previews[request.target.uid] = Preview{request.target, source, request.model};
+      previews[request.target.uid] = Preview{request.target, source, request.model, 0, npc};
       previewCount = previews.size();
     }
   }
   CallMethod<0x4bf9e0, CTCGraphicAppearance *, unsigned int>(appearance, refreshGraphics | clearPrimitives);
+  if (request.hero)
+    WornHide::HideAll(npc);
   finishRequest(request.model ? ModelResult::Applied : ModelResult::None);
 }
 

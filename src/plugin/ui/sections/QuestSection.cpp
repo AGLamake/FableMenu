@@ -1,4 +1,5 @@
 #include "Sections.h"
+#include "../../Favorites.h"
 #include "HeroCommon.h"
 #include "../NewMenu.h"
 #include "../Strings.h"
@@ -92,7 +93,7 @@ std::string Question() {
 }
 
 float ButtonWidth(const std::string &label) {
-  return ImGui::CalcTextSize(label.c_str()).x + ImGui::GetStyle().FramePadding.x * 2;
+  return ButtonWidth(label.c_str(), ButtonLook::Plain);
 }
 
 // the name, then the cursor where buttons of this width end at the right edge
@@ -140,11 +141,11 @@ void Active(const std::string &) {
       buttons += ButtonWidth(complete) + ImGui::GetStyle().ItemSpacing.x;
     RightOf(quest.name, buttons);
     if (quest.hasCard) {
-      if (ImGui::Button(complete.c_str()))
+      if (MenuButton(complete.c_str()))
         AskConfirm(finishId);
       ImGui::SameLine();
     }
-    if (ImGui::Button(stop.c_str()))
+    if (MenuButton(stop.c_str()))
       AskConfirm(stopId);
     DrawConfirm(finishId.c_str(), Question().c_str(), [script] {
       CompleteQuest(script);
@@ -178,22 +179,24 @@ void All(const std::string &) {
     if (ToLowerUTF8(quest.name.c_str()).find(lowered) != std::string::npos ||
         ToLowerUTF8(szBuiltInQuests[quest.index]).find(lowered) != std::string::npos)
       shown.push_back(&quest);
+  Favorites::First("quests", shown,
+                   [](const ListedQuest *quest) { return std::string(szBuiltInQuests[quest->index]); });
 
   const std::string activate = GetLang().ReadString("Quest", "quest_activate", "Activate");
   const std::string deactivate = GetLang().ReadString("Quest", "quest_deactivate", "Deactivate");
   if (shown.empty()) {
     Note(NewMenuText("NewMenu", "nothing_found"));
   } else {
-    const float height = (std::min)((int)shown.size(), 8) * ImGui::GetFrameHeightWithSpacing() +
-                         ImGui::GetStyle().WindowPadding.y * 2;
-    ImGui::BeginChild("##quests", {0.0f, height}, true);
+    ImGui::BeginChild("##quests", {0.0f, ListHeight((int)shown.size(), ImGui::GetFrameHeightWithSpacing())});
     for (const ListedQuest *quest : shown) {
       const bool isOn = on[quest->index];
       const std::string &label = isOn ? deactivate : activate;
       const std::string id = "qa" + std::to_string(quest->index);
       ImGui::PushID(quest->index);
+      FavoriteStar("quests", szBuiltInQuests[quest->index], ImGui::GetFrameHeight());
+      ImGui::SameLine();
       RightOf(quest->name, ButtonWidth(label));
-      if (ImGui::Button(label.c_str()))
+      if (MenuButton(label.c_str()))
         AskConfirm(id);
       const char *script = szBuiltInQuests[quest->index];
       DrawConfirm(id.c_str(), Question().c_str(), [script, isOn] {
@@ -206,14 +209,14 @@ void All(const std::string &) {
       ImGui::PopID();
     }
     ImGui::EndChild();
+    ListDone();
   }
 
   // for a quest the list does not have
   Note(GetLang().ReadString("Quest", "quest_manual_help",
       "Typing searches the list; a quest that is not there needs its internal script name. Activating or deactivating quests can break progress; use a backup save."));
   DrawFunction("qname");
-  DrawFunction("qon");
-  DrawFunction("qoff");
+  DrawButtons({"qon", "qoff"});
 }
 
 bool Named() { return CQuestManager::Get() && !picked.empty(); }
@@ -235,7 +238,7 @@ void RegisterQuestSection() {
                if (SearchCombo("##qname", ListName(quests_dir, picked), [](SearchRows &rows) {
                      for (const ListedQuest &quest : ListedQuests())
                        AddSearchRow(rows, quest.index, quest.name, szBuiltInQuests[quest.index]);
-                   }, -1, pick, true))
+                   }, -1, pick, true, 0, "quests"))
                  picked = pick.value;
              }),
       When(Named, FnButton("qon", flags | FnConfirm,

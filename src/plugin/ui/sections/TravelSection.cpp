@@ -3,7 +3,9 @@
 #include "../NewMenu.h"
 #include "../Strings.h"
 #include "../Widgets.h"
+#include "../ThemeSpec.h"
 #include "../../CodePatches.h"
+#include "../../Favorites.h"
 #include "../../Travel.h"
 #include "../../menu/SearchList.h"
 #include "../../menu/WorldParts.h"
@@ -13,9 +15,6 @@
 namespace {
 
 const unsigned flags = FnInGame | FnPinnable;
-
-// the place picked last, by its internal name
-std::string site;
 
 std::string SiteName(const std::string &name) { return ListName(holysites_dir, name); }
 
@@ -57,31 +56,44 @@ void Places(const std::string &) {
     if (row.search.find(lowered) != std::string::npos)
       shown.push_back(&row);
 
+  Favorites::First("places", shown, [](const SearchRow *row) { return row->value; });
   if (shown.empty()) {
     ImGui::TextDisabled("%s", NewMenuText("NewMenu", "nothing_found").c_str());
   } else {
     const ImGuiStyle &style = ImGui::GetStyle();
     const std::string &go = NewMenuText("NewMenu", "travel_go");
     const float button = ImGui::CalcTextSize(go.c_str()).x + style.FramePadding.x * 2;
-    const float height = (std::min)((int)shown.size(), 8) * ImGui::GetFrameHeightWithSpacing() +
-                         style.WindowPadding.y * 2;
-    ImGui::BeginChild("##places", {0.0f, height}, true);
+    ImGui::BeginChild("##places", {0.0f, ListHeight((int)shown.size(), ImGui::GetFrameHeightWithSpacing())});
     ImGui::BeginDisabled(!CanTeleport());
     for (const SearchRow *row : shown) {
       ImGui::PushID(row->value.c_str());
+      FavoriteStar("places", row->value, ImGui::GetFrameHeight());
+      ImGui::SameLine();
       RightOf(SiteName(row->value), button);
-      if (ImGui::Button(go.c_str())) {
-        site = row->value;
-        TeleportToSite(site);
-      }
+      if (MenuButton(go.c_str()))
+        TeleportToSite(row->value);
       ImGui::PopID();
     }
     ImGui::EndDisabled();
     ImGui::EndChild();
+    ListDone();
   }
-  // a name the list does not have is typed here
-  DrawFunction("hsp");
-  DrawFunction("hsptp");
+  // a name the list does not have can be typed in the search
+  const std::string typed = ThemeSpec::Trimmed(find);
+  const bool known = std::any_of(Sites().begin(), Sites().end(), [&typed](const SearchRow &row) {
+    return row.value == typed;
+  });
+  if (!typed.empty() && !known) {
+    const ImGuiStyle &style = ImGui::GetStyle();
+    const std::string &go = NewMenuText("NewMenu", "travel_go");
+    const float button = ImGui::CalcTextSize(go.c_str()).x + style.FramePadding.x * 2;
+    ImGui::BeginDisabled(!CanTeleport());
+    RightOf(FormatText(GetLang().ReadString("Lists", "list_use_typed", "Use as typed: %s").c_str(), typed.c_str()),
+            button);
+    if (MenuButton((go + "##typed").c_str()))
+      TeleportToSite(typed);
+    ImGui::EndDisabled();
+  }
 }
 
 void Portals(const std::string &) {
@@ -149,16 +161,8 @@ bool CanRestoreRecall() { return Idle() && Travel::HasPreviousRecall(); }
 } // namespace
 
 void RegisterTravelSection() {
-  site = szHolySites[0];
   RegisterFunctions({
       FnBlock("~places", FnInGame, Places),
-      Picker("hsp", flags,
-             [] {
-               SearchPick pick;
-               if (SearchCombo("##hsp", SiteName(site), Sites(), -1, pick, true))
-                 site = pick.value;
-             }),
-      When(CanTeleport, FnButton("hsptp", flags, [] { TeleportToSite(site); })),
 
       FnBlock("~portals", FnInGame, Portals),
       When(Idle, FnButton("portall", flags | FnConfirm, Queue(Travel::Action::OpenTeleporters))),

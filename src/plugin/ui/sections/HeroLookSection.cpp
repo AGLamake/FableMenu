@@ -1,10 +1,21 @@
 #include "Sections.h"
+#include "../Widgets.h"
 #include "HeroCommon.h"
 #include "../Strings.h"
+#include "../FunctionRegistry.h"
+#include "../NewMenu.h"
+#include "../Changes.h"
+#include "../../ItemIcons.h"
 #include "../../CodePatches.h"
 #include "../../CharacterAppearance.h"
 #include "../../HeroHands.h"
+#include "../../ScarRule.h"
+#include "../../Scars.h"
 #include "../../HeroSize.h"
+#include "../../WornHideRule.h"
+#include "../../WornHide.h"
+#include "../../ClothingLock.h"
+#include "../../LookGuard.h"
 #include "../../menu/HeroParts.h"
 
 // Looks of the hero, and the debug tab
@@ -109,6 +120,17 @@ MenuFunction Size(const char *id, float (*get)(), void (*set)(float)) {
               }));
 }
 
+// The piece stays on the hero and keeps working, it is only not drawn
+MenuFunction WornPart(const char *id, int toggle) {
+  const int part = toggle - RT_HIDE_WORN_HEAD + 1;
+  return When([] { return WornHide::Available(); },
+              FnToggle(id, flags, [part] { return WornHide::Hidden(part); },
+                       [part, toggle](bool on) {
+                         ApplyToggle(toggle, on, nullptr);
+                         RememberToggle(toggle, WornHide::Hidden(part));
+                       }));
+}
+
 void Hair() {
   if (CThing *hero = Game::Hero())
     DrawHeroHair(hero, "##v");
@@ -154,13 +176,7 @@ void Modes() {
                   modes.Get([](SearchRows &rows) { AddSearchRows(rows, player_modes_dir); }), modeID, pick))
     modeID = pick.id;
 
-  // the modes the player is in now, the game's own list read in place
-  std::vector<EPlayerMode> current;
-  if (auto *head = player->m_lPlayerModes.head) {
-    auto *node = head->next;
-    for (int count = 0; node && node != head && count < 64; ++count, node = node->next)
-      current.push_back(node->value);
-  }
+  const std::vector<EPlayerMode> current = CurrentPlayerModes(player);
   for (int i = 0; i < (int)current.size(); i++) {
     const EPlayerMode each = current[i];
     ImGui::PushID(i);
@@ -168,10 +184,18 @@ void Modes() {
     std::string name = std::to_string((int)each);
     if ((unsigned)each < NUM_PLAYER_MODE_NAMES)
       name = findValue(player_modes_dir, szPlayerModeNames[each]).second.translate;
-    ImGui::BulletText("%s", name.c_str());
-    if (current.size() > 1) {
+    const std::string &remove = GetLang().ReadString("Player", "player_button_remove", "Remove");
+    const float button = current.size() > 1 ? ButtonWidth(remove.c_str(), ButtonLook::Small) : 0.0f;
+    const float left = ImGui::GetCursorPosX(), width = ImGui::GetContentRegionAvail().x;
+    // a long name goes on to the next line, the button stays in the panel
+    ImGui::Bullet();
+    ImGui::PushTextWrapPos(left + width - button - ImGui::GetStyle().ItemSpacing.x);
+    ImGui::TextUnformatted(name.c_str());
+    ImGui::PopTextWrapPos();
+    if (button > 0.0f) {
       ImGui::SameLine();
-      if (ImGui::SmallButton(GetLang().ReadString("Player", "player_button_remove", "Remove").c_str()))
+      ImGui::SetCursorPosX(left + width - button);
+      if (StyledButton(remove.c_str(), ButtonLook::Small))
         WorldActions::Queue([each](CWorld *) {
           if (CPlayer *player = Game::MainPlayer())
             player->RemoveMode(each);
@@ -191,11 +215,9 @@ void Animation() {
 }
 
 void Character() {
-  static const char *const definitions[] = {"CREATURE_HERO", "CREATURE_HERO_BALVERINE", "CREATURE_HERO_TRAINING",
-                                            "CREATURE_HERO_CHILD"};
   SearchPick pick;
   if (SearchCombo("##v", ListName(crt_dir, character), [](SearchRows &rows) {
-        for (const char *definition : definitions)
+        for (const char *definition : heroDefinitions)
           AddSearchRow(rows, 0, ListName(crt_dir, definition), definition);
       }, -1, pick, true))
     character = pick.value;
@@ -208,7 +230,7 @@ void RespawnPosition() {
   CVector *position = FGlobals::GOverridePlayerStartPos;
   ImGui::InputFloat3("##v", &position->X, "%.1f");
   CThing *hero = Game::Hero();
-  if (ImGui::Button(GetLang().ReadString("Player", "player_get_position", "Get Player Position").c_str()) && hero)
+  if (MenuButton(GetLang().ReadString("Player", "player_get_position", "Get Player Position").c_str()) && hero)
     ReadPosition(hero, *position);
 }
 
@@ -224,6 +246,121 @@ std::function<bool()> Patched(CodePatches::Id id) {
 
 } // namespace
 
+const char *const heroDefinitions[4] = {"CREATURE_HERO", "CREATURE_HERO_BALVERINE", "CREATURE_HERO_TRAINING",
+                                        "CREATURE_HERO_CHILD"};
+
+std::vector<EPlayerMode> CurrentPlayerModes(CPlayer *player) {
+  // the game's own list read in place
+  std::vector<EPlayerMode> current;
+  if (auto *head = player->m_lPlayerModes.head) {
+    auto *node = head->next;
+    for (int count = 0; node && node != head && count < 64; ++count, node = node->next)
+      current.push_back(node->value);
+  }
+  return current;
+}
+
+void SelectAnimation(const std::string &name) { animation.name = name; }
+
+void SelectCharacter(const std::string &definition) { character = definition; }
+
+void SelectPlayerMode(int mode) { modeID = mode; }
+
+// The pieces on that place can't be taken off
+MenuFunction LockedPart(const char *id, int part) {
+  return When([part] { return ClothingLock::Available() && ClothingLock::Worn(part); },
+              FnToggle(id, flags, [part] { return ClothingLock::PartLocked(part); },
+                       [part](bool on) { ClothingLock::SetPartLocked(part, on); }));
+}
+
+MenuFunction Kept(const char *id, int toggle, bool (*kept)()) {
+  return When(LookGuard::Available, FnToggle(id, flags, kept, [toggle, kept](bool on) {
+    ApplyToggle(toggle, on, nullptr);
+    RememberToggle(toggle, kept());
+  }));
+}
+
+// A checkbox of the table that stands for a function of its own
+void WornCheck(const char *id) {
+  const MenuFunction *fn = FindFunction(id);
+  if (!fn)
+    return;
+  const bool usable = !fn->ready || fn->ready();
+  ImGui::BeginDisabled(!usable);
+  bool on = usable && fn->getBool();
+  ImGui::PushID(id);
+  if (ImGui::Checkbox("##v", &on)) {
+    Changes::Remember(*fn);
+    fn->setBool(on);
+    NewMenu::Used(fn->id);
+  }
+  ImGui::PopID();
+  ImGui::EndDisabled();
+  const std::string &hint = NewMenuText("Functions", std::string(id) + "_hint");
+  if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && !hint.empty())
+    ImGui::SetTooltip("%s", hint.c_str());
+  NewMenu::MarkRow(id);
+}
+
+// The icon of what is worn there, of a plain piece in grey for an empty place
+void WornIcon(int part, const char *plain, float size) {
+  const int item = ClothingLock::WornItem(part);
+  const char *name = item >= 0 ? giveItems[item].name : plain;
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  ItemIcons::Icon icon;
+  static std::map<std::string, int> known;
+  auto found = known.find(name);
+  if (found == known.end() && defs) {
+    CCharString defName((char *)name);
+    found = known.emplace(name, defs->GetDefGlobalIndexFromName(&defName)).first;
+  }
+  if (found != known.end() && ItemIcons::Get(found->second, icon))
+    ImGui::Image(icon.texture, {size, size}, {icon.u0, icon.v0}, {icon.u1, icon.v1},
+                 {1.0f, 1.0f, 1.0f, item >= 0 ? 1.0f : 0.35f});
+  else
+    ImGui::Dummy({size, size});
+}
+
+void WornTable(const std::string &) {
+  struct Place {
+    int part;
+    const char *title, *plain, *hide, *lock;
+  };
+  static const Place places[] = {
+      {WornHideRule::head, "give_head", "OBJECT_HERO_HAT_GUARD", "hidehead", "lockhead"},
+      {WornHideRule::torso, "give_torso", "OBJECT_HERO_SHIRT", "hidetorso", "locktorso"},
+      {WornHideRule::hands, "give_hands", "OBJECT_HERO_GLOVES", "hidehands", "lockhands"},
+      {WornHideRule::legs, "give_legs", "OBJECT_HERO_TROUSERS", "hidelegs", "locklegs"},
+      {WornHideRule::feet, "give_feet", "OBJECT_HERO_BOOTS", "hidefeet", "lockfeet"},
+  };
+  if (!ImGui::BeginTable("##worn", 3))
+    return;
+  const std::string &hide = NewMenuText("NewMenu", "worn_hide");
+  const std::string &lock = NewMenuText("NewMenu", "unremovable");
+  const float box = ImGui::GetFrameHeight(), gap = ImGui::GetStyle().ItemSpacing.x * 2;
+  ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
+  ImGui::TableSetupColumn(hide.c_str(), ImGuiTableColumnFlags_WidthFixed,
+                          (std::max)(box, ImGui::CalcTextSize(hide.c_str()).x) + gap);
+  ImGui::TableSetupColumn(lock.c_str(), ImGuiTableColumnFlags_WidthFixed,
+                          (std::max)(box, ImGui::CalcTextSize(lock.c_str()).x));
+  ImGui::TableHeadersRow();
+  const float size = box * 1.4f;
+  for (const Place &place : places) {
+    ImGui::TableNextRow();
+    ImGui::TableNextColumn();
+    WornIcon(place.part, place.plain, size);
+    ImGui::SameLine();
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (size - ImGui::GetTextLineHeight()) / 2);
+    ImGui::TextUnformatted(NewMenuText("NewMenu", place.title).c_str());
+    for (const char *id : {place.hide, place.lock}) {
+      ImGui::TableNextColumn();
+      ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (size - box) / 2);
+      WornCheck(id);
+    }
+  }
+  ImGui::EndTable();
+}
+
 void RegisterHeroLooks() {
   RegisterFunctions({
       Morph("mstr", &CTCHeroMorph::m_fStrength),
@@ -233,15 +370,6 @@ void RegisterHeroLooks() {
       Morph("malign", &CTCHeroMorph::m_fAlign),
       Morph("mwill", &CTCHeroMorph::m_fWill),
       Morph("mbers", &CTCHeroMorph::m_fBerserk),
-      When(Has(TCI_APPEARANCE_MORPH),
-           FnToggle("mkid", flags, [] { return HeroTC<CTCHeroMorph>(TCI_APPEARANCE_MORPH)->m_bKid; },
-                    [](bool on) {
-                      if (CTCHeroMorph *morph = HeroTC<CTCHeroMorph>(TCI_APPEARANCE_MORPH)) {
-                        morph->m_bKid = on;
-                        morph->m_bUpdate = true;
-                      }
-                    })),
-
       When(Has(TCI_HERO_ATTACHABLE_APPEARANCE_MODIFIERS), Picker("hair", flags, Hair)),
       Picker("tattoo", flags, Tattoo),
       FnBlock("~tattoos", FnInGame, WornTattoos),
@@ -252,11 +380,37 @@ void RegisterHeroLooks() {
           },
           FnButton("tatoff", flags | FnConfirm, [] { HeroTattoos::RequestRemoveAll(); })),
 
+      When(Scars::Available, FnToggle("scarsoff", flags, Scars::Blocked,
+                                      [](bool on) {
+                                        ApplyToggle(RT_NO_NEW_SCARS, on, nullptr);
+                                        RememberToggle(RT_NO_NEW_SCARS, Scars::Blocked());
+                                      })),
+      When(Scars::Available,
+           FnSlider("scarsvis", flags, static_cast<float>(ScarRule::minPercent),
+                    static_cast<float>(ScarRule::maxPercent), 10.0f,
+                    [] { return static_cast<float>(Scars::Visibility()); },
+                    [](float percent) { Scars::SetVisibility(static_cast<int>(percent + 0.5f)); })),
+      When([] { return Scars::Available() && Scars::Count(); },
+           FnButton("scarsclear", flags | FnConfirm, Scars::Remove)),
+
       FnToggle("hidesheath", flags, [] { return hideSheathedWeapons.load(); },
                [](bool on) {
                  ApplyToggle(RT_HIDE_SHEATHED, on, nullptr);
                  RememberToggle(RT_HIDE_SHEATHED, hideSheathedWeapons.load());
                }),
+      FnBlock("~worn", FnInGame, WornTable),
+      WornPart("hidehead", RT_HIDE_WORN_HEAD),
+      WornPart("hidetorso", RT_HIDE_WORN_TORSO),
+      WornPart("hidehands", RT_HIDE_WORN_HANDS),
+      WornPart("hidelegs", RT_HIDE_WORN_LEGS),
+      WornPart("hidefeet", RT_HIDE_WORN_FEET),
+      Kept("keephair", RT_KEEP_HAIR, LookGuard::HairKept),
+      Kept("keepclothes", RT_KEEP_CLOTHES, LookGuard::ClothesKept),
+      LockedPart("lockhead", WornHideRule::head),
+      LockedPart("locktorso", WornHideRule::torso),
+      LockedPart("lockhands", WornHideRule::hands),
+      LockedPart("locklegs", WornHideRule::legs),
+      LockedPart("lockfeet", WornHideRule::feet),
       Picker("meleelook", flags, [] { Weapon(meleeOnly); }),
       Picker("rangedlook", flags, [] { Weapon(rangedOnly); }),
       Picker("lefthand", FnInGame | FnDev, [] { DrawHeroHandItem("##v"); }),

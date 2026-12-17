@@ -17,6 +17,18 @@ const char *const events[] = {"load",  "region", "hour", "hero_death",
                               "quest", "combat", "hit",  "use",
                               "death", "pickup", "xp"};
 
+std::string currentSource;
+
+// puts the source back when the code it was set for is over
+class SourceScope {
+public:
+  explicit SourceScope(const std::string &source) : before(currentSource) { currentSource = source; }
+  ~SourceScope() { currentSource = before; }
+
+private:
+  std::string before;
+};
+
 std::string Format(const std::string &format, double value) {
   char text[256];
   snprintf(text, sizeof(text), format.c_str(), value);
@@ -36,6 +48,8 @@ bool SameName(const std::string &a, const std::string &b) {
 }
 
 } // namespace
+
+const std::string &CurrentSource() { return currentSource; }
 
 bool Matches(const UseTarget &target, const Use &use) {
   if (!target.def.empty())
@@ -115,6 +129,7 @@ void Scheduler::Resume(Task &task) {
   task.frames = 1;
   task.seconds = 0;
   running = &task;
+  const SourceScope source(task.label);
   int count = 0;
   const int nargs = task.nargs;
   task.nargs = 0;
@@ -133,6 +148,12 @@ void Scheduler::Resume(Task &task) {
     return;
   }
   // no tostring here: it would run outside a protected call
+  // an error of the API is a table with its text, read without calls
+  if (lua_type(task.thread, -1) == LUA_TTABLE) {
+    lua_pushliteral(task.thread, "text");
+    if (lua_rawget(task.thread, -2) != LUA_TSTRING)
+      lua_pop(task.thread, 1);
+  }
   const char *message = lua_type(task.thread, -1) == LUA_TSTRING
                             ? lua_tostring(task.thread, -1)
                             : lua_pushfstring(task.thread, "error object is a %s", luaL_typename(task.thread, -1));
@@ -200,6 +221,11 @@ bool Scheduler::Has(const char *event) const {
                      [event](const Handler &handler) { return handler.event == event; });
 }
 
+int Scheduler::Listeners(const char *event) const {
+  return (int)std::count_if(handlers.begin(), handlers.end(),
+                            [event](const Handler &handler) { return handler.event == event; });
+}
+
 bool Scheduler::Emit(const char *event, int nargs) { return Call(event, nullptr, nargs); }
 
 void Scheduler::EmitUse(const Use &use, int nargs) { Call("use", &use, nargs); }
@@ -230,6 +256,8 @@ bool Scheduler::Call(const char *event, const Use *use, int nargs) {
     lua_rawgeti(main, LUA_REGISTRYINDEX, found->ref);
     for (int i = 1; i <= nargs; i++)
       lua_pushvalue(main, base + i);
+    // the lines of a handler come from the script that set it
+    const SourceScope source(found->owner + " on(" + event + ")");
     done = LuaSandbox::Call(main, nargs, 0) && done;
   }
   running = interrupted;
@@ -395,7 +423,7 @@ int Scheduler::LuaOn(lua_State *L) {
     return 2;
   }
   const int ref = luaL_ref(L, LUA_REGISTRYINDEX);
-  self.handlers.push_back({++self.lastHandler, event, ref, target});
+  self.handlers.push_back({++self.lastHandler, event, ref, target, self.running ? self.running->label : "event"});
   lua_pushinteger(L, self.lastHandler);
   return 1;
 }

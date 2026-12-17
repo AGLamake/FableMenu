@@ -30,26 +30,50 @@
 #include "NpcWeapons.h"
 #include "script/ConsoleWindow.h"
 #include "script/LuaHost.h"
+#include "script/LuaMenu.h"
+#include "script/ScriptEditor.h"
+#include "ui/ThemeEditor.h"
 #include "HeroWeapons.h"
 #include "HeroAbilities.h"
 #include "AbilityTuning.h"
 #include "ItemLimits.h"
 #include "WeaponDamage.h"
 #include "HeroSize.h"
+#include "HeroSnapshot.h"
+#include "ConfirmRule.h"
+#include "ui/MenuState.h"
+#include "ui/Strings.h"
+#include "ShieldSound.h"
+#include "Scars.h"
+#include "ExpressionTuning.h"
+#include "ShieldThorns.h"
+#include "ValueOverlay.h"
+#include "WornHide.h"
+#include "ClothingLock.h"
 #include "Bodyguards.h"
+#include "DoorLocks.h"
+#include "FirstPerson.h"
 #include "HeroProgress.h"
 #include "ItemModels.h"
 #include "../core.h"
 #include "../gui/log.h"
+#include "ui/FunctionKeys.h"
 #include "menu/CameraParts.h"
+#include "menu/MakeParts.h"
 #include "menu/MenuCommon.h"
 #include "ui/Cards.h"
+#include "ChestKeys.h"
+#include "NpcNames.h"
+#include "WifeDowry.h"
 #include "DeathExperience.h"
+#include "FishForecast.h"
+#include "ui/HandCursor.h"
 #include "ui/NewMenu.h"
 #include "ui/Strings.h"
 #include "ui/sections/Sections.h"
 #include "BuildGhost.h"
 #include "Placement.h"
+#include "Possession.h"
 #include "HeroPreview.h"
 #include "CodePatches.h"
 #include "ThingTransform.h"
@@ -126,6 +150,7 @@ bool FableMenu::ms_bFreeCam = false;
 bool FableMenu::m_bCustomCameraPos = false;
 bool FableMenu::ms_bDisableHUD = false;
 bool FableMenu::m_bCustomCameraFOV = false;
+float FableMenu::m_fCameraFov = 0.0f;
 bool FableMenu::ms_bChangeTime = false;
 bool FableMenu::ms_bDisableCreateParticle = false;
 float FableMenu::m_fTime = 0.0f;
@@ -186,15 +211,43 @@ void ShowWarnMarker(const char *desc) {
   }
 }
 
-bool ConfirmButton(const char *label, const char *question, const ImVec2 &size) {
+bool AskSkipped(const std::string &id) {
+  return MenuState::ParseList(SettingsMgr->sNoAsk).count(ConfirmKind(id)) != 0;
+}
+
+void SkipAsking(const std::string &id) {
+  std::set<std::string> kinds = MenuState::ParseList(SettingsMgr->sNoAsk);
+  kinds.insert(ConfirmKind(id));
+  SettingsMgr->sNoAsk = MenuState::JoinList(kinds);
+  SettingsMgr->SaveNoAsk();
+}
+
+void AskEverythingAgain() {
+  SettingsMgr->sNoAsk.clear();
+  SettingsMgr->SaveNoAsk();
+}
+
+void NeverAskBox(bool &ticked) {
+  ImGui::Checkbox(NewMenuText("NewMenu", "confirm_never").c_str(), &ticked);
+}
+
+bool ConfirmButton(const char *label, const char *question, const ImVec2 &size, const char *kind) {
   bool confirmed = false;
+  static bool never = false;
+  const char *key = kind ? kind : label;
   const std::string title =
       GetLang().ReadString("Confirm", "confirm_title", "Are you sure?") +
       "###confirm";
 
   ImGui::PushID(label);
-  if (ImGui::Button(label, size))
-    ImGui::OpenPopup(title.c_str());
+  if (ImGui::Button(label, size)) {
+    if (AskSkipped(key)) {
+      confirmed = true;
+    } else {
+      never = false;
+      ImGui::OpenPopup(title.c_str());
+    }
+  }
 
   ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),
                           ImGuiCond_Appearing, {0.5f, 0.5f});
@@ -203,10 +256,13 @@ bool ConfirmButton(const char *label, const char *question, const ImVec2 &size) 
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
     ImGui::TextUnformatted(question);
     ImGui::PopTextWrapPos();
+    NeverAskBox(never);
     ImGui::Separator();
     if (ImGui::Button(
             GetLang().ReadString("Confirm", "confirm_yes", "Yes").c_str(),
             {8 * ImGui::GetFontSize(), 0})) {
+      if (never)
+        SkipAsking(key);
       confirmed = true;
       ImGui::CloseCurrentPopup();
     }
@@ -435,6 +491,7 @@ void FableMenu::OnHotkey(int key) {
     if (SettingsMgr->iHotkeys[i] == key)
       m_nPendingHotkeys |= 1u << i;
   }
+  FunctionKeys::OnKey(key);
 }
 
 static void NotifyHotkeyToggle(const std::string &name, bool on) {
@@ -560,6 +617,7 @@ void FableMenu::DrawUnsupported() {
   ImGui::End();
   if (!open)
     m_bIsActive = false;
+  HandCursor();
 }
 
 void FableMenu::Draw() {
@@ -573,20 +631,33 @@ void FableMenu::Draw() {
     m_bPressingKey = false;
   if (!m_bIsActive) {
     CancelKeyCapture();
+    StopSoundPreview();
     SaveChangedSettings();
+  }
+
+  // keys and scripts work with the menu closed too, they need the functions and
+  // the names of the lists from the start
+  static bool loaded = false;
+  if (!loaded) {
+    loaded = true;
+    LoadAllDictionaries();
+  }
+  NewMenu::Register();
+  FunctionKeys::Update(m_bIsActive);
+  // what the scripts set and run, the same way as a key would
+  if (LuaHost::Running()) {
+    LuaHost::MenuThread();
+    LuaMenu::SetReady();
+    LuaMenu::Apply();
   }
 
   // stays on screen with the menu closed, to walk up to a wall
   DrawNavWalls();
 
-  if (!m_bIsActive)
+  if (!m_bIsActive) {
+    ValueOverlay::Draw();
+    StopWorldPick();
     return;
-
-  // Lists are only used while drawing, so load them here on first open
-  static bool dictionariesLoaded = false;
-  if (!dictionariesLoaded) {
-    dictionariesLoaded = true;
-    LoadAllDictionaries();
   }
 
   ImGui::GetIO().MouseDrawCursor = true;
@@ -616,6 +687,9 @@ void FableMenu::Draw() {
     DrawObjectList();
 
   ConsoleWindow::Draw();
+  ScriptEditor::Draw();
+  ThemeEditor::Draw();
+  HandCursor();
 }
 
 void FableMenu::SetOldMenu(bool old) {
@@ -750,7 +824,6 @@ void FableMenu::DrawOldWindow() {
 }
 
 void FableMenu::Process() {
-  CodePatches::Set(CodePatches::CameraFov, m_bCustomCameraFOV);
   CodePatches::Set(CodePatches::FreezeTime, ms_bChangeTime);
   CodePatches::Set(CodePatches::NoBodyguardsLimit, m_bNoBodyGuardsLimit);
 
@@ -793,26 +866,34 @@ static CThing *FindAppearanceThing(CThing *target) {
 }
 
 void HookWorldUpdate() {
+  ShieldSound::Install();
+  ShieldThorns::Update();
+  Scars::Update();
   UpdateDropPatch();
   UpdateNavWalls();
   if (!InGame()) {
     UpdateRememberedToggles(nullptr);
     Travel::Update(nullptr);
+    HeroSnapshot::Update(nullptr);
+    ValueOverlay::Update(nullptr);
     GameFlow::Update(nullptr, false);
     LuaHost::Update(nullptr);
     WorldActions::Update(nullptr, true);
     CharacterAppearance::Update(nullptr, true, FindAppearanceThing);
     HeroTattoos::Update(nullptr, true, false);
+    WornHide::Update(nullptr, true);
+    ClothingLock::Update(nullptr, true);
     HeroHands::Update(nullptr);
     MapMarks::Update(nullptr);
     Cards::Forget();
-    DeathExperience::Forget();
+    FishForecast::Update(nullptr);
     NpcWeapons::Update(nullptr);
     HeroWeapons::Update(nullptr);
     HeroAbilities::Update(nullptr, true, false);
     HeroProgress::Update(nullptr, nullptr, true);
     BuildGhost::Forget();
     Placement::Update(nullptr);
+    Possession::Update(nullptr);
     HeroPreview::Update(nullptr, false);
     UpdateSheathedItems(nullptr);
     StopGivingItems();
@@ -822,6 +903,8 @@ void HookWorldUpdate() {
   CWorld *wrld = Game::World();
   UpdateRememberedToggles(wrld);
   Travel::Update(wrld);
+  HeroSnapshot::Update(wrld);
+  ValueOverlay::Update(wrld);
   GameFlow::Update(wrld, GetMenu().m_bIsActive);
   LuaHost::Update(wrld);
   WorldActions::Update(wrld, !wrld || wrld->isLoadRegion() || wrld->isLoadSave());
@@ -861,20 +944,32 @@ void HookWorldUpdate() {
     HeroTattoos::Update(plr ? plr->GetCharacterThing() : nullptr,
                         wrld->isLoadRegion() || wrld->isLoadSave(), GetMenu().m_bIsActive);
     HeroHands::Update(wrld);
+    ChestKeys::Install();
+    NpcNames::Install();
+    NpcNames::Update();
+    WifeDowry::Install();
+    FishForecast::Update(wrld);
     MapMarks::Update(wrld);
     if (wrld->isLoadSave())
       Cards::Forget();
-    if (wrld->isLoadRegion() || wrld->isLoadSave())
-      DeathExperience::Forget();
+    DeathExperience::Update(wrld);
     RestoreEffectSwaps();
     ItemLimits::Install();
     WeaponDamage::Install();
+    DeathExperience::Start();
     AbilityTuning::Update(wrld->isLoadRegion() || wrld->isLoadSave());
+    ExpressionTuning::Update(wrld->isLoadRegion() || wrld->isLoadSave());
     NpcWeapons::Update(wrld);
     HeroWeapons::Update(wrld);
     Bodyguards::Update(wrld);
+    DoorLocks::Update(wrld);
+    FirstPerson::Update(wrld);
     HeroSize::Update(plr ? plr->GetCharacterThing() : nullptr,
                      wrld->isLoadRegion() || wrld->isLoadSave());
+    WornHide::Update(plr ? plr->GetCharacterThing() : nullptr,
+                     wrld->isLoadRegion() || wrld->isLoadSave());
+    ClothingLock::Update(plr ? plr->GetCharacterThing() : nullptr,
+                         wrld->isLoadRegion() || wrld->isLoadSave());
     HeroAbilities::Update(plr ? plr->GetCharacterThing() : nullptr,
                           wrld->isLoadRegion() || wrld->isLoadSave(), GetMenu().m_bIsActive);
     HeroProgress::Update(plr ? plr->GetCharacterThing() : nullptr, wrld->GetScriptInterface(),
@@ -912,6 +1007,8 @@ void HookWorldUpdate() {
     } else {
       UpdateSheathedItems(nullptr);
     }
+    // after the menu has had its say about the hero's controls
+    Possession::Update(wrld);
   } else {
     UpdateSheathedItems(nullptr);
     StopGivingItems();

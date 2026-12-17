@@ -82,29 +82,38 @@ std::string CIniReader::ReadString(const char* szSection, const char* szKey, con
 	sectionCache[szKey] = result;
 	return result;
 }
+static thread_local bool quietWrites = false;
+void CIniReader::SetQuiet(bool quiet)
+{
+	quietWrites = quiet;
+}
 void CIniReader::WriteInteger(const char* szSection, const char* szKey, int iValue)
 {
 	char szValue[255];
 	snprintf(szValue, sizeof(szValue), "%d", iValue);
-	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
+	if (!quietWrites)
+		WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
 void CIniReader::WriteFloat(const char* szSection, const char* szKey, float fltValue)
 {
 	char szValue[255];
 	snprintf(szValue, sizeof(szValue), "%f", fltValue);
-	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
+	if (!quietWrites)
+		WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
 void CIniReader::WriteBoolean(const char* szSection, const char* szKey, bool bolValue)
 {
 	char szValue[255];
 	snprintf(szValue, sizeof(szValue), "%s", bolValue ? "True" : "False");
-	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
+	if (!quietWrites)
+		WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
 void CIniReader::WriteString(const char* szSection, const char* szKey, const char* szValue)
 {
 	std::lock_guard<std::mutex> lock(CacheMutex());
 	Cache()[m_szFileName][szSection][szKey] = szValue;
-	WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
+	if (!quietWrites)
+		WritePrivateProfileString(szSection, szKey, szValue, m_szFileName);
 }
 bool CIniReader::Exists()
 {

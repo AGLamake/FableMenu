@@ -15,6 +15,8 @@ public:
  void WriteBoolean(const char* szSection, const char* szKey, bool bolValue);
  void WriteString(const char* szSection, const char* szKey, const char* szValue);
  static void ClearCache();
+ // while set on this thread the writes stay in memory and leave the file alone
+ static void SetQuiet(bool quiet);
  bool Exists();
 private:
   char m_szFileName[255];

@@ -119,6 +119,8 @@ public:
 	void EntityPostOpinionDeedToRecipient(CThing* doer, EOpinionDeedType deed, CThing* recipient);
 	// village is the thing that owns the village component
 	void SetVillageAttitude(CThing* village, EScriptVillageAttitude attitude);
+	// the name of the region the hero is in, as in FinalAlbion.wld, empty if none
+	const CCharString* GetRegionName();
 	void RepopulateVillage(CThing* village);
 	void SetGuildMasterMessages(bool state);
 	void RemoveAllAvailableQuestCardsFromGuild();
@@ -140,6 +142,8 @@ public:
 	CVector* GetGuildSealRecallPos(CVector* result);
 	float GetGuildSealRecallAngleXY();
 	void TeleportAllFollowersToHeroPosition();
+	// loads the other region for the hero; nothing outside every region
+	void EntityTeleportToPosition(CThing* thing, const CVector* pos, float angle);
 	int GetMiniMapGraphic(const CCharString* name);
 	void ResetToFrontEnd();
 	void CameraCircleAroundPos(const CVector* spos, const CVector* dolly, float time_for_360);

@@ -21,6 +21,8 @@ struct State {
 };
 
 State GetState();
+// on the game thread, also with the menu closed
+State Read(CThing *hero);
 bool RequestAdd(int card);
 bool RequestRemove(int card);
 bool RequestRemoveAll();

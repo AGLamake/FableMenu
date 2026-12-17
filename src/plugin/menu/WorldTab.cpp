@@ -4,7 +4,8 @@
 #include "MakeParts.h"
 #include "../../fable/GameAccess.h"
 
-static int weatherModes[3] = {};
+// the return point reads and sets them on the game thread
+static std::atomic<int> weatherModes[3] = {};
 
 int WeatherChosen(int kind) { return weatherModes[kind]; }
 
@@ -195,19 +196,19 @@ static void DrawTravel(CWorld *wrld) {
 }
 
 // attach: -1 nothing, 0 the camera, 1 the hero
-static void CreateParticle(int id, CVector position, int attach) {
+static CThing *CreateParticle(int id, CVector position, int attach) {
   if (FableMenu::ms_bDisableCreateParticle)
-    return;
+    return nullptr;
   CThing *particleThing = CTCDParticleEmitter::Create(id, &position, false);
   if (!particleThing)
-    return;
+    return nullptr;
   FableMenu::m_vCreatedParticles.push_back(
       std::make_unique<CIntelligentPointer>(particleThing));
 
   CTCDParticleEmitter *particleEmitter =
       (CTCDParticleEmitter *)particleThing->GetTC(TCI_PARTICLE_EMITTER);
   if (!particleEmitter || attach == -1)
-    return;
+    return particleThing;
   if (attach == 0) {
     particleEmitter->AttachToCamera(8, 0.0);
   } else if (CThing *hero = Game::Hero()) {
@@ -216,6 +217,7 @@ static void CreateParticle(int id, CVector position, int attach) {
   }
   FableMenu::m_vAttachedParticles.push_back(
       std::make_unique<CIntelligentPointer>(particleThing));
+  return particleThing;
 }
 
 static void ClearParticleAttachments() {
@@ -241,15 +243,29 @@ static void DestroyParticles() {
   FableMenu::m_vAttachedParticles.clear();
 }
 
-bool QueueParticle(const std::string &name, const CVector &position, int attach) {
+// -1 if the database is not there yet, 0 if the game has no such particle
+static int ParticleId(const std::string &name) {
   CCharString ccstrParticle((char *)name.c_str());
   CParticleEmitterDatabase *emitterDatabase = CParticleEmitterDatabase::Get();
-  if (!emitterDatabase) {
+  if (!emitterDatabase)
+    return -1;
+  const int id = emitterDatabase->GetEmitterTemplateHandleFromName(&ccstrParticle);
+  return id > 0 ? id : 0;
+}
+
+CThing *CreateEffectNow(const std::string &name, const CVector &position, bool &known) {
+  const int id = ParticleId(name);
+  known = id != 0;
+  return id > 0 ? CreateParticle(id, position, -1) : nullptr;
+}
+
+bool QueueParticle(const std::string &name, const CVector &position, int attach) {
+  const int partId = ParticleId(name);
+  if (partId < 0) {
     LogWarning("The particle database is not loaded");
     return true;
   }
-  const int partId = emitterDatabase->GetEmitterTemplateHandleFromName(&ccstrParticle);
-  if (partId <= 0)
+  if (partId == 0)
     return false;
   WorldActions::Queue([partId, at = position, attach](CWorld *) {
     CreateParticle(partId, at, attach);

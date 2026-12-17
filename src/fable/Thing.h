@@ -83,6 +83,13 @@ public:
     CThingSearchTools* GetThingSearchTools();
 
     void LockAllDoors(bool lock, bool avoid_hero);
+    // the three below only for one that is a building
+    bool IsBuilding() const;
+    // the village leaves the doors of such a building alone
+    bool GetOverrideAutomaticLocking() const { return (reinterpret_cast<const unsigned char *>(this)[0xD4] & 1) != 0; }
+    void SetOverrideAutomaticLocking(bool on);
+    // somebody keeps its doors open for now
+    bool IsForcedOpen() const { return *reinterpret_cast<const int *>(reinterpret_cast<const char *>(this) + 0xD0) != 0; }
     void Kill(bool perform);
     bool CanBeKilled() const;
     // creatures only; false if this Fable.exe differs
@@ -91,6 +98,8 @@ public:
     void SetLeavesExperienceOrbs(bool leave);
     bool isThingAlive();
     void SetInLimbo(bool on);
+    // hidden with SetInLimbo
+    bool IsInLimbo() const { return (reinterpret_cast<const unsigned char *>(this)[0x91] & 0x20) != 0; }
     bool IsChild();
     void SetNewBrain(int brain_def);
     int GetActionID();

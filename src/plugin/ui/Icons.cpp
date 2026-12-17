@@ -1,8 +1,13 @@
 #include "IconPath.h"
+#include "Themes.h"
 #include "Widgets.h"
 #include <map>
 
 void DrawIcon(ImDrawList *list, const char *name, ImVec2 at, float size, ImU32 color) {
+  if (const Themes::Picture own = Themes::Icon(name)) {
+    list->AddImage((ImTextureID)own.texture, at, {at.x + size, at.y + size}, {0, 0}, {1, 1}, color);
+    return;
+  }
   // read once, at the size of the paths
   static std::map<std::string, std::vector<std::vector<Vec2>>> icons;
   auto found = icons.find(name);

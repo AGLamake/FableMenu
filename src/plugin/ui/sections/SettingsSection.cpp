@@ -1,12 +1,15 @@
 #include "Sections.h"
+#include "../Widgets.h"
 #include "../FunctionRegistry.h"
+#include "../FunctionKeys.h"
 #include "../KeyCapture.h"
 #include "../NewMenu.h"
 #include "../Rows.h"
 #include "../Strings.h"
 #include "../Theme.h"
+#include "../ThemeEditor.h"
+#include "../Themes.h"
 #include "../../menu/MenuCommon.h"
-#include "../../script/ConsoleWindow.h"
 
 namespace {
 
@@ -75,6 +78,35 @@ void ReloadLanguage() {
       "%s", GetLang().ReadString("MenuMain", "stn_reload_language_done", "Translation reloaded").c_str());
 }
 
+// the standard one first, then the folders
+std::vector<std::string> ThemeNames() {
+  std::vector<std::string> names = {NewMenuText("NewMenu", "theme_standard")};
+  for (const Themes::Entry &theme : Themes::List())
+    names.push_back(theme.name);
+  return names;
+}
+
+int CurrentTheme() {
+  const std::vector<Themes::Entry> &themes = Themes::List();
+  for (int i = 0; i < (int)themes.size(); i++)
+    if (themes[i].folder == SettingsMgr->sTheme)
+      return i + 1;
+  return 0;
+}
+
+void SetTheme(int index) {
+  const std::vector<Themes::Entry> &themes = Themes::List();
+  if (index < 0 || index > (int)themes.size())
+    return;
+  // what is being edited belongs to the old one
+  ThemeEditor::Close();
+  SettingsMgr->sTheme = index ? themes[index - 1].folder : "";
+  SettingsMgr->SaveTheme();
+  GUIImplementationDX9::RequestThemeReload();
+}
+
+bool OwnAccent() { return Themes::Current().hasColor[ThemeSpec::accent]; }
+
 void Draw(const char *id) {
   if (const MenuFunction *fn = FindFunction(id))
     DrawRow(*fn);
@@ -83,6 +115,8 @@ void Draw(const char *id) {
 // The accent colour as a row of swatches, then the other choices of the look
 void Look(const std::string &) {
   ImGui::BeginGroup();
+  // a theme with a colour of its own keeps it
+  ImGui::BeginDisabled(OwnAccent());
   ImGui::AlignTextToFramePadding();
   ImGui::TextUnformatted(NewMenuText("Functions", "mcolor").c_str());
   const float side = ImGui::GetFrameHeight(), gap = ImGui::GetStyle().ItemSpacing.x;
@@ -115,13 +149,18 @@ void Look(const std::string &) {
                                         ImGui::GetColorU32(ImGuiCol_Text), ImGui::GetStyle().FrameRounding, 0, 1.5f);
   if (ImGui::IsItemHovered())
     NewMenu::SetHint(ColorName(customColor), "");
+  ImGui::EndDisabled();
   ImGui::EndGroup();
   if (ImGui::IsItemHovered())
     NewMenu::SetHint(NewMenuText("Functions", "mcolor"), NewMenuText("Functions", "mcolor_hint"));
   NewMenu::MarkRow("mcolor");
 
   Draw("mside");
+  Draw("panelreset");
   Draw("mopacity");
+  Draw("mtheme");
+  Draw("themere");
+  Draw("themeedit");
 }
 
 void Screen(const std::string &) {
@@ -138,7 +177,7 @@ void UpdateRate(const std::string &) {
   ImGui::PushTextWrapPos(0.0f);
   ImGui::TextDisabled("%s", Own("fps_usual").c_str());
   ImGui::PopTextWrapPos();
-  if (ImGui::Button(Own("fps_back").c_str())) {
+  if (MenuButton(Own("fps_back").c_str())) {
     SettingsMgr->iOverwriteConstantFPS = 15;
     SettingsChanged();
   }
@@ -147,6 +186,7 @@ void UpdateRate(const std::string &) {
 void Listen(int *var) {
   // the old window may be waiting too
   GetMenu().m_bPressingKey = false;
+  FunctionKeys::Cancel();
   capture.Start(var, ImGui::GetFrameCount());
 }
 
@@ -181,7 +221,7 @@ void KeyRow(const std::string &name, int *var, bool clearable, const std::string
   if (clearable && *var) {
     ImGui::SetCursorPosX(left + width - field - side - ImGui::GetStyle().ItemSpacing.x);
     // the multiplication sign
-    if (ImGui::Button("\xC3\x97", {side, side})) {
+    if (MenuButton("\xC3\x97", {side, side})) {
       *var = 0;
       capture.Cancel();
       SettingsChanged();
@@ -198,7 +238,7 @@ void KeyRow(const std::string &name, int *var, bool clearable, const std::string
   if (waiting)
     ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
   // the text may change, the id must not
-  if (ImGui::Button((text + "###key").c_str(), {field, 0.0f}))
+  if (MenuButton((text + "###key").c_str(), {field, 0.0f}))
     Listen(var);
   if (waiting)
     ImGui::PopStyleColor();
@@ -244,6 +284,10 @@ void Keys(const std::string &) {
       "menu, the free camera, jump or another hotkey can't be chosen.");
   for (const auto &row : hotkeys)
     KeyRow(NewMenuText("Functions", row.id), &SettingsMgr->iHotkeys[row.hotkey], true, help);
+
+  Heading(Own("keys_others"));
+  Caption(Own("keys_others_note"));
+  FunctionKeys::DrawList();
 
   Heading(Own("keys_menu_camera"));
   const auto key = [](const char *id, const char *english, int *var) {
@@ -301,8 +345,11 @@ void SaveChangedSettings() {
   SettingsMgr->SaveSettings();
 }
 
-bool CapturingKey() { return capture.Active(); }
-void CancelKeyCapture() { capture.Cancel(); }
+bool CapturingKey() { return capture.Active() || FunctionKeys::Capturing(); }
+void CancelKeyCapture() {
+  capture.Cancel();
+  FunctionKeys::Cancel();
+}
 void ExpireKeyCapture(int frame) { capture.Expire(frame); }
 
 void SyncGameKey(const int *var, EGameAction action) {
@@ -332,24 +379,39 @@ void SyncGameKey(const int *var, EGameAction action) {
 void RegisterSettingsSection() {
   RegisterFunctions({
       FnBlock("~look", 0, Look),
-      FnChoice("mcolor", 0,
+      FnChoice("mtheme", 0, ThemeNames, CurrentTheme, SetTheme),
+      FnButton("themere", 0, [] { GUIImplementationDX9::RequestThemeReload(); }),
+      FnButton("themeedit", 0, ThemeEditor::Open),
+      [] {
+        MenuFunction fn = FnChoice("mcolor", 0,
                [] {
                  std::vector<std::string> names;
                  for (int i = 0; i <= customColor; i++)
                    names.push_back(ColorName(i));
                  return names;
                },
-               [] { return SettingsMgr->iMenuColor; }, SetColor),
+               [] { return SettingsMgr->iMenuColor; }, SetColor);
+        fn.ready = [] { return !OwnAccent(); };
+        return fn;
+      }(),
       FnChoice("mside", 0, [] { return std::vector<std::string>{Own("side_left"), Own("side_right")}; },
-               [] { return SettingsMgr->iMenuSide; },
+               // neither while the panel stands away from the sides
+               [] { return SettingsMgr->fPanel[0] < 0.0f ? SettingsMgr->iMenuSide : -1; },
                [](int side) {
                  SettingsMgr->iMenuSide = side;
+                 SettingsMgr->fPanel[0] = -1.0f;
                  SettingsChanged();
                }),
       FnSlider("mopacity", 0, 60.0f, 100.0f, 1.0f, [] { return SettingsMgr->fMenuOpacity * 100.0f; },
                [](float percent) {
                  SettingsMgr->fMenuOpacity = percent / 100.0f;
                  GUIImplementationDX9::ApplyMenuColor();
+                 SettingsChanged();
+               }),
+      FnButton("panelreset", 0,
+               [] {
+                 const float standard[4] = {-1.0f, 0.0f, 0.0f, 0.0f};
+                 memcpy(SettingsMgr->fPanel, standard, sizeof(standard));
                  SettingsChanged();
                }),
       // says that there is no button to press
@@ -375,17 +437,23 @@ void RegisterSettingsSection() {
                  if (on)
                    RememberCurrentToggles();
                }),
+      FnToggle("showcrash", FnPinnable, [] { return SettingsMgr->bShowCrashing; },
+               [](bool on) {
+                 SettingsMgr->bShowCrashing = on;
+                 SettingsMgr->SaveShowCrashing();
+               }),
       FnToggle("dev", FnPinnable, [] { return SettingsMgr->bDeveloperMode; },
                [](bool on) {
                  SettingsMgr->bDeveloperMode = on;
                  SettingsMgr->SaveDeveloperMode();
                }),
-      FnButton("console", FnDev | FnPinnable, [] { ConsoleWindow::Toggle(true); }),
 
       FnBlock("~keys", 0, Keys),
+      FnButton("askagain", 0, AskEverythingAgain),
       FnButton("keyreset", FnConfirm,
                [] {
                  SettingsMgr->ResetKeys();
+                 FunctionKeys::ClearAll();
                  capture.Cancel();
                  SettingsChanged();
                }),

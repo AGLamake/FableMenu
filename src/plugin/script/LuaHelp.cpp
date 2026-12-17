@@ -1,4 +1,7 @@
 #include "LuaHelp.h"
+#include "api/ApiModel.h"
+#include "api/ApiObjects.h"
+#include "api/ApiSpec.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -15,7 +18,7 @@ struct Entry {
   const char *text;
 };
 
-// hero is a thing too, what only the hero has is under its own name
+// the functions of the scripts; the objects are described by the API
 const Entry entries[] = {
     {"help", "([name])", "modules and functions, or one of them"},
     {"print", "(...)", "writes to the console and the log"},
@@ -26,7 +29,7 @@ const Entry entries[] = {
     {"tasks", "()", "lists the tasks"},
     {"stop", "(id or name)", "stops tasks"},
     {"stopall", "()", "stops all other tasks"},
-    {"on", "(event, fn)", "calls a function on an event: load, region, hour, hero_death, quest, combat, hit, use, death, pickup, xp"},
+    {"on", "(event, fn)", "calls fn(e) on an event: load, region, hour, hero_death, quest, combat, hit, use, death, pickup, xp"},
     {"off", "(id)", "removes a handler of on()"},
     {"run", "(name, ...)", "runs a script of FableMenu\\scripts"},
     {"require", "(name)", "loads a script of FableMenu\\scripts as a module"},
@@ -34,94 +37,74 @@ const Entry entries[] = {
     {"unbind", "(key)", "removes a bind"},
     {"binds", "()", "lists the binds"},
 
-    {"hero.give", "(def [, count])", "puts items into the inventory"},
-    {"world.spawn", "(def, pos)", "creates an object or a creature"},
-
-    {"thing.health", "", "health"},
-    {"thing.max_health", "", "health limit"},
-    {"thing.pos", "", "position {x, y, z}"},
-    {"thing.speed", "", "action speed multiplier, above zero"},
-    {"thing.def", "", "name of the object definition, read only"},
-    {"thing.valid", "", "false when the object is gone, read only"},
-    {"hero.will", "", "will"},
-    {"hero.max_will", "", "will limit"},
-    {"hero.gold", "", "gold"},
-    {"hero.age", "", "age in years"},
-    {"hero.morality", "", "good and evil"},
-    {"hero.renown", "", "renown"},
-
-    {"world.time", "", "time of day in hours, 0 to 24"},
-    {"world.region", "", "name of the region, read only"},
-    {"world.hero", "", "the hero"},
-    {"world.find", "(def)", "all objects of a definition"},
-
     {"native.read", "(address, type)", "reads memory"},
     {"native.write", "(address, type, value)", "writes memory"},
     {"native.call", "(address, convention, result, ...)", "calls a function of the game"},
     {"native.hook", "(address, convention, signature, fn)", "calls fn instead of a function, returns an id"},
     {"native.unhook", "(id)", "takes a hook off"},
     {"call_original", "(...)", "in a hook: calls the function, without arguments with its own"},
-
-    {"game.register_timer", "()", "a new timer, returns its id"},
-    {"game.deregister_timer", "(id)", "removes a timer"},
-    {"game.set_timer", "(id, seconds)", "sets a timer"},
-    {"game.get_timer", "(id)", "seconds left on a timer"},
-    {"game.set_creature_creation_delay", "(frames)", "delay between creature spawns"},
-    {"game.reset_creature_creation_delay", "()", "the usual delay between creature spawns"},
-    {"game.message", "(text [, seconds])", "text on the screen"},
-    {"game.title", "(text [, seconds])", "a title across the screen"},
-    {"game.show_info", "(tag)", "shows a game info message"},
-    {"game.is_info_safe", "()", "can a game info message be shown now"},
-    {"game.sheathe_weapons", "()", "the hero puts the weapons away"},
-    {"game.remove_all_weapons", "()", "takes all weapons from the hero for good"},
-    {"game.confiscate_items", "()", "takes all items until return_items"},
-    {"game.confiscate_weapons", "()", "takes all weapons until return_items"},
-    {"game.confiscate_item", "(def)", "takes items of a kind until return_items"},
-    {"game.return_items", "()", "gives the taken items back"},
-    {"game.is_on_quest", "()", "is the hero on a quest"},
-    {"game.create_experience_orb", "(pos, experience)", "an experience orb"},
-    {"game.set_killable", "(thing, on)", "can the creature be killed"},
-    {"game.opinion", "(thing, kind 0..4)", "what a creature thinks of the hero"},
-    {"game.attitude", "(thing)", "attitude of a creature to the hero"},
-    {"game.attitude_name", "(thing)", "name of the attitude"},
-    {"game.post_deed", "(doer, deed, recipient)", "tells a creature of a deed"},
-    {"game.set_village_attitude", "(village, 0..2)", "neutral, hostile or friendly village"},
-    {"game.repopulate_village", "(village)", "fills a village with people again"},
-    {"game.set_guild_master_messages", "(on)", "advice of the guild master"},
-    {"game.remove_quest_cards", "()", "removes quest cards from the guild"},
-    {"game.remove_quest_info", "()", "removes quest information from the screen"},
-    {"game.display_time", "(on)", "shows the time"},
-    {"game.display_money_bag", "(on)", "shows the money bag"},
-    {"game.display_minigame_info", "(on, type)", "information of a minigame"},
-    {"game.is_in_cutscene", "()", "is a cutscene playing"},
-    {"game.set_cutscene_skippable", "(on)", "can the cutscene be skipped"},
-    {"game.fade_out", "(fade_in, fade_out)", "fades the screen to black"},
-    {"game.fade_in", "()", "brings the screen back"},
-    {"game.fast_forward_time", "(hour, seconds)", "moves the time to an hour"},
-    {"game.danger_music", "(on)", "switches the combat music"},
-    {"game.is_danger_music", "()", "is the combat music on"},
-    {"game.set_save_marker", "(pos)", "moves the save point"},
-    {"game.is_saving_enabled", "()", "can the game be saved now"},
-    {"game.set_guild_seal", "(pos, angle)", "where the guild seal brings the hero"},
-    {"game.guild_seal", "()", "position and angle of the guild seal"},
-    {"game.teleport_followers", "()", "moves followers to the hero"},
-    {"game.minimap_graphic", "(name)", "number of a minimap picture"},
-    {"game.reset_to_front_end", "()", "leaves to the main menu"},
-    {"game.camera_circle", "(center, dolly, seconds)", "the camera circles a point"},
-    {"game.camera_move", "(from, to, seconds)", "moves the camera and looks at a point"},
-    {"game.camera_move_looking_at", "(start, end, look, seconds, fov)", "moves the camera looking at a point"},
-    {"game.camera_default", "()", "gives the usual camera back"},
-    {"game.is_camera_scripted", "()", "is the camera held by a script"},
-    {"game.is_on_screen", "(pos)", "is the position on the screen"},
-    {"game.camera_earthquake", "(pos, intensity, seconds)", "an earthquake at a position"},
-    {"game.camera_shake", "(intensity, seconds)", "shakes the camera"},
-    {"game.give_renown", "(points)", "adds renown"},
-    {"game.set_age", "(years)", "age of the hero"},
-    {"game.set_teenager", "(on)", "the hero as a teenager"},
-    {"game.give_morality", "(amount)", "moves the morality of the hero"},
 };
 
-const char *const modules[] = {"hero", "thing", "world", "game", "native"};
+// the items of a set that have a class of their own, by the name of the class
+const struct {
+  const char *cls, *id;
+} namedItems[] = {{"SummonAbility", "summon"},
+                  {"GhostSwordAbility", "ghost_sword"},
+                  {"AssassinRushAbility", "assassin_rush"},
+                  {"ShieldAbility", "physical_shield"}};
+
+const Api::Model &Spec() {
+  static const Api::Model model = [] {
+    Api::Model parsed;
+    std::string error;
+    Api::Parse(Api::spec, parsed, error);
+    return parsed;
+  }();
+  return model;
+}
+
+void AddMembers(std::vector<Info> &list, const Api::Class &cls, const std::string &path, int depth) {
+  if (depth > 3)
+    return;
+  const Api::Model &model = Spec();
+  for (const Api::Member *member : model.Members(cls)) {
+    // the class that declares it names the text
+    const Api::Class *owner = &cls;
+    while (!owner->base.empty()) {
+      bool declared = false;
+      for (const Api::Member &own : owner->members)
+        declared = declared || &own == member;
+      if (declared)
+        break;
+      owner = model.Find(owner->base);
+    }
+    const std::string joint = member->kind == Api::Kind::Method ? ":" : ".";
+    Info info = {path + joint + member->name, member->args, member->text, owner->name + "." + member->name,
+                 member->native || member->source.empty() ? "" : member->source};
+    if (member->kind == Api::Kind::Child) {
+      const Api::Class &child = *model.Find(member->childClass);
+      if (info.text.empty())
+        info.text = child.text;
+      list.push_back(info);
+      AddMembers(list, child, info.name, depth + 1);
+    } else {
+      list.push_back(info);
+    }
+  }
+  if (cls.itemClass.empty())
+    return;
+  const Api::Class &item = *model.Find(cls.itemClass);
+  AddMembers(list, item, path + ".<id>", depth + 1);
+  for (const auto &named : namedItems) {
+    const Api::Class *own = model.Find(named.cls);
+    if (!own || own->base != item.name)
+      continue;
+    for (const Api::Member &member : own->members)
+      list.push_back({path + "." + named.id + (member.kind == Api::Kind::Method ? ":" : ".") + member.name,
+                      member.args, member.text, own->name + "." + member.name,
+                      member.native ? "" : member.source});
+  }
+}
 
 struct State {
   Translate translate;
@@ -138,49 +121,94 @@ std::string Format(const std::string &format, const char *value) {
   return text;
 }
 
-void Line(lua_State *L, const State &state, const Entry &entry, const std::string &name) {
+void Out(lua_State *L, const std::string &line) {
   LuaSandbox::Charge(L);
-  LuaSandbox::Print(L, LuaSandbox::LineKind::Output,
-                    name + entry.args + " - " + state.translate(entry.name, entry.text));
+  LuaSandbox::Print(L, LuaSandbox::LineKind::Output, line);
+}
+
+void Line(lua_State *L, const State &state, const Entry &entry) {
+  Out(L, std::string(entry.name) + entry.args + " - " + state.translate(entry.name, entry.text));
+}
+
+void Lines(lua_State *L, const std::vector<std::string> &lines) {
+  for (const std::string &line : lines)
+    Out(L, line);
+}
+
+// reads object[key] without stopping help() at an error
+int Field(lua_State *L) {
+  lua_gettable(L, 1);
+  return 1;
+}
+
+bool Get(lua_State *L, const std::string &key) {
+  lua_pushcfunction(L, Field);
+  lua_insert(L, -2);
+  lua_pushlstring(L, key.c_str(), key.size());
+  if (lua_pcall(L, 2, 1, 0) == LUA_OK)
+    return true;
+  lua_pop(L, 1);
+  return false;
+}
+
+// an object, or a property or method of one, by the path a script writes
+bool Object(lua_State *L, const std::string &asked) {
+  std::vector<std::string> parts;
+  for (size_t start = 0; start <= asked.size();) {
+    const size_t end = asked.find_first_of(".:", start);
+    parts.push_back(asked.substr(start, end == std::string::npos ? end : end - start));
+    if (end == std::string::npos)
+      break;
+    start = end + 1;
+  }
+  lua_getglobal(L, parts[0].c_str());
+  for (size_t i = 1; i < parts.size(); i++) {
+    if (!Api::Test(L, -1))
+      break;
+    const std::vector<std::string> member = Api::Describe(L, -1, parts[i]);
+    if (i + 1 == parts.size() && !member.empty()) {
+      Lines(L, member);
+      lua_pop(L, 1);
+      return true;
+    }
+    if (!Get(L, parts[i])) {
+      return false;
+    }
+  }
+  const bool found = Api::Test(L, -1) != nullptr;
+  if (found)
+    Lines(L, Api::Describe(L, -1));
+  lua_pop(L, 1);
+  return found;
 }
 
 int Help(lua_State *L) {
   const State &state = **static_cast<State **>(lua_touserdata(L, lua_upvalueindex(1)));
   if (lua_isnoneornil(L, 1)) {
     std::string list;
-    for (const char *module : modules)
-      list += (list.empty() ? "" : ", ") + std::string(module);
-    LuaSandbox::Print(L, LuaSandbox::LineKind::Info, Format(state.messages.modules, list.c_str()));
+    for (const Api::Global &global : Spec().globals)
+      list += global.name + ", ";
+    LuaSandbox::Print(L, LuaSandbox::LineKind::Info, Format(state.messages.modules, (list + "native").c_str()));
     for (const Entry &entry : entries) {
       if (!strchr(entry.name, '.'))
-        Line(L, state, entry, entry.name);
+        Line(L, state, entry);
     }
     return 0;
   }
 
+  if (Api::Test(L, 1)) {
+    Lines(L, Api::Describe(L, 1));
+    return 0;
+  }
   const std::string asked = luaL_checkstring(L, 1);
   bool found = false;
   for (const Entry &entry : entries) {
-    std::string name = entry.name;
-    // hero has what every thing has
-    if (asked == "hero" && StartsWith(name, "thing."))
-      name = "hero." + name.substr(6);
-    if (StartsWith(name, asked + ".")) {
-      Line(L, state, entry, name);
+    if (asked == entry.name || StartsWith(entry.name, asked + ".")) {
+      Line(L, state, entry);
       found = true;
     }
   }
-  if (!found) {
-    const std::string other = StartsWith(asked, "hero.") ? "thing." + asked.substr(5) : asked;
-    for (const Entry &entry : entries) {
-      if (asked == entry.name || other == entry.name) {
-        Line(L, state, entry, asked);
-        found = true;
-        break;
-      }
-    }
-  }
-  if (!found)
+  if (!found && !Object(L, asked))
     LuaSandbox::Print(L, LuaSandbox::LineKind::Error, Format(state.messages.unknown, asked.c_str()));
   return 0;
 }
@@ -211,23 +239,7 @@ template <typename Each> void ForKeys(lua_State *L, Each each) {
   }
 }
 
-// the properties of the objects of the mod, by the name of their type
-void Properties(lua_State *L, const std::string &global, std::vector<std::string> &names) {
-  if (!lua_getmetatable(L, -1))
-    return;
-  lua_pushliteral(L, "__metatable");
-  const std::string type = lua_rawget(L, -2) == LUA_TSTRING ? lua_tostring(L, -1) : "";
-  lua_pop(L, 2);
-  for (const Entry &entry : entries) {
-    const std::string name = entry.name;
-    if (type == "fm.thing" && (StartsWith(name, "thing.") || (global == "hero" && StartsWith(name, "hero."))))
-      names.push_back(global + name.substr(name.find('.')));
-    else if (type == "fm.world" && StartsWith(name, "world."))
-      names.push_back(global + name.substr(name.find('.')));
-  }
-}
-
-bool IsWordChar(char c) { return isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '.'; }
+bool IsWordChar(char c) { return isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '.' || c == ':'; }
 
 } // namespace
 
@@ -252,12 +264,12 @@ std::vector<std::string> Names(lua_State *L) {
       names.push_back(global);
       if (lua_istable(L, -1) && global != "_G")
         ForKeys(L, [&](const char *key) { names.push_back(global + "." + key); });
-      else if (lua_type(L, -1) == LUA_TUSERDATA)
-        Properties(L, global, names);
     }
     lua_pop(L, 1);
   }
   lua_pop(L, 1);
+  for (const std::string &name : Api::Names())
+    names.push_back(name);
   std::sort(names.begin(), names.end());
   return names;
 }
@@ -287,6 +299,17 @@ Completion Complete(const std::vector<std::string> &names, const std::string &wo
       result.options.push_back(match.substr(module));
   }
   return result;
+}
+
+std::vector<Info> Entries() {
+  std::vector<Info> list;
+  for (const Entry &entry : entries)
+    list.push_back({entry.name, entry.args, entry.text, entry.name, ""});
+  for (const Api::Global &global : Spec().globals) {
+    const Api::Class &cls = *Spec().Find(global.cls);
+    AddMembers(list, cls, global.name, 0);
+  }
+  return list;
 }
 
 size_t WordStart(const char *text, size_t cursor) {

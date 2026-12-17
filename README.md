@@ -28,6 +28,10 @@ Choose the language in Settings → Menu → Language. English is built in; othe
 
 To add a language, copy `FableMenu/lang/ru/` to a new folder under `FableMenu/lang/`, edit `[Info] name` and translate `lang.ini` and the CSV names. Keep the keys and internal names unchanged. The first line of `lang.ini` should be a comment. Missing interface strings fall back to English.
 
+## Lua scripts
+
+The Scripts section of the menu has an editor and runs scripts from `FableMenu/scripts`; examples are in `FableMenu/scripts/examples`. Everything a script can do is listed in the [Lua API reference](data/scripts/API.md).
+
 ## Troubleshooting
 
 If the menu does not open, check that `FableMenu.asi` and `dinput8.dll` are next to `Fable.exe` and check the menu key in `FableMenu/FableMenu.ini`. Close the menu before loading a save. If the menu disappears while the HUD is hidden, close the menu and turn the HUD back on. The log is `FableMenu/FableMenu.log`.

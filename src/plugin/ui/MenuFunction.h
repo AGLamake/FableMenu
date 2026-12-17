@@ -16,6 +16,7 @@ enum FnFlags : unsigned {
   FnHotkey = 16,   // can get a key
   FnRestart = 32,  // takes effect after a game restart
   FnOnRelease = 64, // a slider acts when it is let go
+  FnTyped = 128,   // Ctrl+click types any number, past the ends of the slider
 };
 
 enum class FnKind { Toggle, Number, Slider, Choice, Color, Vector, Text, Button, Block };
@@ -46,6 +47,9 @@ struct MenuFunction {
   std::function<std::string()> getText;
   std::function<void(const std::string &)> setText;
   std::function<void()> run;
+  // a button that asks only sometimes: the question for what is chosen now,
+  // empty if there is nothing to warn about
+  std::function<std::string()> warning;
   // a special block of the layout (id starts with ~), gets the text after ':'
   std::function<void(const std::string &)> draw;
 };

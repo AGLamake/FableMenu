@@ -43,6 +43,10 @@ struct UseTarget {
 
 bool Matches(const UseTarget &target, const Use &use);
 
+// What runs right now: the label of the task or "label on(event)" in a handler,
+// empty outside of both. For the lines that code prints.
+const std::string &CurrentSource();
+
 // Called on the first on() of an event, false if it can't be watched
 using Subscribe = std::function<bool(const std::string &event)>;
 
@@ -67,6 +71,7 @@ public:
   // the tasks with the label; not from inside a task
   void Stop(const std::string &label);
   int Count() const;
+  int Listeners(const char *event) const;
   // true if on() added a handler of the event
   bool Has(const char *event) const;
   // Calls the handlers of an event at once, the arguments are on top of the
@@ -96,6 +101,8 @@ private:
     std::string event;
     int ref;
     UseTarget target;
+    // the task that called on()
+    std::string owner;
   };
 
   bool Call(const char *event, const Use *use, int nargs);

@@ -97,6 +97,18 @@ void CThing::LockAllDoors(bool lock, bool avoid_hero)
     CallMethod<0x82DB00, CThing*, bool, bool>(this, lock, avoid_hero);
 }
 
+bool CThing::IsBuilding() const
+{
+    // the table CThingBuilding's constructor writes
+    return *reinterpret_cast<const uintptr_t*>(this) == 0x124509C;
+}
+
+void CThing::SetOverrideAutomaticLocking(bool on)
+{
+    auto& flags = reinterpret_cast<unsigned char*>(this)[0xD4];
+    flags = on ? flags | 1 : flags & ~1;
+}
+
 void CThing::Kill(bool perform)
 {
     CallMethod<0x4C9B80, CThing*, bool>(this, perform);

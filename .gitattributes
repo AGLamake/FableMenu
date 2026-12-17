@@ -9,6 +9,7 @@
 *.filters text eol=crlf
 
 *.png binary
+*.ttf binary
 *.jpg binary
 *.gif binary
 *.ico binary

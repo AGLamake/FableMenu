@@ -11,6 +11,7 @@ std::map<std::string, Translation> building_dir;
 std::map<std::string, Translation> holysites_dir;
 std::map<std::string, Translation> quests_dir;
 std::map<std::string, Translation> weapons_dir;
+std::map<std::string, Translation> sounds_dir;
 
 std::map<std::string, Translation> creature_modes_dir;
 std::map<std::string, Translation> player_modes_dir;
@@ -121,7 +122,8 @@ void LoadAllDictionaries() {
       {"obj.csv", object_dir},
       {"crt.csv", crt_dir},
       {"quests.csv", quests_dir},
-      {"weapons.csv", weapons_dir}};
+      {"weapons.csv", weapons_dir},
+      {"sounds.csv", sounds_dir}};
 
   object_original_to_id.clear();
   crt_original_to_id.clear();

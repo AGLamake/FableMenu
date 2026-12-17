@@ -41,6 +41,9 @@ GetDeviceDataFn originalData[2];
 Tracker tracker;
 long pendingX = 0;
 long pendingY = 0;
+// all that was handed to the game
+long givenX = 0;
+long givenY = 0;
 
 // Asked on every read of a device. The game keeps the few it has until it exits,
 // so the answer is remembered by the pointer.
@@ -96,6 +99,8 @@ HRESULT WINAPI StateHook(void *device, DWORD size, void *data)
 	Compare(state->lX, state->lY, pendingX, pendingY);
 	state->lX = pendingX;
 	state->lY = pendingY;
+	givenX += pendingX;
+	givenY += pendingY;
 	pendingX = pendingY = 0;
 	return result;
 }
@@ -119,12 +124,14 @@ HRESULT WINAPI DataHook(void *device, DWORD size, DIDEVICEOBJECTDATA *data, DWOR
 		{
 			inputX += static_cast<long>(event->dwData);
 			event->dwData = static_cast<DWORD>(pendingX);
+			givenX += pendingX;
 			pendingX = 0;
 		}
 		else if (event->dwOfs == DIMOFS_Y)
 		{
 			inputY += static_cast<long>(event->dwData);
 			event->dwData = static_cast<DWORD>(pendingY);
+			givenY += pendingY;
 			pendingY = 0;
 		}
 	}
@@ -169,6 +176,12 @@ bool HookInput(FARPROC create, REFIID id)
 	return created;
 }
 
+}
+
+void Given(long &x, long &y)
+{
+	x = givenX;
+	y = givenY;
 }
 
 void Install()

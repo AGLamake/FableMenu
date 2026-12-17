@@ -25,6 +25,18 @@ foreach ($file in Get-ChildItem (Join-Path $root 'data') -File -Filter '*.csv' |
 }
 foreach ($file in Get-ChildItem (Join-Path $root 'data/scripts/examples') -File -Filter '*.lua' | Sort-Object Name) {
     $files += @{ Name = "FableMenu/scripts/examples/$($file.Name)"; Path = $file.FullName }
+    # the editor takes an example back to this copy
+    $files += @{ Name = "FableMenu/data/scripts/examples/$($file.Name)"; Path = $file.FullName }
+}
+$themes = Join-Path $root 'data/themes'
+if (Test-Path $themes) {
+    foreach ($file in Get-ChildItem $themes -Recurse -File | Sort-Object FullName) {
+        $name = $file.FullName.Substring((Get-Item $themes).FullName.Length + 1).Replace('\', '/')
+        # where the files come from is for the repository
+        if ($name -ne 'SOURCES.txt') {
+            $files += @{ Name = "FableMenu/themes/$name"; Path = $file.FullName }
+        }
+    }
 }
 foreach ($language in Get-ChildItem (Join-Path $root 'lang') -Directory | Sort-Object Name) {
     foreach ($file in Get-ChildItem $language.FullName -File | Where-Object { $_.Extension -in '.ini', '.csv' } | Sort-Object Name) {

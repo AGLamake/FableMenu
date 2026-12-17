@@ -7,6 +7,7 @@ public:
 	static bool							ms_bInit;
 	static bool							ms_bFailed;
 	static bool							ms_bShouldReloadFonts;
+	static bool							ms_bShouldReloadTheme;
 	static HWND							ms_hWindow;
 	static LPDIRECT3DDEVICE9			ms_pDevice;
 	static WNDPROC						ms_pWndProc;
@@ -35,6 +36,8 @@ public:
 	static void UpdateCursorClip(bool clip);
 
 	static void  RequestFontReload();
+	// the theme of the settings is read before the next frame
+	static void  RequestThemeReload() { ms_bShouldReloadTheme = true; }
 
 	static LRESULT WINAPI WndProc(const HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 };

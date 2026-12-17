@@ -3,6 +3,7 @@
 #include "Layout.h"
 #include "MenuState.h"
 #include "MovedTable.h"
+#include "NewMenu.h"
 #include "Strings.h"
 #include "../menu/MenuCommon.h"
 
@@ -11,14 +12,9 @@ namespace {
 bool shown = false;
 SearchFilter filter;
 
-// Section and tab of the new menu
+// Where it is in the new menu
 std::string NewPlace(const MenuState::Place &place) {
-  const LayoutSpec::Section &section = MenuLayout()[place.section];
-  std::string path = NewMenuText("NewMenu", "sec_" + section.id);
-  const std::string &tab = section.tabs[place.tab].title;
-  if (!tab.empty())
-    path += " \xE2\x80\xBA " + NewMenuText("NewMenu", tab);
-  return path;
+  return NewMenu::PathOf(MenuLayout()[place.section], place.tab);
 }
 
 } // namespace

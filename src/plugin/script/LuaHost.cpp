@@ -1,7 +1,11 @@
 #include "LuaHost.h"
+#include "LuaMenu.h"
+#include "../ui/Changes.h"
+#include "../ui/Strings.h"
 #include "LuaBinds.h"
+#include "api/ApiCommon.h"
+#include "../ui/FunctionRegistry.h"
 #include "LuaEvents.h"
-#include "LuaGame.h"
 #include "LuaHelp.h"
 #include "LuaDeath.h"
 #include "LuaHit.h"
@@ -13,6 +17,7 @@
 #include "LuaThing.h"
 #include "LuaUse.h"
 #include "LuaXp.h"
+#include "../../utils/IniReader.h"
 #include "../../utils/ModPaths.h"
 #include "../../fable/World.h"
 #include "../../helper/StepTimer.h"
@@ -22,7 +27,9 @@
 #include "../Settings.h"
 #include <atomic>
 #include <cstdarg>
+#include <ctime>
 #include <deque>
+#include <map>
 #include <memory>
 #include <mutex>
 
@@ -58,6 +65,8 @@ std::mutex queueMutex;
 std::vector<Command> queue;
 // under queueMutex too
 std::vector<std::string> labels;
+std::map<std::string, int> listeners;
+std::atomic<unsigned> lineCount(0);
 std::vector<std::string> names;
 // seconds since names were read
 float namesAge = 1.0f;
@@ -75,28 +84,45 @@ std::vector<Used> used;
 // no world or a save being loaded: the things scripts hold are gone
 bool loading = true;
 CWorld *lastWorld = nullptr;
+// what the menu queued is done by it, the two threads are told apart
+std::atomic<DWORD> menuThread(0);
 
 std::vector<Registered> &Functions() {
   static std::vector<Registered> functions;
   return functions;
 }
 
-void AddLine(LineKind kind, const std::string &text) {
+std::string TimeNow() {
+  const time_t now = time(nullptr);
+  tm local;
+  localtime_s(&local, &now);
+  char text[16];
+  strftime(text, sizeof(text), "%H:%M:%S", &local);
+  return text;
+}
+
+void AddLineFrom(LineKind kind, const std::string &text, const std::string &source) {
+  lineCount++;
+  const std::string where = source.empty() ? "" : "[" + source + "] ";
   if (kind == LineKind::Error)
-    LogWarning("Lua: %s", text.c_str());
+    LogWarning("Lua: %s%s", where.c_str(), text.c_str());
   else
-    LogInfo("Lua: %s", text.c_str());
+    LogInfo("Lua: %s%s", where.c_str(), text.c_str());
   std::lock_guard<std::mutex> lock(linesMutex);
-  lines.push_back({kind, text});
+  lines.push_back({kind, text, TimeNow(), source});
   while (lines.size() > maxLines)
     lines.pop_front();
 }
+
+// what the script prints is tagged with the script, see LuaTasks::CurrentSource
+void AddLine(LineKind kind, const std::string &text) { AddLineFrom(kind, text, LuaTasks::CurrentSource()); }
 
 int Notify(lua_State *L) {
   const char *text = luaL_checkstring(L, 1);
   LuaSandbox::Charge(L);
   Notifications->SetNotificationTime(3000);
   Notifications->PushNotification("%s", text);
+  AddLine(LineKind::Info, std::string("notify: ") + text);
   return 0;
 }
 
@@ -217,6 +243,45 @@ void OpenHooks(lua_State *L) {
       L, [](lua_State *L, int index) -> void * { return LuaThing::Check(L, index); }, messages);
 }
 
+void OpenApi(lua_State *L) {
+  LuaMenu::Host menu;
+  menu.usable = [](const MenuFunction &fn) {
+    return IsAvailable(fn.flags, InGame(), DeveloperMode()) && (!fn.ready || fn.ready());
+  };
+  menu.changing = [](const MenuFunction &fn) { Changes::Remember(fn); };
+  menu.quiet = [](bool quiet) { CIniReader::SetQuiet(quiet); };
+  menu.direct = [] { return menuThread == GetCurrentThreadId(); };
+  menu.failed = [](const std::string &id) {
+    Print(LineKind::Error,
+          GetLang().ReadString("Console", "api_failed", "'%s' can't be changed now").c_str(), id.c_str());
+  };
+  LuaMenu::Configure(menu);
+
+  Api::Host host;
+  host.find = [](const std::string &id) { return FindFunction(id); };
+  host.hint = [](const MenuFunction &fn) { return NewMenuText("Functions", fn.id + "_hint"); };
+  host.text = [](const std::string &key, const std::string &english) -> std::string {
+    // errors are with the console, the descriptions with its help
+    const char *section = key.compare(0, 4, "api_") ? "ConsoleHelp" : "Console";
+    const std::string &own = GetLang().ReadString(section, key.c_str(), "");
+    return own.empty() ? english : own;
+  };
+  host.inGame = [] { return Game::Hero() != nullptr; };
+  host.same = LuaThing::Same;
+  host.describe = LuaThing::Text;
+
+  Api::RegisterThings();
+  Api::RegisterHero();
+  Api::RegisterLook();
+  Api::RegisterWorld();
+  Api::RegisterGame();
+  Api::RegisterCards();
+  Api::RegisterItems();
+  std::string error;
+  if (!Api::Open(L, Api::spec, host, error))
+    Print(LineKind::Error, "Lua: %s", error.c_str());
+}
+
 void InstallHelp(lua_State *L) {
   LuaHelp::Messages messages;
   messages.unknown = GetLang().ReadString("Console", "con_no_help", "no help for '%s'");
@@ -241,17 +306,23 @@ void KeepNames(float seconds) {
 
 void KeepLabels() {
   std::vector<std::string> running = scheduler ? scheduler->Labels() : std::vector<std::string>();
+  std::map<std::string, int> counts;
+  if (scheduler)
+    for (const char *event :
+         {"load", "region", "hour", "hero_death", "quest", "combat", "hit", "use", "death", "pickup", "xp"})
+      counts[event] = scheduler->Listeners(event);
   std::lock_guard<std::mutex> lock(queueMutex);
   labels.swap(running);
+  listeners.swap(counts);
 }
 
 // the script as a task labelled with its name
 void StartScript(const std::string &name) {
   if (!LuaScripts::Load(state, ScriptsDir(), name, ScriptMessages())) {
-    Print(LineKind::Error, "%s", lua_tostring(state, -1));
+    AddLineFrom(LineKind::Error, lua_tostring(state, -1), name);
     lua_pop(state, 1);
   } else if (!scheduler->Start(state, 0, name)) {
-    Print(LineKind::Error, "%s", ScriptMessages().tooMany.c_str());
+    AddLineFrom(LineKind::Error, ScriptMessages().tooMany, name);
   }
 }
 
@@ -275,10 +346,11 @@ void EmitUsed() {
   std::vector<Used> waiting;
   waiting.swap(used);
   for (const Used &each : waiting) {
+    lua_createtable(state, 0, 1);
     lua_rawgeti(state, LUA_REGISTRYINDEX, each.ref);
+    lua_setfield(state, -2, "thing");
     luaL_unref(state, LUA_REGISTRYINDEX, each.ref);
-    lua_pushstring(state, each.use.def.c_str());
-    scheduler->EmitUse(each.use, 2);
+    scheduler->EmitUse(each.use, 1);
   }
 }
 
@@ -286,6 +358,7 @@ void StopTasks() {
   if (!scheduler)
     return;
   const int count = scheduler->StopAll();
+  LuaMenu::Clear();
   KeepLabels();
   if (count)
     Print(LineKind::Info,
@@ -305,7 +378,6 @@ void Start() {
   if (state)
     return;
   Register(nullptr, "notify", Notify);
-  LuaGame::Register();
   RegisterNative();
   state = LuaSandbox::Open(AddLine, InstructionLimit(),
                            GetLang().ReadString("Console", "con_too_long", "script ran too long without wait()"));
@@ -315,7 +387,7 @@ void Start() {
   }
   for (const Registered &fn : Functions())
     Install(state, fn);
-  LuaThing::Install(state);
+  OpenApi(state);
   OpenHooks(state);
   InstallHelp(state);
   namesAge = 1.0f;
@@ -359,6 +431,7 @@ void Stop() {
   LuaPickup::Disable();
   LuaXp::Disable();
   LuaHook::Close();
+  LuaMenu::Clear();
   scheduler.reset();
   used.clear();
   LuaSandbox::Close(state);
@@ -367,6 +440,7 @@ void Stop() {
   queue.clear();
   labels.clear();
   names.clear();
+  listeners.clear();
 }
 
 bool Running() { return running; }
@@ -418,6 +492,23 @@ void CheckLoad(CWorld *wrld) {
 
 int Spawn(int functionRef, std::string label) { return scheduler ? scheduler->Spawn(functionRef, label) : 0; }
 
+std::string HelpText(const LuaHelp::Info &entry) {
+  const std::string &own = GetLang().ReadString("ConsoleHelp", entry.key.c_str(), "");
+  if (!own.empty())
+    return own;
+  if (!entry.menu.empty()) {
+    const std::string &hint = NewMenuText("Functions", entry.menu + "_hint");
+    if (!hint.empty())
+      return hint;
+    const std::string &label = NewMenuText("Functions", entry.menu);
+    if (!label.empty())
+      return label;
+  }
+  return entry.text;
+}
+
+void MenuThread() { menuThread = GetCurrentThreadId(); }
+
 void Emit(const char *event, int nargs) {
   if (scheduler)
     scheduler->Emit(event, nargs);
@@ -467,8 +558,10 @@ void Update(CWorld *wrld) {
     ~Busy() { Set(false); }
   } busy;
   LuaSandbox::SetInstructionLimit(state, InstructionLimit());
-  if (loaded)
-    Emit("load", 0);
+  if (loaded) {
+    lua_newtable(state);
+    Emit("load", 1);
+  }
   std::vector<Command> commands;
   {
     std::lock_guard<std::mutex> lock(queueMutex);
@@ -477,7 +570,7 @@ void Update(CWorld *wrld) {
   for (const Command &command : commands) {
     switch (command.kind) {
     case CommandKind::Line:
-      AddLine(LineKind::Input, "> " + command.code);
+      AddLineFrom(LineKind::Input, "> " + command.code, command.label);
       scheduler->Run(command.code, command.label);
       break;
     case CommandKind::RunScript:
@@ -499,6 +592,19 @@ void Update(CWorld *wrld) {
   if (!commands.empty())
     namesAge = 1.0f;
 }
+
+std::vector<std::pair<std::string, std::string>> BoundKeys() {
+  std::lock_guard<std::mutex> lock(queueMutex);
+  return binds ? binds->List() : std::vector<std::pair<std::string, std::string>>();
+}
+
+int Listeners(const std::string &event) {
+  std::lock_guard<std::mutex> lock(queueMutex);
+  const auto found = listeners.find(event);
+  return found == listeners.end() ? 0 : found->second;
+}
+
+unsigned LineCount() { return lineCount; }
 
 void Print(LineKind kind, const char *format, ...) {
   char text[2048];

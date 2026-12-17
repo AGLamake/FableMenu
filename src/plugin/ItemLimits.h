@@ -8,6 +8,8 @@ namespace ItemLimits {
 bool Install();
 
 bool Raised();
+// how many of the item the hero may carry now, 0 if the hooks are not in
+int Carried(int item);
 // returns false if the game code doesn't match
 bool Set(bool raise);
 

@@ -43,6 +43,8 @@ int Followers();
 
 bool HasPreviousRecall();
 bool HasMarker();
+// where the map marker stands, false without one; from the world update
+bool MarkerPosition(float (&position)[3]);
 bool MarkerFailed();
 
 void Update(CWorld *wrld);

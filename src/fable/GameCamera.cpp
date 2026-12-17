@@ -1,8 +1,20 @@
 #include "GameCamera.h"
 #include "..\plugin\Menu.h"
+#include "..\plugin\CameraFovRule.h"
+#include "..\plugin\FirstPerson.h"
+#include "..\plugin\Possession.h"
 #include "..\core.h"
 
 CCamera* TheCamera = nullptr;
+
+static void ApplyFov(CCamera* cam)
+{
+	static CameraFovRule::Override fov;
+	if (FableMenu::m_bCustomCameraFOV && FableMenu::m_fCameraFov <= 0.0f)
+		FableMenu::m_fCameraFov = CameraFovRule::Start(cam->FOV);
+	cam->FOV = fov.Frame(cam->FOV, FableMenu::m_bCustomCameraFOV,
+	                     CameraFovRule::Turns(FableMenu::m_fCameraFov));
+}
 
 void CGameCameraManager::Update()
 {
@@ -23,9 +35,17 @@ void CGameCameraManager::Update()
 		GetMenu().camPos = cam->pos;
 
 	if (FableMenu::m_bCustomCameraPos || FableMenu::ms_bFreeCam)
+	{
+		ApplyFov(cam);
 		return;
+	}
 
+	Possession::Restore(cam);
+	FirstPerson::Restore(cam);
 	CallMethod<0x84DC10, CGameCameraManager*>(this);
+	FirstPerson::Place(cam);
+	Possession::Place(cam);
+	ApplyFov(cam);
 }
 
 Matrix CCamera::GetMatrix()

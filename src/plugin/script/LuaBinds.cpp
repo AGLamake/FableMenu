@@ -114,6 +114,14 @@ bool Binds::Has(int key) const {
   return actions.count(key) != 0;
 }
 
+std::vector<std::pair<std::string, std::string>> Binds::List() const {
+  std::lock_guard<std::mutex> lock(mutex);
+  std::vector<std::pair<std::string, std::string>> list;
+  for (const auto &bound : actions)
+    list.push_back({KeyName(bound.first), bound.second.ref == LUA_NOREF ? bound.second.text : messages.function});
+  return list;
+}
+
 void Binds::Fire(int key) {
   Action action;
   {

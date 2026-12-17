@@ -17,4 +17,8 @@ struct Tracker {
 // Replaces the game's DirectInput mouse movement
 void Install();
 
+// Everything the game was given so far, the moves its own camera turns by.
+// Read by whoever likes, a reader keeps what it has seen
+void Given(long &x, long &y);
+
 }

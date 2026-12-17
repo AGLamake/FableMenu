@@ -63,4 +63,37 @@ inline bool MatchingSkeletons(const SkeletonBone *first, unsigned int firstCount
   return true;
 }
 
+// NameCRC of the biped bones a body needs to move with the hero's animations:
+// Bip01, the pelvis, and both upper arms, forearms, hands, thighs, calves and feet.
+constexpr unsigned int bodyBones[] = {0xbe74ed39, 0xa880f21c, 0x4ad91e4a, 0x73beaf11, 0xbfce1b98,
+                                      0xdbcc827b, 0xb62c7959, 0x8ff01ab2, 0xa7125c0c, 0x90f3bb9f,
+                                      0xbd15fdf6, 0x84c99e1d, 0x58c10245, 0x611d61ae};
+
+// The game moves a mesh by the names of its bones, so another body only has to
+// carry the limbs and share at least four fifths of its bones with the hero.
+inline bool HumanoidSkeleton(const SkeletonBone *hero, unsigned int heroCount,
+                             const SkeletonBone *body, unsigned int bodyCount) {
+  if (!hero || !body || !heroCount || heroCount > 1024 || bodyCount < 40 || bodyCount > 1024)
+    return false;
+  unsigned int known = 0;
+  for (unsigned int i = 0; i < bodyCount; ++i) {
+    if (body[i].parent < -1 || body[i].parent >= static_cast<int>(i))
+      return false;
+    for (unsigned int j = 0; j < heroCount; ++j) {
+      if (hero[j].name == body[i].name) {
+        ++known;
+        break;
+      }
+    }
+  }
+  for (const auto name : bodyBones) {
+    bool found = false;
+    for (unsigned int i = 0; i < bodyCount && !found; ++i)
+      found = body[i].name == name;
+    if (!found)
+      return false;
+  }
+  return known * 5 >= bodyCount * 4;
+}
+
 } // namespace FableBody

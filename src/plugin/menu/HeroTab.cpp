@@ -1,11 +1,14 @@
 #include "MenuCommon.h"
+#include "../ui/Widgets.h"
 #include "DefNames.h"
 #include "HeroParts.h"
 #include "ItemParts.h"
 #include "SearchList.h"
+#include "../ui/Strings.h"
 #include "../../fable/GameAccess.h"
 #include "../HeroOutfit.h"
 #include "../ModelCatalog.h"
+#include "../NpcModels.h"
 #include "../HeroPreview.h"
 #include "../HeroTattoos.h"
 #include "../HeroAbilities.h"
@@ -18,7 +21,49 @@
 #include "../SwordBlast.h"
 #include "../WeaponDamage.h"
 #include "../HeroSize.h"
+#include "../ClothingLock.h"
 #include <unordered_map>
+#include "../ui/CardRows.h"
+
+static void DrawModelResult(CharacterAppearance::ModelResult status);
+
+static std::string BodyModelName(unsigned int id, unsigned int own) {
+  if (id == own)
+    return GetLang().ReadString("Appearance", "ap_model_own", "The hero's own body");
+  if (const auto *model = NpcModels::Find(id)) {
+    auto name = ListName(crt_dir, model->definition);
+    if (model->undressed)
+      name += " " + GetLang().ReadString("Appearance", "ap_model_undressed", "(body without clothes)");
+    return name + " (" + std::to_string(id) + ")";
+  }
+  return (id == FableBody::heroModels[0]
+              ? GetLang().ReadString("Appearance", "ap_model_hero_adult", "Adult hero")
+              : GetLang().ReadString("Appearance", "ap_model_hero_young", "Young hero")) +
+      " (" + std::to_string(id) + ")";
+}
+
+// The hero's own body, the other age of it, and the bodies of the game's NPCs
+static void DrawHeroBodies(CThing *hero, unsigned int own, FableBody::ModelGroup ages, const char *label) {
+  const auto preview = CharacterAppearance::PreviewModel(hero);
+  const unsigned int current = preview ? preview : own;
+  ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
+  SearchPick pick;
+  if (SearchCombo(label, BodyModelName(current, own), [own, ages](SearchRows &rows) {
+        AddSearchRow(rows, (int)own, BodyModelName(own, own));
+        for (auto id = ages.begin; id != ages.end; ++id) {
+          if (*id != own)
+            AddSearchRow(rows, (int)*id, BodyModelName(*id, own));
+        }
+        std::vector<std::pair<std::string, unsigned int>> named;
+        for (const auto &model : NpcModels::models)
+          named.push_back({BodyModelName(model.id, own), model.id});
+        std::sort(named.begin(), named.end());
+        for (const auto &entry : named)
+          AddSearchRow(rows, (int)entry.second, entry.first);
+      }, (int)current, pick))
+    CharacterAppearance::RequestModel(hero, (unsigned int)pick.id == own ? 0 : pick.id, true);
+  ImGui::EndDisabled();
+}
 
 void DrawCharacterModels(CThing *thing, bool hero, const char *ownLabel) {
   const auto source = CharacterAppearance::BodyModel(thing);
@@ -33,54 +78,58 @@ void DrawCharacterModels(CThing *thing, bool hero, const char *ownLabel) {
 
   const auto preview = CharacterAppearance::PreviewModel(thing);
   const auto &label = GetLang().ReadString("Appearance", "ap_model", "Body ModelID");
-  ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
-  if (ImGui::BeginCombo(ownLabel ? ownLabel : label.c_str(), std::to_string(preview ? preview : source).c_str())) {
-    for (auto model = models.begin; model != models.end; ++model) {
-      const auto option = std::to_string(*model);
-      if (ImGui::Selectable(option.c_str(), *model == (preview ? preview : source)))
-        CharacterAppearance::RequestModel(thing, *model == source ? 0 : *model, hero);
+  if (hero) {
+    DrawHeroBodies(thing, source, models, ownLabel ? ownLabel : label.c_str());
+  } else {
+    ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
+    if (ImGui::BeginCombo(ownLabel ? ownLabel : label.c_str(), std::to_string(preview ? preview : source).c_str())) {
+      for (auto model = models.begin; model != models.end; ++model) {
+        const auto option = std::to_string(*model);
+        if (ImGui::Selectable(option.c_str(), *model == (preview ? preview : source)))
+          CharacterAppearance::RequestModel(thing, *model == source ? 0 : *model, hero);
+      }
+      ImGui::EndCombo();
     }
-    ImGui::EndCombo();
+    ImGui::EndDisabled();
   }
   if (ownLabel) {
-    ImGui::EndDisabled();
+    if (hero)
+      DrawModelResult(CharacterAppearance::LastModelResult(thing));
     return;
   }
   ImGui::SameLine();
-  ImGui::EndDisabled();
   ShowHelpMarker(GetLang().ReadString("Appearance", "ap_model_help",
-      "Select the original ModelID to restore it. Loading resets previews. Eyes, clothes and hairstyles may use separate meshes. Clothes can clip through a different body, and hair built into the mesh stays visible.").c_str());
+      "Choose the hero's own body to get it back; loading a game does the same. With the body of an NPC the clothes, the hair and the look of the hero's growth are not shown, and come back with the own body. Some NPCs put their clothes on separately, so they have only the body. Eyes are chosen separately.").c_str());
+  if (hero)
+    DrawModelResult(CharacterAppearance::LastModelResult(thing));
 }
 
-void DrawEyeModels(CThing *thing, bool hero, const char *ownLabel) {
-  struct EyeMesh {
-    unsigned int id;
-    const char *name;
-  };
-  // biped eye meshes from the game's mesh list
-  static const EyeMesh eyes[] = {
-      {120, "MESH_HERO_EYE"},
-      {94, "MESH_BIPED_EYE_BROWN"},
-      {8111, "MESH_EYE_BROWN_DARK"},
-      {8112, "MESH_EYE_BLUE_DARK"},
-      {8110, "MESH_BIPED_EYE_GREEN"},
-      {8109, "MESH_BIPED_EYE_GREY"},
-      {8108, "MESH_BIPED_EYE_GREY_DARK"},
-      {8107, "MESH_EYE_GREY_DARK_02"},
-      {8106, "MESH_BIPED_EYE_GREY_OLD"},
-      {8105, "MESH_BIPED_EYE_EVIL"},
-      {3908, "MESH_VILLAGER_GHOST_EYE"},
-      {8104, "MESH_GHOST_EYE_02"},
-      {7673, "MESH_JACK_OF_BLADES_EYES_01"},
-  };
+// biped eye meshes from the game's mesh list
+const EyeMesh eyeMeshes[] = {
+    {120, "ap_eye_hero", "Hero"},
+    {94, "ap_eye_brown", "Brown"},
+    {8111, "ap_eye_brown_dark", "Dark brown"},
+    {8112, "ap_eye_blue_dark", "Dark blue"},
+    {8110, "ap_eye_green", "Green"},
+    {8109, "ap_eye_grey", "Grey"},
+    {8108, "ap_eye_grey_dark", "Dark grey"},
+    {8107, "ap_eye_grey_dark2", "Dark grey 2"},
+    {8106, "ap_eye_grey_old", "Grey, old"},
+    {8105, "ap_eye_evil", "Evil"},
+    {3908, "ap_eye_ghost", "Ghost"},
+    {8104, "ap_eye_ghost2", "Ghost 2"},
+    {7673, "ap_eye_jack", "Jack of Blades"},
+};
+const int numEyeMeshes = IM_ARRAYSIZE(eyeMeshes);
 
+void DrawEyeModels(CThing *thing, bool hero, const char *ownLabel) {
   const auto current = CharacterAppearance::EyeModel(thing);
   const auto &own = GetLang().ReadString("Appearance", "ap_eyes_own", "Own eyes");
   const auto &none = GetLang().ReadString("Appearance", "ap_eyes_none", "No eyes");
   std::string shown = current == CharacterAppearance::noEyes ? none : own;
-  for (const auto &eye : eyes) {
+  for (const auto &eye : eyeMeshes) {
     if (eye.id == current)
-      shown = eye.name;
+      shown = GetLang().ReadString("Appearance", eye.key, eye.name);
   }
 
   ImGui::BeginDisabled(CharacterAppearance::RequestBusy());
@@ -91,8 +140,8 @@ void DrawEyeModels(CThing *thing, bool hero, const char *ownLabel) {
       CharacterAppearance::RequestEyes(thing, 0, hero);
     if (ImGui::Selectable(none.c_str(), current == CharacterAppearance::noEyes))
       CharacterAppearance::RequestEyes(thing, CharacterAppearance::noEyes, hero);
-    for (const auto &eye : eyes) {
-      if (ImGui::Selectable(eye.name, eye.id == current))
+    for (const auto &eye : eyeMeshes) {
+      if (ImGui::Selectable(GetLang().ReadString("Appearance", eye.key, eye.name).c_str(), eye.id == current))
         CharacterAppearance::RequestEyes(thing, eye.id, hero);
     }
     ImGui::EndCombo();
@@ -242,6 +291,49 @@ void DrawCustomModel(CThing *thing, int &model, bool item) {
   DrawModelResult(status);
 }
 
+void DrawCardModel(CThing *thing, int &model, bool item) {
+  const auto source = item ? CharacterAppearance::ItemModel(thing) : CharacterAppearance::BodyModel(thing);
+  if (!source) {
+    CardRows::Note(item ? GetLang().ReadString("Appearance", "ap_item_model_unavailable",
+                              "Model replacement is unavailable for this object's rendering mode.")
+                        : GetLang().ReadString("Appearance", "ap_custom_model_unavailable",
+                              "Body replacement is unavailable for this NPC's rendering mode."));
+    return;
+  }
+  const auto preview = CharacterAppearance::PreviewModel(thing);
+  const bool busy = CharacterAppearance::RequestBusy();
+  const std::string &name = NewMenuText("NewMenu", "card_model");
+  // nothing typed yet shows the one in use
+  int typed = model > 0 ? model : (int)(preview ? preview : source);
+  CardRows::Row(name, ImGui::GetFontSize() * 6.0f);
+  if (ImGui::InputInt("##model", &typed, 0))
+    model = typed;
+  CardRows::EndRow(name, NewMenuText("NewMenu", "card_model_hint"));
+  ImGui::BeginDisabled(typed <= 0 || busy);
+  if (CardRows::Button(NewMenuText("NewMenu", "card_model_show"), ButtonLook::Plain,
+                       NewMenuText("NewMenu", "card_model_show_hint"))) {
+    if (item)
+      CharacterAppearance::RequestItemModel(thing, static_cast<unsigned int>(typed), true);
+    else
+      CharacterAppearance::RequestModel(thing, static_cast<unsigned int>(typed), false, true);
+  }
+  ImGui::EndDisabled();
+  ImGui::BeginDisabled(!preview || busy);
+  if (CardRows::Button(NewMenuText("NewMenu", "card_model_back"), ButtonLook::Plain,
+                       NewMenuText("NewMenu", "card_model_back_hint"))) {
+    model = 0;
+    if (item)
+      CharacterAppearance::RequestItemModel(thing, 0);
+    else
+      CharacterAppearance::RequestModel(thing, 0, false);
+  }
+  ImGui::EndDisabled();
+  CardRows::NewLine();
+  if (item && ModelCatalog::Contains(source))
+    DrawModelCatalog(thing, model, busy);
+  DrawModelResult(CharacterAppearance::LastModelResult(thing));
+}
+
 static void DrawModelResult(CharacterAppearance::ModelResult status) {
   using CharacterAppearance::ModelResult;
   const char *key = nullptr;
@@ -278,18 +370,18 @@ static void DrawModelResult(CharacterAppearance::ModelResult status) {
     ImGui::TextWrapped("%s", GetLang().ReadString("Appearance", key, message).c_str());
 }
 
-static std::string WeaponModelName(const FableItems::ItemModel &model) {
+std::string WeaponModelName(const FableItems::ItemModel &model) {
   auto translated = findValue(weapons_dir, model.object);
   if (isPairEmpty(translated))
     translated = findValue(object_dir, model.object);
   return isPairEmpty(translated) ? model.object : translated.second.translate;
 }
 
-void DrawWeaponModels(CThing *holder, bool hero, int only, const char *ownLabel) {
+bool FindWeaponLook(CThing *holder, bool hero, int slot, WeaponLook &look) {
   CTCCarrying *carrying = (CTCCarrying *)holder->GetTC(TCI_CARRYING);
   CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
   if (!carrying || !defs)
-    return;
+    return false;
   static const char *slotNames[] = {"CARRY_SLOT_PRIMARY_SHEATHE", "CARRY_SLOT_SECONDARY_SHEATHE",
                                     "CARRY_SLOT_RIGHT_HAND", "CARRY_SLOT_LEFT_HAND",
                                     "CARRY_SLOT_BOTH_HANDS"};
@@ -304,22 +396,34 @@ void DrawWeaponModels(CThing *holder, bool hero, int only, const char *ownLabel)
   }
 
   static DefNameCache names;
+  look.weapon = slots[slot] >= 0 ? carrying->GetThingInCarrySlot(slots[slot]) : nullptr;
+  bool animated = false;
+  look.source = look.weapon ? CharacterAppearance::ItemModel(look.weapon, &animated) : 0;
+  look.group = FableItems::WeaponModels(look.source);
+  // a creature's weapon may be in none of the groups, the new model is checked when it is loaded
+  look.ownName.clear();
+  if (!hero && look.source && !look.group.begin && look.weapon->HasTC(TCI_WEAPON)) {
+    const DefName &name = names.Get(look.weapon, weapons_dir);
+    look.group = FableItems::ModelsForWeapon(name.internal.c_str(), animated);
+    look.ownName = name.display;
+  }
+  return look.group.begin && look.group.animated == animated;
+}
+
+void DrawWeaponModels(CThing *holder, bool hero, int only, const char *ownLabel) {
+  if (!holder->GetTC(TCI_CARRYING) || !CGameDefinitionManager::GetDefinitionManager())
+    return;
+
   bool shown = false;
   const bool busy = CharacterAppearance::RequestBusy();
   for (int i = 0; i < (hero ? 4 : 5); ++i) {
-    CThing *weapon = slots[i] >= 0 ? carrying->GetThingInCarrySlot(slots[i]) : nullptr;
-    bool animated = false;
-    const auto source = weapon ? CharacterAppearance::ItemModel(weapon, &animated) : 0;
-    auto group = FableItems::WeaponModels(source);
-    // a creature's weapon may be in none of the groups, the new model is checked when it is loaded
-    std::string ownName;
-    if (!hero && source && !group.begin && weapon->HasTC(TCI_WEAPON)) {
-      const DefName &name = names.Get(weapon, weapons_dir);
-      group = FableItems::ModelsForWeapon(name.internal.c_str(), animated);
-      ownName = name.display;
-    }
-    if (!group.begin || group.animated != animated)
+    WeaponLook weaponLook;
+    if (!FindWeaponLook(holder, hero, i, weaponLook))
       continue;
+    CThing *weapon = weaponLook.weapon;
+    const auto source = weaponLook.source;
+    const auto group = weaponLook.group;
+    const std::string &ownName = weaponLook.ownName;
     shown = true;
     const auto preview = CharacterAppearance::PreviewModel(weapon);
     const auto current = group.Find(preview ? preview : source);
@@ -397,7 +501,7 @@ static void DrawHeroSize() {
       "1 is the game's own size. The weapon size is for your melee and ranged weapons, in the hands and on the back. Changes only the looks: reach, damage and speed stay the same. Kept between launches.").c_str());
 }
 
-static std::string SpecialWeaponName(int weapon) {
+std::string SpecialWeaponName(int weapon) {
   const auto &entry = HeroWeapons::weapons[weapon];
   auto translated = findValue(object_dir, entry.object);
   return isPairEmpty(translated) ? entry.name : translated.second.translate;
@@ -449,14 +553,14 @@ void DrawSpecialWeapons(const char *ownLabel) {
     ImGui::TextWrapped("%s", GetLang().ReadString("Weapon", key, message).c_str());
 }
 
-static std::string HandItemName(int item) {
+std::string HandItemName(int item) {
   if (item < 0)
     return GetLang().ReadString("Appearance", "ap_hand_none", "None");
   auto translated = findValue(object_dir, HeroHands::items[item].object);
   return isPairEmpty(translated) ? HeroHands::items[item].name : translated.second.translate;
 }
 
-static std::string ShieldName(const HeroHands::Look &shield) {
+std::string ShieldName(const HeroHands::Look &shield) {
   return GetLang().ReadString("Appearance", shield.key, shield.name);
 }
 
@@ -869,18 +973,19 @@ void RestoreEffectSwaps() {
 }
 
 // -1 until one is picked, 0 for the first line
-int CreatureCombo(const char *label, int current, SearchList &list, const std::string &first) {
+int CreatureCombo(const char *label, int current, SearchList &list, const std::string &first,
+                  const char *favorites, bool crashing) {
   std::string preview = first;
   if (current > 0) {
     const Translation *creature = getById(crt_dir, current);
     preview = creature ? creature->translate : std::to_string(current);
   }
-  const SearchRows &rows = list.Get([&first](SearchRows &rows) {
+  const SearchRows &rows = list.Get([&first, crashing](SearchRows &rows) {
     AddSearchRow(rows, 0, first);
-    AddSearchRows(rows, crt_dir, false);
+    AddSearchRows(rows, crt_dir, crashing);
   });
   SearchPick pick;
-  if (!SearchCombo(label, preview, rows, (std::max)(current, 0), pick, true))
+  if (!SearchCombo(label, preview, rows, (std::max)(current, 0), pick, true, 0, favorites))
     return -1;
   // a typed one has to be a creature too
   const int def = pick.typed ? TypedDef(pick.value) : pick.id;
@@ -1260,8 +1365,9 @@ const std::vector<int> &GiveGroupRows(int group) {
   return rows;
 }
 
-bool giveCheckOnly = false;
 bool givePreview = false;
+// the entry given alone last, its result stands in the list
+static int givenAlone = -1;
 int givePreviewItem = -1;
 
 bool GivingNow() {
@@ -1269,24 +1375,58 @@ bool GivingNow() {
   return state == 1 || state == 2;
 }
 
-std::string GiveQuestion() {
-  return giveCheckOnly
-      ? GetLang().ReadString("GiveAll", "confirm_check", "Check categories without adding items?")
-      : GetLang().ReadString("GiveAll", "confirm", "Add the listed items and learn selected abilities and expressions?");
-}
-
-void StartGiving(CThing *hero, int group) {
+void StartGiving(CThing *hero, int group, int count) {
   if (!hero || GivingNow())
     return;
   for (auto &result : giveItemResults) result.store(0);
+  givenAlone = -1;
   giveItemCancel.store(false);
+  givePotionCount.store(count);
   givePotionHero.store(hero);
   givePotionGroups.store(group);
-  giveItemDryRun.store(giveCheckOnly);
   givePotionState.store(1);
 }
 
-void DrawGiveItems(const std::vector<int> &rows, bool showResult, float height) {
+const char *GiveItemShownName(int index) {
+  auto id = object_original_to_id.find(giveItems[index].name);
+  auto item = id == object_original_to_id.end() ? object_dir.end() : object_dir.find(id->second);
+  return item == object_dir.end() ? giveItems[index].name : item->second.translate.c_str();
+}
+
+// the count and the button at the right of a row
+static void GiveOneControls(int index, int defId, float width) {
+  static std::map<int, int> counts;
+  int &count = counts.emplace(index, 1).first->second;
+  ImGui::PushID(index);
+  ImGui::SameLine();
+  const float right = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x;
+  ImGui::SetCursorPosX(right - width);
+  if (GiveCountable(index, defId)) {
+    ImGui::SetNextItemWidth(ImGui::GetFontSize() * 6.0f);
+    if (ImGui::InputInt("##count", &count))
+      count = (std::max)(1, (std::min)(count, 999));
+    ImGui::SameLine();
+  }
+  if (ClothingLock::Clothing(index)) {
+    bool locked = ClothingLock::Locked(index);
+    if (ImGui::Checkbox(NewMenuText("NewMenu", "unremovable").c_str(), &locked))
+      ClothingLock::SetLocked(index, locked);
+    ImGui::SameLine();
+  }
+  const std::string &give = NewMenuText("NewMenu", "give");
+  ImGui::SetCursorPosX(right - ImGui::CalcTextSize(give.c_str()).x - ImGui::GetStyle().FramePadding.x * 2);
+  ImGui::BeginDisabled(GivingNow());
+  if (ImGui::Button(give.c_str())) {
+    givenAlone = index;
+    giveItemResults[index].store(0);
+    const int amount = GiveCountable(index, defId) ? count : 1;
+    WorldActions::Queue([index, amount](CWorld *) { GiveListedItem(Game::Hero(), index, amount); });
+  }
+  ImGui::EndDisabled();
+  ImGui::PopID();
+}
+
+void DrawGiveItems(const std::vector<int> &rows, bool showResult, float height, bool canGive, bool favorites) {
   ImGui::BeginChild("##give_items", ImVec2(0, height), true);
   // definition index of each item, -2 until looked up
   static std::vector<int> itemDefs(IM_ARRAYSIZE(giveItems), -2);
@@ -1297,10 +1437,14 @@ void DrawGiveItems(const std::vector<int> &rows, bool showResult, float height) 
   while (clipper.Step()) {
     for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
       const int i = rows[row];
-      const int result = showResult ? giveItemResults[i].load() : 0;
+      const int result = showResult || i == givenAlone ? giveItemResults[i].load() : 0;
       if (itemDefs[i] == -2 && defs) {
         CCharString defName((char *)giveItems[i].name);
         itemDefs[i] = defs->GetDefGlobalIndexFromName(&defName);
+      }
+      if (favorites) {
+        FavoriteStar("items", giveItems[i].name, iconSize);
+        ImGui::SameLine();
       }
       ItemIcons::Icon icon;
       if (ItemIcons::Get(itemDefs[i], icon))
@@ -1310,14 +1454,10 @@ void DrawGiveItems(const std::vector<int> &rows, bool showResult, float height) 
         ImGui::Dummy({iconSize, iconSize});
       ImGui::SameLine();
       ImGui::AlignTextToFramePadding();
-      auto id = object_original_to_id.find(giveItems[i].name);
-      auto item = id == object_original_to_id.end() ? object_dir.end() : object_dir.find(id->second);
-      const char *display = item == object_dir.end() ? giveItems[i].name : item->second.translate.c_str();
-      std::string line = display;
+      std::string line = GiveItemShownName(i);
       if (result) {
         const std::string status = result == 1
             ? GetLang().ReadString("GiveAll", "added", "Added")
-            : result == 3 ? GetLang().ReadString("GiveAll", "compatible", "Category available")
             : result == 4 ? GetLang().ReadString("GiveAll", "existing", "Already present or limit reached")
             : result == 5 ? GetLang().ReadString("GiveAll", "special", "Not tested: special definition")
             : result == 6 ? GetLang().ReadString("GiveAll", "known_crash", "Not tested: known crash risk")
@@ -1327,12 +1467,36 @@ void DrawGiveItems(const std::vector<int> &rows, bool showResult, float height) 
                           : GetLang().ReadString("GiveAll", "failed", "Not added");
         line += ": " + status;
       }
+      // room for the count and the button
+      const float controls = canGive ? ImGui::GetFontSize() * 6.0f + ImGui::GetStyle().ItemSpacing.x +
+                                           ImGui::CalcTextSize(NewMenuText("NewMenu", "give").c_str()).x +
+                                           ImGui::GetStyle().FramePadding.x * 2
+                                     : 0.0f;
+      // clothing has no count and a checkbox in its place
+      const float lockWidth = canGive && ClothingLock::Clothing(i)
+          ? (std::max)(0.0f, ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x +
+                                 ImGui::CalcTextSize(NewMenuText("NewMenu", "unremovable").c_str()).x -
+                                 ImGui::GetFontSize() * 6.0f)
+          : 0.0f;
+      const float rowControls = controls + lockWidth;
       if (givePreview) {
         ImGui::PushID(i);
-        if (ImGui::Selectable(line.c_str(), givePreviewItem == i))
+        const float width = canGive ? (std::max)(1.0f, ImGui::GetContentRegionAvail().x - rowControls -
+                                                           ImGui::GetStyle().ItemSpacing.x)
+                                    : 0.0f;
+        if (ImGui::Selectable(line.c_str(), givePreviewItem == i, ImGuiSelectableFlags_None, ImVec2(width, 0)))
           givePreviewItem = givePreviewItem == i ? -1 : i;
         ImGui::PopID();
+      } else if (canGive) {
+        const ImVec2 at = ImGui::GetCursorScreenPos();
+        const float width = (std::max)(1.0f, ImGui::GetContentRegionAvail().x - rowControls -
+                                                 ImGui::GetStyle().ItemSpacing.x);
+        ImGui::PushClipRect(at, ImVec2(at.x + width, at.y + ImGui::GetFrameHeight()), true);
+        ImGui::TextUnformatted(line.c_str());
+        ImGui::PopClipRect();
       } else ImGui::BulletText("%s", line.c_str());
+      if (canGive)
+        GiveOneControls(i, itemDefs[i], rowControls);
     }
   }
   ImGui::EndChild();
@@ -1342,13 +1506,12 @@ void DrawGiveSummary(int group, bool showResult) {
   const std::vector<int> &rows = GiveGroupRows(group);
   const int state = givePotionState.load();
   const int total = (int)rows.size();
-  int added = 0, failed = 0, existing = 0, compatible = 0, skipped = 0, learned = 0, styles = 0;
+  int added = 0, failed = 0, existing = 0, skipped = 0, learned = 0, styles = 0;
   for (size_t row = 0; showResult && row < rows.size(); ++row) {
     const int result = giveItemResults[rows[row]].load();
     if (result == 1) ++added;
     if (result == 2 || result == 7) ++failed;
     if (result == 4) ++existing;
-    if (result == 3) ++compatible;
     if (result == 5 || result == 6) ++skipped;
     if (result == 8) ++learned;
     if (result == 9) ++styles;
@@ -1358,9 +1521,8 @@ void DrawGiveSummary(int group, bool showResult) {
   if (styles) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "style_available", "Style card available").c_str(), styles);
   if (learned) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "learn_requested", "Learning requested").c_str(), learned);
   if (existing) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "existing", "Already present or limit reached").c_str(), existing);
-  if (compatible) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "compatible", "Category available").c_str(), compatible);
   if (skipped) ImGui::Text("%s: %d", GetLang().ReadString("GiveAll", "skipped", "Not tested").c_str(), skipped);
-  if (group >= giveSuitGroupBase && showResult && state == 3 && !giveItemDryRun.load())
+  if (group >= giveSuitGroupBase && group < giveKindGroupBase && showResult && state == 3)
     ImGui::TextUnformatted(added + existing == total
         ? GetLang().ReadString("GiveAll", "suit_complete", "The whole set is in the inventory.").c_str()
         : GetLang().ReadString("GiveAll", "suit_incomplete", "Some parts of the set were not added.").c_str());
@@ -1451,7 +1613,6 @@ void FableMenu::DrawHeroTab() {
       static int selectedSuit = 0;
       int state = givePotionState.load();
       if (state == 1 || state == 2) ImGui::BeginDisabled();
-      ImGui::Checkbox(GetLang().ReadString("GiveAll", "check_only", "Check compatibility without adding").c_str(), &giveCheckOnly);
       if (ImGui::BeginCombo("##give_category", categories[selectedGroup].c_str())) {
         for (int i = 0; i < IM_ARRAYSIZE(giveCategoryGroups); ++i) {
           if (ImGui::Selectable(categories[i].c_str(), i == selectedGroup)) selectedGroup = i;
@@ -1484,12 +1645,12 @@ void FableMenu::DrawHeroTab() {
       const std::vector<int> &rows = GiveGroupRows(group);
       if (previewTicked && !rows.empty())
         givePreviewItem = rows.front();
-      DrawGiveItems(rows, showResult, 220);
+      DrawGiveItems(rows, showResult, 220, false);
       DrawGiveSummary(group, showResult);
       if (state != 1 && state != 2) {
         if (ImGui::Button(suitMode ? GetLang().ReadString("GiveAll", "suit_button", "Give selected set").c_str()
                                    : GetLang().ReadString("GiveAll", "button", "Give selected category").c_str()))
-          ImGui::OpenPopup("##give_confirm");
+          StartGiving(t, group);
         if (suitMode && HeroOutfit::Available()) {
           ImGui::SameLine();
           if (ImGui::Button(GetLang().ReadString("GiveAll", "suit_wear", "Wear the set").c_str()))
@@ -1498,17 +1659,6 @@ void FableMenu::DrawHeroTab() {
           ShowHelpMarker(GetLang().ReadString("GiveAll", "suit_wear_help",
               "Puts on the pieces of the set that are in the inventory, instead of the clothes worn now.").c_str());
         }
-      }
-      if (ImGui::BeginPopupModal("##give_confirm", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-        ImGui::TextWrapped("%s", GiveQuestion().c_str());
-        if (ImGui::Button(GetLang().ReadString("GiveAll", "yes", "Give").c_str())) {
-          StartGiving(t, group);
-          ImGui::CloseCurrentPopup();
-        }
-        ImGui::SameLine();
-        if (ImGui::Button(GetLang().ReadString("GiveAll", "cancel", "Cancel").c_str()))
-          ImGui::CloseCurrentPopup();
-        ImGui::EndPopup();
       }
       if (state == 4)
         ImGui::TextUnformatted(GetLang().ReadString("GiveAll", "unavailable",

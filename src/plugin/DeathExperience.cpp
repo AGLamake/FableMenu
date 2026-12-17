@@ -1,19 +1,32 @@
 #include "DeathExperience.h"
+#include "DeathXpRule.h"
+#include "NpcGroups.h"
 #include "WorldActions.h"
 #include "../core.h"
 #include "../fable/Thing.h"
 #include "../gui/log.h"
 #include "../utils/MemoryMgr.h"
+#include "../utils/ModPaths.h"
+#include "menu/MenuCommon.h"
+#include <algorithm>
 #include <cstring>
+#include <fstream>
 #include <map>
 #include <mutex>
+#include <sstream>
+#include <vector>
 
 namespace {
 
 std::mutex mutex;
-std::map<unsigned long long, int> amounts;
+// the creatures with an amount of their own, kept in a file
+DeathXpRule::Table own;
+bool loaded = false;
 // by the index of the kind, asking the game for it every frame is not free
 std::map<int, int> kindAmounts;
+// the amount chosen for the whole kind, -1 when there is none
+std::map<int, int> kindChoices;
+const int maxAmount = DeathXpRule::maxAmount;
 uintptr_t gameRound = 0;
 
 unsigned long long Uid(const CThing *thing) {
@@ -22,17 +35,52 @@ unsigned long long Uid(const CThing *thing) {
   return uid;
 }
 
+std::string FilePath() { return GetModDir() + "death_xp.txt"; }
+
+// call with the mutex taken
+void Load() {
+  if (loaded)
+    return;
+  loaded = true;
+  std::ifstream file(FilePath(), std::ios::binary);
+  if (!file)
+    return;
+  std::stringstream text;
+  text << file.rdbuf();
+  own = DeathXpRule::Parse(text.str());
+}
+
+void Save() {
+  const std::string text = DeathXpRule::Serialize(own);
+  std::ofstream file(FilePath(), std::ios::binary | std::ios::trunc);
+  if (!file || !file.write(text.data(), text.size()))
+    LogWarning("Cannot save the experience of creatures");
+}
+
+// the creature's own amount, or the one of its group
 bool Own(const CThing *creature, int &amount) {
-  std::lock_guard<std::mutex> lock(mutex);
-  const auto found = amounts.find(Uid(creature));
-  if (found == amounts.end())
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    Load();
+    const DeathXpRule::Entry *entry = DeathXpRule::Find(own, Uid(creature), creature->GetDefIndex());
+    if (entry) {
+      amount = entry->amount;
+      return true;
+    }
+  }
+  const int grouped = NpcGroups::Xp(Uid(creature), creature->GetDefIndex());
+  if (grouped < 0)
     return false;
-  amount = found->second;
+  amount = grouped;
   return true;
 }
 
 int __cdecl DeathAmount(CThing *creature, int amount) {
-  Own(creature, amount);
+  if (!Own(creature, amount)) {
+    const int chosen = DeathExperience::KindOverride(creature);
+    if (chosen >= 0)
+      amount = chosen;
+  }
   return amount;
 }
 
@@ -73,6 +121,14 @@ int ReadKindAmount(CThing *creature) {
   return amount;
 }
 
+std::string KindName(CThing *creature) {
+  const CDefString def = creature->GetDefName();
+  CCharString buffer;
+  CDefString::GetString(&buffer, def.tablePos);
+  const char *name = buffer.unk ? buffer.GetStringData() : nullptr;
+  return name ? name : "";
+}
+
 } // namespace
 
 bool DeathExperience::Supported() {
@@ -93,6 +149,13 @@ int DeathExperience::Amount(CThing *creature) {
     return amount;
   if (!creature->LeavesExperienceOrbs())
     return 0;
+  const int chosen = KindOverride(creature);
+  return chosen >= 0 ? chosen : KindAmount(creature);
+}
+
+int DeathExperience::KindAmount(CThing *creature) {
+  if (!Supported())
+    return 0;
   const int kind = creature->GetDefIndex();
   const auto found = kindAmounts.find(kind);
   if (found != kindAmounts.end())
@@ -103,9 +166,13 @@ int DeathExperience::Amount(CThing *creature) {
 void DeathExperience::Set(CThing *creature, int amount) {
   if (!Supported())
     return;
+  amount = DeathXpRule::Clamp(amount);
   {
     std::lock_guard<std::mutex> lock(mutex);
-    amounts[Uid(creature)] = amount;
+    Load();
+    if (!DeathXpRule::Set(own, Uid(creature), creature->GetDefIndex(), amount, creature->LeavesExperienceOrbs()))
+      return;
+    Save();
   }
   WorldActions::QueueOnThing(creature, [amount](CWorld *, CThing *creature) {
     Install();
@@ -113,7 +180,111 @@ void DeathExperience::Set(CThing *creature, int amount) {
   });
 }
 
-void DeathExperience::Forget() {
+bool DeathExperience::Changed(CThing *creature) {
   std::lock_guard<std::mutex> lock(mutex);
-  amounts.clear();
+  Load();
+  return DeathXpRule::Find(own, Uid(creature), creature->GetDefIndex()) != nullptr;
+}
+
+void DeathExperience::Reset(CThing *creature) {
+  if (!Supported())
+    return;
+  bool wasOrbs;
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    Load();
+    const DeathXpRule::Entry *entry = DeathXpRule::Find(own, Uid(creature), creature->GetDefIndex());
+    if (!entry)
+      return;
+    wasOrbs = entry->wasOrbs;
+    DeathXpRule::Remove(own, Uid(creature), creature->GetDefIndex());
+    Save();
+  }
+  WorldActions::QueueOnThing(creature, [wasOrbs](CWorld *, CThing *creature) {
+    creature->SetLeavesExperienceOrbs(wasOrbs);
+  });
+}
+
+void DeathExperience::Update(CWorld *wrld) {
+  static DWORD last = 0;
+  if (!wrld || !Supported())
+    return;
+  if (wrld->isLoadRegion() || wrld->isLoadSave()) {
+    // the creatures are made again, their orbs come back at once
+    last = 0;
+    return;
+  }
+  bool any;
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    Load();
+    any = !own.empty();
+  }
+  const std::vector<NpcGroupRule::Member> left = NpcGroups::TakeReleased();
+  if (!any && left.empty() && !NpcGroups::AnyXp())
+    return;
+  if (left.empty() && GetTickCount() - last < 500)
+    return;
+  last = GetTickCount();
+
+  // the orbs flag is of the thing, the game gives it from the kind of the creature
+  static std::vector<CThing *> creatures;
+  GetRegionThings(1, creatures);
+  for (CThing *creature : creatures) {
+    if (creature == Game::Hero())
+      continue;
+    int amount;
+    if (Own(creature, amount)) {
+      if (creature->LeavesExperienceOrbs() != (amount > 0))
+        creature->SetLeavesExperienceOrbs(amount > 0);
+      continue;
+    }
+    // it has lost the group's amount, the orbs are as they were
+    for (const NpcGroupRule::Member &member : left)
+      if (member.uid == Uid(creature) && member.def == creature->GetDefIndex())
+        creature->SetLeavesExperienceOrbs(member.wasOrbs);
+  }
+}
+int DeathExperience::KindOverride(CThing *creature) {
+  const int kind = creature->GetDefIndex();
+  std::lock_guard<std::mutex> lock(mutex);
+  const auto found = kindChoices.find(kind);
+  if (found != kindChoices.end())
+    return found->second;
+
+  int value = -1;
+  const std::string name = KindName(creature);
+  if (!name.empty()) {
+    CIniReader user((char *)MOD_USER_INI);
+    const int saved = user.ReadInteger("DeathExperience", name.c_str(), -1);
+    if (saved >= 0 && saved <= maxAmount)
+      value = saved;
+  }
+  return kindChoices[kind] = value;
+}
+
+void DeathExperience::SetKindOverride(CThing *creature, int amount) {
+  if (!Supported())
+    return;
+  const int value = amount < 0 ? -1 : (std::min)(amount, maxAmount);
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    kindChoices[creature->GetDefIndex()] = value;
+  }
+  Install();
+}
+
+void DeathExperience::SaveKindOverride(CThing *creature) {
+  const std::string name = KindName(creature);
+  if (name.empty())
+    return;
+  const int value = KindOverride(creature);
+  CIniReader user((char *)MOD_USER_INI);
+  user.WriteInteger("DeathExperience", name.c_str(), value);
+  LogInfo("Experience of %s: %d", name.c_str(), value);
+}
+
+void DeathExperience::Start() {
+  if (Supported())
+    Install();
 }

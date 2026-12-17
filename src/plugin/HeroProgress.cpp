@@ -169,6 +169,10 @@ bool ApplyMorality(CThing *hero, CGameScriptInterface *script, int morality) {
   return Apply(hero, script, {Action::Morality, 0.0f, morality});
 }
 
+bool ApplyTeenager(CThing *hero, CGameScriptInterface *script, bool teenager) {
+  return Apply(hero, script, {Action::Teenager, 0.0f, teenager ? 1 : 0});
+}
+
 bool ApplyRenown(CThing *hero, CGameScriptInterface *script, int points) {
   return Apply(hero, script, {Action::Renown, 0.0f, points});
 }

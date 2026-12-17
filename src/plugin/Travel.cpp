@@ -255,6 +255,17 @@ int TotalTeleporters() { return totalTeleporters.load(); }
 int Followers() { return followers.load(); }
 bool HasPreviousRecall() { return hasPreviousRecall.load(); }
 bool HasMarker() { return hasMarker.load(); }
+
+bool MarkerPosition(float (&position)[3]) {
+  CThing *thing = MarkerThing();
+  const CVector *at = thing ? thing->GetPosition() : nullptr;
+  if (!at)
+    return false;
+  position[0] = at->X;
+  position[1] = at->Y;
+  position[2] = at->Z;
+  return true;
+}
 bool MarkerFailed() { return markerFailed.load(); }
 
 void Update(CWorld *wrld) {

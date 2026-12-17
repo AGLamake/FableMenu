@@ -60,7 +60,9 @@ public:
 
 class CTCHeroExperience : public CTCBase {
 public:
-    char pad[8];
+    int  m_nFishingLevel;
+    int  m_nTotalExperience;
+    // left to spend
     int  m_nGeneralExperience;
     int* m_pExperience;
 };

@@ -52,6 +52,8 @@ public:
 	bool bRememberToggles = false;
 	// shows the Player tab, mode lists and manual name inputs
 	bool bDeveloperMode = false;
+	// creatures and objects marked as crashing the game stand in the lists
+	bool bShowCrashing = false;
 	// the editor's layout in FableMenu\maps and whether to put it in place
 	std::string layoutName;
 	bool bApplyLayout = true;
@@ -89,11 +91,32 @@ public:
 	float customMenuColor[3] = { 0.78f, 0.60f, 0.21f };
 	// the new menu: 0 on the left, 1 on the right
 	int iMenuSide = 0;
+	// its place and size once moved, see MenuState::PanelRect
+	float fPanel[4] = { -1.0f, 0.0f, 0.0f, 0.0f };
 	float fMenuOpacity = 0.96f;
+	// values over the game: bits of OverlayRule::Item and its corner
+	int iOverlayItems = 0;
+	int iOverlayCorner = 2;
+	// the shield spell: its looping sound, see ShieldSound.h
+	bool bShieldMute = false;
+	// the tag of its sound event, empty for the game's own
+	std::string sShieldSound;
+	int iShieldVolume = 100;
+	// share of the damage the shield gives back, percent
+	int iShieldThorns = 50;
+	// how much of the hero's scars is seen, percent
+	int iScarVisibility = 100;
 	// where the player left it, and the blocks folded otherwise than usual
+	// the folder of the menu theme in FableMenu\themes, empty for the standard one
+	std::string sTheme;
 	std::string sOpenSection;
 	std::string sToggledBlocks;
 	std::string sPins;
+	std::string sRecent;
+	// questions not to be asked again, see ConfirmRule.h: "a,b,c"
+	std::string sNoAsk;
+	// keys of the menu functions that have no hotkey of their own: "id:key,id:key"
+	std::string sFunctionKeys;
 	// folder name in FableMenu\lang, "en" is the built-in English
 	std::string language;
 
@@ -101,9 +124,17 @@ public:
 	void SaveLanguage();
 	void SaveRememberToggles();
 	void SaveDeveloperMode();
+	void SaveShowCrashing();
 	void SaveMenuState();
 	void SavePins();
+	void SaveRecent();
+	void SaveNoAsk();
+	void SaveOverlay();
+	void SaveShieldSound();
+	void SaveShieldThorns();
+	void SaveScarVisibility();
 	void SaveMenuScale();
+	void SaveTheme();
 	void SaveLayout();
 	void SaveMarkSelected();
 	void SaveOldMenu();

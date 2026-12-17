@@ -2,8 +2,12 @@
 #include "HeroCommon.h"
 #include "../NewMenu.h"
 #include "../Strings.h"
+#include "../Theme.h"
+#include "../Widgets.h"
 #include "../../CodePatches.h"
+#include "../../HeroSnapshot.h"
 #include "../../ItemLimits.h"
+#include "../../OverlayRule.h"
 #include "../../menu/WorldParts.h"
 #include "../../../fable/EngineWeather.h"
 
@@ -55,6 +59,17 @@ MenuFunction Weather(const char *id, int kind) {
                        [kind] { return WeatherChosen(kind); }, [kind](int mode) { ChooseWeather(kind, mode); }));
 }
 
+// one of the values over the game
+MenuFunction Flag(const char *id, OverlayRule::Item item) {
+  return FnToggle(id, FnPinnable | FnHotkey,
+                  [item] { return (SettingsMgr->iOverlayItems & (1 << item)) != 0; },
+                  [item](bool on) {
+                    SettingsMgr->iOverlayItems =
+                        on ? SettingsMgr->iOverlayItems | (1 << item) : SettingsMgr->iOverlayItems & ~(1 << item);
+                    SettingsMgr->SaveOverlay();
+                  });
+}
+
 void Note(const std::string &text) {
   ImGui::PushTextWrapPos(0.0f);
   ImGui::TextDisabled("%s", text.c_str());
@@ -68,17 +83,27 @@ void DayClock(const std::string &) {
     return;
   char text[6];
   FormatGameTime(*now, text);
-  ImGui::SetWindowFontScale(1.8f);
+
+  std::vector<const MenuFunction *> hours;
+  float buttons = 0.0f;
+  for (const char *id : {"tmor", "tnoon", "teve", "tmid"})
+    if (const MenuFunction *fn = FindFunction(id)) {
+      hours.push_back(fn);
+      buttons += ButtonWidth(NewMenuText("Functions", id).c_str(), ButtonLook::Small) + ImGui::GetStyle().ItemSpacing.x;
+    }
+  const float left = ImGui::GetCursorPosX(), width = ImGui::GetContentRegionAvail().x;
+  const float top = ImGui::GetCursorPosY();
+  ImGui::PushFont(ClockFont());
   ImGui::TextUnformatted(text);
-  ImGui::SetWindowFontScale(1.0f);
-  const char *const hours[] = {"tmor", "tnoon", "teve", "tmid"};
-  for (const char *id : hours) {
-    ImGui::SameLine();
-    const MenuFunction *fn = FindFunction(id);
-    if (fn && ImGui::SmallButton((NewMenuText("Functions", id) + "##" + id).c_str()))
-      fn->run();
-  }
-  DrawFunction("time");
+  const float tall = ImGui::GetItemRectSize().y;
+  ImGui::PopFont();
+  // the buttons stand on the line of the digits, at the right
+  ImGui::SameLine();
+  ImGui::SetCursorPos({(std::max)(ImGui::GetCursorPosX(), left + width - buttons + ImGui::GetStyle().ItemSpacing.x),
+                       top + tall - ImGui::GetTextLineHeight() - 12.0f});
+  DrawButtons(hours, RowLook::Small);
+  if (const MenuFunction *fn = FindFunction("time"))
+    DrawRow(*fn, RowLook::Day);
   DrawFunction("tman");
 }
 
@@ -99,6 +124,29 @@ void BedState(const std::string &) {
     return;
   Note(GetLang().ReadString("World", "beds_opened", "Opened now / beds:") + " " +
        std::to_string(GameFlow::OpenedBeds()) + " / " + std::to_string(GameFlow::TotalBeds()));
+}
+
+// what the return point holds and how the last use of it went
+void SnapshotState(const std::string &) {
+  const HeroSnapshot::Info point = HeroSnapshot::Point();
+  if (point.taken) {
+    char time[6];
+    FormatGameTime(point.time, time);
+    Note(NewMenuText("NewMenu", "snap_point") + " " + time + ", " + NewMenuText("NewMenu", "snap_health") + " " +
+         std::to_string(point.health) + ", " + NewMenuText("NewMenu", "snap_gold") + " " +
+         std::to_string(point.gold));
+  }
+  const char *key = nullptr;
+  switch (HeroSnapshot::LastResult()) {
+  case HeroSnapshot::Result::Moving: key = "snap_moving"; break;
+  case HeroSnapshot::Result::Restored: key = "snap_restored"; break;
+  case HeroSnapshot::Result::Unavailable: key = "snap_unavailable"; break;
+  case HeroSnapshot::Result::Cutscene: key = "snap_cutscene"; break;
+  case HeroSnapshot::Result::NotMoved: key = "snap_not_moved"; break;
+  default: break;
+  }
+  if (key)
+    Note(NewMenuText("NewMenu", key));
 }
 
 bool CanSave() { return !GameFlow::Busy() && GameFlow::SaveBlocked() == GameFlow::SaveBlock::None; }
@@ -200,6 +248,24 @@ void RegisterWorldSection() {
                       SetCreatureDecay(on);
                       RememberToggle(RT_CREATURE_DECAY, on);
                     })),
+      Flag("ovpos", OverlayRule::Position),
+      Flag("ovhp", OverlayRule::Health),
+      Flag("ovwill", OverlayRule::Will),
+      Flag("ovtime", OverlayRule::Time),
+      Flag("ovregion", OverlayRule::Region),
+      Flag("ovvillage", OverlayRule::Village),
+      FnChoice("ovcorner", 0,
+               [] {
+                 std::vector<std::string> names;
+                 for (const char *key : {"corner_tl", "corner_tr", "corner_bl", "corner_br"})
+                   names.push_back(NewMenuText("NewMenu", key));
+                 return names;
+               },
+               [] { return SettingsMgr->iOverlayCorner; },
+               [](int corner) {
+                 SettingsMgr->iOverlayCorner = corner;
+                 SettingsMgr->SaveOverlay();
+               }),
       FnToggle("skipcut", flags, [] { return GameFlow::SkipCutscenes(); },
                [](bool on) {
                  GameFlow::SetSkipCutscenes(on);
@@ -256,5 +322,10 @@ void RegisterWorldSection() {
       When([] { return !GameFlow::Busy(); },
            FnButton("beds", flags | FnConfirm, [] { GameFlow::Request(GameFlow::Action::OpenBeds); })),
       FnBlock("~bedstate", FnInGame, BedState),
+      When([] { return !HeroSnapshot::Busy(); },
+           FnButton("snapshot", flags | FnHotkey, [] { HeroSnapshot::RequestTake(); })),
+      When([] { return !HeroSnapshot::Busy() && HeroSnapshot::Point().taken; },
+           FnButton("rollback", flags | FnHotkey, [] { HeroSnapshot::RequestRestore(); })),
+      FnBlock("~snapstate", FnInGame, SnapshotState),
   });
 }

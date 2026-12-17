@@ -237,8 +237,7 @@ void Deleted(CThing *thing) {
 }
 
 void TextSet(CThing *thing, const std::string &text, const std::string &original) {
-  // the file is read in developer mode only: a record made before that would replace it
-  if (thing && DeveloperMode())
+  if (thing)
     Changed(PlacementList::TextSet(records, DefName(thing), Uid(thing), text, original));
 }
 
@@ -277,8 +276,6 @@ void Update(CWorld *world) {
     Forget();
     return;
   }
-  if (!DeveloperMode())
-    return;
   if (!read) {
     // read even with applying off, so that saving keeps what is in the file
     read = true;

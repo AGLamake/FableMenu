@@ -13,16 +13,21 @@ extern const int giveCategoryGroups[29];
 const std::string *GiveCategoryNames();
 std::string GiveSuitName(int suit);
 const std::vector<int> &GiveGroupRows(int group);
+// the categories as the new menu names them, in the order of GiveKind
+extern const char *const giveKindIds[numGiveKinds];
+std::string GiveKindName(int kind);
 
-extern bool giveCheckOnly;
 // the item shown in front of the camera
 extern bool givePreview;
 extern int givePreviewItem;
 
 bool GivingNow();
-std::string GiveQuestion();
-void StartGiving(CThing *hero, int group);
-void DrawGiveItems(const std::vector<int> &rows, bool showResult, float height);
+void StartGiving(CThing *hero, int group, int count = 1);
+// canGive adds a button to every row that gives that one entry
+// with favorites every row starts with its star
+void DrawGiveItems(const std::vector<int> &rows, bool showResult, float height, bool canGive,
+                   bool favorites = false);
+const char *GiveItemShownName(int index);
 // counts of the group and the Stop button while it runs
 void DrawGiveSummary(int group, bool showResult);
 void WearSuit(int suit);

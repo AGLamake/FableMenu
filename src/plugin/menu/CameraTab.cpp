@@ -1,12 +1,11 @@
 #include "MenuCommon.h"
+#include "../CameraFovRule.h"
 #include "CameraParts.h"
 #include "../EditorCamera.h"
 #include "../../fable/GameAccess.h"
 
 void SetFlying(bool fly) {
   GetMenu().RestoreCameraMode();
-  if (GetMenu().m_nFreeCameraMode == FREE_CAMERA_EDITOR && !DeveloperMode())
-    GetMenu().m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
   FableMenu::ms_bFreeCam = FableMenu::m_bCustomCameraPos = fly;
 }
 
@@ -21,17 +20,14 @@ void FableMenu::DrawCameraTab() {
         GetLang().ReadString("Camera", "cam_xyz", "X | Y | Z").c_str(),
         &camPos.X);
 
-    {
-      PatchGuard guard(CodePatches::CameraFov);
-      ImGui::Checkbox(
-          GetLang().ReadString("Camera", "cam_set_fov", "Set FOV").c_str(),
-          &m_bCustomCameraFOV);
-    }
+    ImGui::Checkbox(
+        GetLang().ReadString("Camera", "cam_set_fov", "Set FOV").c_str(),
+        &m_bCustomCameraFOV);
 
     if (m_bCustomCameraFOV)
       LimitedFloat(
           GetLang().ReadString("Camera", "cam_fov", "FOV").c_str(),
-          &TheCamera->FOV, 0.01f, 170.0f);
+          &m_fCameraFov, CameraFovRule::minDegrees, CameraFovRule::maxDegrees);
     ImGui::Separator();
   }
 
@@ -73,21 +69,17 @@ void FableMenu::DrawCameraTab() {
             GetLang().ReadString("Camera", "cam_original", "Original").c_str(),
             &m_nFreeCameraMode, FREE_CAMERA_ORIGINAL))
       SettingsMgr->SaveCameraMode(m_nFreeCameraMode);
-    if (DeveloperMode()) {
-      if (ImGui::RadioButton(GetLang().ReadString("Camera", "cam_editor", "Editor camera").c_str(),
-                             &m_nFreeCameraMode, FREE_CAMERA_EDITOR))
-        SettingsMgr->SaveCameraMode(m_nFreeCameraMode);
+    if (ImGui::RadioButton(GetLang().ReadString("Camera", "cam_editor", "Editor camera").c_str(),
+                           &m_nFreeCameraMode, FREE_CAMERA_EDITOR))
+      SettingsMgr->SaveCameraMode(m_nFreeCameraMode);
+    ImGui::SameLine();
+    ShowHelpMarker(GetLang().ReadString("Camera", "cam_editor_help",
+        "Hold the right mouse button to turn the camera; the cursor stays free for the menu. Shift flies faster, the mouse wheel changes the speed. Moving keys are the same. With the menu open, a click on a thing in the world selects it and opens its card; its arrows and rings move and turn it (W/E switch, Ctrl+Z undoes).").c_str());
+    if (m_nFreeCameraMode == FREE_CAMERA_EDITOR) {
+      ImGui::Checkbox(GetLang().ReadString("Build", "open", "Building window").c_str(), &buildWindowOpen);
       ImGui::SameLine();
-      ShowHelpMarker(GetLang().ReadString("Camera", "cam_editor_help",
-          "Hold the right mouse button to turn the camera; the cursor stays free for the menu. Shift flies faster, the mouse wheel changes the speed. Moving keys are the same. With the menu open, a click on a thing in the world selects it and opens its card; its arrows and rings move and turn it (W/E switch, Ctrl+Z undoes).").c_str());
-      if (m_nFreeCameraMode == FREE_CAMERA_EDITOR) {
-        ImGui::Checkbox(GetLang().ReadString("Build", "open", "Building window").c_str(), &buildWindowOpen);
-        ImGui::SameLine();
-        ShowHelpMarker(GetLang().ReadString("Build", "open_help",
-            "Search objects and creatures, see the chosen one in front of the camera and place it. Placed things are kept in a layout file, not in the savegame.").c_str());
-      }
-    } else if (m_nFreeCameraMode == FREE_CAMERA_EDITOR) {
-      m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
+      ShowHelpMarker(GetLang().ReadString("Build", "open_help",
+          "Search objects and creatures, see the chosen one in front of the camera and place it. Placed things are kept in a layout file, not in the savegame.").c_str());
     }
     if (DeveloperMode()) {
       ImGui::Checkbox(GetLang().ReadString("Camera", "cam_walls", "Show invisible walls").c_str(),

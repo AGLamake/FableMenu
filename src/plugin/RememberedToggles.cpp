@@ -1,5 +1,9 @@
 #include "menu/MenuCommon.h"
 #include "ItemLimits.h"
+#include "WornHide.h"
+#include "Scars.h"
+#include "LookGuard.h"
+#include "ShieldThorns.h"
 
 std::atomic<bool> hideSheathedWeapons{false};
 static std::atomic<CThing *> sheathedItems[2]{};
@@ -127,7 +131,10 @@ static const char *const rememberedToggleKeys[RT_COUNT] = {
     "bStopLastGuardTier", "bMinimap",          "bDisplayHUD",
     "bEnemyGodMode",    "bParticles",          "bQuestRegions",
     "bSkipCutscenes",   "bKeepSummonCreature", "bNoItemLimit",
-    "bRushNoTarget"};
+    "bRushNoTarget",    "bHideWornHead",       "bHideWornTorso",
+    "bHideWornHands",   "bHideWornLegs",       "bHideWornFeet",
+    "bShieldThorns",    "bNoNewScars",
+    "bKeepHair",        "bKeepClothes"};
 
 static std::atomic<int> rememberedToggles[RT_COUNT];
 static eToggleApplyGate rememberedTogglesGate;
@@ -186,6 +193,14 @@ static bool GetToggle(int id, bool &value) {
   case RT_KEEP_SUMMON_CREATURE: value = keepSummonCreature; return true;
   case RT_NO_ITEM_LIMIT: value = ItemLimits::Raised(); return true;
   case RT_RUSH_NO_TARGET: value = rushNoTarget; return true;
+  case RT_SHIELD_THORNS: value = ShieldThorns::Enabled(); return true;
+  case RT_NO_NEW_SCARS: value = Scars::Blocked(); return true;
+  case RT_KEEP_HAIR: value = LookGuard::HairKept(); return true;
+  case RT_KEEP_CLOTHES: value = LookGuard::ClothesKept(); return true;
+  case RT_HIDE_WORN_HEAD: case RT_HIDE_WORN_TORSO: case RT_HIDE_WORN_HANDS:
+  case RT_HIDE_WORN_LEGS: case RT_HIDE_WORN_FEET:
+    value = WornHide::Hidden(id - RT_HIDE_WORN_HEAD + 1);
+    return true;
   }
   return false;
 }
@@ -241,6 +256,14 @@ void ApplyToggle(int id, bool value, CWorld *wrld) {
   case RT_KEEP_SUMMON_CREATURE: SetKeepSummonCreature(value); break;
   case RT_NO_ITEM_LIMIT: ItemLimits::Set(value); break;
   case RT_RUSH_NO_TARGET: SetRushNoTarget(value); break;
+  case RT_SHIELD_THORNS: ShieldThorns::Set(value); break;
+  case RT_NO_NEW_SCARS: Scars::Block(value); break;
+  case RT_KEEP_HAIR: LookGuard::KeepHair(value); break;
+  case RT_KEEP_CLOTHES: LookGuard::KeepClothes(value); break;
+  case RT_HIDE_WORN_HEAD: case RT_HIDE_WORN_TORSO: case RT_HIDE_WORN_HANDS:
+  case RT_HIDE_WORN_LEGS: case RT_HIDE_WORN_FEET:
+    WornHide::Set(id - RT_HIDE_WORN_HEAD + 1, value);
+    break;
   }
 }
 

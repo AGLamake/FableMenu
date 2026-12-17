@@ -92,15 +92,22 @@ void FableMenu::DrawObjectsTab() {
               .ReadString("Objects", "obj_crash_warning",
                           "This object is known to crash the game!")
               .c_str());
-    if (!HasDefIndex(objectId))
+    const bool valid = HasDefIndex(objectId);
+    bool create = false;
+    if (!valid) {
       ImGui::TextWrapped(
           "%s", GetLang()
               .ReadString("Objects", "obj_invalid_id", "Invalid object ID!")
               .c_str());
-    else if (ImGui::Button(
-                 GetLang()
-                     .ReadString("Objects", "obj_create", "Create Object")
-                     .c_str())) {
+    } else {
+      const char *label = GetLang().ReadString("Objects", "obj_create", "Create Object").c_str();
+      create = crashes ? ConfirmButton(label,
+                                       GetLang().ReadString("Objects", "obj_crash_warning",
+                                                            "This object is known to crash the game!").c_str(),
+                                       ImVec2(0.0f, 0.0f), "crash")
+                       : ImGui::Button(label);
+    }
+    if (create) {
       LogDebug("Creating object %d", objectId);
       if (crashes)
         LogWarning("Object %d is marked as crashing the game", objectId);

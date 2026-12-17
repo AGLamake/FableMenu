@@ -1,6 +1,8 @@
 #include "MenuCommon.h"
+#include "SearchList.h"
 #include "MakeParts.h"
 #include "../BuildGhost.h"
+#include "../ui/Strings.h"
 #include "../BuildList.h"
 #include "../Placement.h"
 #include "../PlacementList.h"
@@ -15,6 +17,7 @@ struct Catalog {
   std::vector<BuildList::Item> items;
   std::vector<int> shown;
   std::string shownFilter;
+  bool shownHidden = false;
   SearchFilter filter;
   int generation = -1;
 };
@@ -28,24 +31,32 @@ float distance = 6.0f;
 float heading = 0.0f;
 bool failed = false;
 bool follow = true;
+// the preview goes after the mouse until a click
+bool aiming = false;
 // chosen but not created yet, since it may crash the game
 BuildList::Item risky;
 bool riskyCreature = false;
 
-ThingTransform::State GhostState() {
-  const CVector forward = TheCamera->GetMatrix().forward;
-  const CVector camera = TheCamera->pos;
-  const Gizmo::Vec3 at =
-      BuildList::InFront({camera.X, camera.Y, camera.Z}, {forward.X, forward.Y, forward.Z}, distance);
+// the preview at that place, turned as chosen
+ThingTransform::State GhostAt(const CVector &position) {
   const CVector &f = ghostOrientation.Forward, &u = ghostOrientation.Up;
   const Gizmo::Vec3 turnedForward = Gizmo::Rotate({f.X, f.Y, f.Z}, {0, 0, 1}, heading / degrees);
   const Gizmo::Vec3 turnedUp = Gizmo::Rotate({u.X, u.Y, u.Z}, {0, 0, 1}, heading / degrees);
 
   ThingTransform::State state;
-  state.position = CVector(at.x, at.y, at.z);
+  state.position = position;
   state.orientation.Forward = CVector(turnedForward.x, turnedForward.y, turnedForward.z);
   state.orientation.Up = CVector(turnedUp.x, turnedUp.y, turnedUp.z);
   return state;
+}
+
+// in front of the camera
+ThingTransform::State GhostState() {
+  const CVector forward = TheCamera->GetMatrix().forward;
+  const CVector camera = TheCamera->pos;
+  const Gizmo::Vec3 at =
+      BuildList::InFront({camera.X, camera.Y, camera.Z}, {forward.X, forward.Y, forward.Z}, distance);
+  return GhostAt(CVector(at.x, at.y, at.z));
 }
 
 void Choose(const BuildList::Item &item, bool creature) {
@@ -54,6 +65,7 @@ void Choose(const BuildList::Item &item, bool creature) {
   const Gizmo::Vec3 at =
       BuildList::InFront({camera.X, camera.Y, camera.Z}, {forward.X, forward.Y, forward.Z}, distance);
   follow = true;
+  aiming = false;
   failed = !BuildGhost::Start(item.name, creature, CVector(at.x, at.y, at.z));
   ghostName = item.name;
   ghostLabel = item.label;
@@ -151,11 +163,12 @@ void DrawCatalog(Catalog &catalog, const std::map<std::string, Translation> &dir
   ImGui::PushItemWidth(-FLT_MIN);
   catalog.filter.Draw("##buildsearch");
   ImGui::PopItemWidth();
-  if (reload || catalog.shownFilter != catalog.filter.Text()) {
+  if (reload || catalog.shownFilter != catalog.filter.Text() || catalog.shownHidden != HideCrashing()) {
     catalog.shownFilter = catalog.filter.Text();
+    catalog.shownHidden = HideCrashing();
     catalog.shown.clear();
     for (int i = 0; i < (int)catalog.items.size(); ++i)
-      if (catalog.filter.Pass(catalog.items[i].search))
+      if (catalog.filter.Pass(catalog.items[i].search) && !(catalog.items[i].crashes && catalog.shownHidden))
         catalog.shown.push_back(i);
   }
 
@@ -171,7 +184,7 @@ void DrawCatalog(Catalog &catalog, const std::map<std::string, Translation> &dir
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, 0.45f, 0.45f, 1.f));
       if (ImGui::Selectable(item.label.c_str(), selected)) {
         risky = {};
-        if (item.crashes) {
+        if (item.crashes && !AskSkipped("crash")) {
           BuildGhost::Cancel();
           risky = item;
           riskyCreature = creature;
@@ -195,8 +208,13 @@ void DrawGhostControls() {
     ImGui::TextUnformatted(risky.label.c_str());
     ImGui::TextColored(ImVec4(1.f, 0.3f, 0.3f, 1.f),
                        "%s", GetLang().ReadString("Build", "risky", "It is known to crash the game.").c_str());
+    static bool never = false;
+    NeverAskBox(never);
     if (ImGui::Button(GetLang().ReadString("Build", "risky_create", "Create anyway").c_str())) {
       LogWarning("Creating %s, marked as crashing the game", risky.name.c_str());
+      if (never)
+        SkipAsking("crash");
+      never = false;
       Choose(risky, riskyCreature);
       risky = {};
     }
@@ -212,6 +230,12 @@ void DrawGhostControls() {
     return;
   }
   ImGui::TextUnformatted(ghostLabel.c_str());
+  if (aiming) {
+    ImGui::TextWrapped("%s", NewMenuText("NewMenu", "make_aim").c_str());
+    if (ImGui::Button(GetLang().ReadString("Build", "cancel", "Cancel (Esc)").c_str()))
+      BuildGhost::Cancel();
+    return;
+  }
   const bool moves = ThingTransform::CanWrite(ghost);
   ImGui::BeginDisabled(!moves);
   if (ImGui::Checkbox(GetLang().ReadString("Build", "follow", "Follow the camera").c_str(), &follow) && follow) {
@@ -269,6 +293,8 @@ void SetBuildFollows(bool on) {
     heading = 0;
   }
   follow = on;
+  if (on)
+    aiming = false;
 }
 
 void PlaceByMouse(const BuildList::Item &item, bool creature) {
@@ -276,10 +302,31 @@ void PlaceByMouse(const BuildList::Item &item, bool creature) {
     return;
   buildWindowOpen = true;
   risky = {};
+  StopPickingGround();
   Choose(item, creature);
+  follow = false;
+  aiming = !failed;
+}
+
+bool BuildAiming() { return aiming && BuildGhost::Thing(); }
+
+void AimBuildGhost(const CVector &at, bool settle) {
+  CThing *ghost = BuildGhost::Thing();
+  if (!ghost)
+    return;
+  if (ThingTransform::CanWrite(ghost))
+    ThingTransform::Write(ghost, GhostAt(at));
+  // one that cannot be moved is made again where it was clicked
+  else if (settle)
+    failed = !BuildGhost::Start(ghostName, BuildGhost::IsCreature(), at);
+  if (settle)
+    aiming = follow = false;
 }
 
 void DrawBuildWindow() {
+  // without its window there is nothing to place the preview with
+  if (!buildWindowOpen && BuildAiming())
+    BuildGhost::Cancel();
   if (!buildWindowOpen || !TheCamera)
     return;
   CWorld *world = Game::World();

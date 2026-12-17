@@ -1,5 +1,10 @@
 #include "Settings.h"
+#include "OverlayRule.h"
+#include "ShieldSoundRule.h"
+#include "ShieldThornsRule.h"
+#include "ScarRule.h"
 #include "../utils/IniReader.h"
+#include "ui/FunctionKeys.h"
 #include "../utils/ModPaths.h"
 #include "../gui/log.h"
 #include <algorithm>
@@ -82,6 +87,8 @@ eSettingsManager::eSettingsManager()
 			iHotkeys[i] = 0;
 	}
 
+	sFunctionKeys = ini.ReadString("Hotkeys", "sFunctionKeys", "");
+
 	iConsoleKey = ini.ReadInteger("Console", "iConsoleKey", 0);
 	if (iConsoleKey < 0 || iConsoleKey >= 0xFF || IsHotkeyConflict(iConsoleKey, &iConsoleKey))
 		iConsoleKey = 0;
@@ -93,6 +100,7 @@ eSettingsManager::eSettingsManager()
 		iConsoleHistory = 100;
 
 	fMenuScale = user.ReadFloat("MenuSettings", "fMenuScale", 1.0f);
+	sTheme = user.ReadString("MenuSettings", "sTheme", "");
 	iMenuColor = user.ReadInteger("MenuSettings", "iMenuColor", 0);
 	if (iMenuColor < 0 || iMenuColor > 4)
 		iMenuColor = 0;
@@ -103,15 +111,35 @@ eSettingsManager::eSettingsManager()
 		if (!(component >= 0.0f && component <= 1.0f)) component = 0.0f;
 
 	iMenuSide = user.ReadInteger("MenuSettings", "iMenuSide", 0) == 1;
+	const char *const panelKeys[] = { "fPanelX", "fPanelY", "fPanelWidth", "fPanelHeight" };
+	for (int i = 0; i < 4; i++)
+	{
+		fPanel[i] = user.ReadFloat("MenuSettings", panelKeys[i], i ? 0.0f : -1.0f);
+		if (!(fPanel[i] >= 0.0f && fPanel[i] <= 1.0f))
+			fPanel[i] = i ? 0.0f : -1.0f;
+	}
 	fMenuOpacity = user.ReadFloat("MenuSettings", "fMenuOpacity", 0.96f);
 	if (!(fMenuOpacity >= 0.6f && fMenuOpacity <= 1.0f))
 		fMenuOpacity = 0.96f;
 	sOpenSection = user.ReadString("MenuSettings", "sOpenSection", "");
 	sToggledBlocks = user.ReadString("MenuSettings", "sToggledBlocks", "");
 	sPins = user.ReadString("MenuSettings", "sPins", "inf_hp,inf_will,god,sprint,jump,slowmo,freecam,itemlimit");
+	sRecent = user.ReadString("MenuSettings", "sRecent", "");
+	sNoAsk = user.ReadString("MenuSettings", "sNoAsk", "");
+	bShieldMute = user.ReadBoolean("MenuSettings", "bShieldMute", false);
+	sShieldSound = ShieldSoundRule::Saved(user.ReadString("MenuSettings", "sShieldSound", ""),
+	                                      user.ReadInteger("MenuSettings", "iShieldSound", 0));
+	iShieldVolume = ShieldSoundRule::Volume(user.ReadInteger("MenuSettings", "iShieldVolume", ShieldSoundRule::fullVolume));
+	iShieldThorns = ShieldThornsRule::Percent(user.ReadInteger("MenuSettings", "iShieldThorns", ShieldThornsRule::defaultPercent));
+	iScarVisibility = ScarRule::Percent(user.ReadInteger("MenuSettings", "iScarVisibility", ScarRule::gamePercent));
+	iOverlayItems = user.ReadInteger("MenuSettings", "iOverlayItems", 0) & OverlayRule::allItems;
+	iOverlayCorner = user.ReadInteger("MenuSettings", "iOverlayCorner", OverlayRule::BottomLeft);
+	if (iOverlayCorner < 0 || iOverlayCorner >= OverlayRule::CornerCount)
+		iOverlayCorner = OverlayRule::BottomLeft;
 
 	bRememberToggles = user.ReadBoolean("MenuSettings", "bRememberToggles", false);
 	bDeveloperMode = user.ReadBoolean("MenuSettings", "bDeveloperMode", false);
+	bShowCrashing = user.ReadBoolean("MenuSettings", "bShowCrashing", false);
 	layoutName = user.ReadString("Editor", "sLayout", "");
 	bApplyLayout = user.ReadBoolean("Editor", "bApplyLayout", true);
 	bMarkSelected = user.ReadBoolean("Editor", "bMarkSelected", false);
@@ -167,6 +195,7 @@ void eSettingsManager::SaveSettings()
 	ini.WriteBoolean("Settings", "bAbsoluteMouse", bAbsoluteMouse);
 	for (int i = 0; i < HK_COUNT; i++)
 		ini.WriteInteger("Hotkeys", (char*)hotkeyNames[i], iHotkeys[i]);
+	ini.WriteString("Hotkeys", "sFunctionKeys", sFunctionKeys.c_str());
 	ini.WriteInteger("Console", "iConsoleKey", iConsoleKey);
 
 	user.WriteFloat("MenuSettings", "fMenuScale", fMenuScale);
@@ -176,6 +205,10 @@ void eSettingsManager::SaveSettings()
 	user.WriteFloat("MenuSettings", "fCustomColorB", customMenuColor[2]);
 	user.WriteInteger("MenuSettings", "iMenuSide", iMenuSide);
 	user.WriteFloat("MenuSettings", "fMenuOpacity", fMenuOpacity);
+	user.WriteFloat("MenuSettings", "fPanelX", fPanel[0]);
+	user.WriteFloat("MenuSettings", "fPanelY", fPanel[1]);
+	user.WriteFloat("MenuSettings", "fPanelWidth", fPanel[2]);
+	user.WriteFloat("MenuSettings", "fPanelHeight", fPanel[3]);
 	user.WriteInteger("Settings", "iFreeCameraKeyForward", iFreeCameraKeyForward);
 	user.WriteInteger("Settings", "iFreeCameraKeyBack", iFreeCameraKeyBack);
 	user.WriteInteger("Settings", "iFreeCameraKeyLeft", iFreeCameraKeyLeft);
@@ -203,6 +236,12 @@ void eSettingsManager::SaveRememberToggles()
 	user.WriteBoolean("MenuSettings", "bRememberToggles", bRememberToggles);
 }
 
+void eSettingsManager::SaveShowCrashing()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteBoolean("MenuSettings", "bShowCrashing", bShowCrashing);
+}
+
 void eSettingsManager::SaveDeveloperMode()
 {
 	CIniReader user((char*)MOD_USER_INI);
@@ -220,6 +259,53 @@ void eSettingsManager::SavePins()
 {
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteString("MenuSettings", "sPins", sPins.c_str());
+}
+
+void eSettingsManager::SaveNoAsk()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteString("MenuSettings", "sNoAsk", sNoAsk.c_str());
+}
+
+void eSettingsManager::SaveRecent()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteString("MenuSettings", "sRecent", sRecent.c_str());
+}
+
+void eSettingsManager::SaveOverlay()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteInteger("MenuSettings", "iOverlayItems", iOverlayItems);
+	user.WriteInteger("MenuSettings", "iOverlayCorner", iOverlayCorner);
+}
+
+void eSettingsManager::SaveShieldSound()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteBoolean("MenuSettings", "bShieldMute", bShieldMute);
+	user.WriteString("MenuSettings", "sShieldSound", sShieldSound.c_str());
+	// the number of the earlier versions would bring its sound back
+	user.WriteInteger("MenuSettings", "iShieldSound", 0);
+	user.WriteInteger("MenuSettings", "iShieldVolume", iShieldVolume);
+}
+
+void eSettingsManager::SaveShieldThorns()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteInteger("MenuSettings", "iShieldThorns", iShieldThorns);
+}
+
+void eSettingsManager::SaveScarVisibility()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteInteger("MenuSettings", "iScarVisibility", iScarVisibility);
+}
+
+void eSettingsManager::SaveTheme()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteString("MenuSettings", "sTheme", sTheme.c_str());
 }
 
 void eSettingsManager::SaveMenuScale()
@@ -296,12 +382,15 @@ bool eSettingsManager::IsHotkeyConflict(int key, const int* var) const
 	if (!key)
 		return false;
 
+	// no var: a function of the menu, which has to keep off the keys below
+	if (var && FunctionKeys::Uses(key))
+		return true;
 	for (const int& hotkey : iHotkeys)
 		if (&hotkey != var && hotkey == key)
 			return true;
 	if (var != &iConsoleKey && iConsoleKey == key)
 		return true;
-	if ((var < iHotkeys || var >= iHotkeys + HK_COUNT) && var != &iConsoleKey)
+	if (var && (var < iHotkeys || var >= iHotkeys + HK_COUNT) && var != &iConsoleKey)
 		return false;
 
 	const int* others[] = { &iMenuOpenKey, &iFreeCameraKeyForward, &iFreeCameraKeyBack,

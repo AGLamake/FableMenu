@@ -15,3 +15,7 @@ extern const int englishStringCount;
 // The string of lang.ini in the chosen language, empty if there is no such key.
 // The text stays where it is after a change of the language too
 const std::string &NewMenuText(const char *section, const std::string &key);
+
+// The string of [Functions] in English whatever language is chosen, empty if
+// there is none
+std::string EnglishFunctionText(const std::string &key);

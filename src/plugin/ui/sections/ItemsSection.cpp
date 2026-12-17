@@ -1,8 +1,10 @@
 #include "Sections.h"
+#include "../Widgets.h"
 #include "HeroCommon.h"
 #include "../NewMenu.h"
 #include "../Strings.h"
 #include "../../CodePatches.h"
+#include "../../Favorites.h"
 #include "../../HeroOutfit.h"
 #include "../../HeroPreview.h"
 #include "../../HeroWeapons.h"
@@ -10,6 +12,8 @@
 #include "../../WeaponDamage.h"
 #include "../../menu/ItemParts.h"
 #include "../../menu/DefNames.h"
+#include <algorithm>
+#include <map>
 
 // Giving items, clothing sets and the weapon in the hands
 
@@ -17,39 +21,29 @@ namespace {
 
 const unsigned flags = FnInGame | FnPinnable;
 
-// Categories of one kind, by their place in giveCategoryGroups
-struct Kind {
-  const char *title;
-  std::vector<int> categories;
-};
-
-const Kind kinds[] = {
-    {"give_food", {0, 14, 24}},
-    {"give_weapons", {1, 10, 20, 16, 2, 11, 21, 15, 17, 22}},
-    {"give_clothes", {5, 7, 4, 6, 3, 12, 25}},
-    {"give_books", {9, 13, 19}},
-    {"give_other", {8, 18}},
-    {"give_skills", {26, 27}},
-};
+// the titles of GiveKind, in the NewMenu section of lang.ini
+const char *const kindTitles[numGiveKinds] = {
+    "give_melee", "give_ranged", "give_augment", "items_trophies",
+    "give_potions", "give_gifts", "give_produce", "give_other", "give_books", "give_magic", "give_expressions",
+    "give_head", "give_hands", "give_torso", "give_legs", "give_feet",
+    "give_haircuts", "give_beards", "give_tattoos",
+    "give_styles"};
 
 // the group of every category at once
 const int allGroup = 25;
 
-int kind = 0;
 // the group whose items are listed
 int openGroup = -1;
 
 std::string GroupName(int group) {
+  if (group >= giveKindGroupBase)
+    return GiveKindName(group - giveKindGroupBase);
   if (group >= giveSuitGroupBase)
     return GiveSuitName(group - giveSuitGroupBase);
   for (int i = 0; i < IM_ARRAYSIZE(giveCategoryGroups); i++)
     if (giveCategoryGroups[i] == group)
       return GiveCategoryNames()[i];
   return std::string();
-}
-
-void Question(const std::string &id, int group) {
-  DrawConfirm(id.c_str(), GiveQuestion().c_str(), [group] { StartGiving(Game::Hero(), group); });
 }
 
 // what the last giving did, or does now
@@ -68,7 +62,7 @@ void Result() {
 // A line of a list: the name opens the items, the buttons stand at its right
 void GroupRow(int group, const std::string &name, bool canWear) {
   ImGui::PushID(group);
-  const std::string &give = NewMenuText("NewMenu", giveCheckOnly ? "check" : "give");
+  const std::string &give = NewMenuText("NewMenu", "give");
   const std::string &wear = NewMenuText("NewMenu", "wear");
   const ImGuiStyle &style = ImGui::GetStyle();
   float buttons = ImGui::CalcTextSize(give.c_str()).x + style.FramePadding.x * 2;
@@ -92,34 +86,57 @@ void GroupRow(int group, const std::string &name, bool canWear) {
   ImGui::SetCursorPosX(left + width - buttons);
   ImGui::TextDisabled("%s", count.c_str());
   ImGui::SameLine();
-  const std::string id = "give" + std::to_string(group);
   ImGui::BeginDisabled(GivingNow());
-  if (ImGui::Button(give.c_str()))
-    AskConfirm(id);
+  if (MenuButton(give.c_str()))
+    StartGiving(Game::Hero(), group);
   ImGui::EndDisabled();
   if (canWear) {
     ImGui::SameLine();
     ImGui::BeginDisabled(GivingNow());
-    if (ImGui::Button(wear.c_str()))
+    if (MenuButton(wear.c_str()))
       WearSuit(group - giveSuitGroupBase);
     ImGui::EndDisabled();
   }
-  Question(id, group);
 
   if (openGroup == group) {
     const std::vector<int> &rows = GiveGroupRows(group);
-    const float height = (std::min)((int)rows.size(), 10) * ImGui::GetFrameHeightWithSpacing() +
-                         style.WindowPadding.y * 2;
-    DrawGiveItems(rows, givePotionState.load() != 0 && givePotionGroups.load() == group, height);
+    const float height = ListHeight((int)rows.size(), ImGui::GetFrameHeightWithSpacing(), 10);
+    DrawGiveItems(rows, givePotionState.load() != 0 && givePotionGroups.load() == group, height, true);
+    ListDone();
   }
   ImGui::PopID();
+}
+
+SearchFilter itemFind;
+
+// the shown and the internal name of an entry, for searching
+const std::string &FindName(int index) {
+  static std::vector<std::string> names;
+  static int generation = -1;
+  if (generation != dictionaryGeneration) {
+    generation = dictionaryGeneration;
+    names.clear();
+    for (int i = 0; i < IM_ARRAYSIZE(giveItems); i++)
+      names.push_back(ToLowerUTF8((std::string(GiveItemShownName(i)) + " " + giveItems[i].name).c_str()));
+  }
+  return names[index];
+}
+
+// every entry that has the typed text
+std::vector<int> FoundItems() {
+  std::vector<int> found;
+  for (int i = 0; i < IM_ARRAYSIZE(giveItems); i++)
+    if (itemFind.Pass(FindName(i)))
+      found.push_back(i);
+  return found;
 }
 
 // the item picked in the open list stands in front of the camera
 void Preview() {
   if (!givePreview || GivingNow())
     givePreviewItem = -1;
-  if (givePreviewItem >= 0 && openGroup >= 0 && MatchesGiveGroup(givePreviewItem, openGroup))
+  if (givePreviewItem >= 0 &&
+      (*itemFind.Text() || (openGroup >= 0 && MatchesGiveGroup(givePreviewItem, openGroup))))
     HeroPreview::Show(giveItems[givePreviewItem].name, false);
 }
 
@@ -129,32 +146,115 @@ void Note(const std::string &text) {
   ImGui::PopTextWrapPos();
 }
 
+// whether any entry of the category can be carried more than once
+bool Stackable(int group) {
+  static std::map<int, bool> known;
+  const auto found = known.find(group);
+  if (found != known.end())
+    return found->second;
+  CGameDefinitionManager *defs = CGameDefinitionManager::GetDefinitionManager();
+  if (!defs)
+    return false;
+  bool stacks = false;
+  for (const int i : GiveGroupRows(group)) {
+    CCharString name((char *)giveItems[i].name);
+    stacks = stacks || GiveCountable(i, defs->GetDefGlobalIndexFromName(&name));
+  }
+  // the limits are read with the game running, so only a yes is kept
+  if (stacks)
+    known[group] = true;
+  return stacks;
+}
+
+// A page or a block with the items of one inventory category
+void Kind(const std::string &kind) {
+  int at = 0;
+  while (at < numGiveKinds && kind != giveKindIds[at])
+    at++;
+  if (at == numGiveKinds)
+    return;
+  const int group = giveKindGroupBase + at;
+  const std::vector<int> &rows = GiveGroupRows(group);
+  if (openGroup != group) {
+    openGroup = group;
+    givePreviewItem = givePreview && !rows.empty() ? rows.front() : -1;
+  }
+  Preview();
+
+  ImGui::PushID(group);
+  static int count = 1;
+  const bool stacks = Stackable(group);
+  ImGui::BeginDisabled(GivingNow());
+  if (MenuButton(NewMenuText("NewMenu", "give_section").c_str()))
+    StartGiving(Game::Hero(), group, stacks ? count : 1);
+  ImGui::EndDisabled();
+  ImGui::SameLine();
+  ImGui::TextDisabled("%d", (int)rows.size());
+  if (stacks) {
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(ImGui::GetFontSize() * 6.0f);
+    if (ImGui::InputInt("##count", &count))
+      count = (std::max)(1, (std::min)(count, 999));
+    ImGui::SameLine();
+    ImGui::TextDisabled("%s", NewMenuText("NewMenu", "give_each").c_str());
+  }
+
+  // a long list can be searched
+  static SearchFilter kindFind;
+  static int searched = -1;
+  if (searched != group) {
+    searched = group;
+    kindFind.Clear();
+  }
+  std::vector<int> shown = rows;
+  if (rows.size() > 8) {
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    kindFind.DrawHint("##kind_find", NewMenuText("NewMenu", "give_find").c_str());
+    if (*kindFind.Text())
+      shown.erase(std::remove_if(shown.begin(), shown.end(), [](int i) { return !kindFind.Pass(FindName(i)); }),
+                  shown.end());
+  }
+  if (shown.empty() && !rows.empty()) {
+    Note(NewMenuText("NewMenu", "give_none"));
+  } else {
+    const float height = ListHeight((int)shown.size(), ImGui::GetFrameHeightWithSpacing(), 14);
+    Favorites::First("items", shown, [](int i) { return std::string(giveItems[i].name); });
+    DrawGiveItems(shown, givePotionState.load() != 0 && givePotionGroups.load() == group, height, true, true);
+    ListDone();
+  }
+  ImGui::PopID();
+  Result();
+  DrawFunction("givemodel");
+}
+
+// the inventory as a whole: search and everything at once
 void Give(const std::string &) {
   Preview();
   Note(GetLang().ReadString("GiveAll", "description",
       "Select a category or give everything. Inventory capacity is limited by the game."));
-  for (int i = 0; i < IM_ARRAYSIZE(kinds); i++) {
-    const std::string &title = NewMenuText("NewMenu", kinds[i].title);
-    if (i && ImGui::GetItemRectMax().x + ImGui::CalcTextSize(title.c_str()).x + ImGui::GetStyle().FramePadding.x * 4 <
-                 ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x)
-      ImGui::SameLine();
-    ImGui::PushStyleColor(ImGuiCol_Button,
-                          ImGui::GetStyleColorVec4(kind == i ? ImGuiCol_ButtonActive : ImGuiCol_Button));
-    if (ImGui::Button(title.c_str()))
-      kind = i;
-    ImGui::PopStyleColor();
+  ImGui::SetNextItemWidth(-FLT_MIN);
+  itemFind.DrawHint("##item_find", NewMenuText("NewMenu", "give_find").c_str());
+  if (*itemFind.Text()) {
+    const std::vector<int> found = FoundItems();
+    if (found.empty()) {
+      Note(NewMenuText("NewMenu", "give_none"));
+    } else {
+      const float height = ListHeight((int)found.size(), ImGui::GetFrameHeightWithSpacing(), 12);
+      std::vector<int> marked = found;
+      Favorites::First("items", marked, [](int i) { return std::string(giveItems[i].name); });
+      DrawGiveItems(marked, false, height, true, true);
+      ListDone();
+    }
+    DrawFunction("givemodel");
+    return;
   }
-  for (int category : kinds[kind].categories)
-    GroupRow(giveCategoryGroups[category], GiveCategoryNames()[category], false);
   Result();
-  DrawFunction("givecheck");
-  DrawFunction("givemodel");
 
   ImGui::BeginDisabled(GivingNow());
-  if (ImGui::Button(NewMenuText("NewMenu", "give_all").c_str()))
-    AskConfirm("giveall");
+  if (MenuButton(NewMenuText("NewMenu", "give_all").c_str()))
+    StartGiving(Game::Hero(), allGroup);
   ImGui::EndDisabled();
-  Question("giveall", allGroup);
+  DrawFunction("givemodel");
 }
 
 void Suits(const std::string &) {
@@ -162,9 +262,10 @@ void Suits(const std::string &) {
   if (HeroOutfit::Available())
     Note(GetLang().ReadString("GiveAll", "suit_wear_help",
         "Puts on the pieces of the set that are in the inventory, instead of the clothes worn now."));
-  Result();
   for (int i = 0; i < IM_ARRAYSIZE(giveSuits); i++)
     GroupRow(giveSuitGroupBase + i, GiveSuitName(i), HeroOutfit::Available());
+  Result();
+  DrawFunction("givemodel");
 }
 
 void Augmentations(const std::string &) {
@@ -258,20 +359,26 @@ std::vector<std::string> Blasts() {
 
 } // namespace
 
+// the kinds as the pages of the layout name them, in the order of GiveKind
+const char *const giveKindIds[numGiveKinds] = {
+    "melee", "ranged", "augment", "trophies",
+    "potions", "gifts", "produce", "other", "books", "magic", "expressions",
+    "head", "hands", "torso", "legs", "feet",
+    "haircuts", "beards", "tattoos",
+    "styles"};
+
+std::string GiveKindName(int kind) { return NewMenuText("NewMenu", kindTitles[kind]); }
+
 void RegisterItemsSection() {
   RegisterFunctions({
       FnBlock("~give", FnInGame, Give),
-      FnToggle("givecheck", flags, [] { return giveCheckOnly; },
-               [](bool on) {
-                 if (!GivingNow())
-                   giveCheckOnly = on;
-               }),
       FnToggle("givemodel", flags, [] { return givePreview; },
                [](bool on) {
                  givePreview = on;
                  if (on && openGroup >= 0 && !GiveGroupRows(openGroup).empty())
                    givePreviewItem = GiveGroupRows(openGroup).front();
                }),
+      FnBlock("~kind", FnInGame, Kind),
       FnBlock("~suits", FnInGame, Suits),
 
       FnBlock("~augs", FnInGame, Augmentations),

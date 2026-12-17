@@ -5,6 +5,7 @@
 #include "../plugin/Menu.h"
 #include "../plugin/Settings.h"
 #include "../plugin/FreeCamera.h"
+#include "../plugin/Possession.h"
 #include "../plugin/EditorCamera.h"
 #include "../gui/imgui/imgui.h"
 
@@ -96,7 +97,8 @@ void eMouse::UpdateMouse()
 		return;
 	}
 	static AbsoluteMouse::Tracker tracker;
-	if (!GetMenu().m_bIsActive && GetMenu().ms_bFreeCam && GetMenu().m_nFreeCameraMode == FREE_CAMERA_CUSTOM && IsWindowFocused())
+	const bool flying = GetMenu().ms_bFreeCam && GetMenu().m_nFreeCameraMode == FREE_CAMERA_CUSTOM;
+	if (!GetMenu().m_bIsActive && (flying || Possession::Active()) && IsWindowFocused())
 	{
 		mouse.Clear();
 		if (SettingsMgr->bAbsoluteMouse)

@@ -34,6 +34,12 @@ CBulletTimeManager* CWorld::GetBulletTime()
 	return *(CBulletTimeManager**)((int)this + 104);
 }
 
+float* CWorld::GetDayTime()
+{
+	const int time = *(int*)((int)this + 28);
+	return time ? (float*)(time + 8) : nullptr;
+}
+
 CThingSearchTools* CWorld::GetThingSearchTools()
 {
 	return *(CThingSearchTools**)((char*)this + 32);

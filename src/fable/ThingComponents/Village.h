@@ -1,5 +1,6 @@
 #pragma once
 #include "../FCore.h"
+#include <vector>
 
 class CThing;
 
@@ -9,6 +10,14 @@ struct CGuardRespawns {
 	int tiers;
 	int types[8];
 	int quantities[8];
+};
+
+// a villager the village keeps: the kind, whether it may appear and the one
+// living there now, null while there is none
+struct CVillagerPlace {
+	int def;
+	bool enabled;
+	CThing* villager;
 };
 
 class CTCVillage {
@@ -25,4 +34,5 @@ public:
 	void SetGuardRespawnCount(int count);
 	bool GetGuardRespawns(CGuardRespawns* result);
 	bool SetGuardRespawnQuantity(int tier, int quantity);
+	void GetVillagerPlaces(std::vector<CVillagerPlace>& result);
 };

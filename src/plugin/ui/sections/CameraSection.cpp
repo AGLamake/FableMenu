@@ -1,10 +1,12 @@
 #include "Sections.h"
 #include "HeroCommon.h"
 #include "../NewMenu.h"
-#include "../../CodePatches.h"
+#include "../../CameraFovRule.h"
 #include "../../EditorCamera.h"
+#include "../../FirstPerson.h"
 #include "../../FreeCamera.h"
 #include "../../menu/CameraParts.h"
+#include <cmath>
 
 // Free camera, field of view, invisible walls and the camera's place
 
@@ -13,14 +15,12 @@ namespace {
 const unsigned flags = FnInGame | FnPinnable;
 
 bool HasCamera() { return TheCamera != nullptr; }
-bool CustomFov() { return TheCamera && FableMenu::m_bCustomCameraFOV; }
+bool HeadCamera() { return FirstPerson::headCamera; }
 // the game's own camera has its own speed
 bool OwnSpeed() { return GetMenu().m_nFreeCameraMode != FREE_CAMERA_ORIGINAL; }
 
 int CameraMode() {
   GetMenu().RestoreCameraMode();
-  if (GetMenu().m_nFreeCameraMode == FREE_CAMERA_EDITOR && !DeveloperMode())
-    GetMenu().m_nFreeCameraMode = FREE_CAMERA_CUSTOM;
   return GetMenu().m_nFreeCameraMode;
 }
 
@@ -28,8 +28,7 @@ int CameraMode() {
 std::vector<std::string> CameraModes() {
   std::vector<std::string> modes = {GetLang().ReadString("Camera", "cam_original", "Original"),
                                     GetLang().ReadString("Camera", "cam_custom", "Custom (Recommended)")};
-  if (DeveloperMode())
-    modes.push_back(GetLang().ReadString("Camera", "cam_editor", "Editor camera"));
+  modes.push_back(GetLang().ReadString("Camera", "cam_editor", "Editor camera"));
   return modes;
 }
 
@@ -48,7 +47,7 @@ void RegisterCameraSection() {
   RegisterFunctions({
       FnToggle("freecam", flags | FnHotkey,
                [] { return FableMenu::ms_bFreeCam && FableMenu::m_bCustomCameraPos; }, SetFlying),
-      When(OwnSpeed, FnNumber("camspeed", flags, EditorCamera::minSpeed, EditorCamera::maxSpeed, 10.0f,
+      When(OwnSpeed, FnNumber("camspeed", flags, EditorCamera::minSpeed, EditorCamera::maxSpeed, 5.0f,
                               [] { return GetMenu().m_fFreeCamSpeed; },
                               [](float speed) { GetMenu().m_fFreeCamSpeed = speed; })),
       FnChoice("cammode", flags, CameraModes, CameraMode,
@@ -63,23 +62,38 @@ void RegisterCameraSection() {
                                    QueueMove(hero, TheCamera->pos);
                                })),
 
-      When([] { return CodePatches::Available(CodePatches::CameraFov); },
-           Option("fovon", flags, &FableMenu::m_bCustomCameraFOV)),
-      When(CustomFov, FnSlider("fov", flags, 1.0f, 170.0f, 1.0f,
-                               [] { return TheCamera ? TheCamera->FOV : 0.0f; },
-                               [](float fov) {
-                                 if (TheCamera)
-                                   TheCamera->FOV = fov;
+      Option("fovon", flags, &FableMenu::m_bCustomCameraFOV),
+      // as in the game until it is moved, moving it turns the switch on
+      When(HasCamera, FnSlider("fov", flags | FnTyped, CameraFovRule::minDegrees, CameraFovRule::maxDegrees, 1.0f,
+                               [] {
+                                 if (FableMenu::m_bCustomCameraFOV && FableMenu::m_fCameraFov > 0.0f)
+                                   return FableMenu::m_fCameraFov;
+                                 return TheCamera ? CameraFovRule::Start(TheCamera->FOV) : 0.0f;
+                               },
+                               [](float degrees) {
+                                 if (!std::isfinite(degrees))
+                                   return;
+                                 FableMenu::m_fCameraFov = degrees;
+                                 FableMenu::m_bCustomCameraFOV = true;
                                })),
+
       FnToggle("walls", flags | FnDev, [] { return GetMenu().m_bShowNavWalls; },
                [](bool on) { GetMenu().m_bShowNavWalls = on; }),
+
+      FnToggle("fphead", flags | FnDev, HeadCamera, [](bool on) { FirstPerson::headCamera = on; }),
+      When(HeadCamera, FnSlider("fpahead", flags | FnDev, -0.5f, 1.0f, 0.05f,
+                                [] { return FirstPerson::ahead; },
+                                [](float ahead) { FirstPerson::ahead = ahead; })),
+      When(HeadCamera, FnSlider("fpabove", flags | FnDev, -0.5f, 0.5f, 0.05f,
+                                [] { return FirstPerson::above; },
+                                [](float above) { FirstPerson::above = above; })),
 
       Option("campos", flags, &FableMenu::m_bCustomCameraPos),
       FnVector("camxyz", FnInGame,
                [](float *at) { memcpy(at, &GetMenu().camPos.X, 3 * sizeof(float)); },
                [](const float *at) { memcpy(&GetMenu().camPos.X, at, 3 * sizeof(float)); }),
 
-      FnBlock("~buildlink", FnInGame | FnDev, Building),
-      When([] { return FreeCamera::EditorMode(); }, Option("buildwin", flags | FnDev, &buildWindowOpen)),
+      FnBlock("~buildlink", FnInGame, Building),
+      When([] { return FreeCamera::EditorMode(); }, Option("buildwin", flags, &buildWindowOpen)),
   });
 }

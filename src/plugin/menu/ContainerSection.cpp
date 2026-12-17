@@ -1,5 +1,10 @@
 #include "MenuCommon.h"
-#include "../ContainerList.h"
+#include "ContainerParts.h"
+#include "SearchList.h"
+#include "ThingActions.h"
+#include "../ui/CardRows.h"
+#include "../ui/Strings.h"
+#include "../ChestKeys.h"
 #include "../ItemIcons.h"
 
 namespace {
@@ -13,7 +18,7 @@ ContainerList *Items(CThing *object) {
 }
 
 // shown name of an item definition
-const std::string &ItemName(int def) {
+const std::string &ShownName(int def) {
   static std::map<int, std::string> names;
   static int generation = -1;
   if (generation != dictionaryGeneration) {
@@ -24,15 +29,7 @@ const std::string &ItemName(int def) {
   if (found != names.end())
     return found->second;
 
-  std::string internal;
-  if (HasDefIndex(def)) {
-    CDefString defName;
-    CGameDefinitionManager::GetDefinitionManager()->GetDefNameFromGlobalIndex(&defName, def);
-    CCharString buffer;
-    CDefString::GetString(&buffer, defName.tablePos);
-    if (buffer.unk)
-      internal = buffer.GetStringData();
-  }
+  const std::string internal = ContainerActions::DefinitionName(def);
   std::string shown = internal.empty() ? std::to_string(def) : internal;
   auto translated = findValue(object_dir, internal);
   if (!isPairEmpty(translated))
@@ -83,6 +80,7 @@ struct Choice {
   std::string name; // internal
   std::string search; // lower case
   int def;
+  bool crashes;
 };
 
 // what the hero can get from a chest: the give list without cards and abilities
@@ -100,12 +98,17 @@ std::vector<Choice> MakeChoices() {
     if (def <= 0)
       continue;
     std::string label = isPairEmpty(translated) ? item.name : translated.second.translate;
-    if (!isPairEmpty(translated) && translated.second.crash == "1")
+    const bool crashes = !isPairEmpty(translated) && translated.second.crash == "1";
+    if (crashes)
       label = "(!) " + label;
-    choices.push_back({label, item.name, ToLowerUTF8((label + " " + item.name).c_str()), def});
+    choices.push_back({label, item.name, ToLowerUTF8((label + " " + item.name).c_str()), def, crashes});
   }
   std::sort(choices.begin(), choices.end(), [](const Choice &a, const Choice &b) { return a.label < b.label; });
   return choices;
+}
+
+const std::string &CrashingItemText() {
+  return GetLang().ReadString("Objects", "obj_crash_warning", "This object is known to crash the game!");
 }
 
 void DrawAddItem(CThing *object) {
@@ -115,6 +118,7 @@ void DrawAddItem(CThing *object) {
   static SearchFilter filter;
   static std::vector<int> shown;
   static std::string shownFilter;
+  static bool shownHidden;
   const bool rebuilt = generation != dictionaryGeneration;
   if (rebuilt) {
     choices = MakeChoices();
@@ -124,11 +128,12 @@ void DrawAddItem(CThing *object) {
   ImGui::TextUnformatted(GetLang().ReadString("ObjData", "od_item_search", "Search item").c_str());
   filter.Draw("##containersearch", -FLT_MIN);
   // filtered again only when the search or the names change
-  if (rebuilt || shownFilter != filter.Text()) {
+  if (rebuilt || shownFilter != filter.Text() || shownHidden != HideCrashing()) {
     shownFilter = filter.Text();
+    shownHidden = HideCrashing();
     shown.clear();
     for (int i = 0; i < (int)choices.size(); ++i) {
-      if (filter.Pass(choices[i].search))
+      if (filter.Pass(choices[i].search) && !(choices[i].crashes && shownHidden))
         shown.push_back(i);
     }
   }
@@ -149,7 +154,12 @@ void DrawAddItem(CThing *object) {
   }
   ImGui::EndChild();
   ImGui::BeginDisabled(selected <= 0);
-  if (ImGui::Button(GetLang().ReadString("ObjData", "od_item_add", "Add Item").c_str(), {-FLT_MIN, 0}))
+  const char *add = GetLang().ReadString("ObjData", "od_item_add", "Add Item").c_str();
+  bool crashes = false;
+  for (const Choice &choice : choices)
+    crashes = crashes || (choice.def == selected && choice.crashes);
+  if (crashes ? ConfirmButton(add, CrashingItemText().c_str(), {-FLT_MIN, 0}, "crash")
+              : ImGui::Button(add, {-FLT_MIN, 0}))
     AddItem(object, selected);
   ImGui::EndDisabled();
 }
@@ -168,6 +178,195 @@ void DrawGold(CThing *object) {
 
 } // namespace
 
+namespace ContainerActions {
+
+ContainerList *List(CThing *object) { return object->HasTC(TCI_CONTAINER) ? Items(object) : nullptr; }
+
+bool IsChest(CThing *object) {
+  CTCBase *container = object->GetTC(TCI_CONTAINER);
+  return container && *reinterpret_cast<unsigned int *>(container) == chestVTable;
+}
+
+std::string DefinitionName(int def) {
+  if (!HasDefIndex(def))
+    return std::string();
+  CDefString defName;
+  CGameDefinitionManager::GetDefinitionManager()->GetDefNameFromGlobalIndex(&defName, def);
+  CCharString buffer;
+  CDefString::GetString(&buffer, defName.tablePos);
+  return buffer.unk ? buffer.GetStringData() : std::string();
+}
+
+std::string ItemName(int def) { return ShownName(def); }
+
+bool CanHold(const std::string &definition) {
+  for (const Choice &choice : MakeChoices()) {
+    if (_stricmp(choice.name.c_str(), definition.c_str()) == 0)
+      return !choice.crashes || !HideCrashing();
+  }
+  return false;
+}
+
+void Add(CThing *object, int def) { AddItem(object, def); }
+
+void Remove(CThing *object, int index, int def) { RemoveItem(object, index, def); }
+
+} // namespace ContainerActions
+
+namespace {
+
+// one number with its reset button
+void KeyNumber(const std::string &label, const char *id, int shown, bool changed, CThing *chest,
+               void (*set)(CThing *, int)) {
+  ImGui::PushID(id);
+  ImGui::PushItemWidth(ImGui::GetFontSize() * 7.0f);
+  if (ImGui::InputInt(label.c_str(), &shown))
+    set(chest, (std::max)(0, (std::min)(shown, 99)));
+  ImGui::PopItemWidth();
+  ImGui::SameLine();
+  ImGui::BeginDisabled(!changed);
+  if (ImGui::Button(GetLang().ReadString("ObjData", "od_keys_reset", "Reset").c_str()))
+    set(chest, -1);
+  ImGui::EndDisabled();
+  ImGui::PopID();
+}
+
+void DrawKeys(CThing *chest) {
+  const int original = ChestKeys::Original(chest);
+  if (original <= 0)
+    return;
+  const int kind = ChestKeys::OfKind(chest), own = ChestKeys::Own(chest);
+  const int ofKind = kind >= 0 ? kind : original;
+  ImGui::Text(GetLang().ReadString("ObjData", "od_keys_needed", "Keys needed to open: %d").c_str(),
+              own >= 0 ? own : ofKind);
+  ImGui::SameLine();
+  ShowHelpMarker(GetLang()
+                     .ReadString("ObjData", "od_keys_help",
+                                 "The number for this chest wins over the number for its kind. Both are kept by "
+                                 "the menu, also after the game is restarted. A chest already opened stays open.")
+                     .c_str());
+  KeyNumber(GetLang().ReadString("ObjData", "od_keys_own", "This chest only"), "own", own >= 0 ? own : ofKind,
+            own >= 0, chest, ChestKeys::SetOwn);
+  KeyNumber(GetLang().ReadString("ObjData", "od_keys_kind", "All chests of this kind"), "kind", ofKind,
+            kind >= 0, chest, ChestKeys::SetKind);
+}
+
+const std::string &CardText(const char *key) { return NewMenuText("NewMenu", key); }
+
+void CardGold(CThing *object) {
+  auto *gold = object->HasTC(TCI_GOLD) ? reinterpret_cast<unsigned char *>(object->GetTC(TCI_GOLD)) : nullptr;
+  if (!gold)
+    return;
+  int amount = CallMethodAndReturn<int, 0x7CBDC0, unsigned char *>(gold);
+  const std::string &name = CardText("card_gold");
+  CardRows::Row(name, ImGui::GetFontSize() * 7.0f);
+  if (LimitedInt("##gold", &amount, 1, InputLimits::maxGold, 0))
+    QueueOnTC<unsigned char>(object, TCI_GOLD, [amount](unsigned char *gold) {
+      *reinterpret_cast<int *>(gold + 0xc) = amount;
+    });
+  CardRows::EndRow(name, CardText("card_gold_hint"));
+}
+
+// a click on a name puts the thing in at once, a crashing one after a question
+void CardPicker(CThing *object) {
+  static std::vector<Choice> choices;
+  static int generation = -1;
+  static SearchFilter filter;
+  // chosen but not put in yet
+  static int risky = 0;
+  if (generation != dictionaryGeneration) {
+    choices = MakeChoices();
+    generation = dictionaryGeneration;
+  }
+  filter.Draw("##cardsearch", -FLT_MIN);
+  static std::vector<int> shown;
+  shown.clear();
+  for (int i = 0; i < (int)choices.size(); ++i)
+    if (filter.Pass(choices[i].search) && !(choices[i].crashes && HideCrashing()))
+      shown.push_back(i);
+  ImGui::BeginChild("##cardchoices", {0.0f, ImGui::GetFontSize() * 13.0f}, true);
+  ImGuiListClipper clipper;
+  clipper.Begin((int)shown.size());
+  while (clipper.Step()) {
+    for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
+      const auto &choice = choices[shown[row]];
+      ImGui::PushID(choice.def);
+      ItemIcon(choice.def);
+      if (ImGui::Selectable(choice.label.c_str())) {
+        if (choice.crashes && !AskSkipped("crash")) {
+          risky = choice.def;
+          CardRows::Ask("crash");
+        } else {
+          AddItem(object, choice.def);
+        }
+      }
+      CardRows::Hint(choice.label, choice.name);
+      ImGui::PopID();
+    }
+  }
+  ImGui::EndChild();
+  CardRows::Confirm("crash", CrashingItemText(), GetLang().ReadString("Confirm", "confirm_yes", "Yes"),
+                    [object] { AddItem(object, risky); });
+}
+
+} // namespace
+
+void ThingActions::DrawChestKeys(CThing *chest) { DrawKeys(chest); }
+
+void DrawContainerCard(CThing *object, bool &picking) {
+  ContainerList *list = Items(object);
+  if (!list) {
+    CardRows::Note(CardText("card_no_container"));
+    return;
+  }
+
+  auto *container = object->GetTC(TCI_CONTAINER);
+  if (*reinterpret_cast<unsigned int *>(container) == chestVTable) {
+    const bool open = reinterpret_cast<CTCChest *>(container)->IsOpen();
+    if (CardRows::Button(CardText(open ? "card_close_chest" : "card_open_chest"), ButtonLook::Plain,
+                         CardText("card_open_chest_hint"))) {
+      if (open)
+        QueueOnTC<CTCChest>(object, TCI_CONTAINER, [](CTCChest *chest) { chest->Close(); });
+      else
+        QueueOnTC<CTCChest>(object, TCI_CONTAINER, [](CTCChest *chest) { chest->Open(); });
+    }
+    CardRows::NewLine();
+    ThingActions::DrawChestKeys(object);
+  }
+
+  const int count = ContainerCount(*list);
+  if (count < 0) {
+    CardRows::Note(GetLang().ReadString("ObjData", "od_contents_unknown", "Cannot read the list."));
+    return;
+  }
+  CardGold(object);
+  if (!count)
+    CardRows::Note(CardText("card_empty_list"));
+  const std::string &remove = CardText("card_remove");
+  for (int i = 0; i < count; ++i) {
+    const int def = list->begin[i].def;
+    const std::string &name = ShownName(def);
+    ImGui::PushID(i);
+    const float icon = ImGui::GetFrameHeight() + ImGui::GetStyle().ItemSpacing.x;
+    CardRows::Row("", ImGui::GetContentRegionAvail().x);
+    ItemIcon(def);
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted(name.c_str());
+    ImGui::SameLine();
+    const float width = ButtonWidth(remove.c_str(), ButtonLook::Small);
+    ImGui::SetCursorPosX(ImGui::GetWindowContentRegionMax().x - width);
+    if (StyledButton(remove.c_str(), ButtonLook::Small))
+      RemoveItem(object, i, def);
+    CardRows::EndRow(name, CardText("card_contents_hint"));
+    ImGui::PopID();
+  }
+  if (CardRows::MoreButton(CardText("card_add_item"), picking, ButtonLook::Plain, CardText("card_contents_hint")))
+    picking = !picking;
+  CardRows::NewLine();
+  if (picking)
+    CardPicker(object);
+}
+
 void DrawContainer(CThing *object) {
   ContainerList *list = Items(object);
   if (!list)
@@ -182,6 +381,7 @@ void DrawContainer(CThing *object) {
       QueueOnTC<CTCChest>(object, TCI_CONTAINER, [](CTCChest *chest) { chest->Open(); });
     if (ImGui::Button(GetLang().ReadString("ObjData", "od_close", "Close").c_str(), {-FLT_MIN, 0}))
       QueueOnTC<CTCChest>(object, TCI_CONTAINER, [](CTCChest *chest) { chest->Close(); });
+    DrawKeys(object);
   }
 
   if (!ImGui::CollapsingHeader(GetLang().ReadString("ObjData", "od_contents", "Contents").c_str()))
@@ -212,7 +412,7 @@ void DrawContainer(CThing *object) {
       RemoveItem(object, i, def);
     ImGui::SameLine();
     ItemIcon(def);
-    ImGui::TextUnformatted(ItemName(def).c_str());
+    ImGui::TextUnformatted(ShownName(def).c_str());
     ImGui::PopID();
   }
   DrawGold(object);

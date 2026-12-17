@@ -101,6 +101,8 @@ bool Install() {
 
 bool Raised() { return raised; }
 
+int Carried(int item) { return originalLimit ? Limit(item, originalLimit(item)) : 0; }
+
 bool Set(bool raise) {
   const bool done = Install();
   raised = raise && done;

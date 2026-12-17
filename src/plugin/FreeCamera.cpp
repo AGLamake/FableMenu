@@ -25,7 +25,7 @@ static float round_angle(float angle)
 
 bool FreeCamera::EditorMode()
 {
-	return DeveloperMode() && GetMenu().ms_bFreeCam &&
+	return GetMenu().ms_bFreeCam &&
 		GetMenu().m_nFreeCameraMode == FREE_CAMERA_EDITOR;
 }
 
@@ -80,11 +80,12 @@ void FreeCamera::UpdateMovement()
 	if (!IsWindowFocused() || (GetMenu().m_bIsActive && ImGui::GetIO().WantTextInput))
 		return;
 
-	Matrix matrix = TheCamera->GetMatrix();
-
-	CVector fwd = matrix.forward;
-	CVector strafe = matrix.right;
-	CVector up = matrix.up;
+	CVector fwd = TheCamera->forward;
+	float right[3];
+	EditorCamera::Right(fwd.X, fwd.Y, right);
+	CVector strafe(right[0], right[1], right[2]);
+	// straight up and down, the camera's own up leans forward when it looks down
+	CVector up(0.0f, 0.0f, 1.0f);
 
 	float speed = GetMenu().m_fFreeCamSpeed;
 

@@ -1,6 +1,6 @@
 #include "menu/MenuCommon.h"
 
-static bool SetClipboardText(const char *text) {
+bool SetClipboardText(const char *text) {
   if (!text)
     return false;
   const size_t len = strlen(text) + 1;
@@ -39,3 +39,26 @@ void CopyToClipboard(char *name, char *description) {
 }
 
 void CopyToClipboard(char *name) { CopyToClipboard(name, name); }
+
+bool GetClipboardText(std::string &text) {
+  text.clear();
+  if (!OpenClipboard(NULL))
+    return false;
+  bool got = false;
+  HANDLE data = GetClipboardData(CF_TEXT);
+  if (data) {
+    const char *chars = (const char *)GlobalLock(data);
+    if (chars) {
+      // not trusting the terminator of what another program put there
+      const size_t size = GlobalSize(data);
+      const size_t length = strnlen(chars, size);
+      if (length < size) {
+        text.assign(chars, length);
+        got = true;
+      }
+      GlobalUnlock(data);
+    }
+  }
+  CloseClipboard();
+  return got;
+}

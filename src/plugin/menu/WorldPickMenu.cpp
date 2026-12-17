@@ -1,10 +1,14 @@
 #include "MenuCommon.h"
 #include "MakeParts.h"
 #include "../../fable/GameAccess.h"
+#include "../../fable/WorldMap.h"
 #include "../BuildGhost.h"
+#include "../ui/Strings.h"
+#include "../ui/Theme.h"
 #include "../Gizmo.h"
 #include "../HeroPreview.h"
 #include "../Placement.h"
+#include "../ThingGlow.h"
 #include "../ui/Cards.h"
 #include "../ThingTransform.h"
 #include "../WorldPick.h"
@@ -31,6 +35,8 @@ struct Picked {
 };
 
 Picked picked;
+// waiting for a point of the ground, see PickGround
+std::function<void(const CVector &)> groundWanted;
 // the windows of the old menu, the new one has cards
 FableMenu::CreatureDataWindow pickedCreature;
 FableMenu::ObjectDataWindow pickedObject;
@@ -107,7 +113,8 @@ void Select(CThing *thing, int type, bool card = true) {
     Cards::Open(thing, type);
 }
 
-void Pick(const WorldPick::Camera &camera) {
+// the thing a click would take, nullptr for none
+CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
   std::vector<CThing *> things;
   std::vector<int> types;
   std::vector<WorldPick::Point> points;
@@ -123,8 +130,156 @@ void Pick(const WorldPick::Camera &camera) {
   }
   const ImVec2 mouse = ImGui::GetIO().MousePos;
   const int index = WorldPick::Nearest(points, {mouse.x, mouse.y}, pickRadius);
-  if (index >= 0)
-    Select(things[index], types[index]);
+  if (index < 0)
+    return nullptr;
+  type = types[index];
+  return things[index];
+}
+
+void Pick(const WorldPick::Camera &camera) {
+  int type = 0;
+  if (CThing *thing = UnderMouse(camera, type))
+    Select(thing, type);
+}
+
+// going over every thing of the region, so only now and then
+CThing *Hovered(const WorldPick::Camera &camera, int &type) {
+  static double checked = -1;
+  static CThing *thing = nullptr;
+  static int thingType = 0;
+  if (ImGui::GetTime() - checked > 0.1) {
+    checked = ImGui::GetTime();
+    thing = UnderMouse(camera, thingType);
+  }
+  type = thingType;
+  return thing;
+}
+
+struct Lit {
+  CThing *thing = nullptr;
+  int type = 0;
+};
+// under the cursor and the one whose card is open
+Lit hoverLight, pickedLight;
+
+void Light(Lit &light, CThing *thing, int type) {
+  if (light.thing == thing)
+    return;
+  if (thing && !RegionThing(thing, type))
+    thing = nullptr;
+  // a thing that left the region took its light with it
+  if (light.thing && RegionThing(light.thing, light.type))
+    ThingGlow::Off(light.thing, &light);
+  light = {thing, type};
+  if (thing)
+    ThingGlow::On(thing, &light);
+}
+
+void LightsOff() {
+  Light(hoverLight, nullptr, 0);
+  Light(pickedLight, nullptr, 0);
+}
+
+// in place of the arrow while the mouse looks for a place
+void Crosshair(const ImVec2 &at) {
+  ImGui::SetMouseCursor(ImGuiMouseCursor_None);
+  ImDrawList *draw = ImGui::GetForegroundDrawList();
+  const float gap = 4.0f, arm = 13.0f;
+  for (const ImVec2 &way : {ImVec2(1, 0), ImVec2(-1, 0), ImVec2(0, 1), ImVec2(0, -1)}) {
+    const ImVec2 from(at.x + way.x * gap, at.y + way.y * gap), to(at.x + way.x * arm, at.y + way.y * arm);
+    draw->AddLine(from, to, IM_COL32(0, 0, 0, 200), 4.0f);
+    draw->AddLine(from, to, IM_COL32(255, 255, 255, 255), 2.0f);
+  }
+}
+
+// the crosshair and a mark on the ground under it; false with the mouse over
+// the menu or away from the ground
+bool PointAtGround(const WorldPick::Camera &camera, CVector &at) {
+  const ImGuiIO &io = ImGui::GetIO();
+  if (io.WantCaptureMouse)
+    return false;
+  Crosshair(io.MousePos);
+  if (camera.halfWidth <= 0 || io.DisplaySize.x <= 0 || io.DisplaySize.y <= 0)
+    return false;
+  // from the menu's display to the game's window
+  const WorldPick::Point screen = {
+      camera.centerX - camera.halfWidth + io.MousePos.x * 2 * camera.halfWidth / io.DisplaySize.x,
+      camera.centerY - camera.halfHeight + io.MousePos.y * 2 * camera.halfHeight / io.DisplaySize.y};
+  CWorldMap *map = CThing::GetWorldMap();
+  WorldPick::Line line;
+  if (!map || !WorldPick::Ray(camera, screen, line))
+    return false;
+  const auto ground = [map](float x, float y, float &z) {
+    CVector at(x, y, 0.0f);
+    if (!map->GetMapNumberAt(&at))
+      return false;
+    z = map->GetGroundZ(&at);
+    return true;
+  };
+  float hit[3];
+  if (!WorldPick::GroundHit(line, ground, 150.0f, hit))
+    return false;
+  ImDrawList *draw = ImGui::GetBackgroundDrawList();
+  WorldPick::Point point;
+  if (WorldPick::Project(camera, hit[0], hit[1], hit[2], point)) {
+    point = WorldPick::ToDisplay(camera, point, io.DisplaySize.x, io.DisplaySize.y);
+    draw->AddCircle({point.x, point.y}, 9.0f, IM_COL32(255, 210, 60, 255), 0, 2.0f);
+    draw->AddCircleFilled({point.x, point.y}, 3.0f, IM_COL32(255, 210, 60, 255));
+  }
+  at = CVector(hit[0], hit[1], hit[2]);
+  return true;
+}
+
+// marks the ground under the cursor and takes it on a click
+void GroundUnderMouse(const WorldPick::Camera &camera) {
+  if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+    groundWanted = nullptr;
+    return;
+  }
+  CVector at;
+  if (PointAtGround(camera, at) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+    const auto take = std::move(groundWanted);
+    groundWanted = nullptr;
+    take(at);
+  }
+}
+
+// what to do while the preview goes after the mouse, at the top right
+void AimNote() {
+  const std::string &text = NewMenuText("NewMenu", "make_aim");
+  const std::string &cancel = NewMenuText("NewMenu", "make_aim_cancel");
+  const char *const key = "Esc";
+  const float font = ImGui::GetFontSize(), gap = font * 0.4f, pad = font * 0.8f;
+  const ImVec2 textSize = ImGui::CalcTextSize(text.c_str()), keySize = ImGui::CalcTextSize(key),
+               cancelSize = ImGui::CalcTextSize(cancel.c_str());
+  const float width = textSize.x + gap + keySize.x + font * 0.7f + gap + cancelSize.x + pad * 2;
+  const ImVec2 from(ImGui::GetIO().DisplaySize.x - width - font, font);
+  const ImVec2 to(from.x + width, from.y + textSize.y + pad * 1.4f);
+
+  ImDrawList *draw = ImGui::GetForegroundDrawList();
+  draw->AddRectFilled(from, to, ImGui::GetColorU32(ThemeColor::panel), 8.0f);
+  draw->AddRect(from, to, ImGui::GetColorU32(ThemeColor::line), 8.0f);
+  const float y = from.y + pad * 0.7f;
+  float x = from.x + pad;
+  draw->AddText({x, y}, ImGui::GetColorU32(ThemeColor::text), text.c_str());
+  x += textSize.x + gap;
+  draw->AddRectFilled({x, y - 1.0f}, {x + keySize.x + font * 0.7f, y + keySize.y + 1.0f},
+                      ImGui::GetColorU32(ThemeColor::raised), 4.0f);
+  draw->AddText({x + font * 0.35f, y}, ImGui::GetColorU32(ThemeColor::text), key);
+  x += keySize.x + font * 0.7f + gap;
+  draw->AddText({x, y}, ImGui::GetColorU32(ThemeColor::text), cancel.c_str());
+}
+
+// the preview follows the mouse over the ground, a click leaves it there
+void AimPreview(const WorldPick::Camera &camera) {
+  if (!ImGui::GetIO().WantTextInput && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+    BuildGhost::Cancel();
+    return;
+  }
+  AimNote();
+  CVector at;
+  if (PointAtGround(camera, at))
+    AimBuildGhost(at, ImGui::IsMouseClicked(ImGuiMouseButton_Left));
 }
 
 void Remember(const ThingTransform::State &state) {
@@ -151,15 +306,7 @@ void UndoLast() {
 void DeletePicked() {
   if (!CanDelete(picked.thing))
     return;
-  WorldActions::QueueOnThing(picked.thing, [name = picked.name](CWorld *, CThing *thing) {
-    // someone may have taken it meanwhile
-    if (!CanDelete(thing))
-      return;
-    LogInfo("Deleting %s", name.c_str());
-    Placement::Deleted(thing);
-    // not Kill(true), that one would record the thing as dead for good
-    thing->Kill(false);
-  });
+  DeleteThing(picked.thing, picked.name);
   history.erase(std::remove_if(history.begin(), history.end(),
                                [](const Undo &undo) { return undo.thing == picked.thing; }),
                 history.end());
@@ -503,6 +650,18 @@ void DrawGizmoOptions(CThing *thing) {
   gizmo.angleStep = (std::max)(gizmo.angleStep, 1.0f);
 }
 
+void DeleteThing(CThing *thing, const std::string &thingName) {
+  WorldActions::QueueOnThing(thing, [name = thingName](CWorld *, CThing *thing) {
+    // someone may have taken it meanwhile
+    if (!CanDelete(thing))
+      return;
+    LogInfo("Deleting %s", name.c_str());
+    Placement::Deleted(thing);
+    // not Kill(true), that one would record the thing as dead for good
+    thing->Kill(false);
+  });
+}
+
 // The hero and whatever someone holds or wears stay
 bool CanDelete(CThing *thing) {
   CPlayer *plr = Game::MainPlayer();
@@ -560,6 +719,7 @@ void FableMenu::DrawWorldPick() {
   if (!FreeCamera::EditorMode() || !m_bIsActive) {
     picked = {};
     drag.axis = -1;
+    StopWorldPick();
     return;
   }
   DrawBuildWindow();
@@ -571,10 +731,26 @@ void FableMenu::DrawWorldPick() {
   WorldPick::Camera camera;
   if (!WorldPick::ReadCamera(camera))
     return;
+  // the click is taken for the point, not for a thing under it
+  if (groundWanted) {
+    LightsOff();
+    picked = {};
+    drag.axis = -1;
+    GroundUnderMouse(camera);
+    return;
+  }
+  if (BuildAiming()) {
+    LightsOff();
+    drag.axis = -1;
+    AimPreview(camera);
+    return;
+  }
   if (ghost) {
+    LightsOff();
     ModeKeys();
     const ImVec2 display = ImGui::GetIO().DisplaySize;
-    DrawGizmo({camera, display.x, display.y}, ghost);
+    if (DrawGizmo({camera, display.x, display.y}, ghost))
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
     return;
   }
 
@@ -589,8 +765,19 @@ void FableMenu::DrawWorldPick() {
     drag.axis = -1;
   }
 
-  if (!onGizmo && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::GetIO().WantCaptureMouse)
-    Pick(camera);
+  CThing *hovered = nullptr;
+  int hoveredType = 0;
+  if (onGizmo) {
+    ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+  } else if (!ImGui::GetIO().WantCaptureMouse) {
+    hovered = Hovered(camera, hoveredType);
+    if (hovered)
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+      Pick(camera);
+  }
+  Light(pickedLight, picked.thing, picked.type);
+  Light(hoverLight, hovered == picked.thing ? nullptr : hovered, hoveredType);
   if (!picked.thing)
     return;
 
@@ -611,4 +798,21 @@ void FableMenu::DrawWorldPick() {
     DrawCreatureData(title.c_str(), pickedCreature);
   else if (pickedObject.isOpen)
     DrawObjectData(title.c_str(), picked.thing, pickedObject);
+}
+
+void PickGround(std::function<void(const CVector &)> take) {
+  BuildGhost::Cancel();
+  groundWanted = std::move(take);
+}
+
+bool PickingGround() { return (bool)groundWanted; }
+
+void StopPickingGround() { groundWanted = nullptr; }
+
+void StopWorldPick() {
+  LightsOff();
+  groundWanted = nullptr;
+  // one not put anywhere yet goes away
+  if (BuildAiming())
+    BuildGhost::Cancel();
 }

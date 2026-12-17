@@ -16,6 +16,17 @@ struct Messages {
   std::string modules = "Modules: %s. help(\"name\") shows one";
 };
 
+struct Info {
+  std::string name;
+  std::string args;
+  // english
+  std::string text;
+  // of [ConsoleHelp] and, for what a function of the menu does, its id
+  std::string key, menu;
+};
+// The reference of the console: the functions and the members of the objects
+std::vector<Info> Entries();
+
 void Install(lua_State *L, Translate translate, const Messages &texts);
 // Every name Tab can complete: globals and the fields of tables and objects
 std::vector<std::string> Names(lua_State *L);

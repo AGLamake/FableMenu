@@ -1,8 +1,13 @@
 #include "Sections.h"
 #include "HeroCommon.h"
 #include "../Cards.h"
+#include "../NameHint.h"
 #include "../NewMenu.h"
 #include "../Strings.h"
+#include "../Theme.h"
+#include "../Widgets.h"
+#include "../../../fable/ThingComponents/Enemy.h"
+#include "../../DoorLocks.h"
 #include "../../WorldActions.h"
 #include "../../menu/DefNames.h"
 #include "../../menu/NearParts.h"
@@ -88,6 +93,67 @@ void CallShown() {
       QueueMove(creature, position);
 }
 
+// the filters as chips, one of them chosen
+void Filters() {
+  const MenuFunction *fn = FindFunction("cfilter");
+  if (!fn)
+    return;
+  const std::vector<std::string> names = fn->choices();
+  const int current = fn->getChoice();
+  ImGui::PushID("cfilter");
+  ImGui::BeginGroup();
+  for (int i = 0; i < (int)names.size(); i++) {
+    if (i)
+      FlowNext(ButtonWidth(names[i].c_str(), ButtonLook::Plain));
+    ImGui::PushID(i);
+    if (Chip(names[i].c_str(), i == current))
+      fn->setChoice(i);
+    ImGui::PopID();
+  }
+  ImGui::EndGroup();
+  if (ImGui::IsItemHovered())
+    NewMenu::SetHint(NewMenuText("Functions", "cfilter"), NewMenuText("Functions", "cfilter_hint"));
+  NewMenu::MarkRow("cfilter");
+  ImGui::PopID();
+}
+
+// whether the creature is the hero's enemy and how hurt it is, at the right of its row
+void State(CThing *creature) {
+  const float font = ImGui::GetFontSize();
+  const ImVec2 from = ImGui::GetItemRectMin(), to = ImGui::GetItemRectMax();
+  const ImVec2 size = {font * 3.5f, font * 0.32f};
+  const float top = (from.y + to.y - size.y) / 2;
+  ImDrawList *list = ImGui::GetWindowDrawList();
+  const float max = creature->m_fMaxHealth;
+  float part = max > 0.0f ? creature->m_fHealth / max : 0.0f;
+  part = part < 0.0f ? 0.0f : part > 1.0f ? 1.0f : part;
+  const ImVec2 bar = {to.x - size.x, top};
+  list->AddRectFilled(bar, {to.x, top + size.y}, ImGui::GetColorU32(ThemeColor::track), size.y / 2);
+  if (part > 0.0f)
+    list->AddRectFilled(bar, {bar.x + size.x * part, top + size.y}, IM_COL32(124, 196, 127, 255), size.y / 2);
+
+  // red for an enemy, green for a friend, grey for the rest
+  ImU32 color = IM_COL32(136, 149, 142, 255);
+  const char *stance = "near_neutral";
+  CThing *hero = Game::Hero();
+  if (hero && creature != hero && creature->HasTC(TCI_ENEMY) && hero->HasTC(TCI_ENEMY)) {
+    if (((CTCEnemy *)creature->GetTC(TCI_ENEMY))->IsEnemyOf(hero))
+      color = IM_COL32(224, 112, 92, 255), stance = "near_enemy";
+    else if (CTCEnemy::AreThingsAllies(creature, hero))
+      color = IM_COL32(124, 196, 127, 255), stance = "near_ally";
+  }
+  // the row begins a little left of the list, the dot stands clear of its edge
+  const float left = from.x + ImGui::GetStyle().ItemSpacing.x / 2;
+  list->AddCircleFilled({left + font * 0.35f, (from.y + to.y) / 2}, font * 0.28f, color);
+
+  if (!ImGui::IsWindowHovered())
+    return;
+  if (ImGui::IsMouseHoveringRect(from, {left + font, to.y}))
+    ImGui::SetTooltip("%s", NewMenuText("NewMenu", stance).c_str());
+  else if (ImGui::IsMouseHoveringRect({bar.x, from.y}, to))
+    ImGui::SetTooltip("%s: %.0f / %.0f", NewMenuText("NewMenu", "near_health").c_str(), creature->m_fHealth, max);
+}
+
 // the name of a list row; true when clicked
 bool Row(const std::string &label, bool open, float right) {
   const float width = ImGui::GetContentRegionAvail().x - right;
@@ -102,7 +168,7 @@ void ReplaceButton(CThing *body) {
     question = GetLang().ReadString("Creatures", "creature_crash_warning",
                                     "This creature is known to cause crashes when spawned!") + "\n" + question;
   if (ConfirmButton(GetLang().ReadString("CreatureFilter", "filter_replace_dead", "Replace With Living").c_str(),
-                    question.c_str()))
+                    question.c_str(), ImVec2(0.0f, 0.0f), name.crashes ? "crash" : "replace"))
     ReplaceDeadCreature(body);
 }
 
@@ -113,7 +179,7 @@ void CreatureList() {
   ImGui::SetNextItemWidth(-FLT_MIN);
   ImGui::InputTextWithHint("##find", NewMenuText("NewMenu", "near_find").c_str(), creatureFind,
                            IM_ARRAYSIZE(creatureFind));
-  DrawFunction("cfilter");
+  Filters();
   Shown(creatures, shown);
   Note(GetLang().ReadString("CreatureFilter", "filter_scope_help",
       "Filters the current location's creature list. Kill All and Teleport All use the displayed list; with All selected they affect all living creatures in that list. Important characters may be included."));
@@ -122,9 +188,7 @@ void CreatureList() {
     Note(GetLang().ReadString("CreatureFilter", "filter_no_creatures", "No creatures to display"));
   } else {
     const std::string dead = GetLang().ReadString("CreatureFilter", "filter_dead", "Dead");
-    const float height = (std::min)((int)shown.size(), 10) * ImGui::GetFrameHeightWithSpacing() +
-                         ImGui::GetStyle().WindowPadding.y * 2;
-    ImGui::BeginChild("##creatures", {0.0f, height}, true);
+    ImGui::BeginChild("##creatures", {0.0f, ListHeight((int)shown.size(), ImGui::GetFrameHeightWithSpacing())});
     ImGuiListClipper clipper;
     clipper.Begin((int)shown.size(), ImGui::GetFrameHeightWithSpacing());
     while (clipper.Step()) {
@@ -133,8 +197,11 @@ void CreatureList() {
         ImGui::PushID(i);
         ImGui::AlignTextToFramePadding();
         if (!IsDeadOrBody(creature)) {
-          if (Row(Name(creature), false, 0.0f))
+          // room for the dot
+          if (Row("     " + Name(creature), false, 0.0f))
             Cards::Open(creature, 1);
+          NameHint::Show(NameHint::Quoted(creatureNames.Get(creature, crt_dir, "Unknown").internal), Name(creature));
+          State(creature);
         } else {
           ImGui::TextUnformatted((Name(creature) + " (" + dead + ")").c_str());
           if (std::find(bodies.begin(), bodies.end(), creature) != bodies.end()) {
@@ -146,9 +213,9 @@ void CreatureList() {
       }
     }
     ImGui::EndChild();
+    ListDone();
   }
-  DrawFunction("killall");
-  DrawFunction("tpall");
+  DrawButtons({"killall", "tpall"});
 }
 
 void ObjectList() {
@@ -167,9 +234,7 @@ void ObjectList() {
   if (shown.empty()) {
     Note(NewMenuText("NewMenu", "nothing_found"));
   } else {
-    const float height = (std::min)((int)shown.size(), 10) * ImGui::GetFrameHeightWithSpacing() +
-                         ImGui::GetStyle().WindowPadding.y * 2;
-    ImGui::BeginChild("##objects", {0.0f, height}, true);
+    ImGui::BeginChild("##objects", {0.0f, ListHeight((int)shown.size(), ImGui::GetFrameHeightWithSpacing())});
     ImGuiListClipper clipper;
     clipper.Begin((int)shown.size(), ImGui::GetFrameHeightWithSpacing());
     while (clipper.Step()) {
@@ -182,6 +247,7 @@ void ObjectList() {
       }
     }
     ImGui::EndChild();
+    ListDone();
   }
 }
 
@@ -193,6 +259,9 @@ template <typename T> void OnBuildings(ETCInterfaceType type, void (*change)(T *
 }
 
 void OpenDoors() {
+  // the ones the menu may lock go through their lock, so the card agrees with the door
+  for (CThing *building : GetRegionThings(3))
+    WorldActions::QueueOnThing(building, [](CWorld *, CThing *building) { DoorLocks::Set(building, false); });
   for (CThing *object : GetRegionThings(5))
     if (object->HasTC(TCI_DOOR) && object->HasTC(TCI_ANIMATION))
       QueueOnTC<CTCDoor>(object, TCI_DOOR, [](CTCDoor *door) { door->Open(true); });
@@ -204,15 +273,13 @@ void BuildingList() {
 
   // making and keeping what was placed is the developer's
   if (DeveloperMode()) {
-    if (ImGui::Button(NewMenuText("NewMenu", "near_build").c_str()))
-      NewMenu::Open("make", 2);
+    if (MenuButton(NewMenuText("NewMenu", "near_build").c_str()))
+      NewMenu::OpenPage("make", "make_building");
     ImGui::SameLine();
-    if (ImGui::Button(NewMenuText("NewMenu", "near_keep").c_str()))
-      NewMenu::Open("make", 5);
+    if (MenuButton(NewMenuText("NewMenu", "near_keep").c_str()))
+      NewMenu::OpenPage("make", "make_layout");
   }
-  DrawFunction("doors");
-  DrawFunction("ownall");
-  DrawFunction("evict");
+  DrawButtons({"doors", "ownall", "evict"});
 
   int shops = 0;
   for (CThing *building : buildings)
@@ -221,9 +288,7 @@ void BuildingList() {
   ImGui::Text(GetLang().ReadString("Objects", "obj_shops_in_region", "Shops In Region: %d").c_str(), shops);
 
   if (!buildings.empty()) {
-    const float height = (std::min)((int)buildings.size(), 10) * ImGui::GetFrameHeightWithSpacing() +
-                         ImGui::GetStyle().WindowPadding.y * 2;
-    ImGui::BeginChild("##buildings", {0.0f, height}, true);
+    ImGui::BeginChild("##buildings", {0.0f, ListHeight((int)buildings.size(), ImGui::GetFrameHeightWithSpacing())});
     ImGuiListClipper clipper;
     clipper.Begin((int)buildings.size(), ImGui::GetFrameHeightWithSpacing());
     while (clipper.Step()) {
@@ -236,6 +301,7 @@ void BuildingList() {
       }
     }
     ImGui::EndChild();
+    ListDone();
   }
 }
 

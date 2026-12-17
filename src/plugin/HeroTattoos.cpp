@@ -212,6 +212,23 @@ bool Queue(Action action, int card) {
   return true;
 }
 
+void Refresh(CThing *hero, const Request &request) {
+  auto *defs = CGameDefinitionManager::GetDefinitionManager();
+  CTCHeroMorph *morph = IsLive(hero) && defs && CodeMatches()
+      ? (CTCHeroMorph *)hero->GetTC(TCI_APPEARANCE_MORPH)
+      : nullptr;
+  State state;
+  if (morph) {
+    ResolveCards(defs);
+    if (request.action != Action::None)
+      Apply(morph, defs, request);
+    state.available = ReadWorn(morph, defs, state.worn, state.unknown);
+  }
+
+  std::lock_guard<std::mutex> lock(stateMutex);
+  shown = state;
+}
+
 } // namespace
 
 State GetState() {
@@ -247,20 +264,12 @@ void Update(CThing *hero, bool loading, bool menuOpen) {
   if (!menuOpen && request.action == Action::None)
     return;
 
-  auto *defs = CGameDefinitionManager::GetDefinitionManager();
-  CTCHeroMorph *morph = IsLive(hero) && defs && CodeMatches()
-      ? (CTCHeroMorph *)hero->GetTC(TCI_APPEARANCE_MORPH)
-      : nullptr;
-  State state;
-  if (morph) {
-    ResolveCards(defs);
-    if (request.action != Action::None)
-      Apply(morph, defs, request);
-    state.available = ReadWorn(morph, defs, state.worn, state.unknown);
-  }
+  Refresh(hero, request);
+}
 
-  std::lock_guard<std::mutex> lock(stateMutex);
-  shown = state;
+State Read(CThing *hero) {
+  Refresh(hero, {});
+  return GetState();
 }
 
 } // namespace HeroTattoos

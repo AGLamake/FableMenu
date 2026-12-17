@@ -1,4 +1,5 @@
 #include "MenuCommon.h"
+#include "../ui/FunctionKeys.h"
 
 void FableMenu::DrawSettings() {
   ImGui::PushStyleVar(ImGuiStyleVar_ButtonTextAlign, {0.5f, 0.5f});
@@ -239,6 +240,7 @@ void FableMenu::DrawSettings() {
                           .c_str(),
                       {-FLT_MIN, 0})) {
       SettingsMgr->ResetKeys();
+      FunctionKeys::ClearAll();
       Notifications->SetNotificationTime(2500);
       Notifications->PushNotification(
           GetLang()

@@ -7,6 +7,8 @@
 #define IDR_FONT_TEXT_CYRILLIC          102
 #define IDR_FONT_TITLE_LATIN            103
 #define IDR_FONT_TITLE_CYRILLIC         104
+#define IDR_FONT_MEDIUM_LATIN           105
+#define IDR_FONT_MEDIUM_CYRILLIC        106
 
 // Next default values for new objects
 // 

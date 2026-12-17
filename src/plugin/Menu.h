@@ -6,7 +6,7 @@
 #include "../helper/eKeyboardMan.h"
 #include <map>
 
-#define FABLEMENU_VERSION "0.9.0 (FRC)"
+#define FABLEMENU_VERSION "0.10.0 (FRC)"
 #define NUM_FACTIONS 30
 #define NUM_BRAIN_NAMES 113
 #define NUM_PARTICLES 1165
@@ -165,6 +165,8 @@ public:
 	static bool ms_bFreeCam;
 	static bool ms_bDisableHUD;
 	static bool m_bCustomCameraFOV;
+	// degrees, 0 until the game's own is taken over
+	static float m_fCameraFov;
 	static bool ms_bChangeTime;
 	static bool ms_bDisableCreateParticle;
 	static float m_fTime;
@@ -183,5 +185,8 @@ bool IsWindowFocused();
 char* GetUTF8String(wchar_t* name);
 void CopyToClipboard(char* name);
 void CopyToClipboard(char* name, char* description);
+bool SetClipboardText(const char* text);
+// false if there is no text on the clipboard
+bool GetClipboardText(std::string& text);
 bool ButtonAutoSize(const char* text);
 bool ButtonAutoSize(const char* text, float extraWidth, float extraHeight);

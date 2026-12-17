@@ -1,5 +1,6 @@
 #include "GhostCreatures.h"
 
+#include "BodyguardBrain.h"
 #include "menu/MenuCommon.h"
 #include "../fable/GameAccess.h"
 #include "../fable/Pointer.h"
@@ -66,8 +67,11 @@ const char *BrainFor(CThing *thing, int def) {
   for (const auto &entry : brains)
     if (DefIndex(entry.def) == def)
       return entry.brain;
-  // people mind their own business otherwise, beasts and monsters fight anyway
-  return thing->GetCreatureType() != NOT_HUMAN ? "BRAIN_FOLLOW_PLAYER" : nullptr;
+  // beasts and monsters fight anyway
+  if (thing->GetCreatureType() == NOT_HUMAN)
+    return nullptr;
+  // people mind their own business otherwise
+  return thing->HasTC(TCI_TARGETING) ? BodyguardBrain::human : BodyguardBrain::peaceful;
 }
 
 void SetUp(CThing *thing, int def) {

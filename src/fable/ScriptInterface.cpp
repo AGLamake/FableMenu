@@ -144,6 +144,12 @@ void CGameScriptInterface::EntitySetAsKillable(CThing* thing, bool killable)
     CallMethod<0x88EB30, CGameScriptInterface*, const CScriptThing*, bool, bool>(this, &scriptThing, killable, false);
 }
 
+void CGameScriptInterface::EntityTeleportToPosition(CThing* thing, const CVector* pos, float angle)
+{
+    CScriptThing scriptThing(thing);
+    CallMethod<0x89B780, CGameScriptInterface*, const CScriptThing*, const CVector*, float, bool, bool>(this, &scriptThing, pos, angle, false, false);
+}
+
 float CGameScriptInterface::EntityGetOpinionOfPlayer(CThing* thing, EOpinion opinion)
 {
     CScriptThing scriptThing(thing);
@@ -167,6 +173,11 @@ void CGameScriptInterface::EntityPostOpinionDeedToRecipient(CThing* doer, EOpini
     CScriptThing scriptDoer(doer);
     CScriptThing scriptRecipient(recipient);
     CallMethod<0x89C670, CGameScriptInterface*, const CScriptThing*, EOpinionDeedType, const CScriptThing*>(this, &scriptDoer, deed, &scriptRecipient);
+}
+
+const CCharString* CGameScriptInterface::GetRegionName()
+{
+    return CallMethodAndReturn<const CCharString*, 0x88E340, CGameScriptInterface*>(this);
 }
 
 void CGameScriptInterface::SetVillageAttitude(CThing* village, EScriptVillageAttitude attitude)

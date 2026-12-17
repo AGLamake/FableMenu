@@ -2,8 +2,10 @@
 #include "HeroCommon.h"
 #include "../NewMenu.h"
 #include "../Strings.h"
+#include "../Widgets.h"
 #include "../../Bodyguards.h"
 #include "../../BuildGhost.h"
+#include "../../Favorites.h"
 #include "../../FreeCamera.h"
 #include "../../HeroPreview.h"
 #include "../../Placement.h"
@@ -17,7 +19,7 @@
 namespace {
 
 const unsigned flags = FnInGame | FnPinnable;
-const unsigned editorFlags = FnInGame | FnDev;
+const unsigned editorFlags = FnInGame;
 
 enum Kind { CREATURE, OBJECT, BUILDING, EFFECT, KINDS };
 
@@ -94,6 +96,8 @@ void Choose(int kind, const std::string &name) {
     objectId = DefIndex(name.c_str());
 }
 
+const char *const favoriteGroups[KINDS] = {"creatures", "objects", "buildings", "effects"};
+
 void List(int kind) {
   Catalog &catalog = catalogs[kind];
   const std::vector<BuildList::Item> &items = Items(kind);
@@ -103,21 +107,23 @@ void List(int kind) {
   const std::string lowered = ToLowerUTF8(catalog.find);
   std::vector<int> shown;
   for (int i = 0; i < (int)items.size(); ++i)
-    if (items[i].search.find(lowered) != std::string::npos)
+    if (items[i].search.find(lowered) != std::string::npos && !(items[i].crashes && HideCrashing()))
       shown.push_back(i);
+  const char *const group = favoriteGroups[kind];
+  Favorites::First(group, shown, [&items](int i) { return items[i].name; });
   if (shown.empty()) {
     Note(NewMenuText("NewMenu", "nothing_found"));
     return;
   }
-  const float height = (std::min)((int)shown.size(), 8) * ImGui::GetTextLineHeightWithSpacing() +
-                       ImGui::GetStyle().WindowPadding.y * 2;
-  ImGui::BeginChild("##list", {0.0f, height}, true);
+  ImGui::BeginChild("##list", {0.0f, ListHeight((int)shown.size(), ImGui::GetTextLineHeightWithSpacing())});
   ImGuiListClipper clipper;
   clipper.Begin((int)shown.size());
   while (clipper.Step()) {
     for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; ++row) {
       const BuildList::Item &item = items[shown[row]];
       ImGui::PushID(shown[row]);
+      FavoriteStar(group, item.name, ImGui::GetTextLineHeight());
+      ImGui::SameLine();
       if (item.crashes)
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, 0.45f, 0.45f, 1.f));
       if (ImGui::Selectable(item.label.c_str(), item.name == chosen[kind]))
@@ -130,6 +136,7 @@ void List(int kind) {
     }
   }
   ImGui::EndChild();
+  ListDone();
 }
 
 // the building window holds the preview, it needs the editor camera
@@ -139,7 +146,10 @@ void MouseButton(int kind) {
   const BuildList::Item *item = Chosen(kind);
   const std::string id = "mouse" + std::to_string(kind);
   ImGui::BeginDisabled(!Editor() || !item);
-  if (ImGui::Button(NewMenuText("NewMenu", "make_mouse").c_str())) {
+  // beside the button that creates in front of the hero
+  if (kind == CREATURE || kind == OBJECT)
+    FlowNext(ButtonWidth(NewMenuText("NewMenu", "make_mouse").c_str(), ButtonLook::Plain));
+  if (MenuButton(NewMenuText("NewMenu", "make_mouse").c_str())) {
     if (item->crashes)
       AskConfirm(id);
     else
@@ -155,7 +165,7 @@ void MouseButton(int kind) {
 
 bool MoreRows(int kind) {
   static bool open[KINDS];
-  if (ImGui::SmallButton(NewMenuText("NewMenu", open[kind] ? "make_less" : "make_more").c_str()))
+  if (FoldHeader(NewMenuText("NewMenu", "make_more").c_str(), open[kind]))
     open[kind] = !open[kind];
   return open[kind];
 }
@@ -163,6 +173,13 @@ bool MoreRows(int kind) {
 void Rows(std::initializer_list<const char *> ids) {
   for (const char *id : ids)
     DrawFunction(id);
+}
+
+// the rows of one matter under its name
+void Group(const char *title, std::initializer_list<const char *> ids) {
+  Panel frame;
+  ImGui::TextDisabled("%s", NewMenuText("NewMenu", title).c_str());
+  Rows(ids);
 }
 
 void CreaturePreview() {
@@ -193,37 +210,77 @@ void Make(const std::string &arg) {
                                    "This creature is known to cause crashes when spawned!"));
     Rows({"ccount", "cfollow", "cmodel", "cspawn"});
     MouseButton(CREATURE);
-    if (MoreRows(CREATURE))
-      Rows({"cname", "cid", "cadv", "cfac", "cpos", "getpos", "bfollow", "bdist", "bturn"});
+    if (MoreRows(CREATURE)) {
+      Group("make_what", {"cname", "cid"});
+      Group("make_how", {"cadv", "cfac"});
+      Group("make_where", {"cpos", "getpos", "bfollow", "bdist", "bturn"});
+    }
   } else if (kind == OBJECT) {
     const BuildList::Item *item = Chosen(OBJECT);
     if (item && item->crashes)
       Warning(GetLang().ReadString("Objects", "obj_crash_warning", "This object is known to crash the game!"));
     DrawFunction("ospawn");
     MouseButton(OBJECT);
-    if (MoreRows(OBJECT))
-      Rows({"oname", "oid", "cpos", "getpos", "bfollow", "bdist", "bturn"});
+    if (MoreRows(OBJECT)) {
+      Group("make_what", {"oname", "oid"});
+      Group("make_where", {"cpos", "getpos", "bfollow", "bdist", "bturn"});
+    }
   } else if (kind == BUILDING) {
     MouseButton(BUILDING);
     if (MoreRows(BUILDING))
-      Rows({"cpos", "getpos", "bfollow", "bdist", "bturn"});
+      Group("make_where", {"cpos", "getpos", "bfollow", "bdist", "bturn"});
   } else {
     Rows({"partname", "partat", "partgo", "partdet", "partkill"});
     if (MoreRows(EFFECT))
-      Rows({"partpos", "getpos"});
+      Group("make_where", {"partpos", "getpos"});
   }
+}
+
+int OrbAmount() { return (std::max)(1, (std::min)(orbExperience, 1000000)); }
+
+void CreateOrbAt(const CVector &position) {
+  const int amount = OrbAmount();
+  WorldActions::Queue([position, amount](CWorld *wrld) {
+    if (CGameScriptInterface *script = wrld->GetScriptInterface())
+      script->CreateExperienceOrb(position, amount);
+  });
+}
+
+void CreateOrb() {
+  CVector position;
+  if (Game::World() && ReadPosition(Game::Hero(), position))
+    CreateOrbAt(position);
 }
 
 void MakeOrb(const std::string &) {
   Rows({"orbval"});
-  const int values[] = {100, 1000, 10000, 100000};
-  for (int value : values) {
-    if (value != values[0])
+  const struct {
+    int value;
+    const char *label;
+  } amounts[] = {{100, "100"}, {1000, "1 000"}, {10000, "10 000"}, {100000, "100 000"}};
+  for (const auto &amount : amounts) {
+    if (amount.value != amounts[0].value)
       ImGui::SameLine();
-    if (ImGui::SmallButton(std::to_string(value).c_str()))
-      orbExperience = value;
+    if (Chip(amount.label, orbExperience == amount.value))
+      orbExperience = amount.value;
   }
   DrawFunction("orbmake");
+  if (!DeveloperMode())
+    return;
+  const std::string &label = NewMenuText("NewMenu", PickingGround() ? "make_mouse_stop" : "make_mouse");
+  FlowNext(ButtonWidth(label.c_str(), ButtonLook::Plain));
+  ImGui::BeginDisabled(!Editor());
+  if (MenuButton(label.c_str())) {
+    if (PickingGround())
+      StopPickingGround();
+    else
+      PickGround(CreateOrbAt);
+  }
+  ImGui::EndDisabled();
+  if (!Editor())
+    Note(NewMenuText("NewMenu", "make_need_editor"));
+  else if (PickingGround())
+    Note(NewMenuText("NewMenu", "make_orb_click"));
 }
 
 // what the file of the placed things holds now
@@ -276,6 +333,27 @@ void SpawnCreature() {
               advanced ? GetMenu().szFactionName : ""});
 }
 
+// asked before the button creates something known to crash the game
+MenuFunction Risky(MenuFunction fn, std::function<std::string()> warning) {
+  fn.warning = std::move(warning);
+  return fn;
+}
+
+std::string CreatureRisk() {
+  const Translation *creature = getById(crt_dir, creatureId);
+  return creature && creature->crash == "1"
+             ? GetLang().ReadString("Creatures", "creature_crash_warning",
+                                    "This creature is known to cause crashes when spawned!")
+             : std::string();
+}
+
+std::string ObjectRisk() {
+  const Translation *object = getById(object_dir, objectId);
+  return object && object->crash == "1"
+             ? GetLang().ReadString("Objects", "obj_crash_warning", "This object is known to crash the game!")
+             : std::string();
+}
+
 void SpawnObject() {
   const Translation *object = getById(object_dir, objectId);
   LogDebug("Creating object %d", objectId);
@@ -290,7 +368,7 @@ void PickParticle() {
   if (SearchCombo("##partname", chosen[EFFECT], [](SearchRows &rows) {
         for (int i = 0; i < NUM_PARTICLES; ++i)
           AddSearchRow(rows, i, szParticleList[i], szParticleList[i]);
-      }, -1, pick, true))
+      }, -1, pick, true, 0, "effects"))
     chosen[EFFECT] = pick.value;
 }
 
@@ -299,24 +377,11 @@ void PickDef(const char *id, const std::map<std::string, Translation> &dir, int 
   const Translation *named = getById(dir, def);
   SearchPick pick;
   if (!SearchCombo(id, named ? named->translate : def > 0 ? std::to_string(def) : "",
-                   lists[kind].Get([&dir](SearchRows &rows) { AddSearchRows(rows, dir); }), def, pick, true))
+                   lists[kind].Get([&dir](SearchRows &rows) { AddSearchRows(rows, dir); }), def, pick, true, 0,
+                   favoriteGroups[kind]))
     return;
   def = pick.typed ? TypedDef(pick.value) : DefIndex(pick.value.c_str());
   chosen[kind] = pick.value;
-}
-
-void CreateOrb() {
-  CWorld *world = Game::World();
-  if (!world || !Game::Hero())
-    return;
-  const int amount = (std::max)(1, (std::min)(orbExperience, 1000000));
-  WorldActions::Queue([amount](CWorld *wrld) {
-    CGameScriptInterface *script = wrld->GetScriptInterface();
-    CThing *hero = Game::Hero();
-    CVector position;
-    if (script && hero && ReadPosition(hero, position))
-      script->CreateExperienceOrb(position, amount);
-  });
 }
 
 std::function<void(float *)> Get(const CVector *value) {
@@ -364,7 +429,7 @@ void RegisterMakeSection() {
       FnNumber("ccount", FnInGame, 1.0f, (float)InputLimits::maxSpawned, 1.0f, Whole(&creatureCount),
                Store(&creatureCount)),
       Option("cmodel", FnInGame, &previewCreatures),
-      When(HasCreature, FnButton("cspawn", flags, SpawnCreature)),
+      When(HasCreature, Risky(FnButton("cspawn", flags, SpawnCreature), CreatureRisk)),
       FnToggle("bfollow", editorFlags, BuildFollows, SetBuildFollows),
       FnSlider("bdist", editorFlags, 1.0f, 40.0f, 0.1f, [] { return BuildDistance(); },
                [](float value) { BuildDistance() = value; }),
@@ -373,7 +438,7 @@ void RegisterMakeSection() {
 
       Picker("oname", FnInGame, [] { PickDef("##oname", object_dir, objectId, OBJECT); }),
       FnNumber("oid", FnInGame, 0.0f, 100000.0f, 1.0f, Whole(&objectId), Store(&objectId)),
-      When(HasObject, FnButton("ospawn", flags, SpawnObject)),
+      When(HasObject, Risky(FnButton("ospawn", flags, SpawnObject), ObjectRisk)),
 
       Picker("partname", FnInGame, PickParticle),
       FnVector("partpos", FnInGame, Get(&effectPlace), Set(&effectPlace)),

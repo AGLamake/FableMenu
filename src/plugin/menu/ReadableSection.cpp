@@ -1,4 +1,6 @@
 #include "MenuCommon.h"
+#include "../ui/CardRows.h"
+#include "../ui/Strings.h"
 #include "../Placement.h"
 #include "../ReadableText.h"
 
@@ -38,15 +40,9 @@ void DrawScript(CThing *object) {
                                    : GetLang().ReadString("ObjData", "od_is_no", "No").c_str());
 }
 
-} // namespace
-
-void DrawReadable(CThing *object) {
-  if (!ReadableText::Is(object))
-    return;
-  if (!ImGui::CollapsingHeader(GetLang().ReadString("ObjData", "od_readable", "Text").c_str()))
-    return;
-
-  // what is typed, by uid
+// what is typed for the thing, read again when the game gives it another text
+Edit &EditOf(CThing *object) {
+  // by uid
   static std::map<uint64_t, Edit> edits;
   const uint64_t uid = *reinterpret_cast<const uint64_t *>(reinterpret_cast<const char *>(object) + 0x18);
   if (edits.size() > 64 && !edits.count(uid))
@@ -59,13 +55,28 @@ void DrawReadable(CThing *object) {
     edit.shown = ReadableText::Shown(tag);
     strncpy_s(edit.text, edit.shown.c_str(), _TRUNCATE);
   }
+  return edit;
+}
+
+const std::string &CardText(const char *key) { return NewMenuText("NewMenu", key); }
+
+} // namespace
+
+void DrawReadable(CThing *object) {
+  if (!ReadableText::Is(object))
+    return;
+  if (!ImGui::CollapsingHeader(GetLang().ReadString("ObjData", "od_readable", "Text").c_str()))
+    return;
+
+  Edit &edit = EditOf(object);
+  const std::string tag = edit.tag;
 
   ImGui::TextUnformatted(GetLang().ReadString("ObjData", "od_text_now", "The player reads:").c_str());
   ImGui::SameLine();
   ShowHelpMarker(GetLang()
                      .ReadString("ObjData", "od_text_help",
-                                 "Your text is kept with the layout of the editor: turn on the developer "
-                                 "mode, set the text, save the layout in the build window, and it comes back when the "
+                                 "Your text is kept with the layout of the editor: set the text, "
+                                 "save the layout in the build window, and it comes back when the "
                                  "region loads. A quest can write its own text over it.")
                      .c_str());
   ImGui::TextWrapped("%s", edit.shown.empty()
@@ -99,4 +110,34 @@ void DrawReadable(CThing *object) {
     ImGui::TextDisabled("%s", GetLang().ReadString("ObjData", "od_text_unsaved", "the layout is not saved").c_str());
   }
   DrawScript(object);
+}
+
+void DrawReadableCard(CThing *object) {
+  if (!ReadableText::Is(object))
+    return;
+  Edit &edit = EditOf(object);
+  CardRows::Heading(CardText("card_text"));
+  CardRows::Note(CardText("card_player_reads"));
+  ImGui::InputTextMultiline("##readabletext", edit.text, sizeof(edit.text),
+                            {-FLT_MIN, ImGui::GetTextLineHeight() * 3.0f + ImGui::GetStyle().FramePadding.y * 2});
+  CardRows::Hint(CardText("card_text"), CardText("card_text_hint"));
+  if (ReadableText::ReadByQuest(object))
+    CardRows::Note(GetLang().ReadString("ObjData", "od_text_quest",
+                                        "The game does not show this text itself, only a quest can."));
+
+  ImGui::BeginDisabled(!edit.text[0] || edit.shown == edit.text);
+  if (CardRows::Button(CardText("card_text_set"), ButtonLook::Primary, CardText("card_text_set_hint"))) {
+    const std::string text = edit.text;
+    WorldActions::QueueOnThing(object, [text](CWorld *, CThing *object) { ReadableText::Set(object, text); });
+  }
+  ImGui::EndDisabled();
+  std::string original;
+  if (ReadableText::Original(object, original) &&
+      CardRows::Button(CardText("card_text_restore"), ButtonLook::Plain, CardText("card_text_restore_hint")))
+    WorldActions::QueueOnThing(object, [](CWorld *, CThing *object) { ReadableText::Restore(object); });
+  CardRows::NewLine();
+  if (Placement::Unsaved())
+    CardRows::Note(GetLang().ReadString("ObjData", "od_text_unsaved", "the layout is not saved"));
+  if (DeveloperMode())
+    DrawScript(object);
 }

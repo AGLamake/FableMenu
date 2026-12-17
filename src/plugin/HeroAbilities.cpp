@@ -1,15 +1,18 @@
 #include "HeroAbilities.h"
+#include "ExperienceRows.h"
+#include "InputLimits.h"
 #include "../core.h"
 
 #include "../fable/Thing.h"
+#include "../fable/ThingComponents/Hero.h"
 #include "../gui/log.h"
 #include "../utils/MemoryMgr.h"
 #include <mutex>
 
 namespace HeroAbilities {
 
-// English titles from the game texts; a few spells share one title there, so
-// they get the spell's own name in brackets
+// English titles of the spells as the player sees them; the object of a few
+// carries another name in the game's data
 const Entry abilities[numAbilities] = {
     {"HERO_ABILITY_FORCE_PUSH", "OBJECT_ABILITY_FORCE_PUSH_DUMMY", "Force Push"},
     {"HERO_ABILITY_TIME_SPELL", "OBJECT_ABILITY_TIME_SPELL_DUMMY", "Slow Time"},
@@ -17,10 +20,10 @@ const Entry abilities[numAbilities] = {
     {"HERO_ABILITY_PHYSICAL_SHIELD_SPELL", "OBJECT_ABILITY_PHYSICAL_SHIELD_SPELL_DUMMY", "Physical Shield"},
     {"HERO_ABILITY_TURNCOAT_SPELL", "OBJECT_ABILITY_TURNCOAT_SPELL_DUMMY", "Turncoat"},
     {"HERO_ABILITY_DRAIN_LIFE_SPELL", "OBJECT_ABILITY_DRAIN_LIFE_SPELL_DUMMY", "Drain Life"},
-    {"HERO_ABILITY_RAISE_DEAD_SPELL", "OBJECT_ABILITY_RAISE_DEAD_SPELL_DUMMY", "Raise Dead"},
+    {"HERO_ABILITY_RAISE_DEAD_SPELL", "OBJECT_ABILITY_RAISE_DEAD_SPELL_DUMMY", "null"},
     {"HERO_ABILITY_BERSERK", "OBJECT_ABILITY_BERSERK_DUMMY", "Berserk"},
     {"HERO_ABILITY_DOUBLE_STRIKE", "OBJECT_ABILITY_DOUBLE_STRIKE_DUMMY", "Multi Strike"},
-    {"HERO_ABILITY_SUMMON_SPELL", "OBJECT_ABILITY_SUMMON_SPELL_DUMMY", "Burning Hands (Summon)"},
+    {"HERO_ABILITY_SUMMON_SPELL", "OBJECT_ABILITY_SUMMON_SPELL_DUMMY", "Summon"},
     {"HERO_ABILITY_LIGHTNING_SPELL", "OBJECT_ABILITY_LIGHTNING_SPELL_DUMMY", "Lightning"},
     {"HERO_ABILITY_BATTLE_CHARGE", "OBJECT_ABILITY_BATTLE_CHARGE_DUMMY", "Battle Charge"},
     {"HERO_ABILITY_ASSASSIN_RUSH", "OBJECT_ABILITY_ASSASSIN_RUSH_DUMMY", "Assassin Rush"},
@@ -28,8 +31,8 @@ const Entry abilities[numAbilities] = {
     {"HERO_ABILITY_GHOST_SWORD_SPELL", "OBJECT_ABILITY_GHOST_SWORD_SPELL_DUMMY", "Ghost Sword"},
     {"HERO_ABILITY_FIREBALL_SPELL", "OBJECT_ABILITY_FIREBALL_SPELL_DUMMY", "Fireball"},
     {"HERO_ABILITY_MULTI_ARROW", "OBJECT_ABILITY_MULTI_ARROW_DUMMY", "Multi Arrow"},
-    {"HERO_ABILITY_DIVINE_WRATH_SPELL", "OBJECT_ABILITY_DIVINE_WRATH_SPELL_DUMMY", "Fireball (Divine Wrath)"},
-    {"HERO_ABILITY_UNHOLY_POWER_SPELL", "OBJECT_ABILITY_UNHOLY_POWER_SPELL_DUMMY", "Fireball (Unholy Power)"},
+    {"HERO_ABILITY_DIVINE_WRATH_SPELL", "OBJECT_ABILITY_DIVINE_WRATH_SPELL_DUMMY", "Divine Fury"},
+    {"HERO_ABILITY_UNHOLY_POWER_SPELL", "OBJECT_ABILITY_UNHOLY_POWER_SPELL_DUMMY", "Infernal Wrath"},
 };
 
 const Entry expressions[numExpressions] = {
@@ -75,12 +78,13 @@ const Entry expressions[numExpressions] = {
 
 namespace {
 
-enum class Action { None, LearnAbility, ForgetAbility, LearnExpression, SetLevel };
+enum class Action { None, LearnAbility, ForgetAbility, LearnExpression, SetLevel, StepStat, StepAbility };
 
 struct Request {
   Action action = Action::None;
   int index = -1;
   int level = 0;
+  bool pay = false;
 };
 
 std::mutex stateMutex;
@@ -108,7 +112,184 @@ bool CodeMatches() {
   return matches;
 }
 
-// The menu's string wrapper never frees the game string, so make them once
+// CTCHeroExperience: the stat levels and the prices of the next ones, the
+// spending and the upgrade of CTCInventoryExperience
+bool ExperienceCodeMatches() {
+  static const bool matches =
+      // GetExperienceCostToUpgradeAbility and GetAbilityStatType
+      Memory::MemEquals(0x5EE77C, {0x55, 0x8b, 0xec, 0x51, 0x8b, 0x45, 0x08}) &&
+      Memory::MemEquals(0x5EDEEB, {0x8b, 0x81, 0x60, 0x01, 0x00, 0x00, 0x8b, 0x4c}) &&
+      // GetCostToUpgradeTrainableStat, UpgradeTrainableStat, ModifyTrainableStatLevel
+      Memory::MemEquals(0x6D67B0, {0x8b, 0x51, 0x5c, 0x8b, 0x44, 0x24, 0x04}) &&
+      Memory::MemEquals(0x6D8980, {0x53, 0x56, 0x8b, 0xf1, 0x8b, 0x4c, 0x24, 0x0c}) &&
+      Memory::MemEquals(0x6D6810, {0x8b, 0x41, 0x24, 0x8b, 0x4c, 0x24, 0x04}) &&
+      // UpdateAbilitiesForStat, OnStatLevelChange, both SpendExperience
+      Memory::MemEquals(0x6D8170, {0x51, 0x8b, 0x44, 0x24, 0x08, 0x83, 0xf8, 0x01}) &&
+      Memory::MemEquals(0x6D83B0, {0x83, 0xec, 0x0c, 0x56, 0x57, 0x6a, 0x00}) &&
+      Memory::MemEquals(0x6D6590, {0x8b, 0x54, 0x24, 0x04, 0x8b, 0x41, 0x18}) &&
+      Memory::MemEquals(0x6D6F60, {0x8b, 0x44, 0x24, 0x04, 0x8b, 0x51, 0x5c});
+  static bool logged = false;
+  if (!matches && !logged) {
+    LogWarning("Experience code does not match this Fable.exe, the level up rows are disabled");
+    logged = true;
+  }
+  return matches;
+}
+
+// The levels of one trainable stat in the hero's definition
+struct StatDef {
+  int *level = nullptr;
+  const char *levels = nullptr;
+  int top = 0;
+  int category = 0;
+
+  // of reaching the level, counted from one
+  int Price(int to) const { return *reinterpret_cast<const int *>(levels + to * 0x48 + 0x3c); }
+};
+
+bool GetStat(CTCHeroExperience *experience, int stat, StatDef &result) {
+  char *base = reinterpret_cast<char *>(experience);
+  int *levels = *reinterpret_cast<int **>(base + 0x24);
+  char *def = *reinterpret_cast<char **>(base + 0x5c);
+  if (!levels || !def)
+    return false;
+  const char *stats = *reinterpret_cast<const char **>(def + 0xfc);
+  if (!stats)
+    return false;
+  const char *entry = stats + stat * 0x50;
+  const char *begin = *reinterpret_cast<const char *const *>(entry + 0x40);
+  const char *end = *reinterpret_cast<const char *const *>(entry + 0x44);
+  result.category = *reinterpret_cast<const int *>(entry + 0x3c);
+  if (!begin || end <= begin || result.category < 0 || result.category >= TOTAL_EXPERIENCE)
+    return false;
+  result.levels = begin;
+  result.top = static_cast<int>(end - begin) / 0x48 - 1;
+  result.level = levels + stat;
+  return true;
+}
+
+// counted from zero, below it when not learned
+int AbilityLevel(void *inventory, int index) {
+  char *entries = *reinterpret_cast<char **>(static_cast<char *>(inventory) + 0x160);
+  return *reinterpret_cast<int *>(entries + (index + 1) * 8);
+}
+
+// the price of a level, with the hero's morality counted in
+int AbilityPrice(void *inventory, int index, int level) {
+  return CallMethodAndReturn<int, 0x5EE77C, void *, int, int, int>(inventory, index + 1,
+      level - AbilityLevel(inventory, index), 1);
+}
+
+Rank AbilityRank(CTCInventoryAbilities *inventory, int index) {
+  Rank rank;
+  const bool learned = inventory->IsAbilityAvailable(static_cast<EHeroAbility>(index + 1));
+  const int top = CallMethodAndReturn<int, 0x5EDEA3, void *, int>(inventory, index + 1);
+  // below zero for an ability the game has no levels for
+  if (top < 0)
+    return rank;
+  rank.top = top + 1;
+  rank.level = learned ? AbilityLevel(inventory, index) + 1 : 0;
+  rank.category = CallMethodAndReturn<int, 0x5EDEEB, void *, int>(inventory, index + 1);
+  if (rank.level < rank.top)
+    rank.price = AbilityPrice(inventory, index, rank.level);
+  for (int level = 0; level < rank.level; ++level) {
+    const int price = AbilityPrice(inventory, index, level);
+    rank.spent += price > 0 ? price : 0;
+  }
+  return rank;
+}
+
+void ReadExperience(CThing *hero, CTCInventoryAbilities *inventory, Experience &result) {
+  auto *experience = (CTCHeroExperience *)hero->GetTC(TCI_HERO_EXPERIENCE);
+  if (!experience || !experience->m_pExperience || !ExperienceCodeMatches())
+    return;
+  result.general = experience->m_nGeneralExperience;
+  for (int i = 0; i < TOTAL_EXPERIENCE; ++i)
+    result.pool[i] = experience->m_pExperience[i];
+  for (const ExperienceRows::Row &row : ExperienceRows::rows) {
+    if (!row.stat) {
+      result.ability[row.index] = AbilityRank(inventory, row.index);
+      continue;
+    }
+    StatDef stat;
+    if (!GetStat(experience, row.index, stat))
+      return;
+    Rank &rank = result.stat[row.index];
+    rank.level = *stat.level;
+    rank.top = stat.top;
+    rank.category = stat.category;
+    if (rank.level >= 0 && rank.level < stat.top)
+      rank.price = stat.Price(rank.level + 1);
+    for (int level = 1; level <= rank.level && level <= stat.top; ++level)
+      rank.spent += stat.Price(level);
+  }
+  result.available = true;
+}
+
+void Refund(CTCHeroExperience *experience, int category, int price) {
+  if (category >= 0 && category < TOTAL_EXPERIENCE)
+    experience->m_pExperience[category] =
+        ExperienceRows::Refund(experience->m_pExperience[category], price, InputLimits::maxExperience);
+}
+
+bool CanPay(CTCHeroExperience *experience, int category, int price) {
+  return category >= 0 && category < TOTAL_EXPERIENCE &&
+         ExperienceRows::CanPay(price, experience->m_pExperience[category], experience->m_nGeneralExperience);
+}
+
+void StepStat(CThing *hero, int index, int step, bool pay) {
+  auto *experience = (CTCHeroExperience *)hero->GetTC(TCI_HERO_EXPERIENCE);
+  StatDef stat;
+  if (!experience || !experience->m_pExperience || !ExperienceCodeMatches() ||
+      !GetStat(experience, index, stat))
+    return;
+  const int level = *stat.level;
+  if (level + step < 0 || level + step > stat.top)
+    return;
+  if (pay && step > 0) {
+    const int price = stat.Price(level + 1);
+    if (!CanPay(experience, stat.category, price))
+      return;
+    // as bought in the game, which also ages the hero
+    CallMethod<0x6D6F60, void *, int, int>(experience, index, price);
+    CallMethod<0x6D8980, void *, int>(experience, index);
+  } else {
+    if (pay)
+      Refund(experience, stat.category, stat.Price(level));
+    CallMethod<0x6D6810, void *, int, int>(experience, index, step);
+    // health and will power follow the level, then the looks
+    CallMethod<0x6D8170, void *, int, int>(experience, index, 0);
+    CallMethod<0x6D83B0, void *, int>(experience, 1);
+  }
+  LogInfo("Hero stat %d set to level %d", index, level + step);
+}
+
+void StepAbility(CThing *hero, int index, int step, bool pay) {
+  auto *inventory = (CTCInventoryAbilities *)hero->GetTC(TCI_HERO_ABILITIES);
+  auto *experience = (CTCHeroExperience *)hero->GetTC(TCI_HERO_EXPERIENCE);
+  if (!inventory || !experience || !experience->m_pExperience || !ExperienceCodeMatches())
+    return;
+  const Rank rank = AbilityRank(inventory, index);
+  const int level = rank.level + step;
+  if (level < 0 || level > rank.top)
+    return;
+  if (pay) {
+    if (step > 0) {
+      if (!CanPay(experience, rank.category, rank.price))
+        return;
+      CallMethod<0x6D6590, void *, int, int>(experience, rank.category, rank.price);
+    } else {
+      Refund(experience, rank.category, AbilityPrice(inventory, index, level));
+    }
+  }
+  if (rank.level == 0 || level == 0)
+    hero->LearnAbility(static_cast<EHeroAbility>(index + 1), level > 0, -1, true);
+  else
+    CallMethod<0x5EEF84, void *, int, int>(inventory, index + 1, level - 1);
+  LogInfo("Hero ability %s set to level %d", abilities[index].definition, level);
+}
+
+// made once and kept, the menu asks for them again and again
 CCharString *ExpressionName(int index) {
   static CCharString *names[numExpressions] = {};
   if (!names[index])
@@ -141,12 +322,66 @@ void Apply(CThing *hero, const Request &request) {
     }
     break;
   }
+  case Action::StepStat:
+    StepStat(hero, request.index, request.level, request.pay);
+    break;
+  case Action::StepAbility:
+    StepAbility(hero, request.index, request.level, request.pay);
+    break;
   default:
     break;
   }
 }
 
+CTCInventoryAbilities *Inventory(CThing *hero) {
+  return IsLive(hero) && CodeMatches() ? (CTCInventoryAbilities *)hero->GetTC(TCI_HERO_ABILITIES) : nullptr;
+}
+
+void ReadState(CThing *hero, CTCInventoryAbilities *inventory, State &state) {
+  state.available = true;
+  for (int i = 0; i < numAbilities; ++i) {
+    state.ability[i] = inventory->IsAbilityAvailable(static_cast<EHeroAbility>(i + 1));
+    if (state.ability[i]) {
+      state.level[i] = CallMethodAndReturn<int, 0x5EDE93, void *, int>(inventory, i + 1);
+      state.maxLevel[i] = CallMethodAndReturn<int, 0x5EDEA3, void *, int>(inventory, i + 1);
+    }
+  }
+  for (int i = 0; i < numExpressions; ++i)
+    state.expression[i] = hero->IsExpressionAvailable(ExpressionName(i));
+
+  ReadExperience(hero, inventory, state.experience);
+}
+
+bool Now(CThing *hero, const Request &request) {
+  if (!Inventory(hero))
+    return false;
+  Apply(hero, request);
+  return true;
+}
+
 } // namespace
+
+bool Read(CThing *hero, State &state) {
+  CTCInventoryAbilities *inventory = Inventory(hero);
+  if (!inventory)
+    return false;
+  ReadState(hero, inventory, state);
+  return true;
+}
+
+bool Learn(CThing *hero, int ability) {
+  return ability >= 0 && ability < numAbilities && Now(hero, {Action::LearnAbility, ability, 0, false});
+}
+
+bool LearnExpression(CThing *hero, int index) {
+  return index >= 0 && index < numExpressions && Now(hero, {Action::LearnExpression, index, 0, false});
+}
+
+bool Step(CThing *hero, bool stat, int index, int step, bool pay) {
+  if (index < 0 || index >= (stat ? numStats : numAbilities) || (step != 1 && step != -1))
+    return false;
+  return Now(hero, {stat ? Action::StepStat : Action::StepAbility, index, step, pay});
+}
 
 State GetState() {
   std::lock_guard<std::mutex> lock(stateMutex);
@@ -155,11 +390,11 @@ State GetState() {
   return state;
 }
 
-static bool Queue(Action action, int index, int level = 0) {
+static bool Queue(Action action, int index, int level = 0, bool pay = false) {
   std::lock_guard<std::mutex> lock(stateMutex);
   if (!shown.available || pending.action != Action::None)
     return false;
-  pending = {action, index, level};
+  pending = {action, index, level, pay};
   return true;
 }
 
@@ -170,6 +405,12 @@ bool RequestAbility(int index, bool learn) {
 
 bool RequestLevel(int index, int level) {
   return index >= 0 && index < numAbilities && level >= 0 && Queue(Action::SetLevel, index, level);
+}
+
+bool RequestStep(bool stat, int index, int step, bool pay) {
+  if (index < 0 || index >= (stat ? numStats : numAbilities) || (step != 1 && step != -1))
+    return false;
+  return Queue(stat ? Action::StepStat : Action::StepAbility, index, step, pay);
 }
 
 bool RequestExpression(int index) {
@@ -194,9 +435,7 @@ void Update(CThing *hero, bool loading, bool menuOpen) {
     return;
   }
 
-  auto *inventory = IsLive(hero) && CodeMatches()
-      ? (CTCInventoryAbilities *)hero->GetTC(TCI_HERO_ABILITIES)
-      : nullptr;
+  auto *inventory = Inventory(hero);
   if (!inventory) {
     std::lock_guard<std::mutex> lock(stateMutex);
     shown = {};
@@ -212,16 +451,7 @@ void Update(CThing *hero, bool loading, bool menuOpen) {
   framesToRefresh = 15;
 
   State state;
-  state.available = true;
-  for (int i = 0; i < numAbilities; ++i) {
-    state.ability[i] = inventory->IsAbilityAvailable(static_cast<EHeroAbility>(i + 1));
-    if (state.ability[i]) {
-      state.level[i] = CallMethodAndReturn<int, 0x5EDE93, void *, int>(inventory, i + 1);
-      state.maxLevel[i] = CallMethodAndReturn<int, 0x5EDEA3, void *, int>(inventory, i + 1);
-    }
-  }
-  for (int i = 0; i < numExpressions; ++i)
-    state.expression[i] = hero->IsExpressionAvailable(ExpressionName(i));
+  ReadState(hero, inventory, state);
 
   std::lock_guard<std::mutex> lock(stateMutex);
   shown = state;

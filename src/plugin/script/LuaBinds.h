@@ -39,6 +39,8 @@ public:
   bool Has(int key) const;
   // Runs the action as a task, from the thread of the state
   void Fire(int key);
+  // the key names and what each runs
+  std::vector<std::pair<std::string, std::string>> List() const;
 
 private:
   struct Action {

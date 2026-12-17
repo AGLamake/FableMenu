@@ -17,6 +17,8 @@ public:
 
 	CPlayer* GetPlayer(int id);
 	CBulletTimeManager* GetBulletTime();
+	// time of day from 0 to 1, null without a game clock
+	float* GetDayTime();
 	CThingSearchTools* GetThingSearchTools();
 	CScriptInfoManager* GetScriptInfoManager();
 	CGameScriptInterface* GetScriptInterface();

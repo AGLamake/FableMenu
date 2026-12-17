@@ -5,6 +5,8 @@
 #include "LuaXp.h"
 #include "LuaThing.h"
 #include "LuaWatch.h"
+#include "LuaSandbox.h"
+#include "api/ApiObjects.h"
 #include "../../fable/GameAccess.h"
 #include "../../fable/QuestManager.h"
 #include "../GameFlow.h"
@@ -24,16 +26,48 @@ LuaWatch::Value combat;
 LuaWatch::Quests quests;
 float slowAge = slowStep;
 
-void Emit(lua_State *L, LuaTasks::Scheduler &scheduler, const char *event, const char *first,
-          const char *second = nullptr, const char *third = nullptr) {
-  int count = 0;
-  for (const char *text : {first, second, third}) {
-    if (text) {
-      lua_pushstring(L, text);
-      count++;
-    }
+// fields of e, the unused ones stay out
+struct Info {
+  const char *names[3];
+  const char *texts[3];
+  const char *quest;
+  const char *flag;
+  bool flagValue;
+  const char *number;
+  int numberValue;
+};
+
+// e, under lua_pcall: making the objects can run out of memory
+int MakeEvent(lua_State *L) {
+  const Info &info = *static_cast<const Info *>(lua_touserdata(L, 1));
+  lua_createtable(L, 0, 3);
+  for (int i = 0; i < 3 && info.names[i]; i++) {
+    lua_pushstring(L, info.texts[i]);
+    lua_setfield(L, -2, info.names[i]);
   }
-  scheduler.Emit(event, count);
+  // a quest the menu does not list has only its id
+  if (info.quest && Api::PushItemById(L, "quests", info.quest))
+    lua_setfield(L, -2, "quest");
+  if (info.flag) {
+    lua_pushboolean(L, info.flagValue);
+    lua_setfield(L, -2, info.flag);
+  }
+  if (info.number) {
+    lua_pushinteger(L, info.numberValue);
+    lua_setfield(L, -2, info.number);
+  }
+  return 1;
+}
+
+void Emit(lua_State *L, LuaTasks::Scheduler &scheduler, const char *event, Info info = Info()) {
+  const int top = lua_gettop(L);
+  if (!lua_checkstack(L, 8))
+    return;
+  lua_pushcfunction(L, MakeEvent);
+  lua_pushlightuserdata(L, &info);
+  if (LuaSandbox::Call(L, 1, 1))
+    scheduler.Emit(event, 1);
+  lua_settop(L, top);
 }
 
 bool QuestCompleted(const std::string &name) {
@@ -48,7 +82,8 @@ void LookAtQuests(lua_State *L, LuaTasks::Scheduler &scheduler) {
   if (!manager || !manager->GetActiveQuestNames(active))
     return;
   for (const LuaWatch::Change &change : quests.Look(active, QuestCompleted))
-    Emit(L, scheduler, "quest", change.name.c_str(), change.status, change.old);
+    Emit(L, scheduler, "quest",
+         {{"id", "status", "previous"}, {change.name.c_str(), change.status, change.old}, change.name.c_str()});
 }
 
 void LookAtCombat(lua_State *L, LuaTasks::Scheduler &scheduler) {
@@ -57,8 +92,10 @@ void LookAtCombat(lua_State *L, LuaTasks::Scheduler &scheduler) {
     return;
   const bool fighting = GameFlow::EnemiesNearby(hero);
   if (combat.Look(fighting)) {
-    lua_pushboolean(L, fighting);
-    scheduler.Emit("combat", 1);
+    Info info = {};
+    info.flag = "fighting";
+    info.flagValue = fighting;
+    Emit(L, scheduler, "combat", info);
   }
 }
 
@@ -69,7 +106,7 @@ void Update(lua_State *L, LuaTasks::Scheduler &scheduler, float seconds) {
     const std::string now = LuaThing::RegionName();
     std::string old;
     if (!now.empty() && region.Look(now, &old))
-      Emit(L, scheduler, "region", now.c_str(), old.c_str());
+      Emit(L, scheduler, "region", {{"region", "previous"}, {now.c_str(), old.c_str()}});
   } else {
     region.Forget();
   }
@@ -77,8 +114,10 @@ void Update(lua_State *L, LuaTasks::Scheduler &scheduler, float seconds) {
   if (scheduler.Has("hour")) {
     const int now = LuaThing::Hour();
     if (now >= 0 && hour.Look(now)) {
-      lua_pushinteger(L, now);
-      scheduler.Emit("hour", 1);
+      Info info = {};
+      info.number = "hour";
+      info.numberValue = now;
+      Emit(L, scheduler, "hour", info);
     }
   } else {
     hour.Forget();
@@ -88,7 +127,7 @@ void Update(lua_State *L, LuaTasks::Scheduler &scheduler, float seconds) {
     if (CThing *hero = Game::Hero()) {
       const bool dead = hero->m_fHealth <= 0.0f;
       if (death.Look(dead) && dead)
-        scheduler.Emit("hero_death", 0);
+        Emit(L, scheduler, "hero_death");
     }
   } else {
     death.Forget();

@@ -1,0 +1,1490 @@
+CS_ARENA_APPLAUSE_BIG_LOOP,"Арена, бурные аплодисменты, по кругу"
+CS_ARENA_APPLAUSE_MEDIUM_LOOP,"Арена, аплодисменты, по кругу"
+CS_ARENA_APPLAUSE_SMALL_LOOP,"Арена, редкие хлопки, по кругу"
+CS_ARENA_AWWW,"Арена, разочарованный гул"
+CS_ARENA_CHANT_LOOP,"Арена, толпа скандирует, по кругу"
+CS_ARENA_CHEER_CROWD,"Арена, толпа ликует"
+CS_ARENA_CHEER_INDIVIDUAL,"Арена, одиночный выкрик"
+CS_ARENA_HECKLE_BIG_LOOP,"Арена, громкий свист, по кругу"
+CS_ARENA_HECKLE_INDIVIDUAL,"Арена, одиночная насмешка"
+CS_ARENA_HECKLE_MEDIUM_LOOP,"Арена, свист, по кругу"
+CS_ARENA_HECKLE_SMALL_LOOP,"Арена, редкий свист, по кругу"
+CS_ATTRACT_HERO_ATTENTION,Оклик героя
+CS_BIG_DOOR_SLAM_SHUT,Большая дверь захлопывается
+CS_BIG_DOOR_SWING_OPEN,Большая дверь распахивается
+CS_BIG_DOOR_UNLATCH,Засов большой двери
+CS_BOXING_ROUND_BELL,Гонг боксёрского раунда
+CS_BRONZE_GATE_OPENING,Открываются бронзовые врата
+CS_CHAPEL_OF_EVIL_ACID_BATH_FEMALE,"Часовня зла: кислотная ванна, женщина"
+CS_CHAPEL_OF_EVIL_ACID_BATH_FEMALE_SUB1,"Часовня зла: кислотная ванна, женщина, вариант 2"
+CS_CHAPEL_OF_EVIL_ACID_BATH_MALE,"Часовня зла: кислотная ванна, мужчина"
+CS_CHAPEL_OF_EVIL_ACID_BATH_MALE_SUB1,"Часовня зла: кислотная ванна, мужчина, вариант 2"
+CS_CHAPEL_OF_EVIL_BONING_MACHINE_FEMALE,"Часовня зла: машина для костей, женщина"
+CS_CHAPEL_OF_EVIL_BONING_MACHINE_FEMALE_SUB1,"Часовня зла: машина для костей, женщина, вариант 2"
+CS_CHAPEL_OF_EVIL_BONING_MACHINE_MALE,"Часовня зла: машина для костей, мужчина"
+CS_CHAPEL_OF_EVIL_BONING_MACHINE_MALE_SUB1,"Часовня зла: машина для костей, мужчина, вариант 2"
+CS_CHAPEL_OF_EVIL_EVISCERATER_FEMALE,"Часовня зла: потрошитель, женщина"
+CS_CHAPEL_OF_EVIL_EVISCERATER_FEMALE_SUB1,"Часовня зла: потрошитель, женщина, вариант 2"
+CS_CHAPEL_OF_EVIL_EVISCERATER_MALE,"Часовня зла: потрошитель, мужчина"
+CS_CHAPEL_OF_EVIL_EVISCERATER_MALE_SUB1,"Часовня зла: потрошитель, мужчина, вариант 2"
+CS_CHAPEL_OF_EVIL_INFERNO_FEMALE,"Часовня зла: адское пламя, женщина"
+CS_CHAPEL_OF_EVIL_INFERNO_FEMALE_SUB1,"Часовня зла: адское пламя, женщина, вариант 2"
+CS_CHAPEL_OF_EVIL_INFERNO_MALE,"Часовня зла: адское пламя, мужчина"
+CS_CHAPEL_OF_EVIL_INFERNO_MALE_SUB1,"Часовня зла: адское пламя, мужчина, вариант 2"
+CS_CHAPEL_OF_EVIL_PESTILENCE_FEMALE,"Часовня зла: мор, женщина"
+CS_CHAPEL_OF_EVIL_PESTILENCE_FEMALE_SUB1,"Часовня зла: мор, женщина, вариант 2"
+CS_CHAPEL_OF_EVIL_PESTILENCE_MALE,"Часовня зла: мор, мужчина"
+CS_CHAPEL_OF_EVIL_PESTILENCE_MALE_SUB1,"Часовня зла: мор, мужчина, вариант 2"
+CS_CHAPEL_OF_EVIL_TUG_OF_WAR_FEMALE,"Часовня зла: перетягивание, женщина"
+CS_CHAPEL_OF_EVIL_TUG_OF_WAR_FEMALE_SUB1,"Часовня зла: перетягивание, женщина, вариант 2"
+CS_CHAPEL_OF_EVIL_TUG_OF_WAR_MALE,"Часовня зла: перетягивание, мужчина"
+CS_CHAPEL_OF_EVIL_TUG_OF_WAR_MALE_SUB1,"Часовня зла: перетягивание, мужчина, вариант 2"
+CS_CHEST_OPEN_FAIL,Сундук не открывается
+CS_CHICKEN_BUKARK,Куриное кудахтанье
+CS_COLOURED_FLARE,Цветная вспышка
+CS_CREATE_PARTICLE_BALVERINE_TRANSFORM_3,"Эффект: превращение в оборотня, 3"
+CS_CREATE_PARTICLE_BLOOD_SPRAY_YELLOW_SMALL,Эффект: брызги жёлтой крови
+CS_CREATE_PARTICLE_BRAZIERFIREFINAL,Эффект: огонь жаровни
+CS_CREATE_PARTICLE_BRIAR_CHANT,Эффект: заклинание Шиповник
+CS_CREATE_PARTICLE_BRIAR_ROSE_BATTLE,Эффект: бой Шиповник
+CS_CREATE_PARTICLE_BRIAR_TELEPORT_01,"Эффект: телепорт Шиповник, 1"
+CS_CREATE_PARTICLE_BROKEN_GLASS_CLEAR_DOUBLE_01,"Эффект: уборка осколков, два раза, 1"
+CS_CREATE_PARTICLE_BROKEN_GLASS_CLEAR_SINGLE_01,"Эффект: уборка осколков, 1"
+CS_CREATE_PARTICLE_BT_CAST_EXPERIENCE,Эффект: опыт за замедление времени
+CS_CREATE_PARTICLE_CAMPFIRE_01,"Эффект: костёр, 1"
+CS_CREATE_PARTICLE_CHARM_BUILDUP,Эффект: очарование нарастает
+CS_CREATE_PARTICLE_CHARM_CAST,"Эффект: очарование, применение"
+CS_CREATE_PARTICLE_CHEST_OPEN_01,"Эффект: сундук открывается, 1"
+CS_CREATE_PARTICLE_CRYSTAL_IMPLODE_01,"Эффект: кристалл схлопывается, 1"
+CS_CREATE_PARTICLE_CRYSTAL_OPEN_01,"Эффект: кристалл раскрывается, 1"
+CS_CREATE_PARTICLE_DG_DRAGON_SUCK,Эффект: врата дракона: втягивание
+CS_CREATE_PARTICLE_DG_GATE_UNLOCK,Эффект: врата дракона отпираются
+CS_CREATE_PARTICLE_DG_RECEPTACLE_ACTIVATION_BEAM_01,"Эффект: луч приёмника душ, 1"
+CS_CREATE_PARTICLE_DG_RECEPTACLE_ACTIVATION_BEAM_01_SUB1,"Эффект: луч приёмника душ, 1, вариант 2"
+CS_CREATE_PARTICLE_DG_RECEPTACLE_ACTIVATION_BEAM_02,"Эффект: луч приёмника душ, 2"
+CS_CREATE_PARTICLE_DG_RECEPTACLE_ACTIVATION_BEAM_02_SUB1,"Эффект: луч приёмника душ, 2, вариант 2"
+CS_CREATE_PARTICLE_DG_RECEPTACLE_ACTIVATION_BEAM_03,"Эффект: луч приёмника душ, 3"
+CS_CREATE_PARTICLE_DG_RECEPTACLE_ACTIVATION_BEAM_03_SUB1,"Эффект: луч приёмника душ, 3, вариант 2"
+CS_CREATE_PARTICLE_DG_RECEPTACLE_ACTIVATION_CENTRE,Эффект: приёмник душ оживает
+CS_CREATE_PARTICLE_DG_RECEPTACLE_SUCK,Эффект: приёмник втягивает душу
+CS_CREATE_PARTICLE_DG_SOUL_TRAPPED,Эффект: душа поймана
+CS_CREATE_PARTICLE_DRAGON_FIREBALL_01_HOLD,Эффект: дракон держит огненный шар
+CS_CREATE_PARTICLE_DRAGON_FIREBALL_HIT_01,"Эффект: огненный шар дракона, удар, 1"
+CS_CREATE_PARTICLE_DRAGON_FIREBALL_HIT_02,"Эффект: огненный шар дракона, удар, 2"
+CS_CREATE_PARTICLE_DRAGON_FIRE_01,"Эффект: пламя дракона, 1"
+CS_CREATE_PARTICLE_DRAGON_FIRE_HIT_01,"Эффект: пламя дракона, удар, 1"
+CS_CREATE_PARTICLE_DRAGON_FIRE_STRAFE_01,"Эффект: дракон поливает огнём, 1"
+CS_CREATE_PARTICLE_DRAGON_SHOCK_01,"Эффект: удар дракона, 1"
+CS_CREATE_PARTICLE_DRAGON_SHOCK_HIT_01,"Эффект: удар дракона, удар, 1"
+CS_CREATE_PARTICLE_DRAIN_LEVEL1,"Эффект: поглощение, уровень 1"
+CS_CREATE_PARTICLE_EARTH_TROLL_EARTH_SMASH_01,"Эффект: удар тролля по земле, 1"
+CS_CREATE_PARTICLE_EARTH_TROLL_EARTH_SMASH_02,"Эффект: удар тролля по земле, 2"
+CS_CREATE_PARTICLE_ENFLAME_RING_RELEASE_LEVEL_1,"Эффект: огненное кольцо, выпуск, уровень 1"
+CS_CREATE_PARTICLE_ENFLAME_SMALLER,Эффект: малое воспламенение
+CS_CREATE_PARTICLE_EXPERIENCE_SPEND,Эффект: трата опыта
+CS_CREATE_PARTICLE_EXPLOSION_FIRE_LARGE_01,"Эффект: большой огненный взрыв, 1"
+CS_CREATE_PARTICLE_EXPLOSION_FIRE_SMALL_01,"Эффект: малый огненный взрыв, 1"
+CS_CREATE_PARTICLE_EXPLOSION_MUSHROOM_FUSE_01,"Эффект: гриб перед взрывом, 1"
+CS_CREATE_PARTICLE_EXPLOSION_SNOW_LARGE_01,"Эффект: большой снежный взрыв, 1"
+CS_CREATE_PARTICLE_EXPLOSION_SNOW_SMALL_01,"Эффект: малый снежный взрыв, 1"
+CS_CREATE_PARTICLE_EXP_ORB_PICKUP,Эффект: подобрана сфера опыта
+CS_CREATE_PARTICLE_FEATHERBLACK,Эффект: чёрное перо
+CS_CREATE_PARTICLE_FEATHERBROWN,Эффект: бурое перо
+CS_CREATE_PARTICLE_FEATHERWHITE,Эффект: белое перо
+CS_CREATE_PARTICLE_FIREHEART_DIE,Эффект: Огненное сердце гаснет
+CS_CREATE_PARTICLE_FIREHEART_EARLY_GLOW,Эффект: Огненное сердце начинает светиться
+CS_CREATE_PARTICLE_FIREHEART_LIGHT_BLAST,Эффект: вспышка Огненного сердца
+CS_CREATE_PARTICLE_FIREHEART_PULSE,Эффект: пульс Огненного сердца
+CS_CREATE_PARTICLE_FIREPLACE_LOGS_01,"Эффект: дрова в камине, 1"
+CS_CREATE_PARTICLE_FIREPLACE_LOGS_SMALL_01,"Эффект: угли в камине, 1"
+CS_CREATE_PARTICLE_FOCAL_SITE_ACTIVE_IDLE_01,"Эффект: место силы гудит, 1"
+CS_CREATE_PARTICLE_FOCAL_SITE_ACTIVE_IDLE_SUB1,"Эффект: место силы гудит, вариант 2"
+CS_CREATE_PARTICLE_FOCAL_SITE_ACTIVE_RISE_01,"Эффект: место силы пробуждается, 1"
+CS_CREATE_PARTICLE_FOCAL_SITE_ACTIVE_RISE_SUB1,"Эффект: место силы пробуждается, вариант 2"
+CS_CREATE_PARTICLE_FOCAL_SITE_ACTIVE_RISE_SUB2,"Эффект: место силы пробуждается, вариант 3"
+CS_CREATE_PARTICLE_GHOST_APPEAR_01,"Эффект: появляется призрак, 1"
+CS_CREATE_PARTICLE_GRAVEYARD_CIRCLE_LIGHT_LARGE,Эффект: большой свет на кладбище
+CS_CREATE_PARTICLE_GRAVEYARD_CIRCLE_LIGHT_SMALL,Эффект: малый свет на кладбище
+CS_CREATE_PARTICLE_GUILD_MASTER_HEAL,Эффект: глава Гильдии лечит
+CS_CREATE_PARTICLE_HEAL_LEVEL1,"Эффект: лечение, уровень 1"
+CS_CREATE_PARTICLE_HIGHLIGHT_KEY,Эффект: подсветка клавиши
+CS_CREATE_PARTICLE_HIGHLIGHT_KEY_VANISH,Эффект: подсветка клавиши гаснет
+CS_CREATE_PARTICLE_HK_MAGIC_BARRIER,Эффект: магический барьер
+CS_CREATE_PARTICLE_HK_MAGIC_BARRIER_OFF,Эффект: магический барьер снят
+CS_CREATE_PARTICLE_HOBBE_SPELL_HIT_01,"Эффект: заклинание хоббита, удар, 1"
+CS_CREATE_PARTICLE_HOBBE_SPELL_HIT_02,"Эффект: заклинание хоббита, удар, 2"
+CS_CREATE_PARTICLE_HOBBE_SPELL_TRAVEL_01,"Эффект: полёт заклинания хоббита, 1"
+CS_CREATE_PARTICLE_HORNET_QUEEN_SPAWN_WIND_01,"Эффект: ветер королевы шершней, 1"
+CS_CREATE_PARTICLE_ICE_HORDE_DEATH,Эффект: гибель ледяного приспешника
+CS_CREATE_PARTICLE_ICE_HORDE_DEATH_SUB1,"Эффект: гибель ледяного приспешника, вариант 2"
+CS_CREATE_PARTICLE_JACK_OF_BLADES_LIGHT_SWORD_BUILD_UP_01,"Эффект: световой меч Джека нарастает, 1"
+CS_CREATE_PARTICLE_JACK_OF_BLADES_RISE_01,"Эффект: Джек восстаёт, 1"
+CS_CREATE_PARTICLE_JACK_OF_BLADES_ROLLING_THUNDER_01,"Эффект: раскаты грома Джека, 1"
+CS_CREATE_PARTICLE_JACK_OF_BLADES_ROLLING_THUNDER_HIT_01,"Эффект: раскаты грома Джека, удар, 1"
+CS_CREATE_PARTICLE_JOB_FIREBALL_01,"Эффект: огненный шар Джека, 1"
+CS_CREATE_PARTICLE_KING_SCORPION_RISE_01,"Эффект: король скорпионов поднимается, 1"
+CS_CREATE_PARTICLE_KING_SCORPION_RISE_01_SUB1,"Эффект: король скорпионов поднимается, 1, вариант 2"
+CS_CREATE_PARTICLE_KING_SCORPION_TAIL_SPIKE_01,"Эффект: шип хвоста скорпиона, 1"
+CS_CREATE_PARTICLE_KING_SCORPION_TAIL_STRIKE_01,"Эффект: удар хвоста скорпиона, 1"
+CS_CREATE_PARTICLE_KING_SCORPION_TAIL_STRIKE_TRAVEL_01,"Эффект: летит удар хвоста скорпиона, 1"
+CS_CREATE_PARTICLE_KRAKEN_BEAM_LARGE_01,"Эффект: луч кракена, 1"
+CS_CREATE_PARTICLE_KRAKEN_TENTACLE_DIE_01,"Эффект: гибель щупальца, 1"
+CS_CREATE_PARTICLE_KRAKEN_TENTACLE_SLAM_01,"Эффект: удар щупальца, 1"
+CS_CREATE_PARTICLE_LATERAL_SLASH_KNOCKOUT,"Эффект: боковой удар, сбивает с ног"
+CS_CREATE_PARTICLE_LATERAL_SLASH_NORMAL,Эффект: боковой удар
+CS_CREATE_PARTICLE_LIGHTHOUSE_BLAST,Эффект: луч маяка
+CS_CREATE_PARTICLE_LIGHTNING_DUMMY_EFFECT_LARGE,Эффект: большой разряд молнии
+CS_CREATE_PARTICLE_LIGHTNING_SMALL,Эффект: малая молния
+CS_CREATE_PARTICLE_MARKTELEPORTER,Эффект: метка телепорта
+CS_CREATE_PARTICLE_MAZE_TELEPORT_IN_01,"Эффект: Мейз появляется, 1"
+CS_CREATE_PARTICLE_MAZE_TELEPORT_OUT_01,"Эффект: Мейз исчезает, 1"
+CS_CREATE_PARTICLE_MINION_DREADWING_BUILD_SPELL_01,"Эффект: крылатый приспешник готовит заклинание, 1"
+CS_CREATE_PARTICLE_MINION_DREADWING_SHATTER_01,"Эффект: крылатый приспешник разбивается, 1"
+CS_CREATE_PARTICLE_MINION_DREADWING_SPELL_TRAVEL_01,"Эффект: летит заклинание крылатого, 1"
+CS_CREATE_PARTICLE_MINION_DREADWING_SUMMON_01,"Эффект: призыв крылатого приспешника, 1"
+CS_CREATE_PARTICLE_MINION_WARDOG_SHATTER_01,"Эффект: боевой пёс разбивается, 1"
+CS_CREATE_PARTICLE_MINION_WARDOG_SUMMON_01,"Эффект: призыв боевого пса, 1"
+CS_CREATE_PARTICLE_NEWTELEPORTER,Эффект: телепорт
+CS_CREATE_PARTICLE_NEWTELEPORTER2,Эффект: телепорт 2
+CS_CREATE_PARTICLE_NEW_RED_FORCEFIELD_IDLE_01,"Эффект: красное силовое поле, 1"
+CS_CREATE_PARTICLE_NEW_RED_FORCEFIELD_IDLE_01_OFF,Эффект: красное поле гаснет 1
+CS_CREATE_PARTICLE_NEW_RED_FORCEFIELD_IDLE_02,"Эффект: красное силовое поле, 2"
+CS_CREATE_PARTICLE_NEW_RED_FORCEFIELD_IDLE_02_OFF,Эффект: красное поле гаснет 2
+CS_CREATE_PARTICLE_NOSTRO_ARMOUR_APPEAR,Эффект: появляется доспех Ностро
+CS_CREATE_PARTICLE_OAKVALE_BURNING_BLAZE,Эффект: пожар в Оуквейле
+CS_CREATE_PARTICLE_OAKVALE_BURNING_BRIDGE_ARCH,Эффект: горящая арка моста
+CS_CREATE_PARTICLE_OAKVALE_BURNING_LINE,Эффект: горящая полоса
+CS_CREATE_PARTICLE_OAKVALE_BURNING_PATCH,Эффект: очаг пожара
+CS_CREATE_PARTICLE_PORTAL_CLOSE,Эффект: портал закрывается
+CS_CREATE_PARTICLE_PORTAL_OPEN,Эффект: портал открывается
+CS_CREATE_PARTICLE_POTION_ADRENALINE_01,"Эффект: зелье адреналина, 1"
+CS_CREATE_PARTICLE_POTION_AGES_OF_MIGHT_01,"Эффект: эликсир могущества, 1"
+CS_CREATE_PARTICLE_POTION_AGES_OF_SKILL_01,"Эффект: эликсир мастерства, 1"
+CS_CREATE_PARTICLE_POTION_AGES_OF_WILL_01,"Эффект: эликсир воли, 1"
+CS_CREATE_PARTICLE_POTION_HEALTH_01,"Эффект: зелье здоровья, 1"
+CS_CREATE_PARTICLE_POTION_RESURRECTION_01,"Эффект: зелье воскрешения, 1"
+CS_CREATE_PARTICLE_POTION_SUPER_HEALTH_01,"Эффект: большое зелье здоровья, 1"
+CS_CREATE_PARTICLE_POTION_SUPER_WILL_01,"Эффект: большое зелье воли, 1"
+CS_CREATE_PARTICLE_POTION_WILL_01,"Эффект: зелье воли, 1"
+CS_CREATE_PARTICLE_ROCK_TROLL_DIE_01,"Эффект: гибель каменного тролля, 1"
+CS_CREATE_PARTICLE_ROCK_TROLL_DIE_02,"Эффект: гибель каменного тролля, 2"
+CS_CREATE_PARTICLE_ROCK_TROLL_DIE_03,"Эффект: гибель каменного тролля, 3"
+CS_CREATE_PARTICLE_ROCK_TROLL_ROCK_SMASH_01,"Эффект: тролль разбивает камень, 1"
+CS_CREATE_PARTICLE_ROCK_TROLL_ROCK_SMASH_02,"Эффект: тролль разбивает камень, 2"
+CS_CREATE_PARTICLE_SLOW_TIME_POWER_CHARGE,"Эффект: заряд замедления времени, накопление"
+CS_CREATE_PARTICLE_SMALL_SPLASH,Эффект: небольшой всплеск
+CS_CREATE_PARTICLE_SMASH_BARREL_OUTSIDE_01,"Эффект: разбита бочка, 1"
+CS_CREATE_PARTICLE_SMASH_CRATE_01,"Эффект: разбит ящик, 1"
+CS_CREATE_PARTICLE_SMASH_DOOR_01,"Эффект: выбита дверь, 1"
+CS_CREATE_PARTICLE_SMASH_LOGS_01,"Эффект: разбиты брёвна, 1"
+CS_CREATE_PARTICLE_SNOW_TROLL_DIE_01,"Эффект: гибель снежного тролля, 1"
+CS_CREATE_PARTICLE_SNOW_TROLL_DIE_02,"Эффект: гибель снежного тролля, 2"
+CS_CREATE_PARTICLE_SNOW_TROLL_GET_HIT_01,"Эффект: снежный тролль, удар, 1"
+CS_CREATE_PARTICLE_SNOW_TROLL_SCATTER_RISE_01,"Эффект: снежный тролль поднимается, 1"
+CS_CREATE_PARTICLE_SPORE_EXPLOSION,Эффект: взрыв споры
+CS_CREATE_PARTICLE_SUCCUBUS_NYMPH_BONE_CAST_01,"Эффект: кости нимфы, применение, 1"
+CS_CREATE_PARTICLE_SUCCUBUS_NYMPH_BONE_HITS_01,"Эффект: попадание кости нимфы, 1"
+CS_CREATE_PARTICLE_SUMMONED,Эффект: призван
+CS_CREATE_PARTICLE_SUMMONER_ALTAR_ACTIVE,Эффект: алтарь призывателя
+CS_CREATE_PARTICLE_SUMMONER_BLUE_SHATTER_01,"Эффект: синие осколки призывателя, 1"
+CS_CREATE_PARTICLE_SUMMONER_EXPLOSION_LARGE,Эффект: большой взрыв призывателя
+CS_CREATE_PARTICLE_SUMMONER_EXPLOSION_SMALL,Эффект: малый взрыв призывателя
+CS_CREATE_PARTICLE_SUMMONER_GLOBE_CHARGE,"Эффект: шар призывателя, накопление"
+CS_CREATE_PARTICLE_SUMMONER_GLOBE_HIT,"Эффект: шар призывателя, удар"
+CS_CREATE_PARTICLE_SUMMONER_GLOBE_TRAVEL,Эффект: летит шар призывателя
+CS_CREATE_PARTICLE_SUMMONER_GLOBE_TRAVEL_LARGE,Эффект: летит большой шар призывателя
+CS_CREATE_PARTICLE_SUMMONER_LIGHTNING_CHARGE,"Эффект: молния призывателя, накопление"
+CS_CREATE_PARTICLE_SUMMONER_RED_SHATTER_01,"Эффект: красные осколки призывателя, 1"
+CS_CREATE_PARTICLE_SUMMON_ARENA,Эффект: призыв на арене
+CS_CREATE_PARTICLE_SUMMON_CREATURE_SUMMON,Эффект: призыв существа
+CS_CREATE_PARTICLE_SUMMON_CREATURE_SUMMON_EVIL,Эффект: призыв злого существа
+CS_CREATE_PARTICLE_TELEPORTER1,Эффект: телепорт 1
+CS_CREATE_PARTICLE_TELEPORTER1SMALL,Эффект: малый телепорт
+CS_CREATE_PARTICLE_TELEPORT_IN,Эффект: появление телепортом
+CS_CREATE_PARTICLE_TELEPORT_OUT,Эффект: уход телепортом
+CS_CREATE_PARTICLE_TILE_FRAME_BLUE,Эффект: синяя рамка плитки
+CS_CREATE_PARTICLE_TILE_FRAME_ORANGE,Эффект: оранжевая рамка плитки
+CS_CREATE_PARTICLE_WATER_NYMPH_ICE_CAST_01,"Эффект: лёд водяной нимфы, применение, 1"
+CS_CREATE_PARTICLE_WATER_NYMPH_ICE_HITS_01,"Эффект: попадание льда нимфы, 1"
+CS_CREATE_PARTICLE_WHISPER_LUNGE_01,"Эффект: выпад Шёпот, 1"
+CS_CREATE_PARTICLE_WOOD_NYMPH_THORN_CAST_01,"Эффект: шип лесной нимфы, применение, 1"
+CS_CREATE_PARTICLE_WOOD_NYMPH_THORN_HITS_01,"Эффект: попадание шипа нимфы, 1"
+CS_CREATE_PARTICLE_ZOMBIE_BOSS1_DEATH,Эффект: гибель главного зомби 1
+CS_CREATE_PARTICLE_ZOMBIE_BOSS1_DEATH_LOW,"Эффект: гибель главного зомби 1, низко"
+CS_CREATE_PARTICLE_ZOMBIE_BOSS1_DEATH_LOW_SUB1,"Эффект: гибель главного зомби 1, низко, вариант 2"
+CS_CREATE_PARTICLE_ZOMBIE_BOSS1_DEATH_SUB1,"Эффект: гибель главного зомби 1, вариант 2"
+CS_CREATE_PARTICLE_ZOMBIE_BOSS2_DEATH,Эффект: гибель главного зомби 2
+CS_CREATE_PARTICLE_ZOMBIE_BOSS2_DEATH_LOW,"Эффект: гибель главного зомби 2, низко"
+CS_CREATE_PARTICLE_ZOMBIE_BOSS2_DEATH_LOW_SUB1,"Эффект: гибель главного зомби 2, низко, вариант 2"
+CS_CREATE_PARTICLE_ZOMBIE_BOSS2_DEATH_SUB1,"Эффект: гибель главного зомби 2, вариант 2"
+CS_CREATE_PARTICLE_ZOMBIE_SOLDIER_DEATH,Эффект: гибель зомби
+CS_CREATE_PARTICLE_ZOMBIE_SOLDIER_DEATH_LOW,"Эффект: гибель зомби, низко"
+CS_CREATE_PARTICLE_ZOMBIE_SOLDIER_DEATH_LOW_SUB1,"Эффект: гибель зомби, низко, вариант 2"
+CS_CREATE_PARTICLE_ZOMBIE_SOLDIER_DEATH_SUB1,"Эффект: гибель зомби, вариант 2"
+CS_CREATE_PARTICLE_ZOMBIE_SOLDIER_DEATH_SUBTLE,"Эффект: гибель зомби, тихо"
+CS_CREATE_PARTICLE_ZOMBIE_SOLDIER_DEATH_SUBTLE_SUB1,"Эффект: гибель зомби, тихо, вариант 2"
+CS_DESTROY_PARTICLE_BLOOD_SPRAY_YELLOW_UP,Эффект пропал: фонтан жёлтой крови
+CS_DESTROY_PARTICLE_EXPLOSION_MUSHROOM_FUSE_01,"Эффект пропал: гриб перед взрывом, 1"
+CS_DESTROY_PARTICLE_GUILD_MASTER_HEAL,Эффект пропал: глава Гильдии лечит
+CS_DESTROY_PARTICLE_LIGHTNING_SMALL,Эффект пропал: малая молния
+CS_DESTROY_PARTICLE_MINION_DREADWING_SPELL_TRAVEL_01,"Эффект пропал: летит заклинание крылатого, 1"
+CS_DESTROY_PARTICLE_SLOW_TIME_POWER_CHARGE,"Эффект пропал: заряд замедления времени, накопление"
+CS_DOOR_OPEN_FAIL,Дверь не открывается
+CS_DOOR_OPEN_NECROPOLIS,Дверь некрополя
+CS_EARTH_TROLL_OFFSCREEN_ROAR,Далёкий рёв тролля
+CS_EAT_FOOD,Еда
+CS_EXPRESSION_BATTLE_CRY,Жест: боевой клич
+CS_EXPRESSION_BELCH,Жест: отрыжка
+CS_EXPRESSION_DIG_SUCCESS,Жест: удачно выкопал
+CS_EXPRESSION_FART,Жест: пускает газы
+CS_EXPRESSION_FLIRT,Жест: заигрывание
+CS_EXPRESSION_GIGGLE,Жест: хихиканье
+CS_EXPRESSION_MIDDLE_FINGER,Жест: неприличный жест
+CS_EXPRESSION_PELVIC_THRUST,Жест: движение бёдрами
+CS_EXPRESSION_SEQUENCE_COMPLETE,Жест: связка выполнена
+CS_EXPRESSION_SEQUENCE_CORRECT,Жест: верное движение
+CS_EXPRESSION_SEQUENCE_INCORRECT,Жест: неверное движение
+CS_EXPRESSION_SHIT,Жест: ругательство
+CS_EXPRESSION_SNEER,Жест: насмешка
+CS_EXPRESSION_THANKS,Жест: благодарность
+CS_EXPRESSION_USE,Жест: действие
+CS_EXPRESSION_VICTORY_PUMP,Жест: жест победы
+CS_FIREHEART_ACTIVATES,Огненное сердце оживает
+CS_FIREHEART_BEAT_FAST,Огненное сердце бьётся быстро
+CS_FIREHEART_BEAT_MEDIUM,Огненное сердце бьётся
+CS_FIREHEART_BEAT_SLOW,Огненное сердце бьётся медленно
+CS_FIREHEART_CHARGED,Огненное сердце заряжено
+CS_FIREHEART_CHARGING,Огненное сердце заряжается
+CS_FIREHEART_LOWERED_FROM_CEILING,Огненное сердце спущено
+CS_FIREHEART_LOWERING,Огненное сердце опускается
+CS_FISHING_FISH_CAUGHT,Рыба поймана
+CS_FISHING_FISH_ESCAPED,Рыба ушла
+CS_FISHING_FISH_ESCAPING,Рыба уходит
+CS_FISHING_FISH_HOOKED,Рыба на крючке
+CS_FISHING_LINE_SNAPPED,Леска порвалась
+CS_FISHING_REEL_IN,Катушка удочки
+CS_FLOURISH_AVAILABLE,Можно ударить с размаху
+CS_FOG_HORN ,Туманный горн
+CS_GHOSTS_WHISPERING_MUTTERING,Шёпот призраков
+CS_GLYPH_MINIGAME_START,"Игра с рунами, запуск"
+CS_GLYPH_PICK_UP_BAD,"Руна, плохая"
+CS_GLYPH_PICK_UP_CRUMBLING,Руна рассыпается
+CS_GLYPH_PICK_UP_GOOD,"Руна, хорошая"
+CS_GOLDEN_CARROT,Золотая морковка
+CS_GOLD_PAYMENT,Плата золотом
+CS_GUILDMASTER_DEATH,Смерть главы Гильдии
+CS_GUILD_SEAL_CHARGEUP,Печать Гильдии заряжается
+CS_GUI_1,Интерфейс: звук 1
+CS_GUI_10,Интерфейс: звук 10
+CS_GUI_11,Интерфейс: звук 11
+CS_GUI_12,Интерфейс: звук 12
+CS_GUI_13,Интерфейс: звук 13
+CS_GUI_14,Интерфейс: звук 14
+CS_GUI_15,Интерфейс: звук 15
+CS_GUI_16,Интерфейс: звук 16
+CS_GUI_17,Интерфейс: звук 17
+CS_GUI_18,Интерфейс: звук 18
+CS_GUI_19,Интерфейс: звук 19
+CS_GUI_2,Интерфейс: звук 2
+CS_GUI_20,Интерфейс: звук 20
+CS_GUI_21,Интерфейс: звук 21
+CS_GUI_22,Интерфейс: звук 22
+CS_GUI_23,Интерфейс: звук 23
+CS_GUI_24,Интерфейс: звук 24
+CS_GUI_3,Интерфейс: звук 3
+CS_GUI_4,Интерфейс: звук 4
+CS_GUI_5,Интерфейс: звук 5
+CS_GUI_6,Интерфейс: звук 6
+CS_GUI_7,Интерфейс: звук 7
+CS_GUI_8,Интерфейс: звук 8
+CS_GUI_9,Интерфейс: звук 9
+CS_HAUNTED_AREA_HOWL,Вой в проклятом месте
+CS_HERO_ABILITY_ASSASSIN_RUSH_CAST,"Способность: рывок убийцы, применение"
+CS_HERO_ABILITY_ASSASSIN_RUSH_COLLISION,"Способность: рывок убийцы, попадание"
+CS_HERO_ABILITY_BATTLE_CHARGE_CAST_LEVEL_1,"Способность: боевой натиск, применение, уровень 1"
+CS_HERO_ABILITY_BATTLE_CHARGE_CAST_LEVEL_2,"Способность: боевой натиск, применение, уровень 2"
+CS_HERO_ABILITY_BATTLE_CHARGE_CAST_LEVEL_3,"Способность: боевой натиск, применение, уровень 3"
+CS_HERO_ABILITY_BATTLE_CHARGE_CAST_NO_POWERUP,"Способность: боевой натиск, применение, без усиления"
+CS_HERO_ABILITY_BATTLE_CHARGE_COLLISION,"Способность: боевой натиск, попадание"
+CS_HERO_ABILITY_BATTLE_CHARGE_INIT,"Способность: боевой натиск, начало"
+CS_HERO_ABILITY_BATTLE_CHARGE_POWERUP_LEVEL_1,"Способность: боевой натиск, усиление, уровень 1"
+CS_HERO_ABILITY_BATTLE_CHARGE_POWERUP_LEVEL_2,"Способность: боевой натиск, усиление, уровень 2"
+CS_HERO_ABILITY_BATTLE_CHARGE_POWERUP_LEVEL_3,"Способность: боевой натиск, усиление, уровень 3"
+CS_HERO_ABILITY_BEZERK_CAST,"Способность: берсерк, применение"
+CS_HERO_ABILITY_BEZERK_CONTINUOUS_LEVEL_1,"Способность: берсерк, длится, уровень 1"
+CS_HERO_ABILITY_BEZERK_CONTINUOUS_LEVEL_2,"Способность: берсерк, длится, уровень 2"
+CS_HERO_ABILITY_BEZERK_CONTINUOUS_LEVEL_3,"Способность: берсерк, длится, уровень 3"
+CS_HERO_ABILITY_BEZERK_CONTINUOUS_NO_POWERUP,"Способность: берсерк, длится, без усиления"
+CS_HERO_ABILITY_BEZERK_END_LEVEL_1,"Способность: берсерк, конец, уровень 1"
+CS_HERO_ABILITY_BEZERK_END_LEVEL_2,"Способность: берсерк, конец, уровень 2"
+CS_HERO_ABILITY_BEZERK_END_LEVEL_3,"Способность: берсерк, конец, уровень 3"
+CS_HERO_ABILITY_BEZERK_END_NO_POWERUP,"Способность: берсерк, конец, без усиления"
+CS_HERO_ABILITY_BEZERK_INIT,"Способность: берсерк, начало"
+CS_HERO_ABILITY_BEZERK_POWERUP_LEVEL_1,"Способность: берсерк, усиление, уровень 1"
+CS_HERO_ABILITY_BEZERK_POWERUP_LEVEL_2,"Способность: берсерк, усиление, уровень 2"
+CS_HERO_ABILITY_BEZERK_POWERUP_LEVEL_3,"Способность: берсерк, усиление, уровень 3"
+CS_HERO_ABILITY_CAST_FAILED,Способность: заклинание не вышло
+CS_HERO_ABILITY_COMBO_BLADE_CONTINUOUS,"Способность: клинок комбо, длится"
+CS_HERO_ABILITY_COMBO_BLADE_INIT_,Способность: клинок комбо появляется
+CS_HERO_ABILITY_DIVINE_WRATH_CANCEL_1,"Способность: небесный гнев отменён, 1"
+CS_HERO_ABILITY_DIVINE_WRATH_CANCEL_2,"Способность: небесный гнев отменён, 2"
+CS_HERO_ABILITY_DIVINE_WRATH_CANCEL_3,"Способность: небесный гнев отменён, 3"
+CS_HERO_ABILITY_DIVINE_WRATH_CANCEL_4,"Способность: небесный гнев отменён, 4"
+CS_HERO_ABILITY_DIVINE_WRATH_FINISH_1,"Способность: конец небесного гнева, 1"
+CS_HERO_ABILITY_DIVINE_WRATH_FINISH_2,"Способность: конец небесного гнева, 2"
+CS_HERO_ABILITY_DIVINE_WRATH_FINISH_3,"Способность: конец небесного гнева, 3"
+CS_HERO_ABILITY_DIVINE_WRATH_FINISH_4,"Способность: конец небесного гнева, 4"
+CS_HERO_ABILITY_DIVINE_WRATH_POWERUP_LOOP_1,"Способность: небесный гнев, усиление, по кругу, 1"
+CS_HERO_ABILITY_DIVINE_WRATH_POWERUP_LOOP_2,"Способность: небесный гнев, усиление, по кругу, 2"
+CS_HERO_ABILITY_DIVINE_WRATH_POWERUP_LOOP_3,"Способность: небесный гнев, усиление, по кругу, 3"
+CS_HERO_ABILITY_DIVINE_WRATH_POWERUP_LOOP_4,"Способность: небесный гнев, усиление, по кругу, 4"
+CS_HERO_ABILITY_DIVINE_WRATH_POWERUP_START_1,"Способность: небесный гнев, усиление, запуск, 1"
+CS_HERO_ABILITY_DIVINE_WRATH_POWERUP_START_2,"Способность: небесный гнев, усиление, запуск, 2"
+CS_HERO_ABILITY_DIVINE_WRATH_POWERUP_START_3,"Способность: небесный гнев, усиление, запуск, 3"
+CS_HERO_ABILITY_DIVINE_WRATH_POWERUP_START_4,"Способность: небесный гнев, усиление, запуск, 4"
+CS_HERO_ABILITY_DIVINE_WRATH_RELEASE_1,"Способность: удар небесного гнева, 1"
+CS_HERO_ABILITY_DIVINE_WRATH_RELEASE_2,"Способность: удар небесного гнева, 2"
+CS_HERO_ABILITY_DIVINE_WRATH_RELEASE_3,"Способность: удар небесного гнева, 3"
+CS_HERO_ABILITY_DIVINE_WRATH_RELEASE_4,"Способность: удар небесного гнева, 4"
+CS_HERO_ABILITY_DIVINE_WRATH_RELEASE_LOOP_1,"Способность: удар небесного гнева, по кругу, 1"
+CS_HERO_ABILITY_DIVINE_WRATH_RELEASE_LOOP_2,"Способность: удар небесного гнева, по кругу, 2"
+CS_HERO_ABILITY_DIVINE_WRATH_RELEASE_LOOP_3,"Способность: удар небесного гнева, по кругу, 3"
+CS_HERO_ABILITY_DIVINE_WRATH_RELEASE_LOOP_4,"Способность: удар небесного гнева, по кругу, 4"
+CS_HERO_ABILITY_DRAIN_LIFE_CONTINUOUS,"Способность: поглощение жизни, длится"
+CS_HERO_ABILITY_DRAIN_LIFE_SOUL_ABSORB,Способность: поглощение души
+CS_HERO_ABILITY_DRAIN_LIFE_SOUL_LEAVING,Способность: душа покидает тело
+CS_HERO_ABILITY_ENFLAME_CAST_LEVEL_1,"Способность: воспламенение, применение, уровень 1"
+CS_HERO_ABILITY_ENFLAME_CAST_LEVEL_2,"Способность: воспламенение, применение, уровень 2"
+CS_HERO_ABILITY_ENFLAME_CAST_LEVEL_3,"Способность: воспламенение, применение, уровень 3"
+CS_HERO_ABILITY_ENFLAME_CAST_NO_POWERUP,"Способность: воспламенение, применение, без усиления"
+CS_HERO_ABILITY_ENFLAME_INIT,"Способность: воспламенение, начало"
+CS_HERO_ABILITY_ENFLAME_INIT_SUB1,"Способность: воспламенение, начало, вариант 2"
+CS_HERO_ABILITY_ENFLAME_POWERUP_LEVEL_1,"Способность: воспламенение, усиление, уровень 1"
+CS_HERO_ABILITY_ENFLAME_POWERUP_LEVEL_2,"Способность: воспламенение, усиление, уровень 2"
+CS_HERO_ABILITY_ENFLAME_POWERUP_LEVEL_3,"Способность: воспламенение, усиление, уровень 3"
+CS_HERO_ABILITY_FIREBALL_CAST_LEVEL_1,"Способность: огненный шар, применение, уровень 1"
+CS_HERO_ABILITY_FIREBALL_CAST_LEVEL_2,"Способность: огненный шар, применение, уровень 2"
+CS_HERO_ABILITY_FIREBALL_CAST_LEVEL_3,"Способность: огненный шар, применение, уровень 3"
+CS_HERO_ABILITY_FIREBALL_CAST_NO_POWERUP,"Способность: огненный шар, применение, без усиления"
+CS_HERO_ABILITY_FIREBALL_EXPLOSION_LEVEL_1,"Способность: взрыв огненного шара, уровень 1"
+CS_HERO_ABILITY_FIREBALL_EXPLOSION_LEVEL_2,"Способность: взрыв огненного шара, уровень 2"
+CS_HERO_ABILITY_FIREBALL_EXPLOSION_LEVEL_3,"Способность: взрыв огненного шара, уровень 3"
+CS_HERO_ABILITY_FIREBALL_EXPLOSION_NO_POWERUP,"Способность: взрыв огненного шара, без усиления"
+CS_HERO_ABILITY_FIREBALL_INIT,"Способность: огненный шар, начало"
+CS_HERO_ABILITY_FIREBALL_LOOP,"Способность: огненный шар, по кругу"
+CS_HERO_ABILITY_FIREBALL_POWERUP_1,"Способность: огненный шар, усиление, 1"
+CS_HERO_ABILITY_FIREBALL_POWERUP_2,"Способность: огненный шар, усиление, 2"
+CS_HERO_ABILITY_FIREBALL_POWERUP_3,"Способность: огненный шар, усиление, 3"
+CS_HERO_ABILITY_FLAMING_BLADE_CONTINUOUS,"Способность: пылающий клинок, длится"
+CS_HERO_ABILITY_FLAMING_BLADE_INIT,"Способность: пылающий клинок, начало"
+CS_HERO_ABILITY_FORCE_PUSH_CAST_LEVEL_1,"Способность: силовой толчок, применение, уровень 1"
+CS_HERO_ABILITY_FORCE_PUSH_CAST_LEVEL_2,"Способность: силовой толчок, применение, уровень 2"
+CS_HERO_ABILITY_FORCE_PUSH_CAST_LEVEL_3,"Способность: силовой толчок, применение, уровень 3"
+CS_HERO_ABILITY_FORCE_PUSH_CAST_NO_POWERUP,"Способность: силовой толчок, применение, без усиления"
+CS_HERO_ABILITY_FORCE_PUSH_INIT,"Способность: силовой толчок, начало"
+CS_HERO_ABILITY_FORCE_PUSH_POWERUP_LEVEL_1,"Способность: силовой толчок, усиление, уровень 1"
+CS_HERO_ABILITY_FORCE_PUSH_POWERUP_LEVEL_2,"Способность: силовой толчок, усиление, уровень 2"
+CS_HERO_ABILITY_FORCE_PUSH_POWERUP_LEVEL_3,"Способность: силовой толчок, усиление, уровень 3"
+CS_HERO_ABILITY_GHOSTLY_SWORD_APPEAR,Способность: появляется призрачный меч
+CS_HERO_ABILITY_GHOSTLY_SWORD_DISAPPEAR,Способность: исчезает призрачный меч
+CS_HERO_ABILITY_HEAL_LIFE_CONTINUOUS_LEVEL_1,"Способность: исцеление, длится, уровень 1"
+CS_HERO_ABILITY_HEAL_LIFE_CONTINUOUS_LEVEL_2,"Способность: исцеление, длится, уровень 2"
+CS_HERO_ABILITY_HEAL_LIFE_CONTINUOUS_LEVEL_3,"Способность: исцеление, длится, уровень 3"
+CS_HERO_ABILITY_HEAL_LIFE_CONTINUOUS_LEVEL_4,"Способность: исцеление, длится, уровень 4"
+CS_HERO_ABILITY_LIGHTNING_BLADE_CONTINUOUS,"Способность: клинок молний, длится"
+CS_HERO_ABILITY_LIGHTNING_BLADE_INIT,"Способность: клинок молний, начало"
+CS_HERO_ABILITY_LIGHTNING_CONTINUOUS,"Способность: молния, длится"
+CS_HERO_ABILITY_LIGHTNING_END_ATTACKEE,Способность: молния гаснет на цели
+CS_HERO_ABILITY_LIGHTNING_END_HERO,Способность: молния гаснет у героя
+CS_HERO_ABILITY_LIGHTNING_INIT,"Способность: молния, начало"
+CS_HERO_ABILITY_MULTI_ARROW_CAST,"Способность: залп стрел, применение"
+CS_HERO_ABILITY_MULTI_STRIKE_LEVEL_1,"Способность: шквал ударов, уровень 1"
+CS_HERO_ABILITY_MULTI_STRIKE_LEVEL_2,"Способность: шквал ударов, уровень 2"
+CS_HERO_ABILITY_MULTI_STRIKE_LEVEL_3,"Способность: шквал ударов, уровень 3"
+CS_HERO_ABILITY_MULTI_STRIKE_LEVEL_4,"Способность: шквал ударов, уровень 4"
+CS_HERO_ABILITY_SHIELD_CAST,"Способность: щит, применение"
+CS_HERO_ABILITY_SHIELD_CONTINUOUS_LEVEL_1,"Способность: щит, длится, уровень 1"
+CS_HERO_ABILITY_SHIELD_CONTINUOUS_LEVEL_2,"Способность: щит, длится, уровень 2"
+CS_HERO_ABILITY_SHIELD_CONTINUOUS_LEVEL_3,"Способность: щит, длится, уровень 3"
+CS_HERO_ABILITY_SHIELD_CONTINUOUS_NO_POWERUP,"Способность: щит, длится, без усиления"
+CS_HERO_ABILITY_SHIELD_END,"Способность: щит, конец"
+CS_HERO_ABILITY_SHIELD_INIT,"Способность: щит, начало"
+CS_HERO_ABILITY_SHIELD_POWERUP_1,"Способность: щит, усиление, 1"
+CS_HERO_ABILITY_SHIELD_POWERUP_2,"Способность: щит, усиление, 2"
+CS_HERO_ABILITY_SHIELD_POWERUP_3,"Способность: щит, усиление, 3"
+CS_HERO_ABILITY_SLOW_TIME_CAST,"Способность: замедление времени, применение"
+CS_HERO_ABILITY_SLOW_TIME_CONTINUOUS,"Способность: замедление времени, длится"
+CS_HERO_ABILITY_SLOW_TIME_END,"Способность: замедление времени, конец"
+CS_HERO_ABILITY_SLOW_TIME_INIT,"Способность: замедление времени, начало"
+CS_HERO_ABILITY_SLOW_TIME_POWERUP_1,"Способность: замедление времени, усиление, 1"
+CS_HERO_ABILITY_SLOW_TIME_POWERUP_2,"Способность: замедление времени, усиление, 2"
+CS_HERO_ABILITY_SLOW_TIME_POWERUP_3,"Способность: замедление времени, усиление, 3"
+CS_HERO_ABILITY_SUMMON_CREATURE_APPEAR,Способность: призванный появляется
+CS_HERO_ABILITY_SUMMON_CREATURE_DISAPPEAR,Способность: призванный исчезает
+CS_HERO_ABILITY_SUMMON_CREATURE_UPGRADE,Способность: призванный усиливается
+CS_HERO_ABILITY_TURNCOAT_ABSORB,Способность: перебежчик поглощает
+CS_HERO_ABILITY_TURNCOAT_CHANT,Способность: заклинание перебежчика
+CS_HERO_ABILITY_TURNCOAT_CONTINUOUS,"Способность: перебежчик, длится"
+CS_HERO_ABILITY_TURNCOAT_RELEASE,"Способность: перебежчик, выпуск"
+CS_HERO_ABILITY_UNHOLY_POWER_CANCEL_1,"Способность: нечестивая сила отменена, 1"
+CS_HERO_ABILITY_UNHOLY_POWER_CANCEL_2,"Способность: нечестивая сила отменена, 2"
+CS_HERO_ABILITY_UNHOLY_POWER_CANCEL_3,"Способность: нечестивая сила отменена, 3"
+CS_HERO_ABILITY_UNHOLY_POWER_CANCEL_4,"Способность: нечестивая сила отменена, 4"
+CS_HERO_ABILITY_UNHOLY_POWER_FINISH_1,"Способность: конец нечестивой силы, 1"
+CS_HERO_ABILITY_UNHOLY_POWER_FINISH_2,"Способность: конец нечестивой силы, 2"
+CS_HERO_ABILITY_UNHOLY_POWER_FINISH_3,"Способность: конец нечестивой силы, 3"
+CS_HERO_ABILITY_UNHOLY_POWER_FINISH_4,"Способность: конец нечестивой силы, 4"
+CS_HERO_ABILITY_UNHOLY_POWER_POWERUP_LOOP_1,"Способность: нечестивая сила, усиление, по кругу, 1"
+CS_HERO_ABILITY_UNHOLY_POWER_POWERUP_LOOP_2,"Способность: нечестивая сила, усиление, по кругу, 2"
+CS_HERO_ABILITY_UNHOLY_POWER_POWERUP_LOOP_3,"Способность: нечестивая сила, усиление, по кругу, 3"
+CS_HERO_ABILITY_UNHOLY_POWER_POWERUP_LOOP_4,"Способность: нечестивая сила, усиление, по кругу, 4"
+CS_HERO_ABILITY_UNHOLY_POWER_POWERUP_START_1,"Способность: нечестивая сила, усиление, запуск, 1"
+CS_HERO_ABILITY_UNHOLY_POWER_POWERUP_START_2,"Способность: нечестивая сила, усиление, запуск, 2"
+CS_HERO_ABILITY_UNHOLY_POWER_POWERUP_START_3,"Способность: нечестивая сила, усиление, запуск, 3"
+CS_HERO_ABILITY_UNHOLY_POWER_POWERUP_START_4,"Способность: нечестивая сила, усиление, запуск, 4"
+CS_HERO_ABILITY_UNHOLY_POWER_RELEASE_1,"Способность: выброс нечестивой силы, 1"
+CS_HERO_ABILITY_UNHOLY_POWER_RELEASE_2,"Способность: выброс нечестивой силы, 2"
+CS_HERO_ABILITY_UNHOLY_POWER_RELEASE_3,"Способность: выброс нечестивой силы, 3"
+CS_HERO_ABILITY_UNHOLY_POWER_RELEASE_4,"Способность: выброс нечестивой силы, 4"
+CS_HERO_ABILITY_UNHOLY_POWER_RELEASE_LOOP_1,"Способность: выброс нечестивой силы, по кругу, 1"
+CS_HERO_ABILITY_UNHOLY_POWER_RELEASE_LOOP_2,"Способность: выброс нечестивой силы, по кругу, 2"
+CS_HERO_ABILITY_UNHOLY_POWER_RELEASE_LOOP_3,"Способность: выброс нечестивой силы, по кругу, 3"
+CS_HERO_ABILITY_UNHOLY_POWER_RELEASE_LOOP_4,"Способность: выброс нечестивой силы, по кругу, 4"
+CS_HERO_GIVE_ITEM,Герой отдаёт вещь
+CS_HERO_MASK_HEARTBEAT,Сердцебиение маски
+CS_HERO_PICKUP_ITEM,Герой подбирает вещь
+CS_HERO_REACTS_TO_RECEPTACLE_LIGHT,Герой отзывается на свет
+CS_HERO_WIFE_SEX_INCIDENTAL,Ночь с женой
+CS_HOBBE_ALARM_CALL,Тревога хоббитов
+CS_KNG_HORN,Рог
+CS_KRAKEN_BEAM_LARGE_01_,"Луч кракена, начало"
+CS_LIGHTNING_THUNDER,Молния с громом
+CS_LOG_ENTRY,Запись в дневнике
+CS_MADBOMBER_EXPLOSION,Взрыв подрывника
+CS_MASK_BLAST,Выброс маски
+CS_MASK_CACOPHONY,Какофония маски
+CS_MASK_RISING_TONE,Нарастающий тон маски
+CS_MAYOR_CROWD_CLAP,Толпа хлопает мэру
+CS_MINIGAME_COMPLETE,Мини-игра пройдена
+CS_MINIGAME_START,"Мини-игра, запуск"
+CS_MOONFISH,Лунная рыба
+CS_MORALITY_CHANGE,Меняется нрав
+CS_MULTIPLIER_HITS_INCREASE_01,"Растёт счётчик ударов, 1"
+CS_MULTIPLIER_HITS_INCREASE_02,"Растёт счётчик ударов, 2"
+CS_MULTIPLIER_INCREASE_01,"Растёт множитель опыта, 1"
+CS_MULTIPLIER_INCREASE_02,"Растёт множитель опыта, 2"
+CS_MULTIPLIER_INCREASE_03,"Растёт множитель опыта, 3"
+CS_MULTIPLIER_INCREASE_04,"Растёт множитель опыта, 4"
+CS_MULTIPLIER_INCREASE_05,"Растёт множитель опыта, 5"
+CS_MULTIPLIER_LOCK_01,"Множитель закреплён, 1"
+CS_MULTIPLIER_LOCK_02,"Множитель закреплён, 2"
+CS_MULTIPLIER_LOCK_03,"Множитель закреплён, 3"
+CS_MULTIPLIER_LOCK_04,"Множитель закреплён, 4"
+CS_MULTIPLIER_LOCK_05,"Множитель закреплён, 5"
+CS_MULTIPLIER_LOST_01,"Множитель потерян, 1"
+CS_MULTIPLIER_LOST_02,"Множитель потерян, 2"
+CS_MULTIPLIER_LOST_03,"Множитель потерян, 3"
+CS_MULTIPLIER_LOST_04,"Множитель потерян, 4"
+CS_MULTIPLIER_LOST_05,"Множитель потерян, 5"
+CS_NOSTRO_FADING,Ностро исчезает
+CS_OBJECTIVE_UPDATE,Цель задания обновлена
+CS_ON_FIRE,Горит
+CS_ORACLE_GRINDING,Скрежет оракула
+CS_ORACLE_POWER_UP,Оракул пробуждается
+CS_ORACLE_POWER_UP_SUB1,"Оракул пробуждается, вариант 2"
+CS_ORACLE_THROBBING,Гул оракула
+CS_PARTICLE_MAZE_TELEPORT_IN_01,"Эффект: Мейз появляется, 1"
+CS_PARTICLE_MAZE_TELEPORT_OUT_01,"Эффект: Мейз исчезает, 1"
+CS_PLACE_FIREHEART_IN_PLINTH,Огненное сердце на постаменте
+CS_PRISON_RACE_WHISTLE,Свисток тюремного забега
+CS_SCHOOL_BELL,Школьный колокол
+CS_SHIP_IDLE_CREAKING,Скрип корабля
+CS_SHIP_RISING,Корабль поднимается
+CS_SNAPSHOT,Щелчок снимка
+CS_SOUL_SUCKED_FROM_GROUND,Душу вытягивает из земли
+CS_TARGET_ZOOM,Приближение прицела
+CS_TAVERN_GAME_BET_DECREMENT,Игра в таверне: ставка меньше
+CS_TAVERN_GAME_BET_INCREMENT,Игра в таверне: ставка больше
+CS_TAVERN_GAME_CARD_DEAL,Игра в таверне: раздача карт
+CS_TAVERN_GAME_CARD_FLIP,Игра в таверне: переворот карты
+CS_TAVERN_GAME_CARD_PICK,Игра в таверне: взятие карты
+CS_TAVERN_GAME_COIN_FLICK,Игра в таверне: щелчок по монете
+CS_TAVERN_GAME_COIN_HIT_COIN,Игра в таверне: монета о монету
+CS_TAVERN_GAME_COIN_HIT_TANKARD,Игра в таверне: монета о кружку
+CS_TAVERN_GAME_COIN_SLIDE,Игра в таверне: монета скользит
+CS_TAVERN_GAME_COIN__HIT_GLASS,Игра в таверне: монета о стакан
+CS_TAVERN_GAME_CORRECT,Игра в таверне: верно
+CS_TAVERN_GAME_INCORRECT,Игра в таверне: неверно
+CS_TAVERN_GAME_LOSE_GAME,Игра в таверне: проигрыш
+CS_TAVERN_GAME_NEW_GAME,Игра в таверне: новая партия
+CS_TAVERN_GAME_OBJECT_SELECTION_CHANGE,Игра в таверне: смена выбора
+CS_TAVERN_GAME_WIN_GAME,Игра в таверне: выигрыш
+CS_TRADER_TRANSFORM,Превращение торговца
+CS_WHISTLE_GUARD_BRIBED,Свисток подкупленного стражника
+MAZE_TELEPORT_IN_01,"Мейз появляется, 1"
+MAZE_TELEPORT_OUT_01,"Мейз исчезает, 1"
+SE_COLLISION;MATERIAL_CLOTH,Столкновение: ткань
+SE_COLLISION;MATERIAL_DIVINE_WRATH,Столкновение: небесный гнев
+SE_COLLISION;MATERIAL_DRAGON_SKIN,Столкновение: шкура дракона
+SE_COLLISION;MATERIAL_DRAGON_SKIN;MATERIAL_DIVINE_WRATH,Столкновение: шкура дракона и небесный гнев
+SE_COLLISION;MATERIAL_DRAGON_SKIN;MATERIAL_UNHOLY_POWER,Столкновение: шкура дракона и нечестивая сила
+SE_COLLISION;MATERIAL_EARTH_TROLL,Столкновение: земляной тролль
+SE_COLLISION;MATERIAL_EARTH_TROLL;MATERIAL_DIVINE_WRATH,Столкновение: земляной тролль и небесный гнев
+SE_COLLISION;MATERIAL_EARTH_TROLL;MATERIAL_UNHOLY_POWER,Столкновение: земляной тролль и нечестивая сила
+SE_COLLISION;MATERIAL_EARTH_TROLL_SUB1,"Столкновение: земляной тролль, вариант 2"
+SE_COLLISION;MATERIAL_EARTH_TROLL_SUB1;MATERIAL_DIVINE_WRATH,"Столкновение: земляной тролль, вариант 2 и небесный гнев"
+SE_COLLISION;MATERIAL_EARTH_TROLL_SUB1;MATERIAL_UNHOLY_POWER,"Столкновение: земляной тролль, вариант 2 и нечестивая сила"
+SE_COLLISION;MATERIAL_FLESH_HUMAN,Столкновение: тело человека
+SE_COLLISION;MATERIAL_FLESH_HUMAN;MATERIAL_DIVINE_WRATH,Столкновение: тело человека и небесный гнев
+SE_COLLISION;MATERIAL_FLESH_HUMAN;MATERIAL_DRAIN_LIFE_ORB,Столкновение: тело человека и сфера поглощения жизни
+SE_COLLISION;MATERIAL_FLESH_HUMAN;MATERIAL_FLESH_HUMAN,Столкновение: тело человека и тело человека
+SE_COLLISION;MATERIAL_FLESH_HUMAN;MATERIAL_LIGHTNING,Столкновение: тело человека и молния
+SE_COLLISION;MATERIAL_FLESH_HUMAN;MATERIAL_LIGHTNING_SUB1,"Столкновение: тело человека и молния, вариант 2"
+SE_COLLISION;MATERIAL_FLESH_HUMAN;MATERIAL_UNHOLY_POWER,Столкновение: тело человека и нечестивая сила
+SE_COLLISION;MATERIAL_FLESH_HUMAN_DEFENSE,Столкновение: защита человека
+SE_COLLISION;MATERIAL_FLESH_MINION_DREADWINGS;MATERIAL_DIVINE_WRATH,Столкновение: крылатый приспешник и небесный гнев
+SE_COLLISION;MATERIAL_FLESH_MINION_DREADWINGS;MATERIAL_UNHOLY_POWER,Столкновение: крылатый приспешник и нечестивая сила
+SE_COLLISION;MATERIAL_FLESH_MINION_DREADWINGS;MATERIAL_WEAPON_METAL,Столкновение: крылатый приспешник и стальное оружие
+SE_COLLISION;MATERIAL_FLESH_MINION_WARDOG;MATERIAL_DIVINE_WRATH,Столкновение: боевой пёс приспешников и небесный гнев
+SE_COLLISION;MATERIAL_FLESH_MINION_WARDOG;MATERIAL_UNHOLY_POWER,Столкновение: боевой пёс приспешников и нечестивая сила
+SE_COLLISION;MATERIAL_FLESH_MINION_WARDOG;MATERIAL_WEAPON_METAL,Столкновение: боевой пёс приспешников и стальное оружие
+SE_COLLISION;MATERIAL_FLESH_NON_HUMAN,Столкновение: тело существа
+SE_COLLISION;MATERIAL_FLESH_NON_HUMAN;MATERIAL_DIVINE_WRATH,Столкновение: тело существа и небесный гнев
+SE_COLLISION;MATERIAL_FLESH_NON_HUMAN;MATERIAL_FLESH_HUMAN,Столкновение: тело существа и тело человека
+SE_COLLISION;MATERIAL_FLESH_NON_HUMAN;MATERIAL_LIGHTNING,Столкновение: тело существа и молния
+SE_COLLISION;MATERIAL_FLESH_NON_HUMAN;MATERIAL_LIGHTNING_SUB1,"Столкновение: тело существа и молния, вариант 2"
+SE_COLLISION;MATERIAL_FLESH_NON_HUMAN;MATERIAL_UNHOLY_POWER,Столкновение: тело существа и нечестивая сила
+SE_COLLISION;MATERIAL_FLESH_NO_BLOOD,Столкновение: тело без крови
+SE_COLLISION;MATERIAL_FLESH_NO_BLOOD;MATERIAL_DIVINE_WRATH,Столкновение: тело без крови и небесный гнев
+SE_COLLISION;MATERIAL_FLESH_NO_BLOOD;MATERIAL_LIGHTNING,Столкновение: тело без крови и молния
+SE_COLLISION;MATERIAL_FLESH_NO_BLOOD;MATERIAL_LIGHTNING_SUB1,"Столкновение: тело без крови и молния, вариант 2"
+SE_COLLISION;MATERIAL_FLESH_NO_BLOOD;MATERIAL_UNHOLY_POWER,Столкновение: тело без крови и нечестивая сила
+SE_COLLISION;MATERIAL_KRAKEN,Столкновение: кракен
+SE_COLLISION;MATERIAL_KRAKEN;MATERIAL_DIVINE_WRATH,Столкновение: кракен и небесный гнев
+SE_COLLISION;MATERIAL_KRAKEN;MATERIAL_UNHOLY_POWER,Столкновение: кракен и нечестивая сила
+SE_COLLISION;MATERIAL_KRAKEN_SUB1,"Столкновение: кракен, вариант 2"
+SE_COLLISION;MATERIAL_KRAKEN_SUB1;MATERIAL_DIVINE_WRATH,"Столкновение: кракен, вариант 2 и небесный гнев"
+SE_COLLISION;MATERIAL_KRAKEN_SUB1;MATERIAL_UNHOLY_POWER,"Столкновение: кракен, вариант 2 и нечестивая сила"
+SE_COLLISION;MATERIAL_LIGHTNING,Столкновение: молния
+SE_COLLISION;MATERIAL_METAL,Столкновение: металл
+SE_COLLISION;MATERIAL_METAL;MATERIAL_FLESH_HUMAN,Столкновение: металл и тело человека
+SE_COLLISION;MATERIAL_NOSTRO_ARMOUR,Столкновение: доспех Ностро
+SE_COLLISION;MATERIAL_NOSTRO_ARMOUR;MATERIAL_DIVINE_WRATH,Столкновение: доспех Ностро и небесный гнев
+SE_COLLISION;MATERIAL_NOSTRO_ARMOUR;MATERIAL_UNHOLY_POWER,Столкновение: доспех Ностро и нечестивая сила
+SE_COLLISION;MATERIAL_ROCK,Столкновение: камень
+SE_COLLISION;MATERIAL_ROCK;MATERIAL_DIVINE_WRATH,Столкновение: камень и небесный гнев
+SE_COLLISION;MATERIAL_ROCK;MATERIAL_FLESH_HUMAN,Столкновение: камень и тело человека
+SE_COLLISION;MATERIAL_ROCK;MATERIAL_UNHOLY_POWER,Столкновение: камень и нечестивая сила
+SE_COLLISION;MATERIAL_ROCK_TROLL;MATERIAL_WEAPON_METAL,Столкновение: каменный тролль и стальное оружие
+SE_COLLISION;MATERIAL_SCREAMER,Столкновение: крикун
+SE_COLLISION;MATERIAL_SCREAMER;MATERIAL_DIVINE_WRATH,Столкновение: крикун и небесный гнев
+SE_COLLISION;MATERIAL_SCREAMER;MATERIAL_DRAIN_LIFE_ORB,Столкновение: крикун и сфера поглощения жизни
+SE_COLLISION;MATERIAL_SCREAMER;MATERIAL_UNHOLY_POWER,Столкновение: крикун и нечестивая сила
+SE_COLLISION;MATERIAL_SNOW_TROLL,Столкновение: снежный тролль
+SE_COLLISION;MATERIAL_SNOW_TROLL;MATERIAL_DIVINE_WRATH,Столкновение: снежный тролль и небесный гнев
+SE_COLLISION;MATERIAL_SNOW_TROLL;MATERIAL_UNHOLY_POWER,Столкновение: снежный тролль и нечестивая сила
+SE_COLLISION;MATERIAL_SNOW_TROLL;MATERIAL_WEAPON_METAL,Столкновение: снежный тролль и стальное оружие
+SE_COLLISION;MATERIAL_STRAW,Столкновение: солома
+SE_COLLISION;MATERIAL_STRAW;MATERIAL_FLESH_HUMAN,Столкновение: солома и тело человека
+SE_COLLISION;MATERIAL_UNHOLY_POWER,Столкновение: нечестивая сила
+SE_COLLISION;MATERIAL_VEGETATION,Столкновение: растения
+SE_COLLISION;MATERIAL_VINES,Столкновение: лозы
+SE_COLLISION;MATERIAL_WATER,Столкновение: вода
+SE_COLLISION;MATERIAL_WATER;MATERIAL_FLESH_HUMAN,Столкновение: вода и тело человека
+SE_COLLISION;MATERIAL_WEAPON_METAL,Столкновение: стальное оружие
+SE_COLLISION;MATERIAL_WEAPON_METAL;MATERIAL_FLESH_HUMAN,Столкновение: стальное оружие и тело человека
+SE_COLLISION;MATERIAL_WOOD,Столкновение: дерево
+SE_COLLISION;MATERIAL_WOOD;MATERIAL_FLESH_HUMAN,Столкновение: дерево и тело человека
+SE_DIG,Копает
+SE_DIG_EMPTY,Копает впустую
+SE_GRANDFATHER_CLOCK_01_TICK,Напольные часы: тик
+SE_GRANDFATHER_CLOCK_01_TOCK,Напольные часы: так
+SE_SHEATHE_STICK,Убирает палку
+SE_UNSHEATHE_STICK,Достаёт палку
+SI_ARENA_BLADE_TRAP;SE_SPECIAL1,Лезвия арены: особый звук 1
+SI_ARENA_BLADE_TRAP;SE_SPECIAL2,Лезвия арены: особый звук 2
+SI_ARENA_BLADE_TRAP;SE_SPECIAL3,Лезвия арены: особый звук 3
+SI_ARENA_GATE;SE_GATES_CLOSE,Ворота арены: закрывается
+SI_ARENA_GATE;SE_GATES_OPEN,Ворота арены: открывается
+SI_ARENA_SPEAR_TRAP;SE_SPECIAL1,Копейная ловушка арены: особый звук 1
+SI_BALVERINE;SE_DIE_GURGLE,Оборотень: предсмертный хрип
+SI_BALVERINE;SE_FALL_TO_GROUND,Оборотень: падает на землю
+SI_BALVERINE;SE_FOOTSTEP;MATERIAL_EARTH,Оборотень: шаг (земля)
+SI_BALVERINE;SE_FOOTSTEP;MATERIAL_GRASS,Оборотень: шаг (трава)
+SI_BALVERINE;SE_FOOTSTEP;MATERIAL_METAL,Оборотень: шаг (металл)
+SI_BALVERINE;SE_FOOTSTEP;MATERIAL_MUD,Оборотень: шаг (грязь)
+SI_BALVERINE;SE_FOOTSTEP;MATERIAL_ROCK,Оборотень: шаг (камень)
+SI_BALVERINE;SE_FOOTSTEP;MATERIAL_SAND,Оборотень: шаг (песок)
+SI_BALVERINE;SE_FOOTSTEP;MATERIAL_SCRUB,Оборотень: шаг (кустарник)
+SI_BALVERINE;SE_FOOTSTEP;MATERIAL_SNOW,Оборотень: шаг (снег)
+SI_BALVERINE;SE_FOOTSTEP;MATERIAL_STRAW,Оборотень: шаг (солома)
+SI_BALVERINE;SE_FOOTSTEP;MATERIAL_WATER,Оборотень: шаг (вода)
+SI_BALVERINE;SE_FOOTSTEP;MATERIAL_WOOD,Оборотень: шаг (дерево)
+SI_BALVERINE;SE_GOAD,Оборотень: подзуживает
+SI_BALVERINE;SE_HIT,Оборотень: получает удар
+SI_BALVERINE;SE_ROAR,Оборотень: рёв
+SI_BALVERINE;SE_ROAR_LONG,Оборотень: долгий рёв
+SI_BALVERINE;SE_ROAR_SHORT,Оборотень: короткий рёв
+SI_BALVERINE;SE_SPECIAL1,Оборотень: особый звук 1
+SI_BALVERINE;SE_SPECIAL2,Оборотень: особый звук 2
+SI_BALVERINE;SE_SWING_WEAPON,Оборотень: взмах оружием
+SI_BALVERINE;SE_SWING_WEAPON_SUB1,"Оборотень: взмах оружием, вариант 2"
+SI_BANDIT_CAGE;SE_GATES_CLOSE,Клетка бандитов: закрывается
+SI_BANDIT_CAGE;SE_GATES_OPEN,Клетка бандитов: открывается
+SI_BEETLE;CS_SE_CREATURE_CONTINUOUS,"Жук: звук существа, длится"
+SI_BEETLE;SE_BEETLE_FOOTSTEP,Жук: шаг жука
+SI_BEETLE;SE_EMERGE_FROM_GROUND,Жук: вылезает из земли
+SI_BEETLE;SE_HIT,Жук: получает удар
+SI_BEETLE;SE_SMALL_EFFORT,Жук: лёгкое усилие
+SI_BIG_WOODEN_GATE;SE_GATES_CLOSE,Большие деревянные ворота: закрывается
+SI_BIG_WOODEN_GATE;SE_GATES_OPEN,Большие деревянные ворота: открывается
+SI_BOWERSTONE_GATE;SE_GATES_CLOSE,Ворота Бауэрстоуна: закрывается
+SI_BOWERSTONE_GATE;SE_GATES_OPEN,Ворота Бауэрстоуна: открывается
+SI_CHICKEN;SE_SPECIAL1,Курица: особый звук 1
+SI_COOP_SPIRIT;CS_SE_CREATURE_CONTINUOUS,"Дух: звук существа, длится"
+SI_DEMON_DOOR;SE_SPECIAL1,Демоническая дверь: особый звук 1
+SI_DEMON_DOOR;SE_SPECIAL2,Демоническая дверь: особый звук 2
+SI_DRAGON;SE_DIE,Дракон: смерть
+SI_DRAGON;SE_DIE_GURGLE,Дракон: предсмертный хрип
+SI_DRAGON;SE_EAT,Дракон: ест
+SI_DRAGON;SE_FALL_TO_GROUND,Дракон: падает на землю
+SI_DRAGON;SE_HIT,Дракон: получает удар
+SI_DRAGON;SE_ROAR,Дракон: рёв
+SI_DRAGON;SE_ROAR_SHORT,Дракон: короткий рёв
+SI_DRAGON;SE_SPECIAL1,Дракон: особый звук 1
+SI_DRAGON;SE_SPECIAL2,Дракон: особый звук 2
+SI_DRAGON;SE_SPECIAL3,Дракон: особый звук 3
+SI_DRAGON;SE_UNARMED_SWING,Дракон: взмах рукой
+SI_DRAGON;SE_UNARMED_SWING_SUB1,"Дракон: взмах рукой, вариант 2"
+SI_DRAGON;SE_UNARMED_SWING_SUB2,"Дракон: взмах рукой, вариант 3"
+SI_FRESCO_DOME_PILLAR;SE_SPECIAL1,Колонна в зале фресок: особый звук 1
+SI_GHOSTLY_SWORD;SE_SWING_WEAPON,Призрачный меч: взмах оружием
+SI_HERO;CS_EXPRESSION_AIR_GUITAR,Герой: воздушная гитара
+SI_HERO;CS_EXPRESSION_BALLET_TWIST,Герой: балетный пируэт
+SI_HERO;CS_EXPRESSION_COCKADOODLEDO,Герой: кукареку
+SI_HERO;CS_EXPRESSION_COSSACK,Герой: пляска вприсядку
+SI_HERO;CS_EXPRESSION_CROTCH_GRAB,Герой: хватается за пах
+SI_HERO;CS_EXPRESSION_DISCO,Герой: диско
+SI_HERO;CS_EXPRESSION_FLAMENCO,Герой: фламенко
+SI_HERO;CS_EXPRESSION_KISS_MY_ASS,Герой: поцелуй меня в зад
+SI_HERO;CS_EXPRESSION_TAP_DANCE,Герой: чечётка
+SI_HERO;SE_AMBUSH,Герой: засада
+SI_HERO;SE_APOLOGY,Герой: извиняется
+SI_HERO;SE_BATTLE_CRY,Герой: боевой клич
+SI_HERO;SE_BELCH,Герой: отрыжка
+SI_HERO;SE_BLOW_HANDS,Герой: дует на руки
+SI_HERO;SE_BOAST,Герой: хвастается
+SI_HERO;SE_CEST_LA_VIE,Герой: «такова жизнь»
+SI_HERO;SE_CHEER,Герой: ликует
+SI_HERO;SE_CHEST_OPEN,Герой: открывает сундук
+SI_HERO;SE_CLAP,Герой: хлопает
+SI_HERO;SE_COIN_DROP,Герой: роняет монету
+SI_HERO;SE_COUGH,Герой: кашель
+SI_HERO;SE_DIE,Герой: смерть
+SI_HERO;SE_DIE_GURGLE,Герой: предсмертный хрип
+SI_HERO;SE_DRAW_BOW,Герой: натягивает лук
+SI_HERO;SE_DRUNK,Герой: пьяный
+SI_HERO;SE_EVIL_LAUGH,Герой: злодейский смех
+SI_HERO;SE_EXHAUSTED,Герой: устал
+SI_HERO;SE_FAILURE,Герой: неудача
+SI_HERO;SE_FALL_TO_GROUND,Герой: падает на землю
+SI_HERO;SE_FART,Герой: пускает газы
+SI_HERO;SE_FIRE_BOW,Герой: выстрел из лука
+SI_HERO;SE_FIRE_CROSSBOW,Герой: выстрел из арбалета
+SI_HERO;SE_FLIRT,Герой: заигрывает
+SI_HERO;SE_FOLLOW,Герой: зовёт за собой
+SI_HERO;SE_FOOTSTEP;MATERIAL_EARTH,Герой: шаг (земля)
+SI_HERO;SE_FOOTSTEP;MATERIAL_GRASS,Герой: шаг (трава)
+SI_HERO;SE_FOOTSTEP;MATERIAL_ICE,Герой: шаг (лёд)
+SI_HERO;SE_FOOTSTEP;MATERIAL_METAL,Герой: шаг (металл)
+SI_HERO;SE_FOOTSTEP;MATERIAL_MUD,Герой: шаг (грязь)
+SI_HERO;SE_FOOTSTEP;MATERIAL_ROCK,Герой: шаг (камень)
+SI_HERO;SE_FOOTSTEP;MATERIAL_SAND,Герой: шаг (песок)
+SI_HERO;SE_FOOTSTEP;MATERIAL_SCRUB,Герой: шаг (кустарник)
+SI_HERO;SE_FOOTSTEP;MATERIAL_SNOW,Герой: шаг (снег)
+SI_HERO;SE_FOOTSTEP;MATERIAL_STRAW,Герой: шаг (солома)
+SI_HERO;SE_FOOTSTEP;MATERIAL_WATER,Герой: шаг (вода)
+SI_HERO;SE_FOOTSTEP;MATERIAL_WOOD,Герой: шаг (дерево)
+SI_HERO;SE_GASP,Герой: ахает
+SI_HERO;SE_GIGGLE,Герой: хихикает
+SI_HERO;SE_GREETING,Герой: приветствует
+SI_HERO;SE_GROAN,Герой: стонет
+SI_HERO;SE_HEAD_SCRATCH,Герой: чешет голову
+SI_HERO;SE_HEROIC_STANCE,Герой: геройская поза
+SI_HERO;SE_HIT,Герой: получает удар
+SI_HERO;SE_HMMM,Герой: хмыкает
+SI_HERO;SE_KICK,Герой: пинок
+SI_HERO;SE_LAMP_ON,Герой: зажигает лампу
+SI_HERO;SE_LARGE_EFFORT,Герой: сильное усилие
+SI_HERO;SE_LAUGH,Герой: смех
+SI_HERO;SE_LOAD_CROSSBOW,Герой: заряжает арбалет
+SI_HERO;SE_MIDDLE_FINGER,Герой: неприличный жест
+SI_HERO;SE_PELVIC_THRUST,Герой: движение бёдрами
+SI_HERO;SE_PICK_UP_BOX,Герой: поднимает ящик
+SI_HERO;SE_PUKE,Герой: тошнит
+SI_HERO;SE_ROAR,Герой: рёв
+SI_HERO;SE_SHEATHE_WEAPON,Герой: убирает оружие
+SI_HERO;SE_SHIT,Герой: ругается
+SI_HERO;SE_SKID,Герой: скольжение
+SI_HERO;SE_SMALL_EFFORT,Герой: лёгкое усилие
+SI_HERO;SE_SNEER,Герой: насмехается
+SI_HERO;SE_SNORE,Герой: храп
+SI_HERO;SE_SPECIAL1,Герой: особый звук 1
+SI_HERO;SE_SPECIAL2,Герой: особый звук 2
+SI_HERO;SE_SWING_WEAPON,Герой: взмах оружием
+SI_HERO;SE_SWING_WEAPON_SUB1,"Герой: взмах оружием, вариант 2"
+SI_HERO;SE_TERROR_SCREAM,Герой: крик ужаса
+SI_HERO;SE_THANKS,Герой: благодарит
+SI_HERO;SE_UNARMED_SWING,Герой: взмах рукой
+SI_HERO;SE_UNARMED_SWING_SUB1,"Герой: взмах рукой, вариант 2"
+SI_HERO;SE_UNSHEATHE_WEAPON,Герой: достаёт оружие
+SI_HERO;SE_VICTORY_PUMP,Герой: жест победы
+SI_HERO;SE_WADE,Герой: идёт по воде
+SI_HERO;SE_WAIT,Герой: просит подождать
+SI_HERO;SE_YAWN,Герой: зевает
+SI_HERO_BRIAR_ROSE;SE_BATTLE_CRY,Шиповник: боевой клич
+SI_HERO_BRIAR_ROSE;SE_FALL_TO_GROUND,Шиповник: падает на землю
+SI_HERO_BRIAR_ROSE;SE_FOOTSTEP;MATERIAL_EARTH,Шиповник: шаг (земля)
+SI_HERO_BRIAR_ROSE;SE_FOOTSTEP;MATERIAL_GRASS,Шиповник: шаг (трава)
+SI_HERO_BRIAR_ROSE;SE_FOOTSTEP;MATERIAL_METAL,Шиповник: шаг (металл)
+SI_HERO_BRIAR_ROSE;SE_FOOTSTEP;MATERIAL_MUD,Шиповник: шаг (грязь)
+SI_HERO_BRIAR_ROSE;SE_FOOTSTEP;MATERIAL_ROCK,Шиповник: шаг (камень)
+SI_HERO_BRIAR_ROSE;SE_FOOTSTEP;MATERIAL_SAND,Шиповник: шаг (песок)
+SI_HERO_BRIAR_ROSE;SE_FOOTSTEP;MATERIAL_SCRUB,Шиповник: шаг (кустарник)
+SI_HERO_BRIAR_ROSE;SE_FOOTSTEP;MATERIAL_SNOW,Шиповник: шаг (снег)
+SI_HERO_BRIAR_ROSE;SE_FOOTSTEP;MATERIAL_STRAW,Шиповник: шаг (солома)
+SI_HERO_BRIAR_ROSE;SE_FOOTSTEP;MATERIAL_WATER,Шиповник: шаг (вода)
+SI_HERO_BRIAR_ROSE;SE_FOOTSTEP;MATERIAL_WOOD,Шиповник: шаг (дерево)
+SI_HERO_BRIAR_ROSE;SE_HIT,Шиповник: получает удар
+SI_HERO_BRIAR_ROSE;SE_SWING_WEAPON,Шиповник: взмах оружием
+SI_HERO_BRIAR_ROSE;SE_UNSHEATHE_WEAPON,Шиповник: достаёт оружие
+SI_HERO_CHILD;SE_AMBUSH,Герой-ребёнок: засада
+SI_HERO_CHILD;SE_BATTLE_CRY,Герой-ребёнок: боевой клич
+SI_HERO_CHILD;SE_BELCH,Герой-ребёнок: отрыжка
+SI_HERO_CHILD;SE_BOO,Герой-ребёнок: кричит «фу»
+SI_HERO_CHILD;SE_CHEER,Герой-ребёнок: ликует
+SI_HERO_CHILD;SE_CHEST_OPEN,Герой-ребёнок: открывает сундук
+SI_HERO_CHILD;SE_CLAP,Герой-ребёнок: хлопает
+SI_HERO_CHILD;SE_COIN_DROP,Герой-ребёнок: роняет монету
+SI_HERO_CHILD;SE_COUGH,Герой-ребёнок: кашель
+SI_HERO_CHILD;SE_CRY,Герой-ребёнок: плач
+SI_HERO_CHILD;SE_DIE,Герой-ребёнок: смерть
+SI_HERO_CHILD;SE_DIE_GURGLE,Герой-ребёнок: предсмертный хрип
+SI_HERO_CHILD;SE_DRAW_BOW,Герой-ребёнок: натягивает лук
+SI_HERO_CHILD;SE_DROP_BOX,Герой-ребёнок: ставит ящик
+SI_HERO_CHILD;SE_EXHAUSTED,Герой-ребёнок: устал
+SI_HERO_CHILD;SE_FAILURE,Герой-ребёнок: неудача
+SI_HERO_CHILD;SE_FALL_TO_GROUND,Герой-ребёнок: падает на землю
+SI_HERO_CHILD;SE_FART,Герой-ребёнок: пускает газы
+SI_HERO_CHILD;SE_FIRE_BOW,Герой-ребёнок: выстрел из лука
+SI_HERO_CHILD;SE_FOOTSTEP;MATERIAL_EARTH,Герой-ребёнок: шаг (земля)
+SI_HERO_CHILD;SE_FOOTSTEP;MATERIAL_GRASS,Герой-ребёнок: шаг (трава)
+SI_HERO_CHILD;SE_FOOTSTEP;MATERIAL_METAL,Герой-ребёнок: шаг (металл)
+SI_HERO_CHILD;SE_FOOTSTEP;MATERIAL_MUD,Герой-ребёнок: шаг (грязь)
+SI_HERO_CHILD;SE_FOOTSTEP;MATERIAL_ROCK,Герой-ребёнок: шаг (камень)
+SI_HERO_CHILD;SE_FOOTSTEP;MATERIAL_SAND,Герой-ребёнок: шаг (песок)
+SI_HERO_CHILD;SE_FOOTSTEP;MATERIAL_SCRUB,Герой-ребёнок: шаг (кустарник)
+SI_HERO_CHILD;SE_FOOTSTEP;MATERIAL_SNOW,Герой-ребёнок: шаг (снег)
+SI_HERO_CHILD;SE_FOOTSTEP;MATERIAL_STRAW,Герой-ребёнок: шаг (солома)
+SI_HERO_CHILD;SE_FOOTSTEP;MATERIAL_WATER,Герой-ребёнок: шаг (вода)
+SI_HERO_CHILD;SE_FOOTSTEP;MATERIAL_WOOD,Герой-ребёнок: шаг (дерево)
+SI_HERO_CHILD;SE_HEAD_SCRATCH,Герой-ребёнок: чешет голову
+SI_HERO_CHILD;SE_HIT,Герой-ребёнок: получает удар
+SI_HERO_CHILD;SE_KICK,Герой-ребёнок: пинок
+SI_HERO_CHILD;SE_LARGE_EFFORT,Герой-ребёнок: сильное усилие
+SI_HERO_CHILD;SE_LAUGH,Герой-ребёнок: смех
+SI_HERO_CHILD;SE_LOAD_CROSSBOW,Герой-ребёнок: заряжает арбалет
+SI_HERO_CHILD;SE_PUKE,Герой-ребёнок: тошнит
+SI_HERO_CHILD;SE_SHEATHE_WEAPON,Герой-ребёнок: убирает оружие
+SI_HERO_CHILD;SE_SKID,Герой-ребёнок: скольжение
+SI_HERO_CHILD;SE_SMALL_EFFORT,Герой-ребёнок: лёгкое усилие
+SI_HERO_CHILD;SE_SNORE,Герой-ребёнок: храп
+SI_HERO_CHILD;SE_SPECIAL1,Герой-ребёнок: особый звук 1
+SI_HERO_CHILD;SE_SPECIAL2,Герой-ребёнок: особый звук 2
+SI_HERO_CHILD;SE_SWING_WEAPON,Герой-ребёнок: взмах оружием
+SI_HERO_CHILD;SE_SWING_WEAPON_SUB1,"Герой-ребёнок: взмах оружием, вариант 2"
+SI_HERO_CHILD;SE_TERROR_SCREAM,Герой-ребёнок: крик ужаса
+SI_HERO_CHILD;SE_UNARMED_SWING,Герой-ребёнок: взмах рукой
+SI_HERO_CHILD;SE_UNARMED_SWING_SUB1,"Герой-ребёнок: взмах рукой, вариант 2"
+SI_HERO_CHILD;SE_UNSHEATHE_WEAPON,Герой-ребёнок: достаёт оружие
+SI_HERO_CHILD;SE_WADE,Герой-ребёнок: идёт по воде
+SI_HERO_JOB;SE_FOOTSTEP;MATERIAL_EARTH,Джек Клинков: шаг (земля)
+SI_HERO_JOB;SE_FOOTSTEP;MATERIAL_GRASS,Джек Клинков: шаг (трава)
+SI_HERO_JOB;SE_FOOTSTEP;MATERIAL_METAL,Джек Клинков: шаг (металл)
+SI_HERO_JOB;SE_FOOTSTEP;MATERIAL_MUD,Джек Клинков: шаг (грязь)
+SI_HERO_JOB;SE_FOOTSTEP;MATERIAL_ROCK,Джек Клинков: шаг (камень)
+SI_HERO_JOB;SE_FOOTSTEP;MATERIAL_SAND,Джек Клинков: шаг (песок)
+SI_HERO_JOB;SE_FOOTSTEP;MATERIAL_SCRUB,Джек Клинков: шаг (кустарник)
+SI_HERO_JOB;SE_FOOTSTEP;MATERIAL_SNOW,Джек Клинков: шаг (снег)
+SI_HERO_JOB;SE_FOOTSTEP;MATERIAL_STRAW,Джек Клинков: шаг (солома)
+SI_HERO_JOB;SE_FOOTSTEP;MATERIAL_WATER,Джек Клинков: шаг (вода)
+SI_HERO_JOB;SE_FOOTSTEP;MATERIAL_WOOD,Джек Клинков: шаг (дерево)
+SI_HERO_JOB;SE_HIT,Джек Клинков: получает удар
+SI_HERO_JOB;SE_LAUGH,Джек Клинков: смех
+SI_HERO_JOB;SE_SHEATHE_WEAPON,Джек Клинков: убирает оружие
+SI_HERO_JOB;SE_SMALL_EFFORT,Джек Клинков: лёгкое усилие
+SI_HERO_JOB;SE_SWING_WEAPON,Джек Клинков: взмах оружием
+SI_HERO_JOB;SE_SWING_WEAPON_SUB1,"Джек Клинков: взмах оружием, вариант 2"
+SI_HERO_JOB;SE_TERROR_SCREAM,Джек Клинков: крик ужаса
+SI_HERO_JOB;SE_UNSHEATHE_WEAPON,Джек Клинков: достаёт оружие
+SI_HERO_MAZE;SE_FALL_TO_GROUND,Мейз: падает на землю
+SI_HERO_MAZE;SE_FOOTSTEP;MATERIAL_EARTH,Мейз: шаг (земля)
+SI_HERO_MAZE;SE_FOOTSTEP;MATERIAL_GRASS,Мейз: шаг (трава)
+SI_HERO_MAZE;SE_FOOTSTEP;MATERIAL_METAL,Мейз: шаг (металл)
+SI_HERO_MAZE;SE_FOOTSTEP;MATERIAL_MUD,Мейз: шаг (грязь)
+SI_HERO_MAZE;SE_FOOTSTEP;MATERIAL_ROCK,Мейз: шаг (камень)
+SI_HERO_MAZE;SE_FOOTSTEP;MATERIAL_SAND,Мейз: шаг (песок)
+SI_HERO_MAZE;SE_FOOTSTEP;MATERIAL_SCRUB,Мейз: шаг (кустарник)
+SI_HERO_MAZE;SE_FOOTSTEP;MATERIAL_SNOW,Мейз: шаг (снег)
+SI_HERO_MAZE;SE_FOOTSTEP;MATERIAL_STRAW,Мейз: шаг (солома)
+SI_HERO_MAZE;SE_FOOTSTEP;MATERIAL_WATER,Мейз: шаг (вода)
+SI_HERO_MAZE;SE_FOOTSTEP;MATERIAL_WOOD,Мейз: шаг (дерево)
+SI_HERO_MAZE;SE_HIT,Мейз: получает удар
+SI_HERO_MAZE;SE_SMALL_EFFORT,Мейз: лёгкое усилие
+SI_HERO_MAZE;SE_SWING_WEAPON,Мейз: взмах оружием
+SI_HERO_MAZE;SE_SWING_WEAPON_SUB1,"Мейз: взмах оружием, вариант 2"
+SI_HERO_MAZE;SE_UNSHEATHE_WEAPON,Мейз: достаёт оружие
+SI_HERO_SCYTHE;SE_HIT,Коса: получает удар
+SI_HERO_THUNDER;SE_BATTLE_CRY,Гром: боевой клич
+SI_HERO_THUNDER;SE_DIE_GURGLE,Гром: предсмертный хрип
+SI_HERO_THUNDER;SE_FALL_TO_GROUND,Гром: падает на землю
+SI_HERO_THUNDER;SE_FOOTSTEP;MATERIAL_EARTH,Гром: шаг (земля)
+SI_HERO_THUNDER;SE_FOOTSTEP;MATERIAL_GRASS,Гром: шаг (трава)
+SI_HERO_THUNDER;SE_FOOTSTEP;MATERIAL_METAL,Гром: шаг (металл)
+SI_HERO_THUNDER;SE_FOOTSTEP;MATERIAL_MUD,Гром: шаг (грязь)
+SI_HERO_THUNDER;SE_FOOTSTEP;MATERIAL_ROCK,Гром: шаг (камень)
+SI_HERO_THUNDER;SE_FOOTSTEP;MATERIAL_SAND,Гром: шаг (песок)
+SI_HERO_THUNDER;SE_FOOTSTEP;MATERIAL_SCRUB,Гром: шаг (кустарник)
+SI_HERO_THUNDER;SE_FOOTSTEP;MATERIAL_SNOW,Гром: шаг (снег)
+SI_HERO_THUNDER;SE_FOOTSTEP;MATERIAL_STRAW,Гром: шаг (солома)
+SI_HERO_THUNDER;SE_FOOTSTEP;MATERIAL_WATER,Гром: шаг (вода)
+SI_HERO_THUNDER;SE_FOOTSTEP;MATERIAL_WOOD,Гром: шаг (дерево)
+SI_HERO_THUNDER;SE_HIT,Гром: получает удар
+SI_HERO_THUNDER;SE_SMALL_EFFORT,Гром: лёгкое усилие
+SI_HERO_THUNDER;SE_SWING_WEAPON,Гром: взмах оружием
+SI_HERO_THUNDER;SE_SWING_WEAPON_SUB1,"Гром: взмах оружием, вариант 2"
+SI_HERO_THUNDER;SE_TERROR_SCREAM,Гром: крик ужаса
+SI_HERO_THUNDER;SE_UNARMED_SWING,Гром: взмах рукой
+SI_HERO_THUNDER;SE_UNARMED_SWING_SUB1,"Гром: взмах рукой, вариант 2"
+SI_HERO_THUNDER;SE_UNSHEATHE_WEAPON,Гром: достаёт оружие
+SI_HERO_WHISPER;SE_DIE,Шёпот: смерть
+SI_HERO_WHISPER;SE_DIE_GURGLE,Шёпот: предсмертный хрип
+SI_HERO_WHISPER;SE_DRAW_BOW,Шёпот: натягивает лук
+SI_HERO_WHISPER;SE_FALL_TO_GROUND,Шёпот: падает на землю
+SI_HERO_WHISPER;SE_FIRE_BOW,Шёпот: выстрел из лука
+SI_HERO_WHISPER;SE_FOOTSTEP;MATERIAL_EARTH,Шёпот: шаг (земля)
+SI_HERO_WHISPER;SE_FOOTSTEP;MATERIAL_GRASS,Шёпот: шаг (трава)
+SI_HERO_WHISPER;SE_FOOTSTEP;MATERIAL_METAL,Шёпот: шаг (металл)
+SI_HERO_WHISPER;SE_FOOTSTEP;MATERIAL_MUD,Шёпот: шаг (грязь)
+SI_HERO_WHISPER;SE_FOOTSTEP;MATERIAL_ROCK,Шёпот: шаг (камень)
+SI_HERO_WHISPER;SE_FOOTSTEP;MATERIAL_SAND,Шёпот: шаг (песок)
+SI_HERO_WHISPER;SE_FOOTSTEP;MATERIAL_SCRUB,Шёпот: шаг (кустарник)
+SI_HERO_WHISPER;SE_FOOTSTEP;MATERIAL_SNOW,Шёпот: шаг (снег)
+SI_HERO_WHISPER;SE_FOOTSTEP;MATERIAL_STRAW,Шёпот: шаг (солома)
+SI_HERO_WHISPER;SE_FOOTSTEP;MATERIAL_WATER,Шёпот: шаг (вода)
+SI_HERO_WHISPER;SE_FOOTSTEP;MATERIAL_WOOD,Шёпот: шаг (дерево)
+SI_HERO_WHISPER;SE_HIT,Шёпот: получает удар
+SI_HERO_WHISPER;SE_KISS,Шёпот: поцелуй
+SI_HERO_WHISPER;SE_LAUGH,Шёпот: смех
+SI_HERO_WHISPER;SE_SHEATHE_WEAPON,Шёпот: убирает оружие
+SI_HERO_WHISPER;SE_SKID,Шёпот: скольжение
+SI_HERO_WHISPER;SE_SMALL_EFFORT,Шёпот: лёгкое усилие
+SI_HERO_WHISPER;SE_SWING_WEAPON,Шёпот: взмах оружием
+SI_HERO_WHISPER;SE_SWING_WEAPON_SUB1,"Шёпот: взмах оружием, вариант 2"
+SI_HERO_WHISPER;SE_TERROR_SCREAM,Шёпот: крик ужаса
+SI_HERO_WHISPER;SE_UNARMED_SWING,Шёпот: взмах рукой
+SI_HERO_WHISPER;SE_UNSHEATHE_WEAPON,Шёпот: достаёт оружие
+SI_HERO_WHISPER;SE_WADE,Шёпот: идёт по воде
+SI_HOBBE;SE_BATTLE_CRY,Хоббит: боевой клич
+SI_HOBBE;SE_DIE,Хоббит: смерть
+SI_HOBBE;SE_EAT,Хоббит: ест
+SI_HOBBE;SE_FALL_TO_GROUND,Хоббит: падает на землю
+SI_HOBBE;SE_FOOTSTEP;MATERIAL_EARTH,Хоббит: шаг (земля)
+SI_HOBBE;SE_FOOTSTEP;MATERIAL_GRASS,Хоббит: шаг (трава)
+SI_HOBBE;SE_FOOTSTEP;MATERIAL_METAL,Хоббит: шаг (металл)
+SI_HOBBE;SE_FOOTSTEP;MATERIAL_MUD,Хоббит: шаг (грязь)
+SI_HOBBE;SE_FOOTSTEP;MATERIAL_ROCK,Хоббит: шаг (камень)
+SI_HOBBE;SE_FOOTSTEP;MATERIAL_SAND,Хоббит: шаг (песок)
+SI_HOBBE;SE_FOOTSTEP;MATERIAL_SCRUB,Хоббит: шаг (кустарник)
+SI_HOBBE;SE_FOOTSTEP;MATERIAL_SNOW,Хоббит: шаг (снег)
+SI_HOBBE;SE_FOOTSTEP;MATERIAL_STRAW,Хоббит: шаг (солома)
+SI_HOBBE;SE_FOOTSTEP;MATERIAL_WATER,Хоббит: шаг (вода)
+SI_HOBBE;SE_FOOTSTEP;MATERIAL_WOOD,Хоббит: шаг (дерево)
+SI_HOBBE;SE_HIT,Хоббит: получает удар
+SI_HOBBE;SE_SMALL_EFFORT,Хоббит: лёгкое усилие
+SI_HOBBE;SE_SPECIAL1,Хоббит: особый звук 1
+SI_HOBBE;SE_SWING_WEAPON,Хоббит: взмах оружием
+SI_HOBBE;SE_SWING_WEAPON_SUB1,"Хоббит: взмах оружием, вариант 2"
+SI_HORNET;CS_PARTICLE_NYMPHSPELLTRAIL,Шершень: след заклинания нимфы
+SI_HORNET;CS_SE_CREATURE_CONTINUOUS,"Шершень: звук существа, длится"
+SI_HORNET;SE_DIE,Шершень: смерть
+SI_HORNET;SE_HIT,Шершень: получает удар
+SI_HORNET;SE_SWING_WEAPON,Шершень: взмах оружием
+SI_HORNET_QUEEN;CS_SE_CREATURE_CONTINUOUS,"Королева шершней: звук существа, длится"
+SI_HORNET_QUEEN;SE_DIE,Королева шершней: смерть
+SI_HORNET_QUEEN;SE_DRAW_BOW,Королева шершней: натягивает лук
+SI_HORNET_QUEEN;SE_HIT,Королева шершней: получает удар
+SI_HORNET_QUEEN;SE_SWING_WEAPON,Королева шершней: взмах оружием
+SI_HORNET_QUEEN;SE_SWING_WEAPON_SUB1,"Королева шершней: взмах оружием, вариант 2"
+SI_HUMAN_CHILD;SE_BELCH,Ребёнок: отрыжка
+SI_HUMAN_CHILD;SE_CHEER,Ребёнок: ликует
+SI_HUMAN_CHILD;SE_CLAP,Ребёнок: хлопает
+SI_HUMAN_CHILD;SE_CROSS,Ребёнок: сердится
+SI_HUMAN_CHILD;SE_CRY,Ребёнок: плач
+SI_HUMAN_CHILD;SE_DIE,Ребёнок: смерть
+SI_HUMAN_CHILD;SE_EAT,Ребёнок: ест
+SI_HUMAN_CHILD;SE_FALL_TO_GROUND,Ребёнок: падает на землю
+SI_HUMAN_CHILD;SE_FART,Ребёнок: пускает газы
+SI_HUMAN_CHILD;SE_FLIRT,Ребёнок: заигрывает
+SI_HUMAN_CHILD;SE_FOOTSTEP;MATERIAL_EARTH,Ребёнок: шаг (земля)
+SI_HUMAN_CHILD;SE_FOOTSTEP;MATERIAL_GRASS,Ребёнок: шаг (трава)
+SI_HUMAN_CHILD;SE_FOOTSTEP;MATERIAL_METAL,Ребёнок: шаг (металл)
+SI_HUMAN_CHILD;SE_FOOTSTEP;MATERIAL_MUD,Ребёнок: шаг (грязь)
+SI_HUMAN_CHILD;SE_FOOTSTEP;MATERIAL_ROCK,Ребёнок: шаг (камень)
+SI_HUMAN_CHILD;SE_FOOTSTEP;MATERIAL_SAND,Ребёнок: шаг (песок)
+SI_HUMAN_CHILD;SE_FOOTSTEP;MATERIAL_SCRUB,Ребёнок: шаг (кустарник)
+SI_HUMAN_CHILD;SE_FOOTSTEP;MATERIAL_SNOW,Ребёнок: шаг (снег)
+SI_HUMAN_CHILD;SE_FOOTSTEP;MATERIAL_STRAW,Ребёнок: шаг (солома)
+SI_HUMAN_CHILD;SE_FOOTSTEP;MATERIAL_WATER,Ребёнок: шаг (вода)
+SI_HUMAN_CHILD;SE_FOOTSTEP;MATERIAL_WOOD,Ребёнок: шаг (дерево)
+SI_HUMAN_CHILD;SE_GASP,Ребёнок: ахает
+SI_HUMAN_CHILD;SE_HECKLE,Ребёнок: освистывает
+SI_HUMAN_CHILD;SE_HIT,Ребёнок: получает удар
+SI_HUMAN_CHILD;SE_LAUGH,Ребёнок: смех
+SI_HUMAN_CHILD;SE_SHIT,Ребёнок: ругается
+SI_HUMAN_CHILD;SE_SMALL_EFFORT,Ребёнок: лёгкое усилие
+SI_HUMAN_CHILD;SE_SNORE,Ребёнок: храп
+SI_HUMAN_CHILD;SE_SPECIAL1,Ребёнок: особый звук 1
+SI_HUMAN_CHILD;SE_SPECIAL2,Ребёнок: особый звук 2
+SI_HUMAN_CHILD;SE_SURPRISE,Ребёнок: удивление
+SI_HUMAN_CHILD;SE_WHIMPER,Ребёнок: скулит
+SI_HUMAN_CHILD;SE_YAWN,Ребёнок: зевает
+SI_HUMAN_FEMALE;SE_ATTRACT_ATTENTION,Женщина: привлекает внимание
+SI_HUMAN_FEMALE;SE_CHEER;VOICE1,"Женщина: ликует, голос 1"
+SI_HUMAN_FEMALE;SE_CHEER;VOICE2,"Женщина: ликует, голос 2"
+SI_HUMAN_FEMALE;SE_CHEER;VOICE3,"Женщина: ликует, голос 3"
+SI_HUMAN_FEMALE;SE_CHEER;VOICE4,"Женщина: ликует, голос 4"
+SI_HUMAN_FEMALE;SE_CHEER;VOICE5,"Женщина: ликует, голос 5"
+SI_HUMAN_FEMALE;SE_CHEER;VOICE6,"Женщина: ликует, голос 6"
+SI_HUMAN_FEMALE;SE_CHEER;VOICE7,"Женщина: ликует, голос 7"
+SI_HUMAN_FEMALE;SE_CHEER;VOICE8,"Женщина: ликует, голос 8"
+SI_HUMAN_FEMALE;SE_CLAP,Женщина: хлопает
+SI_HUMAN_FEMALE;SE_CLOTH_WIPE,Женщина: вытирает тряпкой
+SI_HUMAN_FEMALE;SE_COIN_DROP,Женщина: роняет монету
+SI_HUMAN_FEMALE;SE_CROSS;VOICE1,"Женщина: сердится, голос 1"
+SI_HUMAN_FEMALE;SE_CROSS;VOICE2,"Женщина: сердится, голос 2"
+SI_HUMAN_FEMALE;SE_CROSS;VOICE3,"Женщина: сердится, голос 3"
+SI_HUMAN_FEMALE;SE_CROSS;VOICE4,"Женщина: сердится, голос 4"
+SI_HUMAN_FEMALE;SE_CROSS;VOICE5,"Женщина: сердится, голос 5"
+SI_HUMAN_FEMALE;SE_CROSS;VOICE6,"Женщина: сердится, голос 6"
+SI_HUMAN_FEMALE;SE_CROSS;VOICE7,"Женщина: сердится, голос 7"
+SI_HUMAN_FEMALE;SE_CROSS;VOICE8,"Женщина: сердится, голос 8"
+SI_HUMAN_FEMALE;SE_CRY;VOICE1,"Женщина: плач, голос 1"
+SI_HUMAN_FEMALE;SE_CRY;VOICE2,"Женщина: плач, голос 2"
+SI_HUMAN_FEMALE;SE_CRY;VOICE3,"Женщина: плач, голос 3"
+SI_HUMAN_FEMALE;SE_CRY;VOICE4,"Женщина: плач, голос 4"
+SI_HUMAN_FEMALE;SE_CRY;VOICE5,"Женщина: плач, голос 5"
+SI_HUMAN_FEMALE;SE_CRY;VOICE6,"Женщина: плач, голос 6"
+SI_HUMAN_FEMALE;SE_CRY;VOICE7,"Женщина: плач, голос 7"
+SI_HUMAN_FEMALE;SE_CRY;VOICE8,"Женщина: плач, голос 8"
+SI_HUMAN_FEMALE;SE_DECAP_HEAD_ON_FLOOR1,"Женщина: отрубленная голова падает, вариант 2"
+SI_HUMAN_FEMALE;SE_DIE_GURGLE;VOICE1,"Женщина: предсмертный хрип, голос 1"
+SI_HUMAN_FEMALE;SE_DIE_GURGLE;VOICE2,"Женщина: предсмертный хрип, голос 2"
+SI_HUMAN_FEMALE;SE_DIE_GURGLE;VOICE3,"Женщина: предсмертный хрип, голос 3"
+SI_HUMAN_FEMALE;SE_DIE_GURGLE;VOICE4,"Женщина: предсмертный хрип, голос 4"
+SI_HUMAN_FEMALE;SE_DIE_GURGLE;VOICE5,"Женщина: предсмертный хрип, голос 5"
+SI_HUMAN_FEMALE;SE_DIE_GURGLE;VOICE6,"Женщина: предсмертный хрип, голос 6"
+SI_HUMAN_FEMALE;SE_DIE_GURGLE;VOICE7,"Женщина: предсмертный хрип, голос 7"
+SI_HUMAN_FEMALE;SE_DIE_GURGLE;VOICE8,"Женщина: предсмертный хрип, голос 8"
+SI_HUMAN_FEMALE;SE_DROP_BOX,Женщина: ставит ящик
+SI_HUMAN_FEMALE;SE_EAT,Женщина: ест
+SI_HUMAN_FEMALE;SE_FALL_TO_GROUND,Женщина: падает на землю
+SI_HUMAN_FEMALE;SE_FLIRT;VOICE1,"Женщина: заигрывает, голос 1"
+SI_HUMAN_FEMALE;SE_FLIRT;VOICE2,"Женщина: заигрывает, голос 2"
+SI_HUMAN_FEMALE;SE_FLIRT;VOICE3,"Женщина: заигрывает, голос 3"
+SI_HUMAN_FEMALE;SE_FLIRT;VOICE4,"Женщина: заигрывает, голос 4"
+SI_HUMAN_FEMALE;SE_FLIRT;VOICE5,"Женщина: заигрывает, голос 5"
+SI_HUMAN_FEMALE;SE_FLIRT;VOICE6,"Женщина: заигрывает, голос 6"
+SI_HUMAN_FEMALE;SE_FLIRT;VOICE7,"Женщина: заигрывает, голос 7"
+SI_HUMAN_FEMALE;SE_FLIRT;VOICE8,"Женщина: заигрывает, голос 8"
+SI_HUMAN_FEMALE;SE_FOOTSTEP;MATERIAL_EARTH,Женщина: шаг (земля)
+SI_HUMAN_FEMALE;SE_FOOTSTEP;MATERIAL_GRASS,Женщина: шаг (трава)
+SI_HUMAN_FEMALE;SE_FOOTSTEP;MATERIAL_METAL,Женщина: шаг (металл)
+SI_HUMAN_FEMALE;SE_FOOTSTEP;MATERIAL_MUD,Женщина: шаг (грязь)
+SI_HUMAN_FEMALE;SE_FOOTSTEP;MATERIAL_ROCK,Женщина: шаг (камень)
+SI_HUMAN_FEMALE;SE_FOOTSTEP;MATERIAL_SAND,Женщина: шаг (песок)
+SI_HUMAN_FEMALE;SE_FOOTSTEP;MATERIAL_SCRUB,Женщина: шаг (кустарник)
+SI_HUMAN_FEMALE;SE_FOOTSTEP;MATERIAL_SNOW,Женщина: шаг (снег)
+SI_HUMAN_FEMALE;SE_FOOTSTEP;MATERIAL_STRAW,Женщина: шаг (солома)
+SI_HUMAN_FEMALE;SE_FOOTSTEP;MATERIAL_WATER,Женщина: шаг (вода)
+SI_HUMAN_FEMALE;SE_FOOTSTEP;MATERIAL_WOOD,Женщина: шаг (дерево)
+SI_HUMAN_FEMALE;SE_GASP;VOICE1,"Женщина: ахает, голос 1"
+SI_HUMAN_FEMALE;SE_GASP;VOICE2,"Женщина: ахает, голос 2"
+SI_HUMAN_FEMALE;SE_GASP;VOICE3,"Женщина: ахает, голос 3"
+SI_HUMAN_FEMALE;SE_GASP;VOICE4,"Женщина: ахает, голос 4"
+SI_HUMAN_FEMALE;SE_GASP;VOICE5,"Женщина: ахает, голос 5"
+SI_HUMAN_FEMALE;SE_GASP;VOICE6,"Женщина: ахает, голос 6"
+SI_HUMAN_FEMALE;SE_GASP;VOICE7,"Женщина: ахает, голос 7"
+SI_HUMAN_FEMALE;SE_GASP;VOICE8,"Женщина: ахает, голос 8"
+SI_HUMAN_FEMALE;SE_GLASS_PUTDOWN,Женщина: ставит стакан
+SI_HUMAN_FEMALE;SE_HAMMER,Женщина: стучит молотком
+SI_HUMAN_FEMALE;SE_HEAD_SCRATCH,Женщина: чешет голову
+SI_HUMAN_FEMALE;SE_HECKLE;VOICE1,"Женщина: освистывает, голос 1"
+SI_HUMAN_FEMALE;SE_HECKLE;VOICE2,"Женщина: освистывает, голос 2"
+SI_HUMAN_FEMALE;SE_HECKLE;VOICE3,"Женщина: освистывает, голос 3"
+SI_HUMAN_FEMALE;SE_HECKLE;VOICE4,"Женщина: освистывает, голос 4"
+SI_HUMAN_FEMALE;SE_HECKLE;VOICE5,"Женщина: освистывает, голос 5"
+SI_HUMAN_FEMALE;SE_HECKLE;VOICE6,"Женщина: освистывает, голос 6"
+SI_HUMAN_FEMALE;SE_HECKLE;VOICE7,"Женщина: освистывает, голос 7"
+SI_HUMAN_FEMALE;SE_HECKLE;VOICE8,"Женщина: освистывает, голос 8"
+SI_HUMAN_FEMALE;SE_HIT;VOICE1,"Женщина: получает удар, голос 1"
+SI_HUMAN_FEMALE;SE_HIT;VOICE2,"Женщина: получает удар, голос 2"
+SI_HUMAN_FEMALE;SE_HIT;VOICE3,"Женщина: получает удар, голос 3"
+SI_HUMAN_FEMALE;SE_HIT;VOICE4,"Женщина: получает удар, голос 4"
+SI_HUMAN_FEMALE;SE_HIT;VOICE5,"Женщина: получает удар, голос 5"
+SI_HUMAN_FEMALE;SE_HIT;VOICE6,"Женщина: получает удар, голос 6"
+SI_HUMAN_FEMALE;SE_HIT;VOICE7,"Женщина: получает удар, голос 7"
+SI_HUMAN_FEMALE;SE_HIT;VOICE8,"Женщина: получает удар, голос 8"
+SI_HUMAN_FEMALE;SE_HMMM;VOICE1,"Женщина: хмыкает, голос 1"
+SI_HUMAN_FEMALE;SE_HMMM;VOICE2,"Женщина: хмыкает, голос 2"
+SI_HUMAN_FEMALE;SE_HMMM;VOICE3,"Женщина: хмыкает, голос 3"
+SI_HUMAN_FEMALE;SE_HMMM;VOICE4,"Женщина: хмыкает, голос 4"
+SI_HUMAN_FEMALE;SE_HMMM;VOICE5,"Женщина: хмыкает, голос 5"
+SI_HUMAN_FEMALE;SE_HMMM;VOICE6,"Женщина: хмыкает, голос 6"
+SI_HUMAN_FEMALE;SE_HMMM;VOICE7,"Женщина: хмыкает, голос 7"
+SI_HUMAN_FEMALE;SE_HMMM;VOICE8,"Женщина: хмыкает, голос 8"
+SI_HUMAN_FEMALE;SE_KISS,Женщина: поцелуй
+SI_HUMAN_FEMALE;SE_LAMP_ON,Женщина: зажигает лампу
+SI_HUMAN_FEMALE;SE_LARGE_EFFORT;VOICE1,"Женщина: сильное усилие, голос 1"
+SI_HUMAN_FEMALE;SE_LARGE_EFFORT;VOICE2,"Женщина: сильное усилие, голос 2"
+SI_HUMAN_FEMALE;SE_LARGE_EFFORT;VOICE3,"Женщина: сильное усилие, голос 3"
+SI_HUMAN_FEMALE;SE_LARGE_EFFORT;VOICE4,"Женщина: сильное усилие, голос 4"
+SI_HUMAN_FEMALE;SE_LARGE_EFFORT;VOICE5,"Женщина: сильное усилие, голос 5"
+SI_HUMAN_FEMALE;SE_LARGE_EFFORT;VOICE6,"Женщина: сильное усилие, голос 6"
+SI_HUMAN_FEMALE;SE_LARGE_EFFORT;VOICE7,"Женщина: сильное усилие, голос 7"
+SI_HUMAN_FEMALE;SE_LARGE_EFFORT;VOICE8,"Женщина: сильное усилие, голос 8"
+SI_HUMAN_FEMALE;SE_LAUGH;VOICE1,"Женщина: смех, голос 1"
+SI_HUMAN_FEMALE;SE_LAUGH;VOICE2,"Женщина: смех, голос 2"
+SI_HUMAN_FEMALE;SE_LAUGH;VOICE3,"Женщина: смех, голос 3"
+SI_HUMAN_FEMALE;SE_LAUGH;VOICE4,"Женщина: смех, голос 4"
+SI_HUMAN_FEMALE;SE_LAUGH;VOICE5,"Женщина: смех, голос 5"
+SI_HUMAN_FEMALE;SE_LAUGH;VOICE6,"Женщина: смех, голос 6"
+SI_HUMAN_FEMALE;SE_LAUGH;VOICE7,"Женщина: смех, голос 7"
+SI_HUMAN_FEMALE;SE_LAUGH;VOICE8,"Женщина: смех, голос 8"
+SI_HUMAN_FEMALE;SE_OOH;VOICE1,"Женщина: «о-о», голос 1"
+SI_HUMAN_FEMALE;SE_OOH;VOICE2,"Женщина: «о-о», голос 2"
+SI_HUMAN_FEMALE;SE_OOH;VOICE3,"Женщина: «о-о», голос 3"
+SI_HUMAN_FEMALE;SE_OOH;VOICE4,"Женщина: «о-о», голос 4"
+SI_HUMAN_FEMALE;SE_OOH;VOICE5,"Женщина: «о-о», голос 5"
+SI_HUMAN_FEMALE;SE_OOH;VOICE6,"Женщина: «о-о», голос 6"
+SI_HUMAN_FEMALE;SE_OOH;VOICE7,"Женщина: «о-о», голос 7"
+SI_HUMAN_FEMALE;SE_OOH;VOICE8,"Женщина: «о-о», голос 8"
+SI_HUMAN_FEMALE;SE_PICK_CROPS,Женщина: собирает урожай
+SI_HUMAN_FEMALE;SE_POUR,Женщина: наливает
+SI_HUMAN_FEMALE;SE_SLAP,Женщина: пощёчина
+SI_HUMAN_FEMALE;SE_SMALL_EFFORT;VOICE1,"Женщина: лёгкое усилие, голос 1"
+SI_HUMAN_FEMALE;SE_SMALL_EFFORT;VOICE2,"Женщина: лёгкое усилие, голос 2"
+SI_HUMAN_FEMALE;SE_SMALL_EFFORT;VOICE3,"Женщина: лёгкое усилие, голос 3"
+SI_HUMAN_FEMALE;SE_SMALL_EFFORT;VOICE4,"Женщина: лёгкое усилие, голос 4"
+SI_HUMAN_FEMALE;SE_SMALL_EFFORT;VOICE5,"Женщина: лёгкое усилие, голос 5"
+SI_HUMAN_FEMALE;SE_SMALL_EFFORT;VOICE6,"Женщина: лёгкое усилие, голос 6"
+SI_HUMAN_FEMALE;SE_SMALL_EFFORT;VOICE7,"Женщина: лёгкое усилие, голос 7"
+SI_HUMAN_FEMALE;SE_SMALL_EFFORT;VOICE8,"Женщина: лёгкое усилие, голос 8"
+SI_HUMAN_FEMALE;SE_SNORE,Женщина: храп
+SI_HUMAN_FEMALE;SE_TERROR_SCREAM;VOICE1,"Женщина: крик ужаса, голос 1"
+SI_HUMAN_FEMALE;SE_TERROR_SCREAM;VOICE2,"Женщина: крик ужаса, голос 2"
+SI_HUMAN_FEMALE;SE_TERROR_SCREAM;VOICE3,"Женщина: крик ужаса, голос 3"
+SI_HUMAN_FEMALE;SE_TERROR_SCREAM;VOICE4,"Женщина: крик ужаса, голос 4"
+SI_HUMAN_FEMALE;SE_TERROR_SCREAM;VOICE5,"Женщина: крик ужаса, голос 5"
+SI_HUMAN_FEMALE;SE_TERROR_SCREAM;VOICE6,"Женщина: крик ужаса, голос 6"
+SI_HUMAN_FEMALE;SE_TERROR_SCREAM;VOICE7,"Женщина: крик ужаса, голос 7"
+SI_HUMAN_FEMALE;SE_TERROR_SCREAM;VOICE8,"Женщина: крик ужаса, голос 8"
+SI_HUMAN_FEMALE;SE_WHIMPER;VOICE1,"Женщина: скулит, голос 1"
+SI_HUMAN_FEMALE;SE_WHIMPER;VOICE2,"Женщина: скулит, голос 2"
+SI_HUMAN_FEMALE;SE_WHIMPER;VOICE3,"Женщина: скулит, голос 3"
+SI_HUMAN_FEMALE;SE_WHIMPER;VOICE4,"Женщина: скулит, голос 4"
+SI_HUMAN_FEMALE;SE_WHIMPER;VOICE5,"Женщина: скулит, голос 5"
+SI_HUMAN_FEMALE;SE_WHIMPER;VOICE6,"Женщина: скулит, голос 6"
+SI_HUMAN_FEMALE;SE_WHIMPER;VOICE7,"Женщина: скулит, голос 7"
+SI_HUMAN_FEMALE;SE_WHIMPER;VOICE8,"Женщина: скулит, голос 8"
+SI_HUMAN_FEMALE;SE_WINDOW_CLEAN,Женщина: моет окно
+SI_HUMAN_FEMALE;SE_YAWN;VOICE1,"Женщина: зевает, голос 1"
+SI_HUMAN_FEMALE;SE_YAWN;VOICE2,"Женщина: зевает, голос 2"
+SI_HUMAN_FEMALE;SE_YAWN;VOICE3,"Женщина: зевает, голос 3"
+SI_HUMAN_FEMALE;SE_YAWN;VOICE4,"Женщина: зевает, голос 4"
+SI_HUMAN_FEMALE;SE_YAWN;VOICE5,"Женщина: зевает, голос 5"
+SI_HUMAN_FEMALE;SE_YAWN;VOICE6,"Женщина: зевает, голос 6"
+SI_HUMAN_FEMALE;SE_YAWN;VOICE7,"Женщина: зевает, голос 7"
+SI_HUMAN_FEMALE;SE_YAWN;VOICE8,"Женщина: зевает, голос 8"
+SI_HUMAN_MALE;SE_AHH;VOICE1,"Мужчина: «а-а», голос 1"
+SI_HUMAN_MALE;SE_AHH;VOICE2,"Мужчина: «а-а», голос 2"
+SI_HUMAN_MALE;SE_AHH;VOICE3,"Мужчина: «а-а», голос 3"
+SI_HUMAN_MALE;SE_AHH;VOICE4,"Мужчина: «а-а», голос 4"
+SI_HUMAN_MALE;SE_AHH;VOICE5,"Мужчина: «а-а», голос 5"
+SI_HUMAN_MALE;SE_AHH;VOICE6,"Мужчина: «а-а», голос 6"
+SI_HUMAN_MALE;SE_AHH;VOICE7,"Мужчина: «а-а», голос 7"
+SI_HUMAN_MALE;SE_AHH;VOICE8,"Мужчина: «а-а», голос 8"
+SI_HUMAN_MALE;SE_AMBUSH;VOICE1,"Мужчина: засада, голос 1"
+SI_HUMAN_MALE;SE_AMBUSH;VOICE2,"Мужчина: засада, голос 2"
+SI_HUMAN_MALE;SE_AMBUSH;VOICE3,"Мужчина: засада, голос 3"
+SI_HUMAN_MALE;SE_AMBUSH;VOICE4,"Мужчина: засада, голос 4"
+SI_HUMAN_MALE;SE_AMBUSH;VOICE5,"Мужчина: засада, голос 5"
+SI_HUMAN_MALE;SE_AMBUSH;VOICE6,"Мужчина: засада, голос 6"
+SI_HUMAN_MALE;SE_AMBUSH;VOICE7,"Мужчина: засада, голос 7"
+SI_HUMAN_MALE;SE_AMBUSH;VOICE8,"Мужчина: засада, голос 8"
+SI_HUMAN_MALE;SE_ATTRACT_ATTENTION,Мужчина: привлекает внимание
+SI_HUMAN_MALE;SE_ATTRACT_ATTENTION;VOICE1,"Мужчина: привлекает внимание, голос 1"
+SI_HUMAN_MALE;SE_ATTRACT_ATTENTION;VOICE2,"Мужчина: привлекает внимание, голос 2"
+SI_HUMAN_MALE;SE_ATTRACT_ATTENTION;VOICE3,"Мужчина: привлекает внимание, голос 3"
+SI_HUMAN_MALE;SE_ATTRACT_ATTENTION;VOICE4,"Мужчина: привлекает внимание, голос 4"
+SI_HUMAN_MALE;SE_ATTRACT_ATTENTION;VOICE5,"Мужчина: привлекает внимание, голос 5"
+SI_HUMAN_MALE;SE_ATTRACT_ATTENTION;VOICE6,"Мужчина: привлекает внимание, голос 6"
+SI_HUMAN_MALE;SE_ATTRACT_ATTENTION;VOICE7,"Мужчина: привлекает внимание, голос 7"
+SI_HUMAN_MALE;SE_ATTRACT_ATTENTION;VOICE8,"Мужчина: привлекает внимание, голос 8"
+SI_HUMAN_MALE;SE_ATTRACT_ATTENTION;VOICE9,"Мужчина: привлекает внимание, голос 9"
+SI_HUMAN_MALE;SE_BATTLE_CRY;VOICE1,"Мужчина: боевой клич, голос 1"
+SI_HUMAN_MALE;SE_BATTLE_CRY;VOICE2,"Мужчина: боевой клич, голос 2"
+SI_HUMAN_MALE;SE_BATTLE_CRY;VOICE3,"Мужчина: боевой клич, голос 3"
+SI_HUMAN_MALE;SE_BATTLE_CRY;VOICE4,"Мужчина: боевой клич, голос 4"
+SI_HUMAN_MALE;SE_BATTLE_CRY;VOICE5,"Мужчина: боевой клич, голос 5"
+SI_HUMAN_MALE;SE_BATTLE_CRY;VOICE6,"Мужчина: боевой клич, голос 6"
+SI_HUMAN_MALE;SE_BATTLE_CRY;VOICE7,"Мужчина: боевой клич, голос 7"
+SI_HUMAN_MALE;SE_BATTLE_CRY;VOICE8,"Мужчина: боевой клич, голос 8"
+SI_HUMAN_MALE;SE_BOOK_REPLACE,Мужчина: ставит книгу на место
+SI_HUMAN_MALE;SE_BOOK_TAKE,Мужчина: берёт книгу
+SI_HUMAN_MALE;SE_CHEER;VOICE1,"Мужчина: ликует, голос 1"
+SI_HUMAN_MALE;SE_CHEER;VOICE2,"Мужчина: ликует, голос 2"
+SI_HUMAN_MALE;SE_CHEER;VOICE3,"Мужчина: ликует, голос 3"
+SI_HUMAN_MALE;SE_CHEER;VOICE4,"Мужчина: ликует, голос 4"
+SI_HUMAN_MALE;SE_CHEER;VOICE5,"Мужчина: ликует, голос 5"
+SI_HUMAN_MALE;SE_CHEER;VOICE6,"Мужчина: ликует, голос 6"
+SI_HUMAN_MALE;SE_CHEER;VOICE7,"Мужчина: ликует, голос 7"
+SI_HUMAN_MALE;SE_CHEER;VOICE8,"Мужчина: ликует, голос 8"
+SI_HUMAN_MALE;SE_CLAP,Мужчина: хлопает
+SI_HUMAN_MALE;SE_CLOTH_WIPE,Мужчина: вытирает тряпкой
+SI_HUMAN_MALE;SE_COIN_DROP,Мужчина: роняет монету
+SI_HUMAN_MALE;SE_COOK_SIZZLE,Мужчина: шкворчит еда
+SI_HUMAN_MALE;SE_CROSS;VOICE1,"Мужчина: сердится, голос 1"
+SI_HUMAN_MALE;SE_CROSS;VOICE2,"Мужчина: сердится, голос 2"
+SI_HUMAN_MALE;SE_CROSS;VOICE3,"Мужчина: сердится, голос 3"
+SI_HUMAN_MALE;SE_CROSS;VOICE4,"Мужчина: сердится, голос 4"
+SI_HUMAN_MALE;SE_CROSS;VOICE5,"Мужчина: сердится, голос 5"
+SI_HUMAN_MALE;SE_CROSS;VOICE6,"Мужчина: сердится, голос 6"
+SI_HUMAN_MALE;SE_CROSS;VOICE7,"Мужчина: сердится, голос 7"
+SI_HUMAN_MALE;SE_CROSS;VOICE8,"Мужчина: сердится, голос 8"
+SI_HUMAN_MALE;SE_CRY;VOICE1,"Мужчина: плач, голос 1"
+SI_HUMAN_MALE;SE_CRY;VOICE2,"Мужчина: плач, голос 2"
+SI_HUMAN_MALE;SE_CRY;VOICE3,"Мужчина: плач, голос 3"
+SI_HUMAN_MALE;SE_CRY;VOICE4,"Мужчина: плач, голос 4"
+SI_HUMAN_MALE;SE_CRY;VOICE5,"Мужчина: плач, голос 5"
+SI_HUMAN_MALE;SE_CRY;VOICE6,"Мужчина: плач, голос 6"
+SI_HUMAN_MALE;SE_CRY;VOICE7,"Мужчина: плач, голос 7"
+SI_HUMAN_MALE;SE_CRY;VOICE8,"Мужчина: плач, голос 8"
+SI_HUMAN_MALE;SE_DECAP_HEAD_ON_FLOOR,Мужчина: отрубленная голова падает
+SI_HUMAN_MALE;SE_DIE;VOICE1,"Мужчина: смерть, голос 1"
+SI_HUMAN_MALE;SE_DIE;VOICE2,"Мужчина: смерть, голос 2"
+SI_HUMAN_MALE;SE_DIE;VOICE3,"Мужчина: смерть, голос 3"
+SI_HUMAN_MALE;SE_DIE;VOICE4,"Мужчина: смерть, голос 4"
+SI_HUMAN_MALE;SE_DIE;VOICE5,"Мужчина: смерть, голос 5"
+SI_HUMAN_MALE;SE_DIE;VOICE6,"Мужчина: смерть, голос 6"
+SI_HUMAN_MALE;SE_DIE;VOICE7,"Мужчина: смерть, голос 7"
+SI_HUMAN_MALE;SE_DIE;VOICE8,"Мужчина: смерть, голос 8"
+SI_HUMAN_MALE;SE_DIE_GURGLE;VOICE1,"Мужчина: предсмертный хрип, голос 1"
+SI_HUMAN_MALE;SE_DIE_GURGLE;VOICE2,"Мужчина: предсмертный хрип, голос 2"
+SI_HUMAN_MALE;SE_DIE_GURGLE;VOICE3,"Мужчина: предсмертный хрип, голос 3"
+SI_HUMAN_MALE;SE_DIE_GURGLE;VOICE4,"Мужчина: предсмертный хрип, голос 4"
+SI_HUMAN_MALE;SE_DIE_GURGLE;VOICE5,"Мужчина: предсмертный хрип, голос 5"
+SI_HUMAN_MALE;SE_DIE_GURGLE;VOICE6,"Мужчина: предсмертный хрип, голос 6"
+SI_HUMAN_MALE;SE_DIE_GURGLE;VOICE7,"Мужчина: предсмертный хрип, голос 7"
+SI_HUMAN_MALE;SE_DIE_GURGLE;VOICE8,"Мужчина: предсмертный хрип, голос 8"
+SI_HUMAN_MALE;SE_DROP_BOX,Мужчина: ставит ящик
+SI_HUMAN_MALE;SE_DRUNK,Мужчина: пьяный
+SI_HUMAN_MALE;SE_DRUNK_SING;VOICE1,"Мужчина: пьяное пение, голос 1"
+SI_HUMAN_MALE;SE_DRUNK_SING;VOICE2,"Мужчина: пьяное пение, голос 2"
+SI_HUMAN_MALE;SE_DRUNK_SING;VOICE3,"Мужчина: пьяное пение, голос 3"
+SI_HUMAN_MALE;SE_DRUNK_SING;VOICE4,"Мужчина: пьяное пение, голос 4"
+SI_HUMAN_MALE;SE_DRUNK_SING;VOICE5,"Мужчина: пьяное пение, голос 5"
+SI_HUMAN_MALE;SE_DRUNK_SING;VOICE6,"Мужчина: пьяное пение, голос 6"
+SI_HUMAN_MALE;SE_DRUNK_SING;VOICE7,"Мужчина: пьяное пение, голос 7"
+SI_HUMAN_MALE;SE_DRUNK_SING;VOICE8,"Мужчина: пьяное пение, голос 8"
+SI_HUMAN_MALE;SE_EAT,Мужчина: ест
+SI_HUMAN_MALE;SE_FALL_TO_GROUND,Мужчина: падает на землю
+SI_HUMAN_MALE;SE_FART,Мужчина: пускает газы
+SI_HUMAN_MALE;SE_FIRE_BOW,Мужчина: выстрел из лука
+SI_HUMAN_MALE;SE_FIRE_CROSSBOW,Мужчина: выстрел из арбалета
+SI_HUMAN_MALE;SE_FLIRT,Мужчина: заигрывает
+SI_HUMAN_MALE;SE_FLIRT;VOICE1,"Мужчина: заигрывает, голос 1"
+SI_HUMAN_MALE;SE_FLIRT;VOICE2,"Мужчина: заигрывает, голос 2"
+SI_HUMAN_MALE;SE_FLIRT;VOICE3,"Мужчина: заигрывает, голос 3"
+SI_HUMAN_MALE;SE_FLIRT;VOICE4,"Мужчина: заигрывает, голос 4"
+SI_HUMAN_MALE;SE_FLIRT;VOICE5,"Мужчина: заигрывает, голос 5"
+SI_HUMAN_MALE;SE_FLIRT;VOICE6,"Мужчина: заигрывает, голос 6"
+SI_HUMAN_MALE;SE_FLIRT;VOICE7,"Мужчина: заигрывает, голос 7"
+SI_HUMAN_MALE;SE_FLIRT;VOICE8,"Мужчина: заигрывает, голос 8"
+SI_HUMAN_MALE;SE_FOOTSTEP;MATERIAL_EARTH,Мужчина: шаг (земля)
+SI_HUMAN_MALE;SE_FOOTSTEP;MATERIAL_GRASS,Мужчина: шаг (трава)
+SI_HUMAN_MALE;SE_FOOTSTEP;MATERIAL_METAL,Мужчина: шаг (металл)
+SI_HUMAN_MALE;SE_FOOTSTEP;MATERIAL_MUD,Мужчина: шаг (грязь)
+SI_HUMAN_MALE;SE_FOOTSTEP;MATERIAL_ROCK,Мужчина: шаг (камень)
+SI_HUMAN_MALE;SE_FOOTSTEP;MATERIAL_SAND,Мужчина: шаг (песок)
+SI_HUMAN_MALE;SE_FOOTSTEP;MATERIAL_SCRUB,Мужчина: шаг (кустарник)
+SI_HUMAN_MALE;SE_FOOTSTEP;MATERIAL_SNOW,Мужчина: шаг (снег)
+SI_HUMAN_MALE;SE_FOOTSTEP;MATERIAL_STRAW,Мужчина: шаг (солома)
+SI_HUMAN_MALE;SE_FOOTSTEP;MATERIAL_WATER,Мужчина: шаг (вода)
+SI_HUMAN_MALE;SE_FOOTSTEP;MATERIAL_WOOD,Мужчина: шаг (дерево)
+SI_HUMAN_MALE;SE_GLASS_PUTDOWN,Мужчина: ставит стакан
+SI_HUMAN_MALE;SE_GOAD;VOICE1,"Мужчина: подзуживает, голос 1"
+SI_HUMAN_MALE;SE_GOAD;VOICE2,"Мужчина: подзуживает, голос 2"
+SI_HUMAN_MALE;SE_GOAD;VOICE3,"Мужчина: подзуживает, голос 3"
+SI_HUMAN_MALE;SE_GOAD;VOICE4,"Мужчина: подзуживает, голос 4"
+SI_HUMAN_MALE;SE_GOAD;VOICE5,"Мужчина: подзуживает, голос 5"
+SI_HUMAN_MALE;SE_GOAD;VOICE6,"Мужчина: подзуживает, голос 6"
+SI_HUMAN_MALE;SE_GOAD;VOICE7,"Мужчина: подзуживает, голос 7"
+SI_HUMAN_MALE;SE_GOAD;VOICE8,"Мужчина: подзуживает, голос 8"
+SI_HUMAN_MALE;SE_HAMMER,Мужчина: стучит молотком
+SI_HUMAN_MALE;SE_HAMMER_ANVIL,Мужчина: молот по наковальне
+SI_HUMAN_MALE;SE_HEAD_SCRATCH,Мужчина: чешет голову
+SI_HUMAN_MALE;SE_HECKLE;VOICE1,"Мужчина: освистывает, голос 1"
+SI_HUMAN_MALE;SE_HECKLE;VOICE2,"Мужчина: освистывает, голос 2"
+SI_HUMAN_MALE;SE_HECKLE;VOICE3,"Мужчина: освистывает, голос 3"
+SI_HUMAN_MALE;SE_HECKLE;VOICE4,"Мужчина: освистывает, голос 4"
+SI_HUMAN_MALE;SE_HECKLE;VOICE5,"Мужчина: освистывает, голос 5"
+SI_HUMAN_MALE;SE_HECKLE;VOICE6,"Мужчина: освистывает, голос 6"
+SI_HUMAN_MALE;SE_HECKLE;VOICE7,"Мужчина: освистывает, голос 7"
+SI_HUMAN_MALE;SE_HECKLE;VOICE8,"Мужчина: освистывает, голос 8"
+SI_HUMAN_MALE;SE_HIT;VOICE1,"Мужчина: получает удар, голос 1"
+SI_HUMAN_MALE;SE_HIT;VOICE2,"Мужчина: получает удар, голос 2"
+SI_HUMAN_MALE;SE_HIT;VOICE3,"Мужчина: получает удар, голос 3"
+SI_HUMAN_MALE;SE_HIT;VOICE4,"Мужчина: получает удар, голос 4"
+SI_HUMAN_MALE;SE_HIT;VOICE5,"Мужчина: получает удар, голос 5"
+SI_HUMAN_MALE;SE_HIT;VOICE6,"Мужчина: получает удар, голос 6"
+SI_HUMAN_MALE;SE_HIT;VOICE7,"Мужчина: получает удар, голос 7"
+SI_HUMAN_MALE;SE_HIT;VOICE8,"Мужчина: получает удар, голос 8"
+SI_HUMAN_MALE;SE_HORN_BLOW,Мужчина: трубит в рог
+SI_HUMAN_MALE;SE_KISS,Мужчина: поцелуй
+SI_HUMAN_MALE;SE_LAMP_ON,Мужчина: зажигает лампу
+SI_HUMAN_MALE;SE_LAUGH;VOICE1,"Мужчина: смех, голос 1"
+SI_HUMAN_MALE;SE_LAUGH;VOICE2,"Мужчина: смех, голос 2"
+SI_HUMAN_MALE;SE_LAUGH;VOICE3,"Мужчина: смех, голос 3"
+SI_HUMAN_MALE;SE_LAUGH;VOICE4,"Мужчина: смех, голос 4"
+SI_HUMAN_MALE;SE_LAUGH;VOICE5,"Мужчина: смех, голос 5"
+SI_HUMAN_MALE;SE_LAUGH;VOICE6,"Мужчина: смех, голос 6"
+SI_HUMAN_MALE;SE_LAUGH;VOICE7,"Мужчина: смех, голос 7"
+SI_HUMAN_MALE;SE_LAUGH;VOICE8,"Мужчина: смех, голос 8"
+SI_HUMAN_MALE;SE_LOAD_CROSSBOW,Мужчина: заряжает арбалет
+SI_HUMAN_MALE;SE_PAGE_TURN,Мужчина: листает страницу
+SI_HUMAN_MALE;SE_PICK_CROPS,Мужчина: собирает урожай
+SI_HUMAN_MALE;SE_PICK_UP_BOX,Мужчина: поднимает ящик
+SI_HUMAN_MALE;SE_PISSING,Мужчина: справляет нужду
+SI_HUMAN_MALE;SE_POUR,Мужчина: наливает
+SI_HUMAN_MALE;SE_PUKE;VOICE1,"Мужчина: тошнит, голос 1"
+SI_HUMAN_MALE;SE_PUKE;VOICE2,"Мужчина: тошнит, голос 2"
+SI_HUMAN_MALE;SE_PUKE;VOICE3,"Мужчина: тошнит, голос 3"
+SI_HUMAN_MALE;SE_PUKE;VOICE4,"Мужчина: тошнит, голос 4"
+SI_HUMAN_MALE;SE_PUKE;VOICE5,"Мужчина: тошнит, голос 5"
+SI_HUMAN_MALE;SE_PUKE;VOICE6,"Мужчина: тошнит, голос 6"
+SI_HUMAN_MALE;SE_PUKE;VOICE7,"Мужчина: тошнит, голос 7"
+SI_HUMAN_MALE;SE_PUKE;VOICE8,"Мужчина: тошнит, голос 8"
+SI_HUMAN_MALE;SE_SAW,Мужчина: пилит
+SI_HUMAN_MALE;SE_SHEATHE_WEAPON,Мужчина: убирает оружие
+SI_HUMAN_MALE;SE_SMALL_EFFORT;VOICE1,"Мужчина: лёгкое усилие, голос 1"
+SI_HUMAN_MALE;SE_SMALL_EFFORT;VOICE2,"Мужчина: лёгкое усилие, голос 2"
+SI_HUMAN_MALE;SE_SMALL_EFFORT;VOICE3,"Мужчина: лёгкое усилие, голос 3"
+SI_HUMAN_MALE;SE_SMALL_EFFORT;VOICE4,"Мужчина: лёгкое усилие, голос 4"
+SI_HUMAN_MALE;SE_SMALL_EFFORT;VOICE5,"Мужчина: лёгкое усилие, голос 5"
+SI_HUMAN_MALE;SE_SMALL_EFFORT;VOICE6,"Мужчина: лёгкое усилие, голос 6"
+SI_HUMAN_MALE;SE_SMALL_EFFORT;VOICE7,"Мужчина: лёгкое усилие, голос 7"
+SI_HUMAN_MALE;SE_SMALL_EFFORT;VOICE8,"Мужчина: лёгкое усилие, голос 8"
+SI_HUMAN_MALE;SE_SNORE;VOICE1,"Мужчина: храп, голос 1"
+SI_HUMAN_MALE;SE_SNORE;VOICE2,"Мужчина: храп, голос 2"
+SI_HUMAN_MALE;SE_SNORE;VOICE3,"Мужчина: храп, голос 3"
+SI_HUMAN_MALE;SE_SNORE;VOICE4,"Мужчина: храп, голос 4"
+SI_HUMAN_MALE;SE_SNORE;VOICE5,"Мужчина: храп, голос 5"
+SI_HUMAN_MALE;SE_SNORE;VOICE6,"Мужчина: храп, голос 6"
+SI_HUMAN_MALE;SE_SNORE;VOICE7,"Мужчина: храп, голос 7"
+SI_HUMAN_MALE;SE_SNORE;VOICE8,"Мужчина: храп, голос 8"
+SI_HUMAN_MALE;SE_SPECIAL1,Мужчина: особый звук 1
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE1,"Мужчина: взмах оружием, голос 1"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE1_SUB1,"Мужчина: взмах оружием, голос 1"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE2,"Мужчина: взмах оружием, голос 2"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE2_SUB1,"Мужчина: взмах оружием, голос 2"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE3,"Мужчина: взмах оружием, голос 3"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE3_SUB1,"Мужчина: взмах оружием, голос 3"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE4,"Мужчина: взмах оружием, голос 4"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE4_SUB1,"Мужчина: взмах оружием, голос 4"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE5,"Мужчина: взмах оружием, голос 5"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE5_SUB1,"Мужчина: взмах оружием, голос 5"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE6,"Мужчина: взмах оружием, голос 6"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE6_SUB1,"Мужчина: взмах оружием, голос 6"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE7,"Мужчина: взмах оружием, голос 7"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE7_SUB1,"Мужчина: взмах оружием, голос 7"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE8,"Мужчина: взмах оружием, голос 8"
+SI_HUMAN_MALE;SE_SWING_WEAPON;VOICE8_SUB1,"Мужчина: взмах оружием, голос 8"
+SI_HUMAN_MALE;SE_TERROR_SCREAM;VOICE1,"Мужчина: крик ужаса, голос 1"
+SI_HUMAN_MALE;SE_TERROR_SCREAM;VOICE2,"Мужчина: крик ужаса, голос 2"
+SI_HUMAN_MALE;SE_TERROR_SCREAM;VOICE3,"Мужчина: крик ужаса, голос 3"
+SI_HUMAN_MALE;SE_TERROR_SCREAM;VOICE4,"Мужчина: крик ужаса, голос 4"
+SI_HUMAN_MALE;SE_TERROR_SCREAM;VOICE5,"Мужчина: крик ужаса, голос 5"
+SI_HUMAN_MALE;SE_TERROR_SCREAM;VOICE6,"Мужчина: крик ужаса, голос 6"
+SI_HUMAN_MALE;SE_TERROR_SCREAM;VOICE7,"Мужчина: крик ужаса, голос 7"
+SI_HUMAN_MALE;SE_TERROR_SCREAM;VOICE8,"Мужчина: крик ужаса, голос 8"
+SI_HUMAN_MALE;SE_UNSHEATHE_WEAPON,Мужчина: достаёт оружие
+SI_HUMAN_MALE;SE_WHISTLE,Мужчина: свистит
+SI_HUMAN_MALE;SE_WINDOW_CLEAN,Мужчина: моет окно
+SI_HUMAN_MALE;SE_YAWN;VOICE1,"Мужчина: зевает, голос 1"
+SI_HUMAN_MALE;SE_YAWN;VOICE2,"Мужчина: зевает, голос 2"
+SI_HUMAN_MALE;SE_YAWN;VOICE3,"Мужчина: зевает, голос 3"
+SI_HUMAN_MALE;SE_YAWN;VOICE4,"Мужчина: зевает, голос 4"
+SI_HUMAN_MALE;SE_YAWN;VOICE5,"Мужчина: зевает, голос 5"
+SI_HUMAN_MALE;SE_YAWN;VOICE6,"Мужчина: зевает, голос 6"
+SI_HUMAN_MALE;SE_YAWN;VOICE7,"Мужчина: зевает, голос 7"
+SI_HUMAN_MALE;SE_YAWN;VOICE8,"Мужчина: зевает, голос 8"
+SI_KNOTHOLE_GATES;SE_GATES_CLOSE,Ворота Дупла: закрывается
+SI_KNOTHOLE_GATES;SE_GATES_OPEN,Ворота Дупла: открывается
+SI_KRAKEN;SE_BATTLE_CRY,Кракен: боевой клич
+SI_KRAKEN;SE_DIE,Кракен: смерть
+SI_KRAKEN;SE_HIT,Кракен: получает удар
+SI_KRAKEN;SE_SPECIAL3,Кракен: особый звук 3
+SI_KRAKEN_TENTACLE;SE_SPECIAL1,Щупальце кракена: особый звук 1
+SI_KRAKEN_TENTACLE;SE_SPECIAL2,Щупальце кракена: особый звук 2
+SI_KRAKEN_TENTACLE;SE_SPECIAL3,Щупальце кракена: особый звук 3
+SI_KRAKEN_TENTACLE;SE_SWING_WEAPON,Щупальце кракена: взмах оружием
+SI_MINION;CS_PARTICLE_MINION_DREADWING_BUILD_SPELL_01,"Приспешник: крылатый приспешник готовит заклинание, 1"
+SI_MINION;SE_CLAP,Приспешник: хлопает
+SI_MINION;SE_DIE,Приспешник: смерть
+SI_MINION;SE_FALL_TO_GROUND,Приспешник: падает на землю
+SI_MINION;SE_FOOTSTEP;EMERGE_FROM_GROUND,Приспешник: шаг
+SI_MINION;SE_FOOTSTEP;MATERIAL_EARTH,Приспешник: шаг (земля)
+SI_MINION;SE_FOOTSTEP;MATERIAL_GRASS,Приспешник: шаг (трава)
+SI_MINION;SE_FOOTSTEP;MATERIAL_METAL,Приспешник: шаг (металл)
+SI_MINION;SE_FOOTSTEP;MATERIAL_MUD,Приспешник: шаг (грязь)
+SI_MINION;SE_FOOTSTEP;MATERIAL_ROCK,Приспешник: шаг (камень)
+SI_MINION;SE_FOOTSTEP;MATERIAL_SAND,Приспешник: шаг (песок)
+SI_MINION;SE_FOOTSTEP;MATERIAL_SCRUB,Приспешник: шаг (кустарник)
+SI_MINION;SE_FOOTSTEP;MATERIAL_SNOW,Приспешник: шаг (снег)
+SI_MINION;SE_FOOTSTEP;MATERIAL_STRAW,Приспешник: шаг (солома)
+SI_MINION;SE_FOOTSTEP;MATERIAL_WATER,Приспешник: шаг (вода)
+SI_MINION;SE_FOOTSTEP;MATERIAL_WOOD,Приспешник: шаг (дерево)
+SI_MINION;SE_HIT,Приспешник: получает удар
+SI_MINION;SE_SMALL_EFFORT,Приспешник: лёгкое усилие
+SI_MINION;SE_SPECIAL1,Приспешник: особый звук 1
+SI_MINION;SE_SWING_WEAPON,Приспешник: взмах оружием
+SI_MINION;SE_SWING_WEAPON_SUB1,"Приспешник: взмах оружием, вариант 2"
+SI_NOSTRO;SE_FOOTSTEP,Ностро: шаг
+SI_NOSTRO;SE_ROAR_SHORT,Ностро: короткий рёв
+SI_NYMPH;CS_SE_CREATURE_CONTINUOUS,"Нимфа: звук существа, длится"
+SI_NYMPH;SE_DIE_GURGLE,Нимфа: предсмертный хрип
+SI_NYMPH;SE_FALL_TO_GROUND,Нимфа: падает на землю
+SI_NYMPH;SE_FOOTSTEP;MATERIAL_EARTH,Нимфа: шаг (земля)
+SI_NYMPH;SE_FOOTSTEP;MATERIAL_GRASS,Нимфа: шаг (трава)
+SI_NYMPH;SE_FOOTSTEP;MATERIAL_METAL,Нимфа: шаг (металл)
+SI_NYMPH;SE_FOOTSTEP;MATERIAL_MUD,Нимфа: шаг (грязь)
+SI_NYMPH;SE_FOOTSTEP;MATERIAL_ROCK,Нимфа: шаг (камень)
+SI_NYMPH;SE_FOOTSTEP;MATERIAL_SAND,Нимфа: шаг (песок)
+SI_NYMPH;SE_FOOTSTEP;MATERIAL_SCRUB,Нимфа: шаг (кустарник)
+SI_NYMPH;SE_FOOTSTEP;MATERIAL_SNOW,Нимфа: шаг (снег)
+SI_NYMPH;SE_FOOTSTEP;MATERIAL_STRAW,Нимфа: шаг (солома)
+SI_NYMPH;SE_FOOTSTEP;MATERIAL_WATER,Нимфа: шаг (вода)
+SI_NYMPH;SE_FOOTSTEP;MATERIAL_WOOD,Нимфа: шаг (дерево)
+SI_NYMPH;SE_HIT,Нимфа: получает удар
+SI_NYMPH;SE_LARGE_EFFORT,Нимфа: сильное усилие
+SI_NYMPH;SE_LAUGH,Нимфа: смех
+SI_NYMPH;SE_SMALL_EFFORT,Нимфа: лёгкое усилие
+SI_NYMPH;SE_SPECIAL1,Нимфа: особый звук 1
+SI_NYMPH;SE_SPECIAL2,Нимфа: особый звук 2
+SI_NYMPH;SE_SPECIAL3,Нимфа: особый звук 3
+SI_SARCOPHAGUS;SE_SPECIAL1,Саркофаг: особый звук 1
+SI_SARCOPHAGUS;SE_SPECIAL2,Саркофаг: особый звук 2
+SI_SCORPION;SE_DIE_GURGLE,Скорпион: предсмертный хрип
+SI_SCORPION;SE_DIG,Скорпион: копает
+SI_SCORPION;SE_EMERGE_FROM_GROUND,Скорпион: вылезает из земли
+SI_SCORPION;SE_FOOTSTEP,Скорпион: шаг
+SI_SCORPION;SE_ROAR,Скорпион: рёв
+SI_SCORPION;SE_SPECIAL1,Скорпион: особый звук 1
+SI_SCORPION;SE_SWING_WEAPON,Скорпион: взмах оружием
+SI_SCORPION_KING;CS_PARTICLE_KING_SCORPION_STING_IDLE_01,"Король скорпионов: жало скорпиона, 1"
+SI_SCORPION_KING;SE_EMERGE_FROM_GROUND,Король скорпионов: вылезает из земли
+SI_SCORPION_KING;SE_FOOTSTEP,Король скорпионов: шаг
+SI_SCORPION_KING;SE_ROAR,Король скорпионов: рёв
+SI_SCORPION_KING;SE_SPECIAL1,Король скорпионов: особый звук 1
+SI_SCORPION_KING;SE_SPECIAL2,Король скорпионов: особый звук 2
+SI_SCORPION_KING;SE_SWING_WEAPON,Король скорпионов: взмах оружием
+SI_SCREAMER;SE_DIE_GURGLE,Крикун: предсмертный хрип
+SI_SCREAMER;SE_HIT,Крикун: получает удар
+SI_SCREAMER;SE_ROAR,Крикун: рёв
+SI_SCREAMER;SE_ROAR_LONG,Крикун: долгий рёв
+SI_SCREAMER;SE_ROAR_SHORT,Крикун: короткий рёв
+SI_SCREAMER;SE_SWING_WEAPON,Крикун: взмах оружием
+SI_STRAW_DUMMY;SE_SPECIAL1,Соломенное чучело: особый звук 1
+SI_SUMMONER;SE_BATTLE_CRY,Призыватель: боевой клич
+SI_SUMMONER;SE_DIE,Призыватель: смерть
+SI_SUMMONER;SE_FOOTSTEP,Призыватель: шаг
+SI_SUMMONER;SE_HIT,Призыватель: получает удар
+SI_SUMMONER;SE_LARGE_EFFORT,Призыватель: сильное усилие
+SI_SUMMONER;SE_ROAR,Призыватель: рёв
+SI_SUMMONER;SE_ROAR_SHORT,Призыватель: короткий рёв
+SI_SUMMONER;SE_SHEATHE_WEAPON,Призыватель: убирает оружие
+SI_SUMMONER;SE_SMALL_EFFORT,Призыватель: лёгкое усилие
+SI_SUMMONER;SE_SPECIAL1,Призыватель: особый звук 1
+SI_SUMMONER;SE_SWING_WEAPON,Призыватель: взмах оружием
+SI_SUMMONER;SE_UNSHEATHE_WEAPON,Призыватель: достаёт оружие
+SI_TROLL;SE_DIE,Тролль: смерть
+SI_TROLL;SE_DIG,Тролль: копает
+SI_TROLL;SE_EMERGE_FROM_GROUND,Тролль: вылезает из земли
+SI_TROLL;SE_FALL_TO_GROUND,Тролль: падает на землю
+SI_TROLL;SE_FOOTSTEP,Тролль: шаг
+SI_TROLL;SE_HIT,Тролль: получает удар
+SI_TROLL;SE_LAUGH,Тролль: смех
+SI_TROLL;SE_PUNCH_GROUND,Тролль: бьёт по земле
+SI_TROLL;SE_PUNCH_GROUND_SUB1,"Тролль: бьёт по земле, вариант 2"
+SI_TROLL;SE_ROAR,Тролль: рёв
+SI_TROLL;SE_ROAR_LONG,Тролль: долгий рёв
+SI_TROLL;SE_ROAR_SHORT,Тролль: короткий рёв
+SI_TROLL;SE_SPECIAL1,Тролль: особый звук 1
+SI_TROLL;SE_SWING_WEAPON,Тролль: взмах оружием
+SI_TROLL;SE_SWING_WEAPON_SUB1,"Тролль: взмах оружием, вариант 2"
+SI_TROLL;SE_UNARMED_SWING,Тролль: взмах рукой
+SI_TROLL_ICE;SE_DIE,Ледяной тролль: смерть
+SI_TWINBLADE;SE_BATTLE_CRY,Двухклинковый: боевой клич
+SI_TWINBLADE;SE_EXHAUSTED,Двухклинковый: устал
+SI_TWINBLADE;SE_FOOTSTEP;MATERIAL_EARTH,Двухклинковый: шаг (земля)
+SI_TWINBLADE;SE_FOOTSTEP;MATERIAL_GRASS,Двухклинковый: шаг (трава)
+SI_TWINBLADE;SE_FOOTSTEP;MATERIAL_METAL,Двухклинковый: шаг (металл)
+SI_TWINBLADE;SE_FOOTSTEP;MATERIAL_MUD,Двухклинковый: шаг (грязь)
+SI_TWINBLADE;SE_FOOTSTEP;MATERIAL_ROCK,Двухклинковый: шаг (камень)
+SI_TWINBLADE;SE_FOOTSTEP;MATERIAL_SAND,Двухклинковый: шаг (песок)
+SI_TWINBLADE;SE_FOOTSTEP;MATERIAL_SCRUB,Двухклинковый: шаг (кустарник)
+SI_TWINBLADE;SE_FOOTSTEP;MATERIAL_SNOW,Двухклинковый: шаг (снег)
+SI_TWINBLADE;SE_FOOTSTEP;MATERIAL_STRAW,Двухклинковый: шаг (солома)
+SI_TWINBLADE;SE_FOOTSTEP;MATERIAL_WATER,Двухклинковый: шаг (вода)
+SI_TWINBLADE;SE_FOOTSTEP;MATERIAL_WOOD,Двухклинковый: шаг (дерево)
+SI_TWINBLADE;SE_HIT,Двухклинковый: получает удар
+SI_TWINBLADE;SE_SKID,Двухклинковый: скольжение
+SI_TWINBLADE;SE_SWING_WEAPON,Двухклинковый: взмах оружием
+SI_TWINBLADE;SE_SWING_WEAPON_SUB1,"Двухклинковый: взмах оружием, вариант 2"
+SI_TWINBLADE;SE_UNARMED_SWING1,"Двухклинковый: взмах рукой, вариант 2"
+SI_TWINBLADE;SE_UNARMED_SWING_SUB1,"Двухклинковый: взмах рукой, вариант 2"
+SI_TWINBLADE;SE_UNSHEATHE_WEAPON1,"Двухклинковый: достаёт оружие, вариант 2"
+SI_UNDEAD;SE_DIE,Нежить: смерть
+SI_UNDEAD;SE_DIE_GURGLE,Нежить: предсмертный хрип
+SI_UNDEAD;SE_EMERGE_FROM_GROUND,Нежить: вылезает из земли
+SI_UNDEAD;SE_FALL_TO_GROUND,Нежить: падает на землю
+SI_UNDEAD;SE_FOOTSTEP;MATERIAL_EARTH,Нежить: шаг (земля)
+SI_UNDEAD;SE_FOOTSTEP;MATERIAL_GRASS,Нежить: шаг (трава)
+SI_UNDEAD;SE_FOOTSTEP;MATERIAL_METAL,Нежить: шаг (металл)
+SI_UNDEAD;SE_FOOTSTEP;MATERIAL_MUD,Нежить: шаг (грязь)
+SI_UNDEAD;SE_FOOTSTEP;MATERIAL_ROCK,Нежить: шаг (камень)
+SI_UNDEAD;SE_FOOTSTEP;MATERIAL_SAND,Нежить: шаг (песок)
+SI_UNDEAD;SE_FOOTSTEP;MATERIAL_SCRUB,Нежить: шаг (кустарник)
+SI_UNDEAD;SE_FOOTSTEP;MATERIAL_SNOW,Нежить: шаг (снег)
+SI_UNDEAD;SE_FOOTSTEP;MATERIAL_STRAW,Нежить: шаг (солома)
+SI_UNDEAD;SE_FOOTSTEP;MATERIAL_WATER,Нежить: шаг (вода)
+SI_UNDEAD;SE_FOOTSTEP;MATERIAL_WOOD,Нежить: шаг (дерево)
+SI_UNDEAD;SE_HIT,Нежить: получает удар
+SI_UNDEAD;SE_LARGE_EFFORT,Нежить: сильное усилие
+SI_UNDEAD;SE_PUNCH_GROUND,Нежить: бьёт по земле
+SI_UNDEAD;SE_ROAR,Нежить: рёв
+SI_UNDEAD;SE_ROAR_SHORT,Нежить: короткий рёв
+SI_UNDEAD;SE_SPECIAL1,Нежить: особый звук 1
+SI_UNDEAD;SE_SWING_WEAPON,Нежить: взмах оружием
+SI_UNDEAD;SE_UNSHEATHE_WEAPON,Нежить: достаёт оружие

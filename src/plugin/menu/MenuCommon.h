@@ -55,9 +55,10 @@ using namespace Memory::VP;
 extern std::atomic<bool> hideSheathedWeapons;
 extern std::atomic<int> givePotionState;
 extern std::atomic<int> givePotionGroups;
+// of each entry that stacks
+extern std::atomic<int> givePotionCount;
 extern std::atomic<int> giveItemResults[IM_ARRAYSIZE(giveItems)];
 extern std::atomic<bool> giveItemCancel;
-extern std::atomic<bool> giveItemDryRun;
 extern std::atomic<CThing *> givePotionHero;
 
 struct GiveStyleCard {
@@ -106,6 +107,9 @@ bool MatchesGiveGroup(int index, int group);
 void UpdateGivingItems(CWorld *wrld, CThing *hero);
 void StopGivingItems();
 int GiveItemByName(CThing *hero, const char *itemName, int count);
+// whether it makes sense to ask how many
+bool GiveCountable(int index, int defId);
+void GiveListedItem(CThing *hero, int index, int count);
 
 extern std::atomic<bool> stopLastGuardTier;
 
@@ -151,6 +155,16 @@ enum eRememberedToggle {
   RT_KEEP_SUMMON_CREATURE,
   RT_NO_ITEM_LIMIT,
   RT_RUSH_NO_TARGET,
+  // the pieces the hero wears and does not show, in the order of WornHideRule::Part
+  RT_HIDE_WORN_HEAD,
+  RT_HIDE_WORN_TORSO,
+  RT_HIDE_WORN_HANDS,
+  RT_HIDE_WORN_LEGS,
+  RT_HIDE_WORN_FEET,
+  RT_SHIELD_THORNS,
+  RT_NO_NEW_SCARS,
+  RT_KEEP_HAIR,
+  RT_KEEP_CLOTHES,
   RT_COUNT
 };
 
@@ -211,8 +225,16 @@ private:
 };
 void ShowWarnMarker(const char *desc);
 // returns true only after the player answers Yes in the popup
-bool ConfirmButton(const char *label, const char *question,
-                   const ImVec2 &size = ImVec2(0, 0));
+// kind: what the question is remembered as, the label without one
+bool ConfirmButton(const char *label, const char *question, const ImVec2 &size = ImVec2(0.0f, 0.0f),
+                   const char *kind = nullptr);
+
+// Questions the player does not want to see again
+bool AskSkipped(const std::string &id);
+void SkipAsking(const std::string &id);
+void AskEverythingAgain();
+// the box of a question, ticked is kept until the answer is yes
+void NeverAskBox(bool &ticked);
 // developer items: Player tab, mode lists, manual name inputs
 bool DeveloperMode();
 std::string ToLowerUTF8(const char *text);
@@ -266,6 +288,7 @@ extern std::map<std::string, Translation> building_dir;
 extern std::map<std::string, Translation> holysites_dir;
 extern std::map<std::string, Translation> quests_dir;
 extern std::map<std::string, Translation> weapons_dir;
+extern std::map<std::string, Translation> sounds_dir;
 
 extern std::map<std::string, Translation> creature_modes_dir;
 extern std::map<std::string, Translation> player_modes_dir;
@@ -382,6 +405,8 @@ void HoldGhost();
 void DrawGizmoOptions(CThing *thing);
 // False for the hero and whatever someone holds or wears
 bool CanDelete(CThing *thing);
+// from the next world update, if it may still be deleted then
+void DeleteThing(CThing *thing, const std::string &name);
 // "Show" checkbox of the creature spawner and list
 extern bool previewCreatures;
 void DrawCreaturePreviewToggle();
@@ -391,10 +416,6 @@ void SelectThing(CThing *thing, int type);
 // editor camera go to its thing
 void CardFocused(CThing *thing, bool &wasFocused);
 
-// What a tab of a card of the new menu shows
-enum class CardPart { Main, Behavior, Things, Content, Position, Look, More };
-void DrawCreaturePart(FableMenu::CreatureDataWindow &window, CardPart part);
-void DrawObjectPart(CThing *object, FableMenu::ObjectDataWindow &window, CardPart part, bool building);
 // SameLine, but to the next line if a button with this label does not fit
 void SameLineIfFits(const std::string &label);
 
@@ -405,3 +426,12 @@ void DrawEyeModels(CThing *thing, bool hero, const char *ownLabel = nullptr);
 const int meleeOnly = 0, rangedOnly = 1;
 void DrawWeaponModels(CThing *holder, bool hero, int only = -1, const char *ownLabel = nullptr);
 void DrawCustomModel(CThing *thing, int &model, bool item);
+// the same laid out as rows of a card of the new menu
+void DrawCardModel(CThing *thing, int &model, bool item);
+void DrawContainerCard(CThing *object, bool &picking);
+// Position, rotation and health of a thing as clipboard text
+void CopyThing(CThing *thing);
+void PasteThing(CThing *thing);
+// Ctrl+V of such a text into the field just drawn; true if the thing took it
+bool PasteIntoField(CThing *thing);
+void DrawReadableCard(CThing *object);

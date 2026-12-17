@@ -15,3 +15,8 @@ void CUserProfileManager::GetAssignedInputForAction(EGameAction action, bool pas
 {
 	CallMethod<0x408C90, CUserProfileManager*, EGameAction, bool, CActionInputControl*>(this, action, passive, input_control);
 }
+
+void CUserProfileManager::GetAssignedInputForMovementAction(EGameAction action, bool passive, const float* direction, CActionInputControl* input_control)
+{
+	CallMethod<0x408D90, CUserProfileManager*, EGameAction, bool, const float*, CActionInputControl*>(this, action, passive, direction, input_control);
+}

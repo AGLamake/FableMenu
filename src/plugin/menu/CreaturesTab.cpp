@@ -40,7 +40,7 @@ void ReplaceDeadCreature(CThing *body) {
 }
 
 // The faction, and the hero's company for a follower
-static void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &request) {
+void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &request) {
   if (!creature->HasTC(TCI_ENEMY)) {
     CCharString enemyTC((char *)"CTCEnemy");
     creature->AddTC(&enemyTC, 0, 0);
@@ -327,11 +327,12 @@ void FableMenu::DrawCreaturesTab()
       if (previewCreatures && !spawnedId)
         HeroPreview::Show(creature ? creature->original : std::string(), true);
 
-      if (ImGui::Button(
-              GetLang()
-                  .ReadString("Creatures", "creature_spawn", "Spawn Creature")
-                  .c_str(),
-              {-FLT_MIN, 0})) {
+      const char *spawn = GetLang().ReadString("Creatures", "creature_spawn", "Spawn Creature").c_str();
+      if (crashes ? ConfirmButton(spawn,
+                                  GetLang().ReadString("Creatures", "creature_crash_warning",
+                                                       "This creature is known to cause crashes when spawned!").c_str(),
+                                  {-FLT_MIN, 0}, "crash")
+                  : ImGui::Button(spawn, {-FLT_MIN, 0})) {
         LogDebug("Spawning creature %d x%d", creatureId, creatureCount);
         spawnedId = creatureId;
         if (crashes)
@@ -535,7 +536,7 @@ void FableMenu::DrawCreaturesTab()
                         .ReadString("CreatureFilter", "filter_replace_dead",
                                     "Replace With Living")
                         .c_str(),
-                    question.c_str()))
+                    question.c_str(), ImVec2(0.0f, 0.0f), creatureName.crashes ? "crash" : "replace"))
               ReplaceDeadCreature(creature);
           }
           ImGui::PopID();

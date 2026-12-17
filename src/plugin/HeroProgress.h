@@ -20,6 +20,7 @@ bool RequestRenownLevel(int level);
 // differs or the hero is not there, nothing is changed then.
 bool ApplyAge(CThing *hero, CGameScriptInterface *script, float age);
 bool ApplyMorality(CThing *hero, CGameScriptInterface *script, int morality);
+bool ApplyTeenager(CThing *hero, CGameScriptInterface *script, bool teenager);
 bool ApplyRenown(CThing *hero, CGameScriptInterface *script, int points);
 
 void Update(CThing *hero, CGameScriptInterface *script, bool loading);

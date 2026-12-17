@@ -28,6 +28,9 @@ inline const char *IconData(const std::string &name) {
       {"cam", "M3 7h12v11H3zM15 11l6-4v11l-6-4"},
       {"gear", "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"},
       {"window", "M3 5h18v14H3zM3 9h18"},
+      {"lua", "M3 5h18v14H3zM7 9.5l3 2.5-3 2.5M12.5 15H17"},
+      {"wand", "M4 20 15 9M15 3v3M15 12v2M9 9h3M18 9h3M11 5l2 2M19 5l-2 2M19 13l-2-2"},
+      {"star", "M12 3l3 6 6 1-4 4 1 7-6-3-6 3 1-7-4-4 6-1z"},
   };
   for (const auto &icon : icons)
     if (name == icon.name)

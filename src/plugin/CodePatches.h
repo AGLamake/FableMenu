@@ -6,7 +6,6 @@
 namespace CodePatches {
 
 enum Id {
-  CameraFov,
   FreezeTime,
   NoBodyguardsLimit,
   ForceLoadRegion,

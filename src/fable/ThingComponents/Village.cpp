@@ -1,4 +1,5 @@
 #include "Village.h"
+#include "../Thing.h"
 #include "../../core.h"
 
 void CTCVillage::EnableGuards(bool enable)
@@ -117,4 +118,34 @@ bool CTCVillage::SetGuardRespawnQuantity(int tier, int quantity)
 		(*(int**)(def + 0xB4))[tier] = quantity;
 	ReleaseDef(def);
 	return changed;
+}
+
+namespace {
+
+// the thing a CIntelligentPointer holds, null once it is gone
+CThing* Held(const char* pointer)
+{
+	void* const* reference = *(void* const* const*)(pointer + 4);
+	CThing* thing = reference ? (CThing*)*reference : nullptr;
+	return thing && !(((const unsigned char*)thing)[0x91] & 1) ? thing : nullptr;
+}
+
+}
+
+// The list the game walks in EnableVillagerDefTypes: dummy villager things,
+// their component has the kind at 0xC, the villager at 0x30, enabled at 0x48
+void CTCVillage::GetVillagerPlaces(std::vector<CVillagerPlace>& result)
+{
+	result.clear();
+	const char* head = *(const char* const*)((const char*)this + 0x74);
+	if (!head)
+		return;
+	int left = 4096;
+	for (const char* node = *(const char* const*)head; node && node != head && left-- > 0; node = *(const char* const*)node) {
+		CThing* dummy = Held(node + 8);
+		if (!dummy || !dummy->HasTC(TCI_DUMMY_VILLAGER))
+			continue;
+		const char* place = (const char*)dummy->GetTC(TCI_DUMMY_VILLAGER);
+		result.push_back({ *(const int*)(place + 0xC), *(const bool*)(place + 0x48), Held(place + 0x30) });
+	}
 }

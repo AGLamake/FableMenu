@@ -1,4 +1,5 @@
 #include "GameFlow.h"
+#include "ChangeLog.h"
 
 #include "menu/MenuCommon.h"
 #include "../gui/log.h"
@@ -164,6 +165,7 @@ void SetSkipCutscenes(bool skip) { skipCutscenes.store(skip); }
 
 void Update(CWorld *wrld, bool menuOpen) {
   static int frame = 0;
+  ChangeLog::WorldState(wrld && !wrld->isLoadSave());
   if (!wrld || wrld->isLoadRegion() || wrld->isLoadSave()) {
     saveBlock.store(static_cast<int>(SaveBlock::Loading));
     if (!wrld || wrld->isLoadSave())

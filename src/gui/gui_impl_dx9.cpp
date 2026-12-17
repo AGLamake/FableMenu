@@ -10,6 +10,8 @@
 #include "../plugin/FreeCamera.h"
 #include "../plugin/ItemIcons.h"
 #include "../plugin/ui/Theme.h"
+#include "../plugin/ui/Themes.h"
+#include "../utils/MemoryMgr.h"
 #include "../utils/ModPaths.h"
 #include "notifications.h"
 
@@ -18,11 +20,34 @@
 bool  GUIImplementationDX9::ms_bInit = false;
 bool  GUIImplementationDX9::ms_bFailed = false;
 bool  GUIImplementationDX9::ms_bShouldReloadFonts = false;
+bool  GUIImplementationDX9::ms_bShouldReloadTheme = false;
 HWND  GUIImplementationDX9::ms_hWindow = 0;
 LPDIRECT3DDEVICE9 GUIImplementationDX9::ms_pDevice = nullptr;
 WNDPROC GUIImplementationDX9::ms_pWndProc = 0;
 bool  GUIImplementationDX9::ms_bWindowed = false;
 bool  GUIImplementationDX9::ms_bCursorClipped = false;
+
+// The game takes only the messages of its own window from the queue. Windows
+// changes the keyboard layout through hidden windows of the same thread, and
+// theirs were left there. Both PeekMessage calls of the loop are made to ask
+// for all of them.
+static void TakeAllMessages()
+{
+	static const uintptr_t calls[] = {0x9A4F32, 0x9A4F86};
+	// mov eax, [esi+94h], the window of the game
+	for (const uintptr_t address : calls)
+		if (!Memory::MemEquals(address, {0x8B, 0x86, 0x94, 0x00, 0x00, 0x00}))
+		{
+			LogWarning("Message loop does not match this Fable.exe, the keyboard layout may not switch");
+			return;
+		}
+	for (const uintptr_t address : calls)
+	{
+		// xor eax, eax
+		Memory::VP::Patch(address, {0x33, 0xC0});
+		Memory::VP::Nop(address + 2, 4);
+	}
+}
 
 // The menu is drawn in the first scene of a frame that goes to the screen.
 static bool s_drawn = false;
@@ -111,6 +136,10 @@ bool GUIImplementationDX9::ImGui_Init(LPDIRECT3DDEVICE9 pDevice)
 		return false;
 	}
 	
+	TakeAllMessages();
+
+	// the pictures of a theme are made on it
+	ms_pDevice = pDevice;
 	ImGui_SetStyle();
 	LogInfo("Init OK");
 	return true;
@@ -118,6 +147,7 @@ bool GUIImplementationDX9::ImGui_Init(LPDIRECT3DDEVICE9 pDevice)
 
 void GUIImplementationDX9::ImGui_SetStyle()
 {
+	Themes::Load(ms_pDevice);
 	ApplyMenuColor();
 	ImGui_ReloadFont();
 }
@@ -133,7 +163,14 @@ void GUIImplementationDX9::ImGui_ReloadFont()
 	ImGuiIO& io = ImGui::GetIO();
 	io.Fonts->Clear();
 	LoadFonts(fMenuScale);
-	io.Fonts->Build();
+	if (!io.Fonts->Build())
+	{
+		LogWarning("The fonts of the theme can't be built, the standard ones are used");
+		Themes::DropFonts();
+		io.Fonts->Clear();
+		LoadFonts(fMenuScale);
+		io.Fonts->Build();
+	}
 
 	ImGui_ImplDX9_InvalidateDeviceObjects();
 
@@ -273,6 +310,12 @@ LRESULT WINAPI GUIImplementationDX9::WndProc(const HWND hWnd, UINT uMsg, WPARAM 
 		else
 			GetMenu().OnHotkey((int)wParam);
 		break;
+	case WM_INPUTLANGCHANGEREQUEST:
+		// Alt+Shift, the game's window procedure drops it and the layout stays
+		return DefWindowProc(hWnd, uMsg, wParam, lParam);
+	case WM_INPUTLANGCHANGE:
+		LogDebug("Keyboard layout %08X", static_cast<unsigned>(lParam));
+		break;
 	case WM_MOUSEWHEEL:
 		if (FreeCamera::EditorMode())
 			FreeCamera::ms_nWheel += GET_WHEEL_DELTA_WPARAM(wParam);
@@ -348,7 +391,12 @@ void GUIImplementationDX9::ImGui_Process(LPDIRECT3DDEVICE9 pDevice)
 	if (!ms_bInit)
 		return;
 
-	if (ms_bShouldReloadFonts)
+	if (ms_bShouldReloadTheme)
+	{
+		ms_bShouldReloadTheme = false;
+		ImGui_SetStyle();
+	}
+	else if (ms_bShouldReloadFonts)
 		ImGui_ReloadFont();
 
 	ImGui_ImplDX9_NewFrame();
