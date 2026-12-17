@@ -30,7 +30,7 @@ To add a language, copy `FableMenu/lang/ru/` to a new folder under `FableMenu/la
 
 ## Lua scripts
 
-The Scripts section of the menu has an editor and runs scripts from `FableMenu/scripts`; examples are in `FableMenu/scripts/examples`. Everything a script can do is listed in the [Lua API reference](data/scripts/API.md).
+With developer mode on, the Scripts section of the menu has an editor and runs scripts from `FableMenu/scripts`; examples are in `FableMenu/scripts/examples`. Everything a script can do is listed in the [Lua API reference](data/scripts/API.md).
 
 ## Troubleshooting
 

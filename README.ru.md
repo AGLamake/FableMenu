@@ -30,7 +30,7 @@ FableMenu — плагин для Fable: The Lost Chapters на PC. В этой 
 
 ## Скрипты Lua
 
-В разделе «Скрипты» меню есть редактор и запуск скриптов из `FableMenu/scripts`; примеры лежат в `FableMenu/scripts/examples`. Всё, что доступно скриптам, описано в [справочнике Lua API](data/scripts/API.ru.md).
+В режиме разработчика в разделе «Скрипты» есть редактор и запуск скриптов из `FableMenu/scripts`; примеры лежат в `FableMenu/scripts/examples`. Всё, что доступно скриптам, описано в [справочнике Lua API](data/scripts/API.ru.md).
 
 ## Решение проблем
 
