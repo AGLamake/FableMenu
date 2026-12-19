@@ -199,10 +199,37 @@ static bool HasDisplayMode(IDirect3D9* d3d, UINT adapter, D3DFORMAT format, UINT
 	return false;
 }
 
+static void LogDeviceParams(IDirect3D9* d3d, UINT adapter, D3DPRESENT_PARAMETERS* params)
+{
+	D3DDISPLAYMODE mode = {};
+	d3d->GetAdapterDisplayMode(adapter, &mode);
+	RECT client = {};
+	if (params->hDeviceWindow)
+		GetClientRect(params->hDeviceWindow, &client);
+	LogInfo("Device: windowed %d, backbuffer %ux%u, adapter mode %ux%u, window client %ldx%ld",
+	        params->Windowed, params->BackBufferWidth, params->BackBufferHeight, mode.Width, mode.Height,
+	        client.right - client.left, client.bottom - client.top);
+}
+
 void FitFullscreenBackBuffer(IDirect3D9* d3d, UINT adapter, D3DPRESENT_PARAMETERS* params)
 {
-	if (!SettingsMgr->bNativeFullscreen || !params || params->Windowed)
+	if (params)
+		LogDeviceParams(d3d, adapter, params);
+	if (!SettingsMgr->bNativeFullscreen || !params)
 		return;
+
+	// windowed: the frontend asks for 1024x768 on a reset, keep the window's size
+	if (params->Windowed)
+	{
+		const UINT width = SettingsMgr->iDefaultX, height = SettingsMgr->iDefaultY;
+		if (width && height && (params->BackBufferWidth != width || params->BackBufferHeight != height))
+		{
+			params->BackBufferWidth = width;
+			params->BackBufferHeight = height;
+			LogInfo("Windowed backbuffer set to %ux%u", width, height);
+		}
+		return;
+	}
 
 	// the display mode is in real pixels, GetSystemMetrics is scaled by DPI
 	D3DDISPLAYMODE mode;
