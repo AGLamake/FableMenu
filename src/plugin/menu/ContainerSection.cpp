@@ -251,6 +251,24 @@ void DrawKeys(CThing *chest) {
             kind >= 0, chest, ChestKeys::SetKind);
 }
 
+// name on one line, cut with dots to fit the width, full name in the tooltip
+void TextFitted(const std::string &text, float room) {
+  std::string shown = text;
+  if (ImGui::CalcTextSize(text.c_str()).x > room) {
+    const float dots = ImGui::CalcTextSize("...").x;
+    size_t end = text.size();
+    while (end > 0 && ImGui::CalcTextSize(text.c_str(), text.c_str() + end).x + dots > room) {
+      --end;
+      while (end > 0 && (text[end] & 0xC0) == 0x80)
+        --end;
+    }
+    shown = text.substr(0, end) + "...";
+  }
+  ImGui::TextUnformatted(shown.c_str());
+  if (shown != text && ImGui::IsItemHovered())
+    ImGui::SetTooltip("%s", text.c_str());
+}
+
 const std::string &CardText(const char *key) { return NewMenuText("NewMenu", key); }
 
 void CardGold(CThing *object) {
@@ -355,9 +373,10 @@ void DrawContainerCard(CThing *object, bool &picking) {
     CardRows::Row("", ImGui::GetContentRegionAvail().x);
     ItemIcon(def);
     ImGui::AlignTextToFramePadding();
-    ImGui::TextUnformatted(name.c_str());
-    ImGui::SameLine();
     const float width = ButtonWidth(remove.c_str(), ButtonLook::Small);
+    const float room = ImGui::GetWindowContentRegionMax().x - width - ImGui::GetStyle().ItemSpacing.x - ImGui::GetCursorPosX();
+    TextFitted(name, room);
+    ImGui::SameLine();
     ImGui::SetCursorPosX(ImGui::GetWindowContentRegionMax().x - width);
     if (StyledButton(remove.c_str(), ButtonLook::Small))
       RemoveItem(object, i, def);
