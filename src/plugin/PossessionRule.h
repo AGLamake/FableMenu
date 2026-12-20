@@ -13,7 +13,7 @@ struct Point {
 enum Gait { walk = 3, jog = 5, run = 7 };
 
 // how far ahead the creature is told to go, it gets there only if the key is held
-constexpr float reach = 4.0f;
+constexpr float reach = 8.0f;
 // how close the goal comes when the creature can't walk towards it
 constexpr float minReach = 0.5f;
 // updates without moving after which the goal is given again
@@ -67,9 +67,10 @@ struct Walk {
     still = going && x * x + y * y < 0.005f * 0.005f ? still + 1 : 0;
     last = pos;
     const float gx = goal.x - pos.x, gy = goal.y - pos.y;
-    const float close = ahead < 2.0f ? ahead / 2 : 1.0f;
-    // ten degrees
-    const bool turned = direction.x * heading.x + direction.y * heading.y < 0.985f;
+    // a new goal makes the creature start its walk over, so it comes before the old one is half way
+    const float close = ahead / 2;
+    // eighteen degrees, a small turn of the mouse keeps the walk going
+    const bool turned = direction.x * heading.x + direction.y * heading.y < 0.95f;
     const bool stopped = still >= stillLimit;
     if (going && !turned && !stopped && wanted == gait && gx * gx + gy * gy > close * close)
       return false;
