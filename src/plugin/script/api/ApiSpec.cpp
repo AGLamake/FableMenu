@@ -663,7 +663,7 @@ global timers Timers
 global game Game
 global menu Menu
 
-# excluded: console scriptnew scriptstop scriptfolder dev givemodel buildwin mpinall setsave cmodel cadv
+# excluded: eat console scriptnew scriptstop scriptfolder dev givemodel buildwin mpinall setsave cmodel cadv
 # excluded: qcore qopt qscr qloc cname cid ccount cpos getpos oname oid ospawn orbval qname
 # excluded: bfollow bdist bturn gmode gspace gsnap gstep gang gundo
 )spec";

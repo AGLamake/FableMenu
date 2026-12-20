@@ -2,6 +2,9 @@
 #include "HeroCommon.h"
 #include "../../FishForecast.h"
 #include "../../FishWeight.h"
+#include "../../ConsumeItem.h"
+#include "../../GiveAllItems.h"
+#include "../../menu/ItemParts.h"
 #include "../NewMenu.h"
 #include "../Strings.h"
 #include "../Theme.h"
@@ -473,6 +476,40 @@ MenuFunction Drunkenness() {
   return fn;
 }
 
+// Food and potions of the give lists, the rest of them is not for eating
+bool Edible(int index) {
+  const GiveItemSpec &item = giveItems[index];
+  if (item.kind != kindProduce && item.kind != kindPotions)
+    return false;
+  for (const char *other : {"SACK", "KEG", "CRATE"}) {
+    if (strstr(item.name, other))
+      return false;
+  }
+  return true;
+}
+
+void Eat() {
+  static int chosen = -1;
+  const std::string &button = NewMenuText("NewMenu", "eat_use");
+  const float width = ButtonWidth(button.c_str(), ButtonLook::Plain);
+  ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - width - ImGui::GetStyle().ItemSpacing.x);
+  SearchPick pick;
+  if (SearchCombo("##eat", chosen < 0 ? "" : GiveItemShownName(chosen), [](SearchRows &rows) {
+        for (int i = 0; i < IM_ARRAYSIZE(giveItems); i++) {
+          if (Edible(i))
+            AddSearchRow(rows, i, GiveItemShownName(i));
+        }
+      }, chosen, pick))
+    chosen = pick.id;
+  ImGui::SameLine();
+  ImGui::BeginDisabled(chosen < 0 || !Game::Hero());
+  if (MenuButton(button.c_str())) {
+    const char *object = giveItems[chosen].name;
+    WorldActions::QueueOnThing(Game::Hero(), [object](CWorld *, CThing *hero) { ConsumeItem::Use(hero, object); });
+  }
+  ImGui::EndDisabled();
+}
+
 void LearnAll() {
   WorldActions::Queue([](CWorld *) {
     CThing *hero = Game::Hero();
@@ -660,6 +697,7 @@ void RegisterHeroSection() {
       Count("rentotal", 10000000, 10.0f, [] { return Stats() ? &Stats()->m_nRenownTotal : nullptr; }),
       Count("reninlvl", 10000000, 10.0f, [] { return Stats() ? &Stats()->m_nRenownPointsInLevel : nullptr; }),
 
+      Picker("eat", flags, Eat),
       Picker("title", flags, Title),
 
       Age(),

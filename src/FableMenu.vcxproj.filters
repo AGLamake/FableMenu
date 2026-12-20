@@ -258,6 +258,9 @@
     <ClInclude Include="plugin\CodePatches.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\ConsumeItem.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\HeroHands.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -822,6 +825,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\CodePatches.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\ConsumeItem.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\HeroHands.cpp">

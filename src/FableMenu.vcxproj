@@ -337,6 +337,7 @@
     <ClInclude Include="plugin\HeroTattoos.h" />
     <ClInclude Include="plugin\CodePatches.h" />
     <ClInclude Include="helper\FormatCheck.h" />
+    <ClInclude Include="plugin\ConsumeItem.h" />
     <ClInclude Include="plugin\HeroHands.h" />
     <ClInclude Include="plugin\ModelCatalog.h" />
     <ClInclude Include="plugin\MapMarks.h" />
@@ -568,6 +569,7 @@
     <ClCompile Include="plugin\CharacterAppearance.cpp" />
     <ClCompile Include="plugin\HeroTattoos.cpp" />
     <ClCompile Include="plugin\CodePatches.cpp" />
+    <ClCompile Include="plugin\ConsumeItem.cpp" />
     <ClCompile Include="plugin\HeroHands.cpp" />
     <ClCompile Include="plugin\MapMarks.cpp" />
     <ClCompile Include="plugin\HeroOutfit.cpp" />
