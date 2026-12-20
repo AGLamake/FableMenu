@@ -39,9 +39,17 @@ void ReplaceDeadCreature(CThing *body) {
   });
 }
 
+// Spawned villagers come without flags for dying; the rest keep their own
+void MakeKillable(CWorld *world, CThing *creature) {
+  CGameScriptInterface *script = world->GetScriptInterface();
+  if (script && !creature->CanBeKilled())
+    script->EntitySetAsKillable(creature, true);
+}
+
 // The faction, and the hero's company for a follower
 void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &request) {
-  if (!creature->HasTC(TCI_ENEMY)) {
+  const bool hadEnemy = creature->HasTC(TCI_ENEMY);
+  if (!hadEnemy) {
     CCharString enemyTC((char *)"CTCEnemy");
     creature->AddTC(&enemyTC, 0, 0);
   }
@@ -50,8 +58,12 @@ void SetUpSpawned(CThing *creature, CThing *hero, const SpawnRequest &request) {
     LogWarning("Creature %d takes no faction", request.id);
     return;
   }
-  if (!request.faction.empty()) {
-    CCharString faction((char *)request.faction.c_str());
+  // without a choice a creature that came with no faction joins the villagers
+  std::string name = request.faction;
+  if (name.empty() && !hadEnemy)
+    name = "FACTION_VILLAGERS";
+  if (!name.empty()) {
+    CCharString faction((char *)name.c_str());
     enemy->SetFaction(&faction);
   }
 
@@ -69,12 +81,15 @@ void QueueSpawn(const SpawnRequest &request) {
     LogWarning("Creature %d is not spawned, the position is wrong", request.id);
     return;
   }
-  WorldActions::Queue([request](CWorld *) {
+  WorldActions::Queue([request](CWorld *world) {
     CThing *hero = Game::Hero();
     CVector position = request.position;
     for (int i = 1; i <= request.count; i++) {
       CThing *creature = CreateCreature(request.id, &position, 0);
-      if (creature && (request.advanced || request.follower) && hero)
+      if (!creature)
+        continue;
+      MakeKillable(world, creature);
+      if (hero)
         SetUpSpawned(creature, hero, request);
     }
   });
