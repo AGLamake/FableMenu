@@ -18,6 +18,11 @@ constexpr float reach = 8.0f;
 constexpr float minReach = 0.5f;
 // updates without moving after which the goal is given again
 constexpr int stillLimit = 5;
+// goals turned aside before the creature gives up and only comes closer
+constexpr int slideTries = 4;
+// how far the creature walks aside before it tries straight on again
+constexpr float slideDistance = 6.0f;
+constexpr float slideReach = 4.0f;
 constexpr float minPitch = -1.2f;
 constexpr float maxPitch = 0.6f;
 
@@ -60,12 +65,27 @@ struct Walk {
   int still = 0;
   // why the last call asked for a new goal, for the log
   const char *why = "";
+  // at an obstacle the goal is turned aside for a while, the creature slides along it
+  int jams = 0;
+  float slideLeft = 0.0f;
 
-  void Stop() { going = false; }
+  void Stop() {
+    going = false;
+    jams = 0;
+    slideLeft = 0.0f;
+  }
 
   // true when the goal is new
   bool Update(const Point &pos, const Point &direction, Gait wanted) {
     const float x = pos.x - last.x, y = pos.y - last.y;
+    bool slid = false;
+    if (slideLeft > 0.0f) {
+      slideLeft -= sqrtf(x * x + y * y);
+      if (slideLeft <= 0.0f) {
+        jams = 0;
+        slid = true;
+      }
+    }
     still = going && x * x + y * y < 0.005f * 0.005f ? still + 1 : 0;
     last = pos;
     const float gx = goal.x - pos.x, gy = goal.y - pos.y;
@@ -74,16 +94,35 @@ struct Walk {
     // eighteen degrees, a small turn of the mouse keeps the walk going
     const bool turned = direction.x * heading.x + direction.y * heading.y < 0.95f;
     const bool stopped = still >= stillLimit;
-    if (going && !turned && !stopped && wanted == gait && gx * gx + gy * gy > close * close)
+    if (going && !turned && !stopped && !slid && wanted == gait && gx * gx + gy * gy > close * close)
       return false;
-    // at an obstacle the goal comes close in a few steps, not one half at a time
-    why = !going ? "start" : wanted != gait ? "gait" : turned ? "turn" : stopped ? "stuck" : "near";
-    ahead = !stopped ? reach : ahead / 4 > minReach ? ahead / 4 : minReach;
+    why = !going ? "start" : wanted != gait ? "gait" : turned ? "turn" : stopped ? "stuck" : slid ? "slide" : "near";
+    if (!going || turned) {
+      jams = 0;
+      slideLeft = 0.0f;
+    }
+    Point aim = direction;
+    if (stopped && !turned) {
+      jams++;
+      if (jams <= slideTries) {
+        // aside by 45 degrees, then to the other side, then 90
+        static const float turn[slideTries][2] = {{0.7071f, 0.7071f}, {0.7071f, -0.7071f}, {0.0f, 1.0f}, {0.0f, -1.0f}};
+        const float c = turn[jams - 1][0], s = turn[jams - 1][1];
+        aim = {direction.x * c - direction.y * s, direction.x * s + direction.y * c, 0.0f};
+        slideLeft = slideDistance;
+        ahead = slideReach;
+      } else {
+        // nowhere to slide, the goal comes close in a few steps, not one half at a time
+        ahead = ahead / 4 > minReach ? ahead / 4 : minReach;
+      }
+    } else {
+      ahead = reach;
+    }
     going = true;
     still = 0;
     gait = wanted;
     heading = direction;
-    goal = {pos.x + direction.x * ahead, pos.y + direction.y * ahead, pos.z};
+    goal = {pos.x + aim.x * ahead, pos.y + aim.y * ahead, pos.z};
     return true;
   }
 };

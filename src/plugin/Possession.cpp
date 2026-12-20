@@ -81,6 +81,9 @@ bool drawWasDown = false, strikeWasDown = false, sneakWasDown = false, exitWasDo
 CCamera *moved = nullptr;
 CVector gameCameraPos;
 PossessionRule::Walk walking;
+// the last step the navigator took, the body is turned along it
+float stepX = 0.0f, stepY = 0.0f;
+DWORD stepAt = 0;
 
 // the keys the hero is played with, those of the game's default scheme to begin with
 struct Keys {
@@ -204,7 +207,10 @@ bool __fastcall Brain(CThing *creature, void *edx, int frame, unsigned char *out
     if (!fresh && navigator)
       navigator[navigatorWalking] = 1;
     // the walk itself only moves it, without this it goes sideways
-    ThingTransform::Turn(creature, CVector(direction.x, direction.y, 0.0f));
+    // along the step the game takes, which is not the keys while it finds the way round something or has not
+    // yet followed a turn; with no step lately along the keys
+    const bool stepping = GetTickCount() - stepAt < 250;
+    ThingTransform::Turn(creature, stepping ? CVector(stepX, stepY, 0.0f) : CVector(direction.x, direction.y, 0.0f));
   } else {
     walking.Stop();
   }
@@ -241,6 +247,15 @@ int __fastcall Follow(unsigned char *navigator, void *edx, int *result, unsigned
   static DWORD logged = 0;
   if (body && *reinterpret_cast<CThing **>(navigator + 4) == body) {
     follows++;
+    {
+      const float *taken = reinterpret_cast<const float *>(result + 1);
+      const float size = sqrtf(taken[0] * taken[0] + taken[1] * taken[1]);
+      if (size > 0.05f) {
+        stepX = taken[0] / size;
+        stepY = taken[1] / size;
+        stepAt = GetTickCount();
+      }
+    }
     // a step shorter than the speed or off the heading is what is seen as a stop or a sidestep
     const float *moved = reinterpret_cast<const float *>(result + 1);
     const float speed = At<float>(navigator, 0x34);
