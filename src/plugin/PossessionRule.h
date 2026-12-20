@@ -17,7 +17,8 @@ constexpr float reach = 8.0f;
 // how close the goal comes when the creature can't walk towards it
 constexpr float minReach = 0.5f;
 // updates without moving after which the goal is given again
-constexpr int stillLimit = 5;
+// a new goal makes the game look for the way, up to four updates without a step
+constexpr int stillLimit = 7;
 // goals turned aside before the creature gives up and only comes closer
 constexpr int slideTries = 4;
 // how far the creature walks aside before it tries straight on again
@@ -60,7 +61,8 @@ inline bool Direction(float yaw, bool forward, bool back, bool left, bool right,
 struct Walk {
   bool going = false;
   Gait gait = jog;
-  Point heading{}, goal{}, last{};
+  // anchor is what the game was given with the last new goal, goal is kept ahead of the creature for it to read
+  Point heading{}, goal{}, anchor{}, aimed{}, last{};
   float ahead = reach;
   int still = 0;
   // why the last call asked for a new goal, for the log
@@ -88,14 +90,17 @@ struct Walk {
     }
     still = going && x * x + y * y < 0.005f * 0.005f ? still + 1 : 0;
     last = pos;
-    const float gx = goal.x - pos.x, gy = goal.y - pos.y;
+    const float gx = anchor.x - pos.x, gy = anchor.y - pos.y;
     // a new goal makes the creature start its walk over, so it comes before the old one is half way
     const float close = ahead / 2;
     // eighteen degrees, a small turn of the mouse keeps the walk going
     const bool turned = direction.x * heading.x + direction.y * heading.y < 0.95f;
     const bool stopped = still >= stillLimit;
-    if (going && !turned && !stopped && !slid && wanted == gait && gx * gx + gy * gy > close * close)
+    if (going && !turned && !stopped && !slid && wanted == gait && gx * gx + gy * gy > close * close) {
+      // the walk goes on, and the goal goes on with it, if the game reads it again there is no new search
+      goal = {pos.x + aimed.x * ahead, pos.y + aimed.y * ahead, pos.z};
       return false;
+    }
     why = !going ? "start" : wanted != gait ? "gait" : turned ? "turn" : stopped ? "stuck" : slid ? "slide" : "near";
     if (!going || turned) {
       jams = 0;
@@ -122,7 +127,9 @@ struct Walk {
     still = 0;
     gait = wanted;
     heading = direction;
+    aimed = aim;
     goal = {pos.x + aim.x * ahead, pos.y + aim.y * ahead, pos.z};
+    anchor = goal;
     return true;
   }
 };
