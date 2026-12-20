@@ -11,6 +11,7 @@
 #include "../../WorldActions.h"
 #include "../../menu/DefNames.h"
 #include "../../menu/NearParts.h"
+#include "../../../gui/imgui/imgui_internal.h"
 
 // The creatures and objects of the location
 
@@ -117,11 +118,18 @@ void Filters() {
   ImGui::PopID();
 }
 
+// width of the health bar; the row leaves this much room at its right
+float BarWidth() {
+  return ImGui::GetFontSize() * 3.5f;
+}
+
 // whether the creature is the hero's enemy and how hurt it is, at the right of its row
 void State(CThing *creature) {
   const float font = ImGui::GetFontSize();
-  const ImVec2 from = ImGui::GetItemRectMin(), to = ImGui::GetItemRectMax();
-  const ImVec2 size = {font * 3.5f, font * 0.32f};
+  const ImVec2 from = ImGui::GetItemRectMin();
+  // the row rect sticks out of the list by half a spacing, the bar follows the work area instead
+  const ImVec2 to = {ImGui::GetCurrentWindow()->WorkRect.Max.x, ImGui::GetItemRectMax().y};
+  const ImVec2 size = {BarWidth(), font * 0.32f};
   const float top = (from.y + to.y - size.y) / 2;
   ImDrawList *list = ImGui::GetWindowDrawList();
   const float max = creature->m_fMaxHealth;
@@ -198,7 +206,7 @@ void CreatureList() {
         ImGui::AlignTextToFramePadding();
         if (!IsDeadOrBody(creature)) {
           // room for the dot
-          if (Row("     " + Name(creature), false, 0.0f))
+          if (Row("     " + Name(creature), false, BarWidth() + ImGui::GetStyle().ItemSpacing.x))
             Cards::Open(creature, 1);
           NameHint::Show(NameHint::Quoted(creatureNames.Get(creature, crt_dir, "Unknown").internal), Name(creature));
           State(creature);
