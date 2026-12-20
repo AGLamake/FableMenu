@@ -316,7 +316,11 @@ void ThingActions::DrawChestKeys(CThing *chest) { DrawKeys(chest); }
 void DrawContainerCard(CThing *object, bool &picking) {
   ContainerList *list = Items(object);
   if (!list) {
-    CardRows::Note(CardText("card_no_container"));
+    // a dropped money bag has gold but no list
+    if (object->HasTC(TCI_GOLD))
+      CardGold(object);
+    else
+      CardRows::Note(CardText("card_no_container"));
     return;
   }
 
@@ -369,8 +373,10 @@ void DrawContainerCard(CThing *object, bool &picking) {
 
 void DrawContainer(CThing *object) {
   ContainerList *list = Items(object);
-  if (!list)
+  if (!list) {
+    DrawGold(object);
     return;
+  }
 
   auto *container = object->GetTC(TCI_CONTAINER);
   if (*reinterpret_cast<unsigned int *>(container) == chestVTable) {
