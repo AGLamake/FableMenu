@@ -189,6 +189,9 @@ bool __fastcall Brain(CThing *creature, void *edx, int frame, unsigned char *out
     // a new output finds the way to the goal, after an old one the creature walks it
     fresh = walking.Update({pos->X, pos->Y, pos->Z}, direction,
                            PossessionRule::Pick(KeyDown(keys.run), KeyDown(VK_CONTROL)));
+    if (fresh)
+      LogDebug("Control: new goal (%s) at %.2f %.2f to %.2f %.2f, ahead %.1f, gait %d", walking.why, pos->X, pos->Y,
+               walking.goal.x, walking.goal.y, walking.ahead, walking.gait);
     At<CVector>(output, outputNavPos) = CVector(walking.goal.x, walking.goal.y, walking.goal.z);
     At<float>(output, outputNavRadius) = 0.0f;
     At<int>(output, outputNavType) = walking.gait;
@@ -238,6 +241,14 @@ int __fastcall Follow(unsigned char *navigator, void *edx, int *result, unsigned
   static DWORD logged = 0;
   if (body && *reinterpret_cast<CThing **>(navigator + 4) == body) {
     follows++;
+    // a step shorter than the speed or off the heading is what is seen as a stop or a sidestep
+    const float *moved = reinterpret_cast<const float *>(result + 1);
+    const float speed = At<float>(navigator, 0x34);
+    const float length = sqrtf(moved[0] * moved[0] + moved[1] * moved[1]);
+    const float along = length > 0.0f ? (moved[0] * walking.heading.x + moved[1] * walking.heading.y) / length : 1.0f;
+    if (walking.going && speed > 0.0f && (length < speed * 0.5f || along < 0.7f))
+      LogDebug("Control: hitch, step %.3f of %.3f, along heading %.2f, result %d, still %d, nav %d %d %d", length, speed,
+               along, result[0], walking.still, navigator[0x54], navigator[0x55], navigator[0x56]);
     if (GetTickCount() - logged >= 1000) {
       logged = GetTickCount();
       const float *step = reinterpret_cast<const float *>(result + 1);

@@ -58,6 +58,8 @@ struct Walk {
   Point heading{}, goal{}, last{};
   float ahead = reach;
   int still = 0;
+  // why the last call asked for a new goal, for the log
+  const char *why = "";
 
   void Stop() { going = false; }
 
@@ -75,6 +77,7 @@ struct Walk {
     if (going && !turned && !stopped && wanted == gait && gx * gx + gy * gy > close * close)
       return false;
     // at an obstacle the goal comes close in a few steps, not one half at a time
+    why = !going ? "start" : wanted != gait ? "gait" : turned ? "turn" : stopped ? "stuck" : "near";
     ahead = !stopped ? reach : ahead / 4 > minReach ? ahead / 4 : minReach;
     going = true;
     still = 0;
