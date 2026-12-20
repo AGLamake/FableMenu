@@ -835,6 +835,7 @@ Everything of Ability.
 | Name | Type | Notes | What it does |
 |---|---|---|---|
 | `game.mouse.sensitivity` | num | kept between launches | How fast the free camera turns with the mouse. |
+| `game.mouse.possess_sensitivity` | num | kept between launches | How fast the camera of a controlled creature turns, as a part of the sensitivity above. |
 | `game.mouse.invert_x` | bool | kept between launches | Mouse right, camera left. |
 | `game.mouse.invert_y` | bool | kept between launches | Mouse up, camera down. |
 | `game.mouse.absolute` | bool | kept between launches | For remote desktop, virtual machines and tablets. |
