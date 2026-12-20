@@ -1,5 +1,6 @@
 #include "FunctionKeys.h"
 #include "NewMenu.h"
+#include "Changes.h"
 #include "FunctionRegistry.h"
 #include "KeyCapture.h"
 #include "Rows.h"
@@ -89,6 +90,7 @@ void Ask(const std::string &id) {
 // the function itself, once it is allowed
 void Do(const MenuFunction &fn, bool turnOn) {
   if (fn.kind == FnKind::Toggle) {
+    Changes::Remember(fn);
     fn.setBool(turnOn);
     Notifications->SetNotificationTime(1500);
     Notifications->PushNotification(
