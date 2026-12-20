@@ -12,7 +12,7 @@ using namespace NavWalls;
 
 namespace {
 
-constexpr float wallHeight = 0.4f;
+constexpr float wallHeight = 1.2f;
 // a step that takes the walls along, in grid cells: the grid is fixed to the
 // world, so it can lag the hero by a metre
 constexpr int step = 4;
@@ -140,12 +140,13 @@ void FableMenu::DrawNavWalls() {
     if (!Gizmo::ToScreen(view, wall.a, a) || !Gizmo::ToScreen(view, wall.b, b) ||
         !Gizmo::ToScreen(view, wall.b + up, c) || !Gizmo::ToScreen(view, wall.a + up, d))
       continue;
-    // far walls fade out, so they don't pile up into a solid red
+    // far walls fade out softly, so they neither pile up into a solid red nor end with a cut
     const float dx = wall.a.x - heroPos.X, dy = wall.a.y - heroPos.Y;
     const float close = 1.0f - std::sqrt(dx * dx + dy * dy) / (reach * cell);
-    const float fade = close > 0.5f ? 1.0f : close > 0.0f ? close * 2.0f : 0.0f;
+    const float fade = close > 0.7f ? 1.0f : close > 0.0f ? close / 0.7f : 0.0f;
     draw->AddQuadFilled({a.x, a.y}, {b.x, b.y}, {c.x, c.y}, {d.x, d.y},
-                        IM_COL32(255, 60, 60, (int)(45 * fade)));
-    draw->AddLine({a.x, a.y}, {b.x, b.y}, IM_COL32(255, 80, 80, (int)(230 * fade)), 1.5f);
+                        IM_COL32(255, 60, 60, (int)(80 * fade)));
+    draw->AddLine({a.x, a.y}, {b.x, b.y}, IM_COL32(255, 80, 80, (int)(230 * fade)), 2.0f);
+    draw->AddLine({d.x, d.y}, {c.x, c.y}, IM_COL32(255, 120, 120, (int)(150 * fade)), 1.5f);
   }
 }
