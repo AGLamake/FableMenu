@@ -17,7 +17,7 @@ constexpr float reach = 8.0f;
 // how close the goal comes when the creature can't walk towards it
 constexpr float minReach = 0.5f;
 // updates without moving after which the goal is given again
-constexpr int stillLimit = 12;
+constexpr int stillLimit = 5;
 constexpr float minPitch = -1.2f;
 constexpr float maxPitch = 0.6f;
 
@@ -74,7 +74,8 @@ struct Walk {
     const bool stopped = still >= stillLimit;
     if (going && !turned && !stopped && wanted == gait && gx * gx + gy * gy > close * close)
       return false;
-    ahead = !stopped ? reach : ahead / 2 > minReach ? ahead / 2 : minReach;
+    // at an obstacle the goal comes close in a few steps, not one half at a time
+    ahead = !stopped ? reach : ahead / 4 > minReach ? ahead / 4 : minReach;
     going = true;
     still = 0;
     gait = wanted;
