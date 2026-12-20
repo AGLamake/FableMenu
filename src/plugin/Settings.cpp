@@ -164,6 +164,9 @@ eSettingsManager::eSettingsManager()
 	mouse.sens = user.ReadFloat("Mouse", "Sensitivity", 2.0f);
 	if (!(mouse.sens >= 0.0f && mouse.sens <= 10.0f))
 		mouse.sens = 2.0f;
+	mouse.possess_sens = user.ReadFloat("Mouse", "PossessSensitivity", 0.5f);
+	if (!(mouse.possess_sens >= 0.05f && mouse.possess_sens <= 2.0f))
+		mouse.possess_sens = 0.5f;
 	mouse.invert_y = user.ReadBoolean("Mouse", "InvertY", true);
 	mouse.invert_x = user.ReadBoolean("Mouse", "InvertX", false);
 
@@ -217,6 +220,7 @@ void eSettingsManager::SaveSettings()
 	user.WriteInteger("Settings", "iFreeCameraKeyDown", iFreeCameraKeyDown);
 	user.WriteInteger("Settings", "iHeroJumpKey", iHeroJumpKey);
 	user.WriteFloat("Mouse", "Sensitivity", mouse.sens);
+	user.WriteFloat("Mouse", "PossessSensitivity", mouse.possess_sens);
 	user.WriteBoolean("Mouse", "InvertY", mouse.invert_y);
 	user.WriteBoolean("Mouse", "InvertX", mouse.invert_x);
 	user.WriteString("Settings", "Language", (char*)language.c_str());

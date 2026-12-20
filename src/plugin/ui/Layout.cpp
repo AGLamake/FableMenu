@@ -253,7 +253,7 @@ const char *const menuLayoutText = R"(
 = world_sleep : beds ~bedstate
 = world_return : snapshot rollback ~snapstate
 # set_mouse
-= - : msens minvx minvy mabs
+= - : msens psens minvx minvy mabs
 # set_keys
 = - : ~keys
 + keyreset)";

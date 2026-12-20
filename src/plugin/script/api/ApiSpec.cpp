@@ -630,6 +630,7 @@ class Window -- the window of the game
 
 class Mouse -- the mouse in the game
   sensitivity num =msens saved
+  possess_sensitivity num =psens saved
   invert_x bool =minvx saved
   invert_y bool =minvy saved
   absolute bool =mabs saved

@@ -27,6 +27,8 @@ enum eHotkey {
 
 struct eMouseSettings {
 	float sens;
+	// the turn speed of the camera of a controlled creature, a part of sens
+	float possess_sens;
 	bool invert_y;
 	bool invert_x;
 };

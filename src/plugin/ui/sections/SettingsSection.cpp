@@ -463,6 +463,11 @@ void RegisterSettingsSection() {
                  SettingsMgr->mouse.sens = sens;
                  SettingsChanged();
                }),
+      FnSlider("psens", 0, 0.05f, 2.0f, 0.01f, [] { return SettingsMgr->mouse.possess_sens; },
+               [](float sens) {
+                 SettingsMgr->mouse.possess_sens = sens;
+                 SettingsChanged();
+               }),
       FnToggle("minvx", FnPinnable, Read(&SettingsMgr->mouse.invert_x), Write(&SettingsMgr->mouse.invert_x)),
       FnToggle("minvy", FnPinnable, Read(&SettingsMgr->mouse.invert_y), Write(&SettingsMgr->mouse.invert_y)),
       FnToggle("mabs", FnRestart, Read(&SettingsMgr->bAbsoluteMouse), Write(&SettingsMgr->bAbsoluteMouse)),

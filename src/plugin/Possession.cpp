@@ -316,7 +316,7 @@ void Strike(CThing *creature) {
 void Turn() {
   long x, y;
   AbsoluteMouse::Given(x, y);
-  const float speed = SettingsMgr->mouse.sens * turnSpeed;
+  const float speed = SettingsMgr->mouse.sens * SettingsMgr->mouse.possess_sens * turnSpeed;
   const float right = (x - seenX) * speed, down = (y - seenY) * speed;
   seenX = x;
   seenY = y;
@@ -440,8 +440,10 @@ void Update(CWorld *wrld) {
   Controls(creature);
   // here, the mouse is read for every update and not for every frame drawn
   // a remote mouse is read every frame instead, see Turn
-  if (Listening() && !SettingsMgr->bAbsoluteMouse)
-    PossessionRule::Aim(yaw, pitch, eMouse::GetDeltaX() * turnSpeed, eMouse::GetDeltaY() * turnSpeed);
+  if (Listening() && !SettingsMgr->bAbsoluteMouse) {
+    const float speed = turnSpeed * SettingsMgr->mouse.possess_sens;
+    PossessionRule::Aim(yaw, pitch, eMouse::GetDeltaX() * speed, eMouse::GetDeltaY() * speed);
+  }
 }
 
 void Restore(CCamera *camera) {

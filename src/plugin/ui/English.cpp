@@ -1177,6 +1177,8 @@ const EnglishString englishStrings[] = {
     {"Functions", "scriptfolder_hint", "Opens the folder in the explorer. A full screen game is minimized by it. If the folder does not open, its path is copied."},
     {"Functions", "msens", "Sensitivity"},
     {"Functions", "msens_hint", "How fast the free camera turns with the mouse."},
+    {"Functions", "psens", "Controlled Creature Camera"},
+    {"Functions", "psens_hint", "How fast the camera of a controlled creature turns, as a part of the sensitivity above."},
     {"Functions", "minvx", "Invert horizontally"},
     {"Functions", "minvx_hint", "Mouse right, camera left."},
     {"Functions", "minvy", "Invert vertically"},
