@@ -137,6 +137,7 @@ class Hero : Creature -- the hero
   max_will int =maxmp
   gold int =gold
   age num =age
+  drunkenness num =drunk
   morality int =moral
   renown int =rentotal
   renown_level int =renlvl

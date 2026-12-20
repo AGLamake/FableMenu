@@ -178,6 +178,7 @@ const char *const menuLayoutText = R"(
 = hero_renown : renlvl renpts rengive ?rentotal ?reninlvl
 = hero_title : title
 = hero_age : age
+= hero_drunk : drunk
 = hero_fishing : fishlvl ~fishcast fishset fishwgt
 + moral
 # hero_state

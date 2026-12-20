@@ -455,6 +455,24 @@ MenuFunction Age() {
   return fn;
 }
 
+MenuFunction Drunkenness() {
+  MenuFunction fn = FnSlider("drunk", flags, 0.0f, 1.0f, 0.05f,
+                             [] { return Stats()->GetDrunkenness(); },
+                             [](float level) {
+                               if (CTCHeroStats *stats = Stats())
+                                 stats->SetDrunkenness(level);
+                             });
+  // above the game's own limit the hero is sick at once
+  fn.range = [](float &min, float &max) {
+    if (CTCHeroStats *stats = Stats()) {
+      min = 0.0f;
+      max = stats->GetMaxDrunkenness();
+    }
+  };
+  fn.ready = Has(TCI_HERO_STATS);
+  return fn;
+}
+
 void LearnAll() {
   WorldActions::Queue([](CWorld *) {
     CThing *hero = Game::Hero();
@@ -645,6 +663,7 @@ void RegisterHeroSection() {
       Picker("title", flags, Title),
 
       Age(),
+      Drunkenness(),
       When(
           [] {
             float min = 0.0f, max = 0.0f;

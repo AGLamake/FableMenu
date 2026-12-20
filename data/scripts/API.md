@@ -209,6 +209,7 @@ Everything of Creature.
 | `hero.max_will` | int |  | Will will not go above this. |
 | `hero.gold` | int |  | How much gold the hero has now. The buttons to the left add at once. |
 | `hero.age` | num |  | Face and hair change at once; the age goes into the save. |
+| `hero.drunkenness` | num |  | The hero sobers up on their own. Set zero to sober up at once; the top of the bar is the most the hero can take before being sick. |
 | `hero.morality` | int |  | Evil to the left, good to the right. The hero's looks change with the alignment. |
 | `hero.renown` | int |  | Edits the value directly. |
 | `hero.renown_level` | int |  | A level set directly starts with zero points. |

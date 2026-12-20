@@ -88,6 +88,12 @@ public:
     void CheckForNewExpressions();
     void ForceRenownLevelTo(int level);
     int GetMoralityMax();
+
+    // The fields sit past the part of the layout mapped above (Steam Fable.exe:
+    // CTCHeroStats::Drink, SoberUp, ProcessDrunkenness), so they are read by offset
+    float GetDrunkenness();
+    float GetMaxDrunkenness();
+    void SetDrunkenness(float level);
 };
 
 // Offsets as in the Steam Fable.exe (checked in CTCHeroStats::SetMoney, the
