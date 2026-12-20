@@ -15,16 +15,20 @@ void SetTakeShopGoods(bool take) {
   CodePatches::Set(CodePatches::TakeStockItems, take);
   // queued first: the list of the region is read on the game thread
   WorldActions::Queue([take](CWorld *) {
+    int changed = 0;
     for (CThing *item : GetRegionThings(5)) {
       if (!item->HasTC(TCI_STOCK_ITEM))
         continue;
       if (take) {
         CCharString addToInventory((char *)"CTCActionUsePutInInventory");
         item->AddTC(&addToInventory, 0, 0);
+        changed++;
       } else if (item->HasTC(TCI_ON_ACTION_USE)) {
         item->RemoveTC(TCI_ON_ACTION_USE);
+        changed++;
       }
     }
+    LogInfo("Shop goods %s: %d in this location", take ? "can be taken" : "locked again", changed);
   });
 }
 
