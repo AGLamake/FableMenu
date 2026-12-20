@@ -118,9 +118,13 @@ void Filters() {
   ImGui::PopID();
 }
 
-// width of the health bar; the row leaves this much room at its right
+// the health bar and the number to the left of it; the row leaves this much room at its right
 float BarWidth() {
-  return ImGui::GetFontSize() * 3.5f;
+  return ImGui::GetFontSize() * 5.5f;
+}
+
+float StateWidth() {
+  return BarWidth() + ImGui::GetFontSize() * 3.2f;
 }
 
 // whether the creature is the hero's enemy and how hurt it is, at the right of its row
@@ -139,6 +143,10 @@ void State(CThing *creature) {
   list->AddRectFilled(bar, {to.x, top + size.y}, ImGui::GetColorU32(ThemeColor::track), size.y / 2);
   if (part > 0.0f)
     list->AddRectFilled(bar, {bar.x + size.x * part, top + size.y}, IM_COL32(124, 196, 127, 255), size.y / 2);
+  char count[16];
+  snprintf(count, sizeof(count), "%.0f", creature->m_fHealth > 0.0f ? creature->m_fHealth : 0.0f);
+  const ImVec2 text = ImGui::CalcTextSize(count);
+  list->AddText({bar.x - font * 0.5f - text.x, (from.y + to.y - text.y) / 2}, ImGui::GetColorU32(ThemeColor::muted), count);
 
   // red for an enemy, green for a friend, grey for the rest
   ImU32 color = IM_COL32(136, 149, 142, 255);
@@ -206,7 +214,7 @@ void CreatureList() {
         ImGui::AlignTextToFramePadding();
         if (!IsDeadOrBody(creature)) {
           // room for the dot
-          if (Row("     " + Name(creature), false, BarWidth() + ImGui::GetStyle().ItemSpacing.x))
+          if (Row("     " + Name(creature), false, StateWidth() + ImGui::GetStyle().ItemSpacing.x))
             Cards::Open(creature, 1);
           NameHint::Show(NameHint::Quoted(creatureNames.Get(creature, crt_dir, "Unknown").internal), Name(creature));
           State(creature);
