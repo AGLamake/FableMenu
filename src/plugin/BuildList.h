@@ -20,8 +20,11 @@ template <typename Map> std::vector<Item> Make(const Map &dir) {
   std::vector<Item> items;
   for (const auto &entry : dir) {
     const auto &value = entry.second;
-    items.push_back({value.original, value.translate, value.note, value.translate + " " + value.original,
-                     value.crash == "1"});
+    // the note is the type column, so a search by type finds the entry too
+    std::string search = value.translate + " " + value.original;
+    if (!value.note.empty())
+      search += " " + value.note;
+    items.push_back({value.original, value.translate, value.note, search, value.crash == "1"});
   }
   std::sort(items.begin(), items.end(), [](const Item &a, const Item &b) {
     return a.label != b.label ? a.label < b.label : a.name < b.name;
