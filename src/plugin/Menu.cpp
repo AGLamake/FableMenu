@@ -912,6 +912,38 @@ static std::string HeldObjects(const CThing *creature) {
   return result;
 }
 
+// CThingCreatureBase::OnHit: what a hit does to a creature that ends up with no health
+using OnHitFn = void(__fastcall *)(CThing *, int, unsigned char *);
+static OnHitFn originalOnHit = nullptr;
+
+static void __fastcall WatchOnHit(CThing *creature, int edx, unsigned char *hit) {
+  const float before = creature->m_fHealth;
+  originalOnHit(creature, edx, hit);
+  const float after = creature->m_fHealth;
+  if (creature != Game::Hero() && after < 0.0001f && (before >= 0.0001f || !IsDeadOrBody(creature))) {
+    char params[80] = {};
+    for (int i = 0; i < 20; ++i)
+      snprintf(params + i * 3, 4, "%02X ", hit[0x14 + i]);
+    const auto *bytes = reinterpret_cast<const unsigned char *>(creature);
+    LogInfo("OnHit: thing %p health %.2f -> %.2f, hit 14..27 %s, creature 24 %08X 30 %08X 38 %08X 91 %02X 92 %02X",
+            (void *)creature, before, after, params, *reinterpret_cast<const unsigned *>(bytes + 0x24),
+            *reinterpret_cast<const unsigned *>(bytes + 0x30), *reinterpret_cast<const unsigned *>(bytes + 0x38),
+            bytes[0x91], bytes[0x92]);
+  }
+}
+
+static void WatchHits() {
+  static bool tried = false;
+  if (tried)
+    return;
+  tried = true;
+  if (!Memory::MemEquals(0x667D30, {0x83, 0xec, 0x18, 0x53, 0x57, 0xc7, 0x44, 0x24, 0x1c}))
+    return;
+  if (MH_CreateHook(reinterpret_cast<void *>(0x667D30), reinterpret_cast<void *>(&WatchOnHit),
+                    reinterpret_cast<void **>(&originalOnHit)) == MH_OK)
+    MH_EnableHook(reinterpret_cast<void *>(0x667D30));
+}
+
 // A creature can be left half dead: no health, the flags of dying set, but the death never
 // finishes, so it stands up alive. Finish it once it has been like that for a while.
 static void FinishStuckDeaths(CWorld *wrld) {
@@ -1013,6 +1045,7 @@ void HookWorldUpdate() {
   }
 
   CWorld *wrld = Game::World();
+  WatchHits();
   FinishStuckDeaths(wrld);
   UpdateRememberedToggles(wrld);
   Travel::Update(wrld);
