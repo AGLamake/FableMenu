@@ -865,6 +865,53 @@ static CThing *FindAppearanceThing(CThing *target) {
   return nullptr;
 }
 
+// The class name of the object at the address, read from its run-time type info, or null
+static const char *ObjectClass(const void *object) {
+  __try {
+    const uintptr_t address = reinterpret_cast<uintptr_t>(object);
+    if (address < 0x10000 || address > 0x7FFF0000 || (address & 3))
+      return nullptr;
+    const uintptr_t vtable = *reinterpret_cast<const uintptr_t *>(address);
+    if (vtable < 0x400000 || vtable > 0x7FFF0000)
+      return nullptr;
+    const uintptr_t locator = *reinterpret_cast<const uintptr_t *>(vtable - 4);
+    if (locator < 0x400000 || locator > 0x7FFF0000 || *reinterpret_cast<const uint32_t *>(locator) != 0)
+      return nullptr;
+    const uintptr_t type = *reinterpret_cast<const uintptr_t *>(locator + 12);
+    if (type < 0x400000 || type > 0x7FFF0000)
+      return nullptr;
+    const char *name = reinterpret_cast<const char *>(type + 8);
+    return name[0] == '.' && name[1] == '?' ? name : nullptr;
+  } __except (EXCEPTION_EXECUTE_HANDLER) {
+    return nullptr;
+  }
+}
+
+static bool ReadWord(const void *address, uintptr_t &value) {
+  __try {
+    value = *reinterpret_cast<const uintptr_t *>(address);
+    return true;
+  } __except (EXCEPTION_EXECUTE_HANDLER) {
+    return false;
+  }
+}
+
+// What a creature holds: the objects its fields point to, by class name
+static std::string HeldObjects(const CThing *creature) {
+  std::string result;
+  for (int offset = 0x60; offset < 0x280; offset += 4) {
+    uintptr_t value = 0;
+    if (!ReadWord(reinterpret_cast<const unsigned char *>(creature) + offset, value))
+      break;
+    if (const char *name = ObjectClass(reinterpret_cast<const void *>(value))) {
+      char item[96];
+      snprintf(item, sizeof(item), " +%X %.60s;", offset, name + 4);
+      result += item;
+    }
+  }
+  return result;
+}
+
 // A creature can be left half dead: no health, the flags of dying set, but the death never
 // finishes, so it stands up alive. Finish it once it has been like that for a while.
 static void FinishStuckDeaths(CWorld *wrld) {
@@ -891,6 +938,14 @@ static void FinishStuckDeaths(CWorld *wrld) {
       CCharString text;
       CDefString::GetString(&text, defName.tablePos);
       const std::string name = text.GetStringData() ? text.GetStringData() : "?";
+      LogInfo("Stuck creature holds:%s", HeldObjects(creature).c_str());
+      for (CThing *other : GetRegionThings(1)) {
+        if (other != creature && other != hero && other->isThingAlive() && other->m_fHealth > 0.0f &&
+            !IsDeadOrBody(other)) {
+          LogInfo("A healthy one holds:%s", HeldObjects(other).c_str());
+          break;
+        }
+      }
       creature->Kill(true);
       for (int i = 0; i < 12; ++i)
         snprintf(after + i * 3, 4, "%02X ", bytes[0x88 + i]);
