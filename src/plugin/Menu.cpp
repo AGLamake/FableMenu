@@ -939,6 +939,25 @@ static void FinishStuckDeaths(CWorld *wrld) {
       CDefString::GetString(&text, defName.tablePos);
       const std::string name = text.GetStringData() ? text.GetStringData() : "?";
       LogInfo("Stuck creature holds:%s", HeldObjects(creature).c_str());
+      {
+        // the flags the finishing of an action looks at, and the action itself
+        uintptr_t flags = 0, action = 0;
+        ReadWord(bytes + 0x3C, flags);
+        ReadWord(bytes + 0x24, action);
+        LogInfo("Flags 3C %08X 24 %08X", (unsigned)flags, (unsigned)action);
+        uintptr_t pointer = 0;
+        ReadWord(bytes + 0x100, pointer);
+        std::string dump;
+        for (int offset = 0; offset < 0x70; offset += 4) {
+          uintptr_t word = 0;
+          if (!ReadWord(reinterpret_cast<const unsigned char *>(pointer) + offset, word))
+            break;
+          char item[16];
+          snprintf(item, sizeof(item), "%08X ", (unsigned)word);
+          dump += item;
+        }
+        LogInfo("Action at %08X: %s", (unsigned)pointer, dump.c_str());
+      }
       for (CThing *other : GetRegionThings(1)) {
         if (other != creature && other != hero && other->isThingAlive() && other->m_fHealth > 0.0f &&
             !IsDeadOrBody(other)) {
