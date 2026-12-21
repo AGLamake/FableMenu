@@ -27,11 +27,13 @@ struct Sphere {
 // found in the world update, drawn from the D3D thread
 std::mutex mutex;
 std::vector<Wall> walls;
+std::vector<Wall> faint;
 CVector heroPos;
 
 // the world update only
 std::vector<Wall> found;
 std::vector<Wall> hidden;
+std::vector<Wall> foundFaint;
 std::vector<CThing *> regionThings;
 int lastX = 0, lastY = 0;
 DWORD lastTime = 0;
@@ -81,7 +83,8 @@ void Sample(CWorldMap *map, CTCCreatureNavigation *navigation, const CVector &ce
   // too big for the game's stack
   const auto grid = std::make_unique<Grid<decltype(passable)>>(x, y, passable);
   grid->Trace(height, explained, found, &hidden);
-  RunOn(found, hidden);
+  // walls at things and drops may be seen or not, so they stay as a faint hint
+  RunOn(found, hidden, runOn, &foundFaint);
 }
 
 // whose walls are to be shown, null while there is nobody
@@ -100,6 +103,7 @@ void UpdateNavWalls() {
     if (sampled) {
       std::lock_guard<std::mutex> lock(mutex);
       walls.clear();
+      faint.clear();
       sampled = false;
     }
     return;
@@ -119,15 +123,17 @@ void UpdateNavWalls() {
 
   std::lock_guard<std::mutex> lock(mutex);
   heroPos = center;
-  if (sample)
+  if (sample) {
     walls.swap(found);
+    faint.swap(foundFaint);
+  }
 }
 
 void FableMenu::DrawNavWalls() {
   if (!WalledHero())
     return;
   std::lock_guard<std::mutex> lock(mutex);
-  if (walls.empty())
+  if (walls.empty() && faint.empty())
     return;
 
   WorldPick::Camera camera;
@@ -135,7 +141,7 @@ void FableMenu::DrawNavWalls() {
     return;
   const ImVec2 display = ImGui::GetIO().DisplaySize;
   ImDrawList *draw = ImGui::GetBackgroundDrawList();
-  for (const Wall &wall : walls) {
+  auto drawWall = [&](const Wall &wall, float strength) {
     const float corners[4][3] = {{wall.a.x, wall.a.y, wall.a.z},
                                  {wall.b.x, wall.b.y, wall.b.z},
                                  {wall.b.x, wall.b.y, wall.b.z + wallHeight},
@@ -144,7 +150,7 @@ void FableMenu::DrawNavWalls() {
     WorldPick::Point shape[8];
     const int count = WorldPick::ProjectPolygon(camera, corners, 4, shape);
     if (count < 3)
-      continue;
+      return;
     ImVec2 points[8];
     for (int i = 0; i < count; ++i) {
       const WorldPick::Point p = WorldPick::ToDisplay(camera, shape[i], display.x, display.y);
@@ -154,14 +160,18 @@ void FableMenu::DrawNavWalls() {
     const float dx = wall.a.x - heroPos.X, dy = wall.a.y - heroPos.Y;
     const float close = 1.0f - std::sqrt(dx * dx + dy * dy) / (reach * cell);
     const float fade = close > 0.7f ? 1.0f : close > 0.0f ? close / 0.7f : 0.0f;
-    draw->AddConvexPolyFilled(points, count, IM_COL32(255, 60, 60, (int)(80 * fade)));
-    const ImU32 line = IM_COL32(255, 80, 80, (int)(230 * fade));
+    draw->AddConvexPolyFilled(points, count, IM_COL32(255, 60, 60, (int)(80 * fade * strength)));
+    const ImU32 line = IM_COL32(255, 80, 80, (int)(230 * fade * strength));
     if (count == 4) {
       draw->AddLine(points[0], points[1], line, 2.0f);
-      draw->AddLine(points[3], points[2], IM_COL32(255, 120, 120, (int)(150 * fade)), 1.5f);
+      draw->AddLine(points[3], points[2], IM_COL32(255, 120, 120, (int)(150 * fade * strength)), 1.5f);
     } else {
       // cut at the camera: outline what is left
       draw->AddPolyline(points, count, line, ImDrawFlags_Closed, 1.5f);
     }
-  }
+  };
+  for (const Wall &wall : faint)
+    drawWall(wall, 0.35f);
+  for (const Wall &wall : walls)
+    drawWall(wall, 1.0f);
 }

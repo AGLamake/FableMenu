@@ -209,7 +209,9 @@ public:
 // the way, and at a free end for this many pieces in a row
 constexpr int runOn = 16;
 
-inline void RunOn(std::vector<Wall> &walls, const std::vector<Wall> &hidden, int count = runOn) {
+// what is still left of hidden goes to rest, to be shown faintly
+inline void RunOn(std::vector<Wall> &walls, const std::vector<Wall> &hidden, int count = runOn,
+                  std::vector<Wall> *rest = nullptr) {
   using Key = std::pair<float, float>;
   auto key = [](const Gizmo::Vec3 &p) { return Key(p.x, p.y); };
   std::map<Key, std::vector<size_t>> joints;
@@ -271,6 +273,12 @@ inline void RunOn(std::vector<Wall> &walls, const std::vector<Wall> &hidden, int
       }
     }
     ends.swap(next);
+  }
+  if (rest) {
+    rest->clear();
+    for (size_t i = 0; i < hidden.size(); ++i)
+      if (!taken[i])
+        rest->push_back(hidden[i]);
   }
 }
 
