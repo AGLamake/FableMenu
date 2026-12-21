@@ -65,7 +65,9 @@ int DefIndex(const std::string &name) {
 CThing *Spawn(int def, bool creature, const ThingTransform::State &state) {
   CThing *thing = Create(def, creature, state.position);
   if (thing) {
-    KeepOutOfSave(thing);
+    // the flag also makes a creature ignore hits, so it can never die; a placed one is a real creature
+    if (!creature)
+      KeepOutOfSave(thing);
     ThingTransform::Write(thing, state);
   }
   return thing;
