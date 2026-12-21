@@ -229,23 +229,32 @@ void Body(Card &card, View &view, float room) {
 
 // a strip along the edge away from the screen side, the width is the same for all cards
 void WidthGrip(ImGuiWindow *window, bool leftEdge, float minWidth, float maxWidth) {
-  const float strip = 6.0f;
-  const ImRect bar = leftEdge ? ImRect(window->Pos.x, window->Pos.y, window->Pos.x + strip, window->Pos.y + window->Size.y)
-                              : ImRect(window->Pos.x + window->Size.x - strip, window->Pos.y, window->Pos.x + window->Size.x,
-                                       window->Pos.y + window->Size.y);
+  // lies in the padding, which the clip rect of the window leaves out, so it is not an item
+  const float strip = 10.0f;
+  const ImVec2 from = window->Pos, to = {window->Pos.x + window->Size.x, window->Pos.y + window->Size.y};
+  const ImRect bar = leftEdge ? ImRect(from.x, from.y, from.x + strip, to.y) : ImRect(to.x - strip, from.y, to.x, to.y);
   const ImGuiID id = window->GetID("##width");
-  bool hovered = false, held = false;
-  ImGui::ButtonBehavior(bar, id, &hovered, &held, ImGuiButtonFlags_FlattenChildren);
-  if (hovered || held)
-    ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
+  ImGuiContext &g = *GImGui;
+  const bool over = g.HoveredWindow && g.HoveredWindow->RootWindow == window && g.HoveredId == 0 &&
+                    bar.Contains(ImGui::GetIO().MousePos);
+  if (over && g.ActiveId == 0 && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+    ImGui::SetActiveID(id, window);
+  const bool held = g.ActiveId == id;
   if (held) {
-    const float delta = ImGui::GetIO().MouseDelta.x * (leftEdge ? -1.0f : 1.0f);
-    const float font = ImGui::GetFontSize();
-    const float now = window->Size.x + delta;
-    SettingsMgr->fCardWidth = (std::max)(minWidth, (std::min)(now, maxWidth)) / font;
+    if (ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+      const float delta = ImGui::GetIO().MouseDelta.x * (leftEdge ? -1.0f : 1.0f);
+      const float now = window->Size.x + delta;
+      SettingsMgr->fCardWidth = (std::max)(minWidth, (std::min)(now, maxWidth)) / ImGui::GetFontSize();
+    } else {
+      ImGui::ClearActiveID();
+      SettingsMgr->SaveMenuState();
+    }
   }
-  if (ImGui::IsMouseReleased(ImGuiMouseButton_Left) && ImGui::GetActiveID() == id)
-    SettingsMgr->SaveMenuState();
+  if (over || held) {
+    ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
+    const float x = leftEdge ? from.x + 1.0f : to.x - 2.0f;
+    window->DrawList->AddRectFilled({x, from.y + 12.0f}, {x + 1.0f, to.y - 12.0f}, ImGui::GetColorU32(AccentColor()));
+  }
 }
 
 // false when the card was closed
