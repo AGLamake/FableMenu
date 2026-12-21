@@ -241,6 +241,8 @@ void WidthGrip(ImGuiWindow *window, bool leftEdge, float minWidth, float maxWidt
     ImGui::SetActiveID(id, window);
   const bool held = g.ActiveId == id;
   if (held) {
+    // not an item, so nothing else keeps the id alive and ImGui drops it on the next frame
+    ImGui::KeepAliveID(id);
     if (ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
       const float delta = ImGui::GetIO().MouseDelta.x * (leftEdge ? -1.0f : 1.0f);
       const float now = window->Size.x + delta;
