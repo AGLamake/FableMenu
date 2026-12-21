@@ -21,3 +21,16 @@ inline int GuardCountForTier(const int *quantities, int tiers, int tier) {
 inline bool IsLastGuardTier(const int *quantities, int tiers, int count) {
   return tiers > 0 && GuardTierFromCount(quantities, tiers, count) == tiers - 1;
 }
+
+// The counter after one quantity changed, so the village stays on the same
+// type and keeps how far it is into it.
+inline int GuardCountAfterChange(const int *quantities, int tiers, int count, int tier, int quantity) {
+  const int current = GuardTierFromCount(quantities, tiers, count);
+  const int into = count - GuardCountForTier(quantities, tiers, current);
+  int changed[16] = {};
+  if (tiers > 16) return count;
+  for (int i = 0; i < tiers; ++i) changed[i] = quantities[i];
+  if (tier >= 0 && tier < tiers) changed[tier] = quantity;
+  if (current + 1 >= tiers) return GuardCountForTier(changed, tiers, current) + into;
+  return GuardCountForTier(changed, tiers, current) + (into < changed[current] ? into : changed[current] - 1);
+}

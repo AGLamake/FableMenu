@@ -8,6 +8,7 @@
 #include "../../fable/GameAccess.h"
 #include "../HeroPreview.h"
 #include "../Bodyguards.h"
+#include "../GuardRespawn.h"
 
 bool previewCreatures = false;
 
@@ -123,8 +124,15 @@ void DrawGuardTiers(const CGuardRespawns &respawns) {
       if (ImGui::InputInt(label, &quantity)) {
         quantity = (std::min)((std::max)(quantity, 1), 10000);
         WorldActions::Queue([i, quantity](CWorld *) {
-          if (CTCVillage *nearest = NearestVillage())
-            nearest->SetGuardRespawnQuantity(i, quantity);
+          CTCVillage *nearest = NearestVillage();
+          if (!nearest)
+            return;
+          // the level the village is on shouldn't slip when a limit moves
+          CGuardRespawns now;
+          const bool known = nearest->GetGuardRespawns(&now);
+          const int count = nearest->GetGuardRespawnCount();
+          if (nearest->SetGuardRespawnQuantity(i, quantity) && known)
+            nearest->SetGuardRespawnCount(GuardCountAfterChange(now.quantities, now.tiers, count, i, quantity));
         });
       }
     } else {
