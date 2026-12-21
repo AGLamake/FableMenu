@@ -96,6 +96,8 @@ public:
 	// its place and size once moved, see MenuState::PanelRect
 	float fPanel[4] = { -1.0f, 0.0f, 0.0f, 0.0f };
 	float fMenuOpacity = 0.96f;
+	// width of the cards of things, in font heights
+	float fCardWidth = 22.4f;
 	// values over the game: bits of OverlayRule::Item and its corner
 	int iOverlayItems = 0;
 	int iOverlayCorner = 2;

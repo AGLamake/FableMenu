@@ -121,6 +121,9 @@ eSettingsManager::eSettingsManager()
 	fMenuOpacity = user.ReadFloat("MenuSettings", "fMenuOpacity", 0.96f);
 	if (!(fMenuOpacity >= 0.6f && fMenuOpacity <= 1.0f))
 		fMenuOpacity = 0.96f;
+	fCardWidth = user.ReadFloat("MenuSettings", "fCardWidth", 22.4f);
+	if (!(fCardWidth >= 16.0f && fCardWidth <= 60.0f))
+		fCardWidth = 22.4f;
 	sOpenSection = user.ReadString("MenuSettings", "sOpenSection", "");
 	sToggledBlocks = user.ReadString("MenuSettings", "sToggledBlocks", "");
 	sPins = user.ReadString("MenuSettings", "sPins", "inf_hp,inf_will,god,sprint,jump,slowmo,freecam,itemlimit");
@@ -257,6 +260,7 @@ void eSettingsManager::SaveMenuState()
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteString("MenuSettings", "sOpenSection", sOpenSection.c_str());
 	user.WriteString("MenuSettings", "sToggledBlocks", sToggledBlocks.c_str());
+	user.WriteFloat("MenuSettings", "fCardWidth", fCardWidth);
 }
 
 void eSettingsManager::SavePins()

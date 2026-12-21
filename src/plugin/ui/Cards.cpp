@@ -227,6 +227,27 @@ void Body(Card &card, View &view, float room) {
   ImGui::PopStyleVar();
 }
 
+// a strip along the edge away from the screen side, the width is the same for all cards
+void WidthGrip(ImGuiWindow *window, bool leftEdge, float minWidth, float maxWidth) {
+  const float strip = 6.0f;
+  const ImRect bar = leftEdge ? ImRect(window->Pos.x, window->Pos.y, window->Pos.x + strip, window->Pos.y + window->Size.y)
+                              : ImRect(window->Pos.x + window->Size.x - strip, window->Pos.y, window->Pos.x + window->Size.x,
+                                       window->Pos.y + window->Size.y);
+  const ImGuiID id = window->GetID("##width");
+  bool hovered = false, held = false;
+  ImGui::ButtonBehavior(bar, id, &hovered, &held, ImGuiButtonFlags_FlattenChildren);
+  if (hovered || held)
+    ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
+  if (held) {
+    const float delta = ImGui::GetIO().MouseDelta.x * (leftEdge ? -1.0f : 1.0f);
+    const float font = ImGui::GetFontSize();
+    const float now = window->Size.x + delta;
+    SettingsMgr->fCardWidth = (std::max)(minWidth, (std::min)(now, maxWidth)) / font;
+  }
+  if (ImGui::IsMouseReleased(ImGuiMouseButton_Left) && ImGui::GetActiveID() == id)
+    SettingsMgr->SaveMenuState();
+}
+
 // false when the card was closed
 bool DrawCard(Card &card, float width, float maxHeight) {
   View &view = views[card.key];
@@ -274,6 +295,8 @@ bool DrawCard(Card &card, float width, float maxHeight) {
     if (!ImGui::IsWindowAppearing())
       view.height = ImGui::GetWindowSize().y;
   }
+  const ImVec2 screen = ImGui::GetIO().DisplaySize;
+  WidthGrip(window, !card.moved, ImGui::GetFontSize() * 16.0f, screen.x * 0.6f);
   ImGui::End();
   ImGui::PopStyleVar(3);
   // Kill closes the card of a creature itself
@@ -317,7 +340,7 @@ void Cards::Draw() {
   const MenuState::Panel panel =
       MenuState::PanelRect(screen.x, screen.y, font, SettingsMgr->iMenuSide == 1, SettingsMgr->fPanel);
   const float margin = MenuState::PanelMargin(screen.x, font);
-  const float width = (std::min)(font * 22.4f, screen.x * 0.45f);
+  const float width = (std::max)((std::min)(font * SettingsMgr->fCardWidth, screen.x * 0.6f), font * 16.0f);
   // at the right edge, or beside the panel if that is there
   const float right = (std::max)(width, panel.x + panel.width / 2 > screen.x / 2 ? panel.x - margin : screen.x - margin);
   const float top = margin, bottom = screen.y - margin;
