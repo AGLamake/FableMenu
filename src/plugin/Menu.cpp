@@ -865,6 +865,32 @@ static CThing *FindAppearanceThing(CThing *target) {
   return nullptr;
 }
 
+// A creature that stays alive with no health left: write down what it is, once
+static void WatchUndead(CWorld *wrld) {
+  static std::map<CThing *, DWORD> since;
+  static DWORD checked = 0;
+  const DWORD now = GetTickCount();
+  if (!wrld || wrld->isLoadRegion() || wrld->isLoadSave() || now - checked < 500)
+    return;
+  checked = now;
+  CThing *hero = Game::Hero();
+  std::map<CThing *, DWORD> seen;
+  for (CThing *creature : GetRegionThings(1)) {
+    if (creature == hero || !creature->isThingAlive() || IsDeadOrBody(creature) || creature->m_fHealth > 0.0f)
+      continue;
+    const auto old = since.find(creature);
+    const DWORD first = old != since.end() ? old->second : now;
+    seen[creature] = first;
+    if (old == since.end() || now - first < 1500 || now - first >= 2000)
+      continue;
+    const auto *bytes = reinterpret_cast<const unsigned char *>(creature);
+    LogInfo("Alive without health: thing %p, health %.2f of %.2f, flags BC %02X 91 %02X 15C %02X, killable %d, enemy TC %d",
+            (void *)creature, creature->m_fHealth, creature->m_fMaxHealth, bytes[0xBC], bytes[0x91], bytes[0x15C],
+            creature->CanBeKilled(), creature->HasTC(TCI_ENEMY));
+  }
+  since.swap(seen);
+}
+
 void HookWorldUpdate() {
   ShieldSound::Install();
   ShieldThorns::Update();
@@ -901,6 +927,7 @@ void HookWorldUpdate() {
   }
 
   CWorld *wrld = Game::World();
+  WatchUndead(wrld);
   UpdateRememberedToggles(wrld);
   Travel::Update(wrld);
   HeroSnapshot::Update(wrld);
