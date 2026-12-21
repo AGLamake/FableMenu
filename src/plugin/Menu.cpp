@@ -883,8 +883,19 @@ static void FinishStuckDeaths(CWorld *wrld) {
     const auto old = since.find(creature);
     const DWORD first = old != since.end() ? old->second : now;
     if (old != since.end() && now - first >= 1500) {
-      LogInfo("Finishing a death that got stuck: thing %p", (void *)creature);
+      const auto *bytes = reinterpret_cast<const unsigned char *>(creature);
+      char before[64] = {}, after[64] = {};
+      for (int i = 0; i < 12; ++i)
+        snprintf(before + i * 3, 4, "%02X ", bytes[0x88 + i]);
+      CDefString defName = creature->GetDefName();
+      CCharString text;
+      CDefString::GetString(&text, defName.tablePos);
+      const std::string name = text.GetStringData() ? text.GetStringData() : "?";
       creature->Kill(true);
+      for (int i = 0; i < 12; ++i)
+        snprintf(after + i * 3, 4, "%02X ", bytes[0x88 + i]);
+      LogInfo("Finishing a death that got stuck: %s, thing %p, bytes 88..93 %s-> %s", name.c_str(), (void *)creature,
+              before, after);
       continue;
     }
     seen[creature] = first;
