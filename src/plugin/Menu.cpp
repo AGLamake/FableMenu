@@ -918,8 +918,14 @@ static OnHitFn originalOnHit = nullptr;
 
 static void __fastcall WatchOnHit(CThing *creature, int edx, unsigned char *hit) {
   const float before = creature->m_fHealth;
+  const auto *pre = reinterpret_cast<const unsigned char *>(creature);
+  const unsigned preFlags = *reinterpret_cast<const unsigned *>(pre + 0x38);
+  const unsigned preType = pre[0xBC], preState = pre[0x91];
+  const bool accepts = reinterpret_cast<bool(__fastcall *)(unsigned char *, int, CThing *)>(0x8685A0)(hit, 0, creature);
   originalOnHit(creature, edx, hit);
   const float after = creature->m_fHealth;
+  if (creature != Game::Hero() && before >= 0.0001f && after < 0.0001f)
+    LogInfo("Fatal hit before: 38 %08X BC %02X 91 %02X, accepts %d", preFlags, preType, preState, accepts);
   if (creature != Game::Hero() && after < 0.0001f && (before >= 0.0001f || !IsDeadOrBody(creature))) {
     char params[80] = {};
     for (int i = 0; i < 20; ++i)
@@ -977,6 +983,8 @@ static void FinishStuckDeaths(CWorld *wrld) {
         ReadWord(bytes + 0x3C, flags);
         ReadWord(bytes + 0x24, action);
         LogInfo("Flags 3C %08X 24 %08X", (unsigned)flags, (unsigned)action);
+        LogInfo("Stuck one: 38 %08X BC %02X 91 %02X", *reinterpret_cast<const unsigned *>(bytes + 0x38), bytes[0xBC],
+                bytes[0x91]);
         uintptr_t pointer = 0;
         ReadWord(bytes + 0x100, pointer);
         std::string dump;
@@ -994,6 +1002,9 @@ static void FinishStuckDeaths(CWorld *wrld) {
         if (other != creature && other != hero && other->isThingAlive() && other->m_fHealth > 0.0f &&
             !IsDeadOrBody(other)) {
           LogInfo("A healthy one holds:%s", HeldObjects(other).c_str());
+          const auto *ob = reinterpret_cast<const unsigned char *>(other);
+          LogInfo("A healthy one: 38 %08X BC %02X 91 %02X", *reinterpret_cast<const unsigned *>(ob + 0x38), ob[0xBC],
+                  ob[0x91]);
           break;
         }
       }
