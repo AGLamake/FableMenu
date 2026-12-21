@@ -31,6 +31,7 @@ CVector heroPos;
 
 // the world update only
 std::vector<Wall> found;
+std::vector<Wall> hidden;
 std::vector<CThing *> regionThings;
 int lastX = 0, lastY = 0;
 DWORD lastTime = 0;
@@ -79,7 +80,8 @@ void Sample(CWorldMap *map, CTCCreatureNavigation *navigation, const CVector &ce
   };
   // too big for the game's stack
   const auto grid = std::make_unique<Grid<decltype(passable)>>(x, y, passable);
-  grid->Trace(height, explained, found);
+  grid->Trace(height, explained, found, &hidden);
+  RunOn(found, hidden);
 }
 
 // whose walls are to be shown, null while there is nobody

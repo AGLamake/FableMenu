@@ -2,6 +2,7 @@
 #include "Gizmo.h"
 #include <cmath>
 #include <cstring>
+#include <map>
 #include <utility>
 #include <vector>
 
@@ -127,10 +128,10 @@ template <class Passable> class Grid {
     return edge;
   }
 
-  // keep only the pieces with nothing to be seen behind them
+  // keep only the pieces with nothing to be seen behind them, the rest go to hidden
   template <class Explained>
   void Add(const Gizmo::Vec3 &a, const Gizmo::Vec3 &b, const Explained &explained,
-           std::vector<Wall> &walls) {
+           std::vector<Wall> &walls, std::vector<Wall> *hidden) {
     const float x = (a.x + b.x) * 0.5f, y = (a.y + b.y) * 0.5f;
     // the closed cell nearest to the piece made it
     const float cx = (int)x + 0.5f, cy = (int)y + 0.5f;
@@ -148,6 +149,8 @@ template <class Passable> class Grid {
     }
     if (best == 1e9f || !explained(bx, by, (a.z + b.z) * 0.5f))
       walls.push_back({a, b});
+    else if (hidden)
+      hidden->push_back({a, b});
   }
 
 public:
@@ -162,14 +165,17 @@ public:
   Grid &operator=(const Grid &) = delete;
 
   // height(x, y) is the ground there, explained(x, y, z) tells that the closed
-  // cell at x, y has a visible reason
+  // cell at x, y has a visible reason; the pieces left out for it go to hidden
   template <class Height, class Explained>
-  void Trace(const Height &height, const Explained &explained, std::vector<Wall> &walls) {
+  void Trace(const Height &height, const Explained &explained, std::vector<Wall> &walls,
+             std::vector<Wall> *hidden = nullptr) {
     for (int j = 0; j < side; ++j)
       for (int i = 0; i < side; ++i)
         open[j][i] = Walkable(left + i * cell, bottom + j * cell);
 
     walls.clear();
+    if (hidden)
+      hidden->clear();
     for (int j = 0; j + 1 < side; ++j) {
       for (int i = 0; i + 1 < side; ++i) {
         const bool sw = open[j][i], se = open[j][i + 1];
@@ -187,15 +193,53 @@ public:
           points[count++] = Crossing(i, j, true, height);
 
         if (count == 2) {
-          Add(points[0], points[1], explained, walls);
+          Add(points[0], points[1], explained, walls, hidden);
         } else if (count == 4) {
           // opposite corners agree: keep the walkable ones joined
-          Add(points[0], points[sw ? 1 : 3], explained, walls);
-          Add(points[2], points[sw ? 3 : 1], explained, walls);
+          Add(points[0], points[sw ? 1 : 3], explained, walls, hidden);
+          Add(points[2], points[sw ? 3 : 1], explained, walls, hidden);
         }
       }
     }
   }
 };
+
+// A wall does not stop where it runs into a hill or a thing: the pieces left
+// out as explained that join the shown ones are taken back, up to this many
+// in a row
+constexpr int runOn = 8;
+
+inline void RunOn(std::vector<Wall> &walls, const std::vector<Wall> &hidden, int count = runOn) {
+  using Key = std::pair<float, float>;
+  auto key = [](const Gizmo::Vec3 &p) { return Key(p.x, p.y); };
+  std::map<Key, std::vector<size_t>> joints;
+  for (size_t i = 0; i < hidden.size(); ++i) {
+    joints[key(hidden[i].a)].push_back(i);
+    joints[key(hidden[i].b)].push_back(i);
+  }
+  std::vector<char> taken(hidden.size(), 0);
+  std::vector<Key> ends;
+  for (const Wall &wall : walls) {
+    ends.push_back(key(wall.a));
+    ends.push_back(key(wall.b));
+  }
+  for (int round = 0; round < count && !ends.empty(); ++round) {
+    std::vector<Key> next;
+    for (const Key &end : ends) {
+      const auto found = joints.find(end);
+      if (found == joints.end())
+        continue;
+      for (size_t i : found->second) {
+        if (taken[i])
+          continue;
+        taken[i] = 1;
+        walls.push_back(hidden[i]);
+        next.push_back(key(hidden[i].a));
+        next.push_back(key(hidden[i].b));
+      }
+    }
+    ends.swap(next);
+  }
+}
 
 } // namespace NavWalls
