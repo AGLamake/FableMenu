@@ -19,6 +19,8 @@ namespace {
 constexpr int pickTypes[] = {1, 3, 5};
 // how far from the cursor a click still takes a thing, in pixels
 constexpr float pickRadius = 40.0f;
+// the most a big thing adds to it, so it does not cover what stands beside
+constexpr float pickReachLimit = 120.0f;
 // gizmo size and how close the cursor must be to grab a handle, in pixels
 constexpr float gizmoSize = 90.0f;
 constexpr float grabRadius = 7.0f;
@@ -118,18 +120,29 @@ CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
   std::vector<CThing *> things;
   std::vector<int> types;
   std::vector<WorldPick::Point> points;
+  std::vector<float> reach;
+  const ImVec2 display = ImGui::GetIO().DisplaySize;
   for (int type : pickTypes) {
     for (CThing *thing : GetRegionThings(type)) {
       WorldPick::Point point;
       if (thing == HeroPreview::Thing() || !ToMenu(camera, thing, point))
         continue;
+      float extra = 0.0f;
+      CVector center;
+      float size = 0.0f;
+      if (ThingTransform::Bounds(thing, center, size) && size > 0.0f) {
+        const float pixels = WorldPick::ScreenRadius(camera, center.X, center.Y, center.Z, size);
+        // from the game's window to the display of the menu
+        extra = (std::min)(pixels * display.x / (2 * camera.halfWidth), pickReachLimit);
+      }
       things.push_back(thing);
       types.push_back(type);
       points.push_back(point);
+      reach.push_back(extra);
     }
   }
   const ImVec2 mouse = ImGui::GetIO().MousePos;
-  const int index = WorldPick::Nearest(points, {mouse.x, mouse.y}, pickRadius);
+  const int index = WorldPick::Nearest(points, reach, {mouse.x, mouse.y}, pickRadius);
   if (index < 0)
     return nullptr;
   type = types[index];

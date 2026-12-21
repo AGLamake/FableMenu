@@ -59,6 +59,37 @@ inline int Nearest(const std::vector<Point> &points, Point cursor, float radius)
   return best;
 }
 
+// Pixels a sphere of the world takes from its middle to its edge, 0 when the
+// middle is behind the camera
+inline float ScreenRadius(const Camera &camera, float x, float y, float z, float radius) {
+  const float *m = camera.view;
+  const float depth = x * m[2] + y * m[5] + z * m[8] + m[11];
+  if (!(depth > 0.0f))
+    return 0.0f;
+  const float scale = std::sqrt(m[0] * m[0] + m[3] * m[3] + m[6] * m[6]);
+  return camera.halfWidth * scale * radius / depth;
+}
+
+// Like Nearest, but each point also takes the cursor reach[i] pixels further
+// out, so a big thing is caught beside its middle. A cursor inside the reach
+// of several goes to the one it is nearest the edge of
+inline int Nearest(const std::vector<Point> &points, const std::vector<float> &reach,
+                   Point cursor, float radius) {
+  int best = -1;
+  float bestMargin = 0.0f;
+  for (int i = 0; i < (int)points.size(); ++i) {
+    const float dx = points[i].x - cursor.x;
+    const float dy = points[i].y - cursor.y;
+    const float extra = i < (int)reach.size() ? reach[i] : 0.0f;
+    const float margin = std::sqrt(dx * dx + dy * dy) - extra;
+    if (margin <= radius && (best < 0 || margin < bestMargin)) {
+      bestMargin = margin;
+      best = i;
+    }
+  }
+  return best;
+}
+
 // a ray of the world, way is of length 1
 struct Line {
   float from[3], way[3];
