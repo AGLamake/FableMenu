@@ -204,10 +204,10 @@ public:
   }
 };
 
-// A wall does not stop where it runs into a hill or a thing: the pieces left
-// out as explained that join the shown ones are taken back, up to this many
-// in a row
-constexpr int runOn = 8;
+// A wall does not stop where it runs into a hill or a thing. The pieces left
+// out as explained are taken back when they join two shown walls, however long
+// the way, and at a free end for this many pieces in a row
+constexpr int runOn = 16;
 
 inline void RunOn(std::vector<Wall> &walls, const std::vector<Wall> &hidden, int count = runOn) {
   using Key = std::pair<float, float>;
@@ -219,10 +219,42 @@ inline void RunOn(std::vector<Wall> &walls, const std::vector<Wall> &hidden, int
   }
   std::vector<char> taken(hidden.size(), 0);
   std::vector<Key> ends;
+  std::map<Key, bool> shown;
   for (const Wall &wall : walls) {
     ends.push_back(key(wall.a));
     ends.push_back(key(wall.b));
+    shown[key(wall.a)] = shown[key(wall.b)] = true;
   }
+
+  // a stretch of hidden pieces that touches the shown walls at both ends
+  std::vector<char> seen(hidden.size(), 0);
+  for (size_t first = 0; first < hidden.size(); ++first) {
+    if (seen[first])
+      continue;
+    std::vector<size_t> stretch = {first};
+    std::map<Key, bool> touches;
+    seen[first] = 1;
+    for (size_t at = 0; at < stretch.size(); ++at) {
+      for (const Gizmo::Vec3 &end : {hidden[stretch[at]].a, hidden[stretch[at]].b}) {
+        if (shown.count(key(end)))
+          touches[key(end)] = true;
+        for (size_t i : joints[key(end)]) {
+          if (!seen[i]) {
+            seen[i] = 1;
+            stretch.push_back(i);
+          }
+        }
+      }
+    }
+    if (touches.size() < 2)
+      continue;
+    for (size_t i : stretch) {
+      taken[i] = 1;
+      walls.push_back(hidden[i]);
+    }
+  }
+
+  // the rest grows from the shown walls a few pieces
   for (int round = 0; round < count && !ends.empty(); ++round) {
     std::vector<Key> next;
     for (const Key &end : ends) {
