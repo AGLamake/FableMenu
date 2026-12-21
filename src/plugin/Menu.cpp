@@ -924,6 +924,9 @@ static void __fastcall WatchOnHit(CThing *creature, int edx, unsigned char *hit)
   const bool accepts = reinterpret_cast<bool(__fastcall *)(unsigned char *, int, CThing *)>(0x8685A0)(hit, 0, creature);
   originalOnHit(creature, edx, hit);
   const float after = creature->m_fHealth;
+  if (creature != Game::Hero())
+    LogInfo("Hit %p: health %.2f -> %.2f, before 38 %08X 91 %02X, after 38 %08X 91 %02X", (void *)creature, before,
+            after, preFlags, preState, *reinterpret_cast<const unsigned *>(pre + 0x38), pre[0x91]);
   if (creature != Game::Hero() && before >= 0.0001f && after < 0.0001f)
     LogInfo("Fatal hit before: 38 %08X BC %02X 91 %02X, accepts %d", preFlags, preType, preState, accepts);
   if (creature != Game::Hero() && after < 0.0001f && (before >= 0.0001f || !IsDeadOrBody(creature))) {
