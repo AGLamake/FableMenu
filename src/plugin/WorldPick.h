@@ -32,6 +32,41 @@ inline bool Project(const Camera &camera, float x, float y, float z, Point &out)
   return true;
 }
 
+// A flat shape of up to 4 world points on the screen, cut at the camera's near
+// plane so the part in front of the camera stays; returns the points made (0 if
+// nothing is in front), at most 8
+inline int ProjectPolygon(const Camera &camera, const float (*world)[3], int count, Point *out) {
+  constexpr float nearPlane = 0.05f;
+  const float *m = camera.view;
+  float view[4][3];
+  for (int i = 0; i < count; ++i)
+    for (int c = 0; c < 3; ++c)
+      view[i][c] = world[i][0] * m[c] + world[i][1] * m[3 + c] + world[i][2] * m[6 + c] + m[9 + c];
+  int made = 0;
+  for (int i = 0; i < count; ++i) {
+    const float *a = view[i], *b = view[(i + 1) % count];
+    const bool aIn = a[2] > nearPlane, bIn = b[2] > nearPlane;
+    float cut[2];
+    const bool crosses = aIn != bIn;
+    if (crosses) {
+      const float t = (nearPlane - a[2]) / (b[2] - a[2]);
+      cut[0] = a[0] + (b[0] - a[0]) * t;
+      cut[1] = a[1] + (b[1] - a[1]) * t;
+    }
+    auto put = [&](const float xy[2], float depth) {
+      out[made++] = {camera.centerX + camera.halfWidth * xy[0] / depth,
+                     camera.centerY - camera.halfHeight * xy[1] / depth};
+    };
+    if (aIn) {
+      const float corner[2] = {a[0], a[1]};
+      put(corner, a[2]);
+    }
+    if (crosses)
+      put(cut, nearPlane);
+  }
+  return made;
+}
+
 // From the game's window to a display of the given size (the menu's)
 inline Point ToDisplay(const Camera &camera, Point p, float displayWidth,
                        float displayHeight) {

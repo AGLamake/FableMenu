@@ -134,21 +134,34 @@ void FableMenu::DrawNavWalls() {
   if (!WorldPick::ReadCamera(camera))
     return;
   const ImVec2 display = ImGui::GetIO().DisplaySize;
-  const Gizmo::View view = {camera, display.x, display.y};
   ImDrawList *draw = ImGui::GetBackgroundDrawList();
-  const Gizmo::Vec3 up = {0, 0, wallHeight};
   for (const Wall &wall : walls) {
-    WorldPick::Point a, b, c, d;
-    if (!Gizmo::ToScreen(view, wall.a, a) || !Gizmo::ToScreen(view, wall.b, b) ||
-        !Gizmo::ToScreen(view, wall.b + up, c) || !Gizmo::ToScreen(view, wall.a + up, d))
+    const float corners[4][3] = {{wall.a.x, wall.a.y, wall.a.z},
+                                 {wall.b.x, wall.b.y, wall.b.z},
+                                 {wall.b.x, wall.b.y, wall.b.z + wallHeight},
+                                 {wall.a.x, wall.a.y, wall.a.z + wallHeight}};
+    // the part in front of the camera is drawn, so a wall beside the hero does not vanish
+    WorldPick::Point shape[8];
+    const int count = WorldPick::ProjectPolygon(camera, corners, 4, shape);
+    if (count < 3)
       continue;
+    ImVec2 points[8];
+    for (int i = 0; i < count; ++i) {
+      const WorldPick::Point p = WorldPick::ToDisplay(camera, shape[i], display.x, display.y);
+      points[i] = {p.x, p.y};
+    }
     // far walls fade out softly, so they neither pile up into a solid red nor end with a cut
     const float dx = wall.a.x - heroPos.X, dy = wall.a.y - heroPos.Y;
     const float close = 1.0f - std::sqrt(dx * dx + dy * dy) / (reach * cell);
     const float fade = close > 0.7f ? 1.0f : close > 0.0f ? close / 0.7f : 0.0f;
-    draw->AddQuadFilled({a.x, a.y}, {b.x, b.y}, {c.x, c.y}, {d.x, d.y},
-                        IM_COL32(255, 60, 60, (int)(80 * fade)));
-    draw->AddLine({a.x, a.y}, {b.x, b.y}, IM_COL32(255, 80, 80, (int)(230 * fade)), 2.0f);
-    draw->AddLine({d.x, d.y}, {c.x, c.y}, IM_COL32(255, 120, 120, (int)(150 * fade)), 1.5f);
+    draw->AddConvexPolyFilled(points, count, IM_COL32(255, 60, 60, (int)(80 * fade)));
+    const ImU32 line = IM_COL32(255, 80, 80, (int)(230 * fade));
+    if (count == 4) {
+      draw->AddLine(points[0], points[1], line, 2.0f);
+      draw->AddLine(points[3], points[2], IM_COL32(255, 120, 120, (int)(150 * fade)), 1.5f);
+    } else {
+      // cut at the camera: outline what is left
+      draw->AddPolyline(points, count, line, ImDrawFlags_Closed, 1.5f);
+    }
   }
 }
