@@ -884,9 +884,20 @@ static void WatchUndead(CWorld *wrld) {
     if (old == since.end() || now - first < 1500 || now - first >= 2000)
       continue;
     const auto *bytes = reinterpret_cast<const unsigned char *>(creature);
-    LogInfo("Alive without health: thing %p, health %.2f of %.2f, flags BC %02X 91 %02X 15C %02X, killable %d, enemy TC %d",
-            (void *)creature, creature->m_fHealth, creature->m_fMaxHealth, bytes[0xBC], bytes[0x91], bytes[0x15C],
-            creature->CanBeKilled(), creature->HasTC(TCI_ENEMY));
+    LogInfo("Alive without health: thing %p, health %.2f of %.2f, flags BC %02X 91 %02X 6C %08X 15C %02X, killable %d, enemy TC %d",
+            (void *)creature, creature->m_fHealth, creature->m_fMaxHealth, bytes[0xBC], bytes[0x91],
+            *reinterpret_cast<const uint32_t *>(bytes + 0x6c), bytes[0x15C], creature->CanBeKilled(),
+            creature->HasTC(TCI_ENEMY));
+    // the same bytes of living creatures around, to compare
+    int shown = 0;
+    for (CThing *other : GetRegionThings(1)) {
+      if (other == creature || other == hero || !other->isThingAlive() || other->m_fHealth <= 0.0f || shown >= 3)
+        continue;
+      const auto *o = reinterpret_cast<const unsigned char *>(other);
+      LogInfo("  healthy: health %.2f of %.2f, flags BC %02X 91 %02X 6C %08X 15C %02X", other->m_fHealth,
+              other->m_fMaxHealth, o[0xBC], o[0x91], *reinterpret_cast<const uint32_t *>(o + 0x6c), o[0x15C]);
+      ++shown;
+    }
   }
   since.swap(seen);
 }
