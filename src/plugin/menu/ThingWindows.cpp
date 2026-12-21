@@ -764,7 +764,7 @@ static void DrawControl(CThing *creature) {
     if (ImGui::Button(GetLang().ReadString("CrtData", "cd_control_release", "Back to the Hero").c_str()))
       WorldActions::Queue([](CWorld *) { Possession::Release(); });
   } else if (Possession::Can(creature)) {
-    if (ImGui::Button(GetLang().ReadString("CrtData", "cd_control", "Take Control").c_str())) {
+    if (ImGui::Button(GetLang().ReadString("CrtData", "cd_control", "Switch to Character").c_str())) {
       if (Bodyguards::HasScript(creature))
         AskConfirm("control");
       else
@@ -775,7 +775,7 @@ static void DrawControl(CThing *creature) {
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("CrtData", "cd_control_help",
-      "You play this character with the keys you use for the hero: movement, run, strike, block, weapon, sneak. The mouse turns the camera, Ctrl walks, Backspace gives the hero back. The hero stays where you left them and others can still reach them. The menu closes by itself; nothing is saved.").c_str());
+      "The camera follows this character. E takes control: you play them with the keys you use for the hero (movement, run, strike, block, weapon, sneak), the mouse turns the camera, Ctrl walks. E again lets go and the camera only follows. Backspace gives the hero back. The hero stays where you left them and others can still reach them. The menu closes by itself; nothing is saved.").c_str());
   DrawConfirm("control", GetLang().ReadString("CrtData", "cd_control_quest",
       "A quest is in charge of this character. Playing them can break the quest and your savegame, and while the quest leads them they may not obey.").c_str(),
       take);

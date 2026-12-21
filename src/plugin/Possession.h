@@ -4,8 +4,9 @@ class CCamera;
 class CThing;
 class CWorld;
 
-// The player plays a creature: its brain is left out and the keys and the mouse
-// drive its body, the hero stays where it stood. Nothing of this is saved.
+// The camera follows a creature; a key then lets the player play it: its brain is
+// left out and the keys and the mouse drive its body, the hero stays where it stood.
+// Nothing of this is saved.
 namespace Possession {
 
 bool Can(CThing *thing);

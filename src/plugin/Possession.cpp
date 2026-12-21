@@ -71,13 +71,17 @@ constexpr unsigned faceMovement = 0x10;
 constexpr float turnSpeed = 0.006f;
 constexpr float cameraDistance = 4.0f;
 constexpr float focusHeight = 1.4f;
+// switches between following the creature and playing it
+constexpr int keySwitch = 'E';
 
 std::unique_ptr<CIntelligentPointer> held;
 // what the brain hook looks for, null while nothing is controlled
 CThing *body = nullptr;
 float yaw = 0.0f, pitch = -0.3f;
 bool blocking = false, sneaking = false;
-bool drawWasDown = false, strikeWasDown = false, sneakWasDown = false, exitWasDown = false;
+bool drawWasDown = false, strikeWasDown = false, sneakWasDown = false, exitWasDown = false, switchWasDown = false;
+// the camera follows the creature; the keys drive it only while this is set
+bool controlling = false;
 CCamera *moved = nullptr;
 CVector gameCameraPos;
 PossessionRule::Walk walking;
@@ -179,7 +183,7 @@ void ReadKeys() {
 
 // in place of the brain of the controlled creature
 bool __fastcall Brain(CThing *creature, void *edx, int frame, unsigned char *output) {
-  if (creature != body)
+  if (creature != body || !controlling)
     return gameUpdateBrain(creature, edx, frame, output);
 
   unsigned flags = 0;
@@ -371,8 +375,18 @@ void Controls(CThing *creature) {
     Strike(creature);
 }
 
+// takes the modes the keys set off the creature
+void Calm(CThing *creature) {
+  if (blocking)
+    SetMode(creature, NCreatureMode::MODE_BLOCK, false);
+  if (sneaking)
+    SetMode(creature, NCreatureMode::MODE_SNEAK, false);
+  blocking = sneaking = false;
+}
+
 // forgets the creature without touching the game
 void Forget() {
+  controlling = false;
   body = nullptr;
   held.reset();
 }
@@ -407,13 +421,14 @@ void Take(CThing *creature) {
   yaw = from ? atan2f(pos->X - from->X, pos->Y - from->Y) : 0.0f;
   pitch = -0.3f;
   blocking = sneaking = false;
+  controlling = false;
   walking = {};
   AbsoluteMouse::Given(seenX, seenY);
   ReadKeys();
   LogDebug("Control: keys %d %d %d %d, attack %d, block %d, run %d, sneak %d, draw %d", keys.forward,
            keys.back, keys.left, keys.right, keys.attack, keys.block, keys.run, keys.sneak, keys.draw);
   // the click or the key that started it is not a command
-  drawWasDown = strikeWasDown = sneakWasDown = exitWasDown = true;
+  drawWasDown = strikeWasDown = sneakWasDown = exitWasDown = switchWasDown = true;
   held = std::make_unique<CIntelligentPointer>(creature);
   body = creature;
   player->DisableInput();
@@ -422,7 +437,7 @@ void Take(CThing *creature) {
   Notifications->PushNotification(
       "%s", GetLang()
                 .ReadString("CrtData", "cd_control_keys",
-                            "Play with the hero's keys, the mouse turns the camera, Ctrl walks, Backspace back to the hero")
+                            "The camera follows the character. E takes control, E again gives it up, Backspace back to the hero")
                 .c_str());
 }
 
@@ -430,12 +445,8 @@ void Release() {
   if (!body)
     return;
   CThing *creature = **held;
-  if (creature) {
-    if (blocking)
-      SetMode(creature, NCreatureMode::MODE_BLOCK, false);
-    if (sneaking)
-      SetMode(creature, NCreatureMode::MODE_SNEAK, false);
-  }
+  if (creature)
+    Calm(creature);
   Forget();
   Unfreeze(Game::MainPlayer());
 }
@@ -463,7 +474,19 @@ void Update(CWorld *wrld) {
   // closing the menu or the game's own screens gives the controls back to the hero
   if (!player->HasMode(PLAYER_MODE_FREEZE_CONTROLS))
     player->DisableInput();
-  Controls(creature);
+  if (Pressed(keySwitch, switchWasDown)) {
+    controlling = !controlling;
+    walking = {};
+    if (controlling) {
+      // the key that switched is not a command
+      drawWasDown = strikeWasDown = sneakWasDown = true;
+      AbsoluteMouse::Given(seenX, seenY);
+    } else {
+      Calm(creature);
+    }
+  }
+  if (controlling)
+    Controls(creature);
   // here, the mouse is read for every update and not for every frame drawn
   // a remote mouse is read every frame instead, see Turn
   if (Listening() && !SettingsMgr->bAbsoluteMouse) {
