@@ -865,8 +865,9 @@ static CThing *FindAppearanceThing(CThing *target) {
   return nullptr;
 }
 
-// A creature that stays alive with no health left: write down what it is, once
-static void WatchUndead(CWorld *wrld) {
+// A creature can be left half dead: no health, the flags of dying set, but the death never
+// finishes, so it stands up alive. Finish it once it has been like that for a while.
+static void FinishStuckDeaths(CWorld *wrld) {
   static std::map<CThing *, DWORD> since;
   static DWORD checked = 0;
   const DWORD now = GetTickCount();
@@ -876,28 +877,17 @@ static void WatchUndead(CWorld *wrld) {
   CThing *hero = Game::Hero();
   std::map<CThing *, DWORD> seen;
   for (CThing *creature : GetRegionThings(1)) {
-    if (creature == hero || !creature->isThingAlive() || IsDeadOrBody(creature) || creature->m_fHealth > 0.0f)
+    if (creature == hero || !creature->isThingAlive() || IsDeadOrBody(creature) || creature->m_fHealth > 0.0f ||
+        !creature->CanBeKilled())
       continue;
     const auto old = since.find(creature);
     const DWORD first = old != since.end() ? old->second : now;
-    seen[creature] = first;
-    if (old == since.end() || now - first < 1500 || now - first >= 2000)
+    if (old != since.end() && now - first >= 1500) {
+      LogInfo("Finishing a death that got stuck: thing %p", (void *)creature);
+      creature->Kill(true);
       continue;
-    const auto *bytes = reinterpret_cast<const unsigned char *>(creature);
-    LogInfo("Alive without health: thing %p, health %.2f of %.2f, flags BC %02X 91 %02X 6C %08X 15C %02X, killable %d, enemy TC %d",
-            (void *)creature, creature->m_fHealth, creature->m_fMaxHealth, bytes[0xBC], bytes[0x91],
-            *reinterpret_cast<const uint32_t *>(bytes + 0x6c), bytes[0x15C], creature->CanBeKilled(),
-            creature->HasTC(TCI_ENEMY));
-    // the same bytes of living creatures around, to compare
-    int shown = 0;
-    for (CThing *other : GetRegionThings(1)) {
-      if (other == creature || other == hero || !other->isThingAlive() || other->m_fHealth <= 0.0f || shown >= 3)
-        continue;
-      const auto *o = reinterpret_cast<const unsigned char *>(other);
-      LogInfo("  healthy: health %.2f of %.2f, flags BC %02X 91 %02X 6C %08X 15C %02X", other->m_fHealth,
-              other->m_fMaxHealth, o[0xBC], o[0x91], *reinterpret_cast<const uint32_t *>(o + 0x6c), o[0x15C]);
-      ++shown;
     }
+    seen[creature] = first;
   }
   since.swap(seen);
 }
@@ -938,7 +928,7 @@ void HookWorldUpdate() {
   }
 
   CWorld *wrld = Game::World();
-  WatchUndead(wrld);
+  FinishStuckDeaths(wrld);
   UpdateRememberedToggles(wrld);
   Travel::Update(wrld);
   HeroSnapshot::Update(wrld);
