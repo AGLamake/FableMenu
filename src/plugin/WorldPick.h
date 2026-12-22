@@ -199,6 +199,20 @@ inline bool Ray(const Camera &camera, Point screen, Line &out) {
   return true;
 }
 
+// True when the ray passes within radius of a point ahead of its start
+inline bool NearRay(const Line &line, float x, float y, float z, float radius) {
+  const float to[3] = {x - line.from[0], y - line.from[1], z - line.from[2]};
+  float along = to[0] * line.way[0] + to[1] * line.way[1] + to[2] * line.way[2];
+  if (along < 0.0f)
+    along = 0.0f;
+  float distance = 0.0f;
+  for (int i = 0; i < 3; ++i) {
+    const float off = to[i] - line.way[i] * along;
+    distance += off * off;
+  }
+  return distance <= radius * radius;
+}
+
 // Where the ray first goes under the ground within reach. ground(x, y, z) gives
 // the height there, false where there is no map
 template <typename Ground> bool GroundHit(const Line &line, Ground ground, float reach, float (&hit)[3]) {

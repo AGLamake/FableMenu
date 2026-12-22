@@ -722,7 +722,7 @@
     <ClCompile Include="plugin\ReadableText.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
-    <ClCompile Include="plugin\PickProbe.cpp">
+    <ClCompile Include="plugin\PickShape.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\WorldPick.cpp">
