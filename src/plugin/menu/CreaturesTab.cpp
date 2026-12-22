@@ -92,11 +92,6 @@ void QueueSpawn(const SpawnRequest &request) {
       MakeKillable(world, creature);
       if (hero)
         SetUpSpawned(creature, hero, request);
-      {
-        const auto *b = reinterpret_cast<const unsigned char *>(creature);
-        LogInfo("Spawned %p: 38 %08X 91 %02X BC %02X", (void *)creature, *reinterpret_cast<const unsigned *>(b + 0x38),
-                b[0x91], b[0xBC]);
-      }
     }
   });
 }
