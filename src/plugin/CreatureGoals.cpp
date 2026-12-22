@@ -215,6 +215,20 @@ void Probe(CThing *creature) {
   char here[64] = {};
   if (where)
     snprintf(here, sizeof(here), " at %.1f %.1f %.1f", where->X, where->Y, where->Z);
+  // what the brain hands to the creature: anywhere in it can be the point to go to
+  line = "output:";
+  for (int offset = 0x44; brain && offset < 0x94; offset += 4) {
+    unsigned word = 0;
+    if (!ReadBytes(static_cast<const char *>(brain) + offset, &word, 4))
+      break;
+    float number;
+    memcpy(&number, &word, 4);
+    char item[48];
+    snprintf(item, sizeof(item), " %02X:%08X(%.1f)", offset, word,
+             std::isfinite(number) && std::fabs(number) < 1e6f ? number : 0.0f);
+    line += item;
+  }
+  LogDebug("Probe %s%s", line.c_str(), here);
   line = "navigation " + ClassOf(nav) + here + ":";
   for (int offset = 0; nav && offset < 0x70; offset += 4) {
     unsigned word = 0;
