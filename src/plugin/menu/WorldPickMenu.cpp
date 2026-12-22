@@ -32,6 +32,9 @@ constexpr float creatureWidth = 0.22f;
 // sphere a thing is still tested against it
 constexpr float rayReach = 200.0f;
 constexpr float rayMargin = 1.2f;
+constexpr float creatureReach = 1.2f;
+// a weapon this close to a creature's middle line is on it
+constexpr float wornReach = 0.8f;
 // gizmo size and how close the cursor must be to grab a handle, in pixels
 constexpr float gizmoSize = 90.0f;
 constexpr float grabRadius = 7.0f;
@@ -174,6 +177,30 @@ bool ScreenRay(const WorldPick::Camera &camera, ImVec2 at, WorldPick::Line &line
   return WorldPick::Ray(camera, screen, line);
 }
 
+// The bounding sphere of a creature may leave its head out, so the ray is
+// held against its whole height
+bool NearCreature(const WorldPick::Line &line, const CVector &feet) {
+  for (float up : {0.3f, 1.1f, 1.9f}) {
+    if (WorldPick::NearRay(line, feet.X, feet.Y, feet.Z + up, creatureReach))
+      return true;
+  }
+  return false;
+}
+
+// a weapon someone has on, it moves with the creature and is not a thing of
+// the world to pick
+bool Worn(CThing *thing, const std::vector<CVector> &creatures) {
+  const CVector *pos = thing->GetPosition();
+  if (!pos || !thing->GetTC(TCI_WEAPON))
+    return false;
+  for (const CVector &feet : creatures) {
+    const float x = pos->X - feet.X, y = pos->Y - feet.Y, z = pos->Z - feet.Z;
+    if (x * x + y * y < wornReach * wornReach && z > 0.3f && z < 2.5f)
+      return true;
+  }
+  return false;
+}
+
 // the thing a click would take, nullptr for none. Things the game can test by
 // shape count only when the ray hits them, the rest by their rough shape
 CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
@@ -187,15 +214,25 @@ CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
   std::vector<CThing *> things;
   std::vector<int> types;
   std::vector<WorldPick::Shape> shapes;
+  std::vector<CVector> creatures;
+  for (CThing *thing : GetRegionThings(1)) {
+    if (const CVector *pos = thing->GetPosition())
+      creatures.push_back(*pos);
+  }
   for (int type : pickTypes) {
     for (CThing *thing : GetRegionThings(type)) {
-      if (thing == HeroPreview::Thing())
+      if (thing == HeroPreview::Thing() || (type == 5 && Worn(thing, creatures)))
         continue;
       CVector center;
       float size = 0.0f;
       const bool bounds = ThingTransform::Bounds(thing, center, size) && size > 0.0f;
-      if (bounds && !WorldPick::NearRay(line, center.X, center.Y, center.Z, size * rayMargin))
+      const CVector *feet = thing->GetPosition();
+      if (type == 1 && feet) {
+        if (!NearCreature(line, *feet))
+          continue;
+      } else if (bounds && !WorldPick::NearRay(line, center.X, center.Y, center.Z, size * rayMargin)) {
         continue;
+      }
       float point[3];
       const PickShape::Result result = PickShape::Test(thing, type, line.from, to, point);
       WorldPick::Shape shape;
