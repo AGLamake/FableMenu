@@ -162,15 +162,15 @@ void Select(CThing *thing, int type, bool card = true) {
     Cards::Open(thing, type);
 }
 
-// the ray of the world under the cursor
-bool MouseRay(const WorldPick::Camera &camera, WorldPick::Line &line) {
+// the ray of the world under a point of the menu
+bool ScreenRay(const WorldPick::Camera &camera, ImVec2 at, WorldPick::Line &line) {
   const ImGuiIO &io = ImGui::GetIO();
   if (camera.halfWidth <= 0 || io.DisplaySize.x <= 0 || io.DisplaySize.y <= 0)
     return false;
   // from the menu's display to the game's window
   const WorldPick::Point screen = {
-      camera.centerX - camera.halfWidth + io.MousePos.x * 2 * camera.halfWidth / io.DisplaySize.x,
-      camera.centerY - camera.halfHeight + io.MousePos.y * 2 * camera.halfHeight / io.DisplaySize.y};
+      camera.centerX - camera.halfWidth + at.x * 2 * camera.halfWidth / io.DisplaySize.x,
+      camera.centerY - camera.halfHeight + at.y * 2 * camera.halfHeight / io.DisplaySize.y};
   return WorldPick::Ray(camera, screen, line);
 }
 
@@ -178,7 +178,7 @@ bool MouseRay(const WorldPick::Camera &camera, WorldPick::Line &line) {
 // shape count only when the ray hits them, the rest by their rough shape
 CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
   WorldPick::Line line;
-  if (!MouseRay(camera, line))
+  if (!ScreenRay(camera, ImGui::GetIO().MousePos, line))
     return nullptr;
   float to[3];
   for (int i = 0; i < 3; ++i)
@@ -220,6 +220,47 @@ void Pick(const WorldPick::Camera &camera) {
   int type = 0;
   if (CThing *thing = UnderMouse(camera, type))
     Select(thing, type);
+}
+
+// temporary: dots where the game finds the hovered thing around the cursor,
+// to see the shape it tests against
+void ShowShape(const WorldPick::Camera &camera, CThing *thing, int type) {
+  static double checked = -1;
+  static std::vector<ImVec2> dots;
+  static const char *how = "";
+  if (!thing) {
+    dots.clear();
+    checked = -1;
+    return;
+  }
+  const ImVec2 mouse = ImGui::GetIO().MousePos;
+  if (ImGui::GetTime() - checked > 0.2) {
+    checked = ImGui::GetTime();
+    dots.clear();
+    how = "rough";
+    for (int y = -12; y <= 12; ++y) {
+      for (int x = -12; x <= 12; ++x) {
+        const ImVec2 at(mouse.x + x * 8.0f, mouse.y + y * 8.0f);
+        WorldPick::Line line;
+        if (!ScreenRay(camera, at, line))
+          continue;
+        float to[3], point[3];
+        for (int i = 0; i < 3; ++i)
+          to[i] = line.from[i] + line.way[i] * rayReach;
+        const PickShape::Result result = PickShape::Test(thing, type, line.from, to, point);
+        if (result != PickShape::Result::Unknown)
+          how = type == 1 ? "body" : "mesh";
+        if (result == PickShape::Result::Hit)
+          dots.push_back(at);
+      }
+    }
+  }
+  ImDrawList *draw = ImGui::GetForegroundDrawList();
+  for (const ImVec2 &dot : dots)
+    draw->AddCircleFilled(dot, 1.5f, IM_COL32(80, 255, 80, 255));
+  const std::string label = ThingName(thing, type) + " (" + how + ")";
+  draw->AddText({mouse.x + 17.0f, mouse.y + 17.0f}, IM_COL32(0, 0, 0, 255), label.c_str());
+  draw->AddText({mouse.x + 16.0f, mouse.y + 16.0f}, IM_COL32(120, 255, 120, 255), label.c_str());
 }
 
 // going over every thing of the region, so only now and then
@@ -858,6 +899,7 @@ void FableMenu::DrawWorldPick() {
   }
   Light(pickedLight, picked.thing, picked.type);
   Light(hoverLight, hovered == picked.thing ? nullptr : hovered, hoveredType);
+  ShowShape(camera, hovered, hoveredType);
   if (!picked.thing)
     return;
 
