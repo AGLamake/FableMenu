@@ -27,6 +27,9 @@ constexpr size_t groupLimit = 96;
 // the flag a group is stopped by: the brain picks the next one
 constexpr int groupTerminatedAt = 0x10;
 constexpr int navTargetAt = 0x1C;
+// the navigator of the component and a node of the list of its waypoints
+constexpr int navigatorAt = 0x0C, routeAt = 0x8C;
+constexpr int routeLimit = 128;
 
 constexpr size_t watchLimit = 16;
 // how far from the creature a destination can be to be believed
@@ -45,7 +48,6 @@ struct Watched {
   float lastPosition[3] = {};
   DWORD lastTick = 0;
   bool moving = false;
-  DWORD probed = 0;
 };
 
 std::vector<Watched> watched;
@@ -124,40 +126,6 @@ std::vector<std::pair<int, const void *>> BrainGroups(const void *brain) {
   return groups;
 }
 
-// where a route could lie in the navigator: a std::list is a ring of nodes around a head
-void Probe(CThing *creature) {
-  const char *nav = reinterpret_cast<const char *>(creature->GetTC(TCI_NAVIGATION));
-  const void *navigator = nullptr;
-  if (!nav || !ReadPointer(nav + 0x0C, navigator))
-    return;
-  std::string line = "navigator " + ClassOf(navigator) + ":";
-  const char *base = static_cast<const char *>(navigator);
-  for (int offset = 0; offset < 0x130; offset += 4) {
-    const void *head = nullptr, *next = nullptr, *back = nullptr, *check = nullptr;
-    if (!ReadPointer(base + offset, head) || !ReadPointer(head, next) ||
-        !ReadPointer(static_cast<const char *>(head) + 4, back) ||
-        !ReadPointer(static_cast<const char *>(next) + 4, check) || check != head)
-      continue;
-    int count = 0;
-    std::string points;
-    for (const void *node = next; node != head && count < 30; ++count) {
-      float value[4] = {};
-      ReadBytes(static_cast<const char *>(node) + 8, value, sizeof(value));
-      char item[96];
-      snprintf(item, sizeof(item), " (%.1f %.1f %.1f %.1f)", value[0], value[1], value[2], value[3]);
-      points += item;
-      const void *following = nullptr;
-      if (!ReadPointer(node, following))
-        break;
-      node = following;
-    }
-    char head_text[48];
-    snprintf(head_text, sizeof(head_text), " +%X list of %d:", offset, count);
-    line += head_text + points + ";";
-  }
-  LogDebug("Probe %s", line.c_str());
-}
-
 bool ReadPoint(const void *at, float *out) { return ReadBytes(at, out, 3 * sizeof(float)); }
 
 bool Believed(const float *point, const float *from) {
@@ -169,6 +137,29 @@ bool Believed(const float *point, const float *from) {
 bool Destination(CThing *creature, const float *from, float *out) {
   const char *nav = reinterpret_cast<const char *>(creature->GetTC(TCI_NAVIGATION));
   return nav && ReadPoint(nav + navTargetAt, out) && Believed(out, from);
+}
+
+// the waypoints of the route the navigator walks by, round its list
+std::vector<GoalText::Spot> RouteRing(CThing *creature) {
+  std::vector<GoalText::Spot> ring;
+  const char *nav = reinterpret_cast<const char *>(creature->GetTC(TCI_NAVIGATION));
+  const void *navigator = nullptr, *start = nullptr;
+  if (!nav || !ReadPointer(nav + navigatorAt, navigator) || ClassOf(navigator).find("CNavigatorAStar") != 0 ||
+      !ReadPointer(static_cast<const char *>(navigator) + routeAt, start))
+    return ring;
+  const void *node = start;
+  for (int i = 0; i < routeLimit; ++i) {
+    GoalText::Spot spot;
+    const void *next = nullptr;
+    if (!ReadBytes(static_cast<const char *>(node) + 8, &spot, sizeof(spot)) || !ReadPointer(node, next))
+      break;
+    ring.push_back(spot);
+    if (next == start)
+      return ring;
+    node = next;
+  }
+  ring.clear();
+  return ring;
 }
 
 Goals Read(CThing *creature, bool moving) {
@@ -221,6 +212,9 @@ Goals Read(CThing *creature, bool moving) {
   if (Destination(creature, goals.position, goals.destination)) {
     goals.distance = GoalText::Distance(goals.position, goals.destination);
     goals.hasDestination = moving && goals.distance > arrivedWithin;
+    if (goals.hasDestination)
+      goals.way = GoalText::WayAhead(RouteRing(creature), {goals.position[0], goals.position[1]},
+                                     {goals.destination[0], goals.destination[1]});
   }
   goals.valid = true;
   return goals;
@@ -302,7 +296,7 @@ Goals Latest(CThing *thing) {
   return entry ? entry->goals : Goals();
 }
 
-void SetGroupEnabled(CThing *creature, int key, bool enabled) {
+void SetGroupEnabled(CThing *creature, int key, const std::string &core, bool enabled) {
   const void *brain = nullptr;
   if (!creature || !ReadPointer(reinterpret_cast<const char *>(creature) + brainAt, brain) ||
       ClassOf(brain).find("CAIBrain") != 0)
@@ -310,7 +304,7 @@ void SetGroupEnabled(CThing *creature, int key, bool enabled) {
   const void *active = nullptr;
   ReadPointer(static_cast<const char *>(brain) + stateGroupAt, active);
   for (const auto &entry : BrainGroups(brain)) {
-    if (entry.first != key)
+    if (entry.first != key || CoreOf(entry.second) != core)
       continue;
     char *group = const_cast<char *>(static_cast<const char *>(entry.second));
     WriteByte(group + groupEnabledAt, enabled ? 1 : 0);
@@ -319,6 +313,14 @@ void SetGroupEnabled(CThing *creature, int key, bool enabled) {
       WriteByte(group + groupTerminatedAt, 1);
     LogDebug("Doing %d of %p %s, was running %d", key, (void *)creature, enabled ? "on" : "off", entry.second == active);
   }
+}
+
+void ShowGroupEnabled(CThing *creature, int key, const std::string &core, bool enabled) {
+  std::lock_guard<std::mutex> lock(mutex);
+  if (Watched *entry = Find(creature))
+    for (Group &group : entry->goals.groups)
+      if (group.key == key && group.core == core)
+        group.enabled = enabled;
 }
 
 std::string Title(const char *kind, const std::string &core) {
@@ -357,10 +359,6 @@ void Update(CWorld *wrld) {
       }
     }
     entry.goals = Read(creature, entry.moving);
-    if (entry.moving && now - entry.probed > 1500) {
-      entry.probed = now;
-      Probe(creature);
-    }
   }
 }
 
@@ -399,7 +397,24 @@ void Draw() {
     }
     if (!goals.hasDestination)
       continue;
-    DrawPath(draw, camera, display, goals.position, goals.destination, line);
+    if (goals.way.size() < 2) {
+      DrawPath(draw, camera, display, goals.position, goals.destination, line);
+    } else {
+      // the waypoints are flat, the height goes from the creature to the goal along the way
+      float length = 0;
+      for (size_t i = 1; i < goals.way.size(); ++i)
+        length += GoalText::SpotDistance(goals.way[i - 1], goals.way[i]);
+      float walked = 0;
+      float from[3] = {goals.position[0], goals.position[1], goals.position[2]};
+      for (size_t i = 1; i < goals.way.size(); ++i) {
+        walked += GoalText::SpotDistance(goals.way[i - 1], goals.way[i]);
+        const float t = length > 0 ? walked / length : 1;
+        const float to[3] = {goals.way[i].x, goals.way[i].y,
+                             goals.position[2] + (goals.destination[2] - goals.position[2]) * t};
+        DrawPath(draw, camera, display, from, to, line);
+        memcpy(from, to, sizeof(to));
+      }
+    }
     WorldPick::Point end;
     if (WorldPick::Project(camera, goals.destination[0], goals.destination[1], goals.destination[2], end)) {
       const WorldPick::Point p = WorldPick::ToDisplay(camera, end, display.x, display.y);

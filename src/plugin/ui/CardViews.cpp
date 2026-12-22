@@ -391,8 +391,10 @@ void Goals(State &state) {
   const float font = ImGui::GetFontSize();
   ImGui::BeginChild("##doings", ImVec2(0, font * 15.0f), true);
   ImDrawList *draw = ImGui::GetWindowDrawList();
+  int row = 0;
   for (const CreatureGoals::Group &group : goals.groups) {
-    ImGui::PushID(group.key);
+    // the priorities repeat, so the rows are told apart by their place
+    ImGui::PushID(row++);
     const std::string name = CreatureGoals::Title("activity", group.core);
     const ImVec2 at = ImGui::GetCursorScreenPos();
     const float line = ImGui::GetFrameHeight();
@@ -411,12 +413,15 @@ void Goals(State &state) {
     bool on = group.enabled;
     if (Switch("##on", &on)) {
       const int key = group.key;
+      const std::string core = group.core;
       if (on) {
-        WorldActions::QueueOnThing(creature, [key](CWorld *, CThing *creature) {
-          CreatureGoals::SetGroupEnabled(creature, key, true);
+        CreatureGoals::ShowGroupEnabled(creature, key, core, true);
+        WorldActions::QueueOnThing(creature, [key, core](CWorld *, CThing *creature) {
+          CreatureGoals::SetGroupEnabled(creature, key, core, true);
         });
       } else {
         state.groupKey = key;
+        state.groupCore = core;
         CardRows::Ask("doing");
       }
     }
@@ -425,9 +430,12 @@ void Goals(State &state) {
   }
   ImGui::EndChild();
   const int key = state.groupKey;
-  CardRows::Confirm("doing", T("card_goals_group_sure"), T("card_goals_group_off"), [creature, key] {
-    WorldActions::QueueOnThing(creature,
-                               [key](CWorld *, CThing *creature) { CreatureGoals::SetGroupEnabled(creature, key, false); });
+  const std::string core = state.groupCore;
+  CardRows::Confirm("doing", T("card_goals_group_sure"), T("card_goals_group_off"), [creature, key, core] {
+    CreatureGoals::ShowGroupEnabled(creature, key, core, false);
+    WorldActions::QueueOnThing(creature, [key, core](CWorld *, CThing *creature) {
+      CreatureGoals::SetGroupEnabled(creature, key, core, false);
+    });
   });
 }
 

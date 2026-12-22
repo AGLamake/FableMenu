@@ -1,4 +1,5 @@
 #pragma once
+#include "GoalText.h"
 #include <string>
 #include <vector>
 
@@ -32,6 +33,8 @@ struct Goals {
   float distance = 0;
   // by priority, the highest first
   std::vector<Group> groups;
+  // the corners of the route still ahead, from the creature; empty without a route
+  std::vector<GoalText::Spot> way;
 };
 
 bool Watching(CThing *thing);
@@ -42,7 +45,9 @@ Goals Latest(CThing *thing);
 std::string Title(const char *kind, const std::string &core);
 
 // switches a doing of the brain, in the update of the world; the creature may have changed its brain since
-void SetGroupEnabled(CThing *creature, int key, bool enabled);
+void SetGroupEnabled(CThing *creature, int key, const std::string &core, bool enabled);
+// shows the switch turned before the world gets to it
+void ShowGroupEnabled(CThing *creature, int key, const std::string &core, bool enabled);
 
 // in the update of the world: reads the watched creatures
 void Update(CWorld *wrld);
