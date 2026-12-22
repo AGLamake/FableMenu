@@ -94,33 +94,67 @@ inline int Nearest(const std::vector<Point> &points, Point cursor, float radius)
   return best;
 }
 
+// How far in front of the camera a point of the world is
+inline float Depth(const Camera &camera, float x, float y, float z) {
+  const float *m = camera.view;
+  return x * m[2] + y * m[5] + z * m[8] + m[11];
+}
+
 // Pixels a sphere of the world takes from its middle to its edge, 0 when the
 // middle is behind the camera
 inline float ScreenRadius(const Camera &camera, float x, float y, float z, float radius) {
   const float *m = camera.view;
-  const float depth = x * m[2] + y * m[5] + z * m[8] + m[11];
+  const float depth = Depth(camera, x, y, z);
   if (!(depth > 0.0f))
     return 0.0f;
   const float scale = std::sqrt(m[0] * m[0] + m[3] * m[3] + m[6] * m[6]);
   return camera.halfWidth * scale * radius / depth;
 }
 
-// Like Nearest, but each point also takes the cursor reach[i] pixels further
-// out, so a big thing is caught beside its middle. A cursor inside the reach
-// of several goes to the one it is nearest the edge of
-inline int Nearest(const std::vector<Point> &points, const std::vector<float> &reach,
-                   Point cursor, float radius) {
-  int best = -1;
-  float bestMargin = 0.0f;
-  for (int i = 0; i < (int)points.size(); ++i) {
-    const float dx = points[i].x - cursor.x;
-    const float dy = points[i].y - cursor.y;
-    const float extra = i < (int)reach.size() ? reach[i] : 0.0f;
-    const float margin = std::sqrt(dx * dx + dy * dy) - extra;
-    if (margin <= radius && (best < 0 || margin < bestMargin)) {
-      bestMargin = margin;
-      best = i;
+// What a thing covers on the screen: everything within radius of the line from
+// a to b. depth is how far it is, size is its radius in the world
+struct Shape {
+  Point a, b;
+  float radius, depth, size;
+};
+
+// From the cursor to the edge of the shape, below zero inside it
+inline float EdgeDistance(const Shape &shape, Point cursor) {
+  const float dx = shape.b.x - shape.a.x, dy = shape.b.y - shape.a.y;
+  const float length = dx * dx + dy * dy;
+  float t = 0.0f;
+  if (length > 0.0f)
+    t = ((cursor.x - shape.a.x) * dx + (cursor.y - shape.a.y) * dy) / length;
+  t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+  const float x = shape.a.x + dx * t - cursor.x;
+  const float y = shape.a.y + dy * t - cursor.y;
+  return std::sqrt(x * x + y * y) - shape.radius;
+}
+
+// Index of the shape the cursor points at, or -1. Of those under it the front
+// one, but a thing much smaller standing within it wins, as a man against a
+// house or inside one. With nothing under the cursor the nearest edge within
+// slack pixels
+inline int Under(const std::vector<Shape> &shapes, Point cursor, float slack) {
+  int front = -1, beside = -1;
+  float margin = slack;
+  for (int i = 0; i < (int)shapes.size(); ++i) {
+    const float edge = EdgeDistance(shapes[i], cursor);
+    if (edge <= 0.0f) {
+      if (front < 0 || shapes[i].depth < shapes[front].depth)
+        front = i;
+    } else if (edge <= margin) {
+      margin = edge;
+      beside = i;
     }
+  }
+  if (front < 0)
+    return beside;
+  int best = front;
+  for (int i = 0; i < (int)shapes.size(); ++i) {
+    if (shapes[i].size * 2 < shapes[front].size && shapes[i].size < shapes[best].size &&
+        shapes[i].depth < shapes[front].depth + shapes[front].size && EdgeDistance(shapes[i], cursor) <= 0.0f)
+      best = i;
   }
   return best;
 }

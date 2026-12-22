@@ -17,10 +17,16 @@ namespace {
 
 // creatures, buildings, other objects
 constexpr int pickTypes[] = {1, 3, 5};
-// how far from the cursor a click still takes a thing, in pixels
-constexpr float pickRadius = 40.0f;
-// the most a big thing adds to it, so it does not cover what stands beside
-constexpr float pickReachLimit = 120.0f;
+// with nothing under the cursor a thing this far from it still counts, in pixels
+constexpr float pickSlack = 16.0f;
+// a far or a small thing is never harder to hit than this
+constexpr float smallestPick = 8.0f;
+// the most a big thing takes around its middle, so it does not cover all beside
+constexpr float pickReachLimit = 150.0f;
+// the bounding sphere is wider than the thing itself
+constexpr float boundsFill = 0.85f;
+// a creature's half width to its height
+constexpr float creatureWidth = 0.22f;
 // gizmo size and how close the cursor must be to grab a handle, in pixels
 constexpr float gizmoSize = 90.0f;
 constexpr float grabRadius = 7.0f;
@@ -88,13 +94,49 @@ std::string ThingName(CThing *thing, int type) {
   return isPairEmpty(result) ? name : result.second.translate;
 }
 
-bool ToMenu(const WorldPick::Camera &camera, CThing *thing, WorldPick::Point &out) {
-  const CVector *pos = thing->GetPosition();
+bool ToMenu(const WorldPick::Camera &camera, const CVector &pos, WorldPick::Point &out) {
   WorldPick::Point screen;
-  if (!pos || !WorldPick::Project(camera, pos->X, pos->Y, pos->Z, screen))
+  if (!WorldPick::Project(camera, pos.X, pos.Y, pos.Z, screen))
     return false;
   const ImVec2 display = ImGui::GetIO().DisplaySize;
   out = WorldPick::ToDisplay(camera, screen, display.x, display.y);
+  return true;
+}
+
+// What the thing covers on the screen: a creature stands as a line from its
+// feet to its head, the rest is a circle around its middle
+bool ShapeOf(const WorldPick::Camera &camera, CThing *thing, int type, WorldPick::Shape &out) {
+  const CVector *pos = thing->GetPosition();
+  if (!pos)
+    return false;
+  const CVector feet = *pos;
+  CVector center;
+  float size = 0.0f;
+  const bool bounds = ThingTransform::Bounds(thing, center, size) && size > 0.0f;
+  if (!bounds)
+    center = feet;
+  CVector from = center, to = center;
+  float width = size * boundsFill;
+  if (type == 1) {
+    float height = 2 * (center.Z - feet.Z);
+    if (height < 0.3f)
+      height = bounds ? 2 * size : 1.8f;
+    width = (std::min)(bounds ? size : height, height * creatureWidth);
+    from = feet;
+    to = feet;
+    from.Z += width;
+    to.Z += height - width;
+    size = width;
+  }
+  if (!ToMenu(camera, from, out.a) || !ToMenu(camera, to, out.b))
+    return false;
+  const ImVec2 display = ImGui::GetIO().DisplaySize;
+  // from the game's window to the display of the menu
+  const float pixels =
+      WorldPick::ScreenRadius(camera, center.X, center.Y, center.Z, width) * display.x / (2 * camera.halfWidth);
+  out.radius = (std::min)((std::max)(pixels, smallestPick), pickReachLimit);
+  out.depth = WorldPick::Depth(camera, center.X, center.Y, center.Z);
+  out.size = size;
   return true;
 }
 
@@ -119,30 +161,19 @@ void Select(CThing *thing, int type, bool card = true) {
 CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
   std::vector<CThing *> things;
   std::vector<int> types;
-  std::vector<WorldPick::Point> points;
-  std::vector<float> reach;
-  const ImVec2 display = ImGui::GetIO().DisplaySize;
+  std::vector<WorldPick::Shape> shapes;
   for (int type : pickTypes) {
     for (CThing *thing : GetRegionThings(type)) {
-      WorldPick::Point point;
-      if (thing == HeroPreview::Thing() || !ToMenu(camera, thing, point))
+      WorldPick::Shape shape;
+      if (thing == HeroPreview::Thing() || !ShapeOf(camera, thing, type, shape))
         continue;
-      float extra = 0.0f;
-      CVector center;
-      float size = 0.0f;
-      if (ThingTransform::Bounds(thing, center, size) && size > 0.0f) {
-        const float pixels = WorldPick::ScreenRadius(camera, center.X, center.Y, center.Z, size);
-        // from the game's window to the display of the menu
-        extra = (std::min)(pixels * display.x / (2 * camera.halfWidth), pickReachLimit);
-      }
       things.push_back(thing);
       types.push_back(type);
-      points.push_back(point);
-      reach.push_back(extra);
+      shapes.push_back(shape);
     }
   }
   const ImVec2 mouse = ImGui::GetIO().MousePos;
-  const int index = WorldPick::Nearest(points, reach, {mouse.x, mouse.y}, pickRadius);
+  const int index = WorldPick::Under(shapes, {mouse.x, mouse.y}, pickSlack);
   if (index < 0)
     return nullptr;
   type = types[index];
@@ -795,7 +826,8 @@ void FableMenu::DrawWorldPick() {
     return;
 
   WorldPick::Point point;
-  if (ToMenu(camera, picked.thing, point)) {
+  const CVector *at = picked.thing->GetPosition();
+  if (at && ToMenu(camera, *at, point)) {
     ImDrawList *draw = ImGui::GetBackgroundDrawList();
     draw->AddCircleFilled(ImVec2(point.x, point.y), 4.0f, IM_COL32(255, 210, 60, 255));
     const ImVec2 textAt(point.x + 8.0f, point.y - ImGui::GetTextLineHeight() * 0.5f);
