@@ -9,6 +9,7 @@
 #include "../fable/ThingComponents/CreatureModeManager.h"
 #include "../gui/imgui/imgui.h"
 #include <windows.h>
+#include "../gui/log.h"
 #include <cmath>
 #include <cstring>
 #include <mutex>
@@ -23,6 +24,8 @@ constexpr int stateGroupAt = 0x38;
 // the vector of (priority, group) pairs of the brain, and the flag of a group that says it may be chosen
 constexpr int groupListAt = 0x28, groupEnabledAt = 0x12;
 constexpr size_t groupLimit = 96;
+// the flag a group is stopped by: the brain picks the next one
+constexpr int groupTerminatedAt = 0x10;
 constexpr int navTargetAt = 0x1C;
 
 constexpr size_t watchLimit = 16;
@@ -42,6 +45,7 @@ struct Watched {
   float lastPosition[3] = {};
   DWORD lastTick = 0;
   bool moving = false;
+  DWORD probed = 0;
 };
 
 std::vector<Watched> watched;
@@ -118,6 +122,40 @@ std::vector<std::pair<int, const void *>> BrainGroups(const void *brain) {
     groups.push_back({key, group});
   }
   return groups;
+}
+
+// where a route could lie in the navigator: a std::list is a ring of nodes around a head
+void Probe(CThing *creature) {
+  const char *nav = reinterpret_cast<const char *>(creature->GetTC(TCI_NAVIGATION));
+  const void *navigator = nullptr;
+  if (!nav || !ReadPointer(nav + 0x0C, navigator))
+    return;
+  std::string line = "navigator " + ClassOf(navigator) + ":";
+  const char *base = static_cast<const char *>(navigator);
+  for (int offset = 0; offset < 0x130; offset += 4) {
+    const void *head = nullptr, *next = nullptr, *back = nullptr, *check = nullptr;
+    if (!ReadPointer(base + offset, head) || !ReadPointer(head, next) ||
+        !ReadPointer(static_cast<const char *>(head) + 4, back) ||
+        !ReadPointer(static_cast<const char *>(next) + 4, check) || check != head)
+      continue;
+    int count = 0;
+    std::string points;
+    for (const void *node = next; node != head && count < 30; ++count) {
+      float value[4] = {};
+      ReadBytes(static_cast<const char *>(node) + 8, value, sizeof(value));
+      char item[96];
+      snprintf(item, sizeof(item), " (%.1f %.1f %.1f %.1f)", value[0], value[1], value[2], value[3]);
+      points += item;
+      const void *following = nullptr;
+      if (!ReadPointer(node, following))
+        break;
+      node = following;
+    }
+    char head_text[48];
+    snprintf(head_text, sizeof(head_text), " +%X list of %d:", offset, count);
+    line += head_text + points + ";";
+  }
+  LogDebug("Probe %s", line.c_str());
 }
 
 bool ReadPoint(const void *at, float *out) { return ReadBytes(at, out, 3 * sizeof(float)); }
@@ -269,9 +307,17 @@ void SetGroupEnabled(CThing *creature, int key, bool enabled) {
   if (!creature || !ReadPointer(reinterpret_cast<const char *>(creature) + brainAt, brain) ||
       ClassOf(brain).find("CAIBrain") != 0)
     return;
+  const void *active = nullptr;
+  ReadPointer(static_cast<const char *>(brain) + stateGroupAt, active);
   for (const auto &entry : BrainGroups(brain)) {
-    if (entry.first == key)
-      WriteByte(const_cast<char *>(static_cast<const char *>(entry.second)) + groupEnabledAt, enabled ? 1 : 0);
+    if (entry.first != key)
+      continue;
+    char *group = const_cast<char *>(static_cast<const char *>(entry.second));
+    WriteByte(group + groupEnabledAt, enabled ? 1 : 0);
+    // a running group goes on until it ends, so it is told to
+    if (!enabled && entry.second == active)
+      WriteByte(group + groupTerminatedAt, 1);
+    LogDebug("Doing %d of %p %s, was running %d", key, (void *)creature, enabled ? "on" : "off", entry.second == active);
   }
 }
 
@@ -311,6 +357,10 @@ void Update(CWorld *wrld) {
       }
     }
     entry.goals = Read(creature, entry.moving);
+    if (entry.moving && now - entry.probed > 1500) {
+      entry.probed = now;
+      Probe(creature);
+    }
   }
 }
 

@@ -387,24 +387,43 @@ void Goals(State &state) {
   if (!state.groupsOpen)
     return;
   CardRows::Note(T("card_goals_groups_note"));
+  // a short list of its own, one line for a doing: the mark, the name, the switch
+  const float font = ImGui::GetFontSize();
+  ImGui::BeginChild("##doings", ImVec2(0, font * 15.0f), true);
+  ImDrawList *draw = ImGui::GetWindowDrawList();
   for (const CreatureGoals::Group &group : goals.groups) {
     ImGui::PushID(group.key);
-    std::string name = CreatureGoals::Title("activity", group.core);
-    if (group.active)
-      name = "> " + name;
+    const std::string name = CreatureGoals::Title("activity", group.core);
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const float line = ImGui::GetFrameHeight();
+    // green: this is what it does now; grey: switched off
+    const ImU32 mark = group.active ? IM_COL32(90, 210, 120, 255)
+                                    : group.enabled ? IM_COL32(150, 150, 160, 160) : IM_COL32(90, 90, 100, 90);
+    draw->AddCircleFilled(ImVec2(at.x + font * 0.5f, at.y + line * 0.5f), font * 0.28f, mark);
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + font * 1.3f);
+    ImGui::AlignTextToFramePadding();
+    if (group.enabled)
+      ImGui::TextUnformatted(name.c_str());
+    else
+      ImGui::TextDisabled("%s", name.c_str());
+    ImGui::SameLine();
+    ImGui::SetCursorPosX(ImGui::GetWindowContentRegionMax().x - SwitchWidth());
     bool on = group.enabled;
-    if (CardRows::SwitchLine(name, H("card_goals_group"), &on)) {
+    if (Switch("##on", &on)) {
       const int key = group.key;
       if (on) {
-        WorldActions::QueueOnThing(creature,
-                                   [key](CWorld *, CThing *creature) { CreatureGoals::SetGroupEnabled(creature, key, true); });
+        WorldActions::QueueOnThing(creature, [key](CWorld *, CThing *creature) {
+          CreatureGoals::SetGroupEnabled(creature, key, true);
+        });
       } else {
         state.groupKey = key;
         CardRows::Ask("doing");
       }
     }
+    CardRows::Hint(name, H("card_goals_group"));
     ImGui::PopID();
   }
+  ImGui::EndChild();
   const int key = state.groupKey;
   CardRows::Confirm("doing", T("card_goals_group_sure"), T("card_goals_group_off"), [creature, key] {
     WorldActions::QueueOnThing(creature,
