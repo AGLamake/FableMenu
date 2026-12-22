@@ -163,6 +163,33 @@ void Probe(CThing *creature) {
     }
   }
   LogDebug("Probe %s", line.c_str());
+  // the state groups of the brain: a vector of (key, group) pairs somewhere before the active one
+  for (int at = 0x28; brain && at <= 0x30; at += 4) {
+    const char *first = nullptr, *last = nullptr;
+    const void *a = nullptr, *z = nullptr;
+    if (!ReadPointer(static_cast<const char *>(brain) + at, a) || !ReadPointer(static_cast<const char *>(brain) + at + 4, z))
+      continue;
+    first = static_cast<const char *>(a);
+    last = static_cast<const char *>(z);
+    if (last <= first || (last - first) % 8 != 0 || last - first > 0x400)
+      continue;
+    line = "groups at " + std::to_string(at) + ":";
+    for (const char *item = first; item < last; item += 8) {
+      unsigned key = 0;
+      const void *group = nullptr;
+      ReadBytes(item, &key, 4);
+      ReadPointer(item + 4, group);
+      unsigned char flags[4] = {};
+      if (group)
+        ReadBytes(static_cast<const char *>(group) + 0x10, flags, 4);
+      char entry[160];
+      snprintf(entry, sizeof(entry), " [%d %s %02X%02X%02X%02X]", (int)key, CoreOf(group).c_str(), flags[0], flags[1],
+               flags[2], flags[3]);
+      line += entry;
+    }
+    LogDebug("Probe %s", line.c_str());
+    break;
+  }
   line = "creature:";
   for (int offset = 0x140; offset < 0x240; offset += 4) {
     const void *object = nullptr;
@@ -184,7 +211,11 @@ void Probe(CThing *creature) {
   }
   LogDebug("Probe %s", line.c_str());
   const char *nav = reinterpret_cast<const char *>(creature->GetTC(TCI_NAVIGATION));
-  line = "navigation " + ClassOf(nav) + ":";
+  CVector *where = creature->GetPosition();
+  char here[64] = {};
+  if (where)
+    snprintf(here, sizeof(here), " at %.1f %.1f %.1f", where->X, where->Y, where->Z);
+  line = "navigation " + ClassOf(nav) + here + ":";
   for (int offset = 0; nav && offset < 0x70; offset += 4) {
     unsigned word = 0;
     if (!ReadBytes(nav + offset, &word, 4))
@@ -300,7 +331,7 @@ void Update(CWorld *wrld) {
       continue;
     }
     entry.goals = Read(creature);
-    if (now - entry.probed > 4000) {
+    if (now - entry.probed > 2000) {
       entry.probed = now;
       Probe(creature);
     }
