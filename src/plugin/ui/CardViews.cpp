@@ -360,6 +360,8 @@ void Goals(CThing *creature) {
   CardRows::Value(T("card_goals_mode"), shown("mode", goals.mode), H("card_goals_mode"));
   if (!goals.task.empty())
     CardRows::Value(T("card_goals_task"), CreatureGoals::Title("activity", goals.task), H("card_goals_task"));
+  CardRows::Value(T("card_goals_move"), goals.moving ? T("card_goals_walking") : T("card_goals_standing"),
+                  H("card_goals_move"));
   std::string heading = T("card_goals_none");
   if (goals.hasDestination) {
     char text[96];

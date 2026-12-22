@@ -12,6 +12,9 @@ struct Goals {
   bool valid = false;
   // the class names of the game, cut down (GoalText::CoreName); empty when unknown
   std::string activity, action, mode, task;
+  // walking now
+  bool moving = false;
+  // the point it walks to, until it is there
   bool hasDestination = false;
   float destination[3] = {};
   float position[3] = {};
