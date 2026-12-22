@@ -27,6 +27,7 @@
 #include "HeroTattoos.h"
 #include "HeroHands.h"
 #include "MapMarks.h"
+#include "CreatureGoals.h"
 #include "NpcWeapons.h"
 #include "script/ConsoleWindow.h"
 #include "script/LuaHost.h"
@@ -653,6 +654,7 @@ void FableMenu::Draw() {
 
   // stays on screen with the menu closed, to walk up to a wall
   DrawNavWalls();
+  CreatureGoals::Draw();
 
   if (!m_bIsActive) {
     ValueOverlay::Draw();
@@ -950,6 +952,7 @@ void HookWorldUpdate() {
     WifeDowry::Install();
     FishForecast::Update(wrld);
     MapMarks::Update(wrld);
+    CreatureGoals::Update(wrld);
     if (wrld->isLoadSave())
       Cards::Forget();
     DeathExperience::Update(wrld);

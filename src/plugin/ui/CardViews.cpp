@@ -7,6 +7,7 @@
 #include "../menu/SearchList.h"
 #include "../menu/DefNames.h"
 #include "../Bodyguards.h"
+#include "../CreatureGoals.h"
 #include "../DoorLocks.h"
 #include "../DeathExperience.h"
 #include "../HeroOpinion.h"
@@ -329,7 +330,38 @@ void DeathXp(CThing *creature) {
   KindXp(creature, kind);
 }
 
+// what the character does and where it heads, and the same drawn in the world
+void Goals(CThing *creature) {
+  bool on = CreatureGoals::Watching(creature);
+  if (SwitchLine("card_goals", &on))
+    CreatureGoals::Watch(creature, on);
+  if (!on)
+    return;
+  const CreatureGoals::Goals goals = CreatureGoals::Latest(creature);
+  if (!goals.valid) {
+    CardRows::Value(T("card_goals_activity"), T("card_goals_wait"), H("card_goals_activity"));
+    return;
+  }
+  auto shown = [](const char *kind, const std::string &core) {
+    const std::string title = CreatureGoals::Title(kind, core);
+    return title.empty() ? T("card_goals_nothing") : title;
+  };
+  CardRows::Value(T("card_goals_activity"), shown("activity", goals.activity), H("card_goals_activity"));
+  CardRows::Value(T("card_goals_action"), shown("action", goals.action), H("card_goals_action"));
+  CardRows::Value(T("card_goals_mode"), shown("mode", goals.mode), H("card_goals_mode"));
+  if (!goals.task.empty())
+    CardRows::Value(T("card_goals_task"), CreatureGoals::Title("activity", goals.task), H("card_goals_task"));
+  std::string heading = T("card_goals_none");
+  if (goals.hasDestination) {
+    char text[96];
+    snprintf(text, sizeof(text), "%.0f %.0f (%.0f m)", goals.destination[0], goals.destination[1], goals.distance);
+    heading = text;
+  }
+  CardRows::Value(T("card_goals_goal"), heading, H("card_goals_goal"));
+}
+
 void CreatureBehavior(State &state) {
+  Goals(state.thing);
   CThing *creature = state.thing;
   CWorld *world = Game::World();
   if (world && world->GetScriptInterface()) {
