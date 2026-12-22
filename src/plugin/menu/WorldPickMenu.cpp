@@ -8,6 +8,8 @@
 #include "../Gizmo.h"
 #include "../HeroPreview.h"
 #include "../Placement.h"
+#include "../PickProbe.h"
+#include "../../gui/log.h"
 #include "../ThingGlow.h"
 #include "../ui/Cards.h"
 #include "../ThingTransform.h"
@@ -27,6 +29,11 @@ constexpr float pickReachLimit = 150.0f;
 constexpr float boundsFill = 0.85f;
 // a creature's half width to its height
 constexpr float creatureWidth = 0.22f;
+// the shape probe: how far from the rough shape a thing is still tried, how
+// many at once and how long the ray is
+constexpr float probeSlack = 60.0f;
+constexpr int probeLimit = 16;
+constexpr float probeReach = 200.0f;
 // gizmo size and how close the cursor must be to grab a handle, in pixels
 constexpr float gizmoSize = 90.0f;
 constexpr float grabRadius = 7.0f;
@@ -180,7 +187,38 @@ CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
   return things[index];
 }
 
+// every thing near the cursor goes to the log with what the game's shape
+// tests find on the ray under it
+void Probe(const WorldPick::Camera &camera) {
+  const ImGuiIO &io = ImGui::GetIO();
+  if (camera.halfWidth <= 0 || io.DisplaySize.x <= 0 || io.DisplaySize.y <= 0)
+    return;
+  const WorldPick::Point screen = {
+      camera.centerX - camera.halfWidth + io.MousePos.x * 2 * camera.halfWidth / io.DisplaySize.x,
+      camera.centerY - camera.halfHeight + io.MousePos.y * 2 * camera.halfHeight / io.DisplaySize.y};
+  WorldPick::Line line;
+  if (!WorldPick::Ray(camera, screen, line))
+    return;
+  float to[3];
+  for (int i = 0; i < 3; ++i)
+    to[i] = line.from[i] + line.way[i] * probeReach;
+  int tested = 0;
+  for (int type : pickTypes) {
+    for (CThing *thing : GetRegionThings(type)) {
+      WorldPick::Shape shape;
+      if (thing == HeroPreview::Thing() || !ShapeOf(camera, thing, type, shape))
+        continue;
+      const float edge = WorldPick::EdgeDistance(shape, {io.MousePos.x, io.MousePos.y});
+      if (edge > probeSlack || ++tested > probeLimit)
+        continue;
+      PickProbe::Test(thing, type, ThingName(thing, type).c_str(), line.from, to, edge, shape.depth);
+    }
+  }
+  LogInfo("Probe pick at %.0f %.0f: %d things near", io.MousePos.x, io.MousePos.y, tested);
+}
+
 void Pick(const WorldPick::Camera &camera) {
+  Probe(camera);
   int type = 0;
   if (CThing *thing = UnderMouse(camera, type))
     Select(thing, type);
