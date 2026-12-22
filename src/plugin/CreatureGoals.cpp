@@ -19,8 +19,8 @@ namespace {
 
 // the offsets in Fable.exe (the retail layouts of the classes differ in the creature itself)
 constexpr int actionAt = 0x100, brainAt = 0x1A8;
-constexpr int stateGroupAt = 0x3C;
-constexpr int navTargetAt = 0x20, navFlagAt = 0x5E;
+constexpr int stateGroupAt = 0x38;
+constexpr int navTargetAt = 0x1C, navFlagAt = 0x5A;
 constexpr int navToPosAt = 0xB8;
 
 constexpr size_t watchLimit = 16;
@@ -34,6 +34,7 @@ struct Watched {
   CIntelligentPointer *thing = nullptr;
   Goals goals;
   std::string logged;
+  DWORD probed = 0;
 };
 
 std::vector<Watched> watched;
@@ -299,9 +300,8 @@ void Update(CWorld *wrld) {
       continue;
     }
     entry.goals = Read(creature);
-    static DWORD probed = 0;
-    if (now - probed > 4000) {
-      probed = now;
+    if (now - entry.probed > 4000) {
+      entry.probed = now;
       Probe(creature);
     }
     // what changes is written down, to check the reading against the game
