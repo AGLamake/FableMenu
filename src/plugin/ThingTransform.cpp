@@ -5,6 +5,7 @@
 #include "../utils/MemoryMgr.h"
 #include "../fable/WorldMap.h"
 #include "../core.h"
+#include "menu/MenuCommon.h"
 
 namespace ThingTransform {
 namespace {
@@ -141,10 +142,31 @@ bool MapLoadedAt(const CVector &position) {
   return number > 0 && map->IsMapLoaded(number);
 }
 
+// the game's own move of the hero, it loads the region the point is in
+static bool SendHero(CThing *hero, const CVector &position) {
+  static const bool matches = Memory::MemEquals(0x89B780, {0x83, 0xec, 0x40, 0xa1, 0xa8, 0xc8, 0x39, 0x01});
+  CWorld *world = Game::World();
+  // forced region loading breaks the game's teleports
+  if (!matches || !OnAnyMap(position) || GetMenu().m_bForceLoadRegion || !world || world->isLoadRegion() || world->isLoadSave())
+    return false;
+  CGameScriptInterface *script = world->GetScriptInterface();
+  if (!script || script->IsInCutscene() || script->IsCameraInScriptedMode())
+    return false;
+  CBulletTimeManager *bulletTime = world->GetBulletTime();
+  if (FableMenu::ms_bSlowmotion && bulletTime)
+    bulletTime->m_bActive = 0;
+  CVector to = position;
+  script->EntityTeleportToPosition(hero, &to, 0.0f);
+  return true;
+}
+
 bool MoveTo(CThing *thing, const CVector &position) {
   State state;
-  if (!thing || !Read(thing, state) || !MapLoadedAt(position))
+  if (!thing || !Read(thing, state))
     return false;
+  // other things can't go where the map is not loaded
+  if (!MapLoadedAt(position))
+    return thing == Game::Hero() && SendHero(thing, position);
   state.position = position;
   return Write(thing, state);
 }
