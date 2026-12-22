@@ -413,6 +413,9 @@ void GetRegionThings(int type, std::vector<CThing*> &result)
 CThing *RegionThing(CThing *thing, int type) {
   if (!thing)
     return nullptr;
+  // the hero is not in the list of creatures
+  if (type == 1 && thing == Game::Hero())
+    return thing;
   CWorld *world = Game::World();
   CThingSearchTools *search = world ? world->GetThingSearchTools() : nullptr;
   FableList *list = search ? search->PeekTypeList(type) : nullptr;

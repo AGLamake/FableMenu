@@ -201,7 +201,11 @@ CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
   std::vector<int> types;
   std::vector<WorldPick::Shape> shapes;
   for (int type : pickTypes) {
-    for (CThing *thing : GetRegionThings(type)) {
+    std::vector<CThing *> region = GetRegionThings(type);
+    CThing *hero = Game::Hero();
+    if (type == 1 && hero && std::find(region.begin(), region.end(), hero) == region.end())
+      region.push_back(hero);
+    for (CThing *thing : region) {
       if (thing == HeroPreview::Thing())
         continue;
       CVector center;
@@ -241,8 +245,9 @@ CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
 
 void Pick(const WorldPick::Camera &camera) {
   int type = 0;
+  // the hero has its own tab, a creature card is not for him
   if (CThing *thing = UnderMouse(camera, type))
-    Select(thing, type);
+    Select(thing, type, thing != Game::Hero());
 }
 
 // the name of the hovered thing beside the cursor
