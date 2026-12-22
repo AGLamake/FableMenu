@@ -222,8 +222,11 @@ CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
                  WorldPick::Depth(camera, point[0], point[1], point[2]), 0.0f};
       else if (result == PickShape::Result::Miss || !ShapeOf(camera, thing, type, shape))
         continue;
-      else if (type != 1)
+      else if (type != 1) {
         shape.radius = (std::min)(shape.radius, unknownReach);
+        // its near side, so a weapon on a back is not lost behind the body
+        shape.depth -= shape.size;
+      }
       things.push_back(thing);
       types.push_back(type);
       shapes.push_back(shape);
@@ -242,45 +245,15 @@ void Pick(const WorldPick::Camera &camera) {
     Select(thing, type);
 }
 
-// temporary: dots where the game finds the hovered thing around the cursor,
-// to see the shape it tests against
-void ShowShape(const WorldPick::Camera &camera, CThing *thing, int type) {
-  static double checked = -1;
-  static std::vector<ImVec2> dots;
-  static const char *how = "";
-  if (!thing) {
-    dots.clear();
-    checked = -1;
+// the name of the hovered thing beside the cursor
+void HoverName(CThing *thing, int type) {
+  if (!thing)
     return;
-  }
   const ImVec2 mouse = ImGui::GetIO().MousePos;
-  if (ImGui::GetTime() - checked > 0.2) {
-    checked = ImGui::GetTime();
-    dots.clear();
-    how = "rough";
-    for (int y = -12; y <= 12; ++y) {
-      for (int x = -12; x <= 12; ++x) {
-        const ImVec2 at(mouse.x + x * 8.0f, mouse.y + y * 8.0f);
-        WorldPick::Line line;
-        if (!ScreenRay(camera, at, line))
-          continue;
-        float to[3], point[3];
-        for (int i = 0; i < 3; ++i)
-          to[i] = line.from[i] + line.way[i] * rayReach;
-        const PickShape::Result result = PickShape::Test(thing, type, line.from, to, point);
-        if (result != PickShape::Result::Unknown)
-          how = type == 1 ? "body" : "mesh";
-        if (result == PickShape::Result::Hit)
-          dots.push_back(at);
-      }
-    }
-  }
+  const std::string name = ThingName(thing, type);
   ImDrawList *draw = ImGui::GetForegroundDrawList();
-  for (const ImVec2 &dot : dots)
-    draw->AddCircleFilled(dot, 1.5f, IM_COL32(80, 255, 80, 255));
-  const std::string label = ThingName(thing, type) + " (" + how + ")";
-  draw->AddText({mouse.x + 17.0f, mouse.y + 17.0f}, IM_COL32(0, 0, 0, 255), label.c_str());
-  draw->AddText({mouse.x + 16.0f, mouse.y + 16.0f}, IM_COL32(120, 255, 120, 255), label.c_str());
+  draw->AddText({mouse.x + 17.0f, mouse.y + 17.0f}, IM_COL32(0, 0, 0, 255), name.c_str());
+  draw->AddText({mouse.x + 16.0f, mouse.y + 16.0f}, IM_COL32(120, 255, 120, 255), name.c_str());
 }
 
 // going over every thing of the region, so only now and then
@@ -919,7 +892,7 @@ void FableMenu::DrawWorldPick() {
   }
   Light(pickedLight, picked.thing, picked.type);
   Light(hoverLight, hovered == picked.thing ? nullptr : hovered, hoveredType);
-  ShowShape(camera, hovered, hoveredType);
+  HoverName(hovered, hoveredType);
   if (!picked.thing)
     return;
 
