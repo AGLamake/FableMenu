@@ -9,6 +9,7 @@
 #include "../fable/ThingComponents/CreatureModeManager.h"
 #include "../gui/imgui/imgui.h"
 #include "../gui/log.h"
+#include <cmath>
 #include <cstring>
 #include <mutex>
 #include <vector>
@@ -146,6 +147,56 @@ Goals Read(CThing *creature) {
 
 CThing *Target(const Watched &entry) { return entry.thing ? **entry.thing : nullptr; }
 
+// what lies where, to find the places in this Fable.exe
+void Probe(CThing *creature) {
+  const char *base = reinterpret_cast<const char *>(creature);
+  const void *brain = nullptr;
+  ReadPointer(base + brainAt, brain);
+  std::string line = "brain " + ClassOf(brain) + ":";
+  for (int offset = 0; brain && offset < 0xC0; offset += 4) {
+    const void *object = nullptr;
+    if (ReadPointer(static_cast<const char *>(brain) + offset, object) && !ClassOf(object).empty()) {
+      char item[128];
+      snprintf(item, sizeof(item), " +%X %s;", offset, ClassOf(object).c_str());
+      line += item;
+    }
+  }
+  LogDebug("Probe %s", line.c_str());
+  line = "creature:";
+  for (int offset = 0x140; offset < 0x240; offset += 4) {
+    const void *object = nullptr;
+    if (!ReadPointer(base + offset, object))
+      continue;
+    std::string name = ClassOf(object);
+    if (name.empty()) {
+      const void *inner = nullptr;
+      if (ReadPointer(static_cast<const char *>(object) + 4, inner))
+        name = ClassOf(inner);
+      if (!name.empty())
+        name = "->" + name;
+    }
+    if (!name.empty()) {
+      char item[128];
+      snprintf(item, sizeof(item), " +%X %s;", offset, name.c_str());
+      line += item;
+    }
+  }
+  LogDebug("Probe %s", line.c_str());
+  const char *nav = reinterpret_cast<const char *>(creature->GetTC(TCI_NAVIGATION));
+  line = "navigation " + ClassOf(nav) + ":";
+  for (int offset = 0; nav && offset < 0x70; offset += 4) {
+    unsigned word = 0;
+    if (!ReadBytes(nav + offset, &word, 4))
+      break;
+    float number;
+    memcpy(&number, &word, 4);
+    char item[64];
+    snprintf(item, sizeof(item), " %02X:%08X(%.1f)", offset, word, std::isfinite(number) && std::fabs(number) < 1e6f ? number : 0.0f);
+    line += item;
+  }
+  LogDebug("Probe %s", line.c_str());
+}
+
 Watched *Find(CThing *thing) {
   for (Watched &entry : watched)
     if (Target(entry) == thing)
@@ -248,6 +299,11 @@ void Update(CWorld *wrld) {
       continue;
     }
     entry.goals = Read(creature);
+    static DWORD probed = 0;
+    if (now - probed > 4000) {
+      probed = now;
+      Probe(creature);
+    }
     // what changes is written down, to check the reading against the game
     const std::string text = Describe(entry.goals);
     if (text != entry.logged) {

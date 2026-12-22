@@ -330,8 +330,17 @@ void DeathXp(CThing *creature) {
   KindXp(creature, kind);
 }
 
+float GoalDistance(CThing *a, CThing *b) {
+  const CVector *from = a->GetPosition(), *to = b->GetPosition();
+  if (!from || !to)
+    return 0;
+  const float x = from->X - to->X, y = from->Y - to->Y, z = from->Z - to->Z;
+  return std::sqrt(x * x + y * y + z * z);
+}
+
 // what the character does and where it heads, and the same drawn in the world
 void Goals(CThing *creature) {
+  CardRows::Heading(T("card_goals_block"));
   bool on = CreatureGoals::Watching(creature);
   if (SwitchLine("card_goals", &on))
     CreatureGoals::Watch(creature, on);
@@ -358,10 +367,19 @@ void Goals(CThing *creature) {
     heading = text;
   }
   CardRows::Value(T("card_goals_goal"), heading, H("card_goals_goal"));
+  if (CThing *hero = Game::Hero()) {
+    char text[32];
+    snprintf(text, sizeof(text), "%.0f m", GoalDistance(creature, hero));
+    CardRows::Value(T("card_goals_hero"), text, H("card_goals_hero"));
+  }
+  char health[48];
+  snprintf(health, sizeof(health), "%.0f / %.0f", creature->m_fHealth, creature->m_fMaxHealth);
+  CardRows::Value(T("card_goals_health"), health, H("card_goals_health"));
 }
 
 void CreatureBehavior(State &state) {
   Goals(state.thing);
+  CardRows::Heading(T("card_behavior_block"));
   CThing *creature = state.thing;
   CWorld *world = Game::World();
   if (world && world->GetScriptInterface()) {
