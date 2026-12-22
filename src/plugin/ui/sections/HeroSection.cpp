@@ -698,6 +698,11 @@ void RegisterHeroSection() {
       Count("reninlvl", 10000000, 10.0f, [] { return Stats() ? &Stats()->m_nRenownPointsInLevel : nullptr; }),
 
       Picker("eat", flags, Eat),
+      FnToggle("drink_anim", cheats, [] { return SettingsMgr->bDrinkAnimation; },
+               [](bool on) {
+                 SettingsMgr->bDrinkAnimation = on;
+                 SettingsMgr->SaveDrinkAnimation();
+               }),
       Picker("title", flags, Title),
 
       Age(),

@@ -573,6 +573,7 @@
     <ClCompile Include="plugin\HeroTattoos.cpp" />
     <ClCompile Include="plugin\CodePatches.cpp" />
     <ClCompile Include="plugin\ConsumeItem.cpp" />
+    <ClCompile Include="plugin\DrinkAnimation.cpp" />
     <ClCompile Include="plugin\HeroHands.cpp" />
     <ClCompile Include="plugin\MapMarks.cpp" />
     <ClCompile Include="plugin\CreatureGoals.cpp" />

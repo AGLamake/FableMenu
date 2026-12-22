@@ -138,6 +138,7 @@ class Hero : Creature -- the hero
   gold int =gold
   age num =age
   drunkenness num =drunk
+  drink_animation bool =drink_anim -- potions are drunk with the animation, as beer is
   morality int =moral
   renown int =rentotal
   renown_level int =renlvl

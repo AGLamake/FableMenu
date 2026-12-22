@@ -184,7 +184,7 @@ const char *const menuLayoutText = R"(
 # hero_state
 = hero_health_mana : ~vitals inf_hp inf_will god
 = hero_gold : ~gold
-= hero_eat : eat
+= hero_eat : eat drink_anim
 = hero_movement : jump sprint slowmo
 => hero_movement_speed : movetype mvslow mvwalk mvjog mvrun mvroll adr
 => hero_limits_physics : canweapon canwill grav coll physon inoff inon

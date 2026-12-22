@@ -830,6 +830,9 @@
     <ClCompile Include="plugin\CodePatches.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
+    <ClCompile Include="plugin\DrinkAnimation.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
     <ClCompile Include="plugin\ConsumeItem.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>

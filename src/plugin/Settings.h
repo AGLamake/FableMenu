@@ -50,6 +50,8 @@ public:
 	bool bAbsoluteMouse = false;
 	// writes debug messages to FableMenu.log too
 	bool bDetailedLog = false;
+	// potions are drunk with the animation, as beer is
+	bool bDrinkAnimation = false;
 	// keeps the chosen menu toggles between launches, see RememberedToggles.h
 	bool bRememberToggles = false;
 	// shows the Player tab, mode lists and manual name inputs
@@ -127,6 +129,7 @@ public:
 	void SaveSettings();
 	void SaveLanguage();
 	void SaveRememberToggles();
+	void SaveDrinkAnimation();
 	void SaveDeveloperMode();
 	void SaveShowCrashing();
 	void SaveMenuState();

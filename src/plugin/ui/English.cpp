@@ -1054,6 +1054,8 @@ const EnglishString englishStrings[] = {
     {"Functions", "drunk_hint", "The hero sobers up on their own. Set zero to sober up at once; the top of the bar is the most the hero can take before being sick."},
     {"Functions", "eat", "Eat or drink"},
     {"Functions", "eat_hint", "The hero eats or drinks it at once, with no animation. The effect is the same as in the game."},
+    {"Functions", "drink_anim", "Drinking animation for potions"},
+    {"Functions", "drink_anim_hint", "The hero drinks potions with the animation, as beer, both from the game and from the menu. The effect comes when it ends. While the hero is busy the potion works at once."},
     {"Functions", "fishlvl", "Fishing level"},
     {"Functions", "fishlvl_hint", "The higher the level is above that of the fish, the heavier the catch."},
     {"Functions", "fishset", "Own weight of the catch"},
