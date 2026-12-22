@@ -22,6 +22,9 @@ struct State {
   int dragged = -1;
   float dragValue = 0;
   bool picking = false;
+  // the list of doings of the character, and the one waiting to be turned off
+  bool groupsOpen = false;
+  int groupKey = 0;
   // the folded settings of the animation and of the place
   bool more = false, moreOfPlace = false;
   AnimationOptions animation = {"ST_SNEAK", false, false, 0, false, 0, false, false, false};

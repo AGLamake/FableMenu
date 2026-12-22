@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <vector>
 
 class CThing;
 class CWorld;
@@ -7,6 +8,15 @@ class CWorld;
 // What a creature is doing and where it is going, read from the game and drawn
 // over the world while the card of the creature asks for it
 namespace CreatureGoals {
+
+// a doing the mind of the creature can take up: a state group of its brain
+struct Group {
+  // the priority, which the brain keeps the groups by
+  int key = 0;
+  std::string core;
+  bool enabled = true;
+  bool active = false;
+};
 
 struct Goals {
   bool valid = false;
@@ -20,6 +30,8 @@ struct Goals {
   float position[3] = {};
   // the distance to the destination
   float distance = 0;
+  // by priority, the highest first
+  std::vector<Group> groups;
 };
 
 bool Watching(CThing *thing);
@@ -28,6 +40,9 @@ void Watch(CThing *thing, bool on);
 Goals Latest(CThing *thing);
 // the words for what the game calls it, in the language of the menu
 std::string Title(const char *kind, const std::string &core);
+
+// switches a doing of the brain, in the update of the world; the creature may have changed its brain since
+void SetGroupEnabled(CThing *creature, int key, bool enabled);
 
 // in the update of the world: reads the watched creatures
 void Update(CWorld *wrld);

@@ -20,6 +20,9 @@ namespace {
 // the offsets in Fable.exe (the retail layouts of the classes differ in the creature itself)
 constexpr int actionAt = 0x100, brainAt = 0x1A8;
 constexpr int stateGroupAt = 0x38;
+// the vector of (priority, group) pairs of the brain, and the flag of a group that says it may be chosen
+constexpr int groupListAt = 0x28, groupEnabledAt = 0x12;
+constexpr size_t groupLimit = 96;
 constexpr int navTargetAt = 0x1C;
 
 constexpr size_t watchLimit = 16;
@@ -88,6 +91,35 @@ std::string CoreOf(const void *object) {
   return name.empty() ? name : GoalText::CoreName(name);
 }
 
+bool WriteByte(void *at, unsigned char value) {
+  __try {
+    *static_cast<unsigned char *>(at) = value;
+    return true;
+  } __except (EXCEPTION_EXECUTE_HANDLER) {
+    return false;
+  }
+}
+
+// the groups of a brain as (priority, group), the highest priority first
+std::vector<std::pair<int, const void *>> BrainGroups(const void *brain) {
+  std::vector<std::pair<int, const void *>> groups;
+  const void *first = nullptr, *last = nullptr;
+  const char *list = static_cast<const char *>(brain) + groupListAt;
+  if (!ReadPointer(list, first) || !ReadPointer(list + 4, last) || last <= first)
+    return groups;
+  const size_t bytes = static_cast<const char *>(last) - static_cast<const char *>(first);
+  if (bytes % 8 != 0 || bytes > groupLimit * 8)
+    return groups;
+  for (const char *item = static_cast<const char *>(first); item < last; item += 8) {
+    int key = 0;
+    const void *group = nullptr;
+    if (!ReadBytes(item, &key, 4) || !ReadPointer(item + 4, group) || ClassOf(group).find("CAIStateGroup") != 0)
+      continue;
+    groups.push_back({key, group});
+  }
+  return groups;
+}
+
 bool ReadPoint(const void *at, float *out) { return ReadBytes(at, out, 3 * sizeof(float)); }
 
 bool Believed(const float *point, const float *from) {
@@ -122,6 +154,16 @@ Goals Read(CThing *creature, bool moving) {
     if (ReadPointer(static_cast<const char *>(brain) + stateGroupAt, group) &&
         ClassOf(group).find("CAIStateGroup") == 0)
       goals.activity = CoreOf(group);
+    for (const auto &entry : BrainGroups(brain)) {
+      unsigned char enabled = 1;
+      ReadBytes(static_cast<const char *>(entry.second) + groupEnabledAt, &enabled, 1);
+      Group made;
+      made.key = entry.first;
+      made.core = CoreOf(entry.second);
+      made.enabled = enabled != 0;
+      made.active = entry.second == group;
+      goals.groups.push_back(made);
+    }
   }
 
   if (creature->HasTC(TCI_ENTITY_MODE_MANAGER)) {
@@ -220,6 +262,17 @@ Goals Latest(CThing *thing) {
   std::lock_guard<std::mutex> lock(mutex);
   const Watched *entry = thing ? Find(thing) : nullptr;
   return entry ? entry->goals : Goals();
+}
+
+void SetGroupEnabled(CThing *creature, int key, bool enabled) {
+  const void *brain = nullptr;
+  if (!creature || !ReadPointer(reinterpret_cast<const char *>(creature) + brainAt, brain) ||
+      ClassOf(brain).find("CAIBrain") != 0)
+    return;
+  for (const auto &entry : BrainGroups(brain)) {
+    if (entry.first == key)
+      WriteByte(const_cast<char *>(static_cast<const char *>(entry.second)) + groupEnabledAt, enabled ? 1 : 0);
+  }
 }
 
 std::string Title(const char *kind, const std::string &core) {

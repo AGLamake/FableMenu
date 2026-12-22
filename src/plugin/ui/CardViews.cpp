@@ -339,7 +339,8 @@ float GoalDistance(CThing *a, CThing *b) {
 }
 
 // what the character does and where it heads, and the same drawn in the world
-void Goals(CThing *creature) {
+void Goals(State &state) {
+  CThing *creature = state.thing;
   CardRows::Heading(T("card_goals_block"));
   bool on = CreatureGoals::Watching(creature);
   if (SwitchLine("card_goals", &on))
@@ -377,10 +378,42 @@ void Goals(CThing *creature) {
   char health[48];
   snprintf(health, sizeof(health), "%.0f / %.0f", creature->m_fHealth, creature->m_fMaxHealth);
   CardRows::Value(T("card_goals_health"), health, H("card_goals_health"));
+
+  if (goals.groups.empty())
+    return;
+  if (CardRows::MoreButton(T("card_goals_groups"), state.groupsOpen, ButtonLook::Small, H("card_goals_groups")))
+    state.groupsOpen = !state.groupsOpen;
+  CardRows::NewLine();
+  if (!state.groupsOpen)
+    return;
+  CardRows::Note(T("card_goals_groups_note"));
+  for (const CreatureGoals::Group &group : goals.groups) {
+    ImGui::PushID(group.key);
+    std::string name = CreatureGoals::Title("activity", group.core);
+    if (group.active)
+      name = "> " + name;
+    bool on = group.enabled;
+    if (CardRows::SwitchLine(name, H("card_goals_group"), &on)) {
+      const int key = group.key;
+      if (on) {
+        WorldActions::QueueOnThing(creature,
+                                   [key](CWorld *, CThing *creature) { CreatureGoals::SetGroupEnabled(creature, key, true); });
+      } else {
+        state.groupKey = key;
+        CardRows::Ask("doing");
+      }
+    }
+    ImGui::PopID();
+  }
+  const int key = state.groupKey;
+  CardRows::Confirm("doing", T("card_goals_group_sure"), T("card_goals_group_off"), [creature, key] {
+    WorldActions::QueueOnThing(creature,
+                               [key](CWorld *, CThing *creature) { CreatureGoals::SetGroupEnabled(creature, key, false); });
+  });
 }
 
 void CreatureBehavior(State &state) {
-  Goals(state.thing);
+  Goals(state);
   CardRows::Heading(T("card_behavior_block"));
   CThing *creature = state.thing;
   CWorld *world = Game::World();
