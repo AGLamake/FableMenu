@@ -19,7 +19,9 @@ namespace {
 // creatures, buildings, other objects
 constexpr int pickTypes[] = {1, 3, 5};
 // with nothing under the cursor a thing this far from it still counts, in pixels
-constexpr float pickSlack = 16.0f;
+constexpr float pickSlack = 8.0f;
+// a thing with no shape to test is caught only this close to its middle
+constexpr float unknownReach = 14.0f;
 // a far or a small thing is never harder to hit than this
 constexpr float smallestPick = 8.0f;
 // the most a big thing takes around its middle, so it does not cover all beside
@@ -33,8 +35,6 @@ constexpr float creatureWidth = 0.22f;
 constexpr float rayReach = 200.0f;
 constexpr float rayMargin = 1.2f;
 constexpr float creatureReach = 1.2f;
-// a weapon this close to a creature's middle line is on it
-constexpr float wornReach = 0.8f;
 // gizmo size and how close the cursor must be to grab a handle, in pixels
 constexpr float gizmoSize = 90.0f;
 constexpr float grabRadius = 7.0f;
@@ -187,20 +187,6 @@ bool NearCreature(const WorldPick::Line &line, const CVector &feet) {
   return false;
 }
 
-// a weapon someone has on, it moves with the creature and is not a thing of
-// the world to pick
-bool Worn(CThing *thing, const std::vector<CVector> &creatures) {
-  const CVector *pos = thing->GetPosition();
-  if (!pos || !thing->GetTC(TCI_WEAPON))
-    return false;
-  for (const CVector &feet : creatures) {
-    const float x = pos->X - feet.X, y = pos->Y - feet.Y, z = pos->Z - feet.Z;
-    if (x * x + y * y < wornReach * wornReach && z > 0.3f && z < 2.5f)
-      return true;
-  }
-  return false;
-}
-
 // the thing a click would take, nullptr for none. Things the game can test by
 // shape count only when the ray hits them, the rest by their rough shape
 CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
@@ -214,14 +200,9 @@ CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
   std::vector<CThing *> things;
   std::vector<int> types;
   std::vector<WorldPick::Shape> shapes;
-  std::vector<CVector> creatures;
-  for (CThing *thing : GetRegionThings(1)) {
-    if (const CVector *pos = thing->GetPosition())
-      creatures.push_back(*pos);
-  }
   for (int type : pickTypes) {
     for (CThing *thing : GetRegionThings(type)) {
-      if (thing == HeroPreview::Thing() || (type == 5 && Worn(thing, creatures)))
+      if (thing == HeroPreview::Thing())
         continue;
       CVector center;
       float size = 0.0f;
@@ -241,6 +222,8 @@ CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
                  WorldPick::Depth(camera, point[0], point[1], point[2]), 0.0f};
       else if (result == PickShape::Result::Miss || !ShapeOf(camera, thing, type, shape))
         continue;
+      else if (type != 1)
+        shape.radius = (std::min)(shape.radius, unknownReach);
       things.push_back(thing);
       types.push_back(type);
       shapes.push_back(shape);
