@@ -1,7 +1,9 @@
 #include "HeapCheck.h"
 
 #include "../gui/log.h"
+#include "../utils/ModPaths.h"
 #include <Windows.h>
+#include <DbgHelp.h>
 #include <atomic>
 
 namespace HeapCheck {
@@ -43,7 +45,42 @@ void Walk(HANDLE heap, Damage &damage) {
   }
 }
 
+using WriteDump = decltype(&MiniDumpWriteDump);
+WriteDump writeDump = nullptr;
+LPTOP_LEVEL_EXCEPTION_FILTER nextFilter = nullptr;
+
+// the whole memory of the game, one file that the next crash replaces
+LONG WINAPI Crashed(EXCEPTION_POINTERS *info) {
+  static std::atomic<bool> once{false};
+  if (writeDump && !once.exchange(true)) {
+    __try {
+      const HANDLE file = CreateFileA(MOD_FOLDER "crash.dmp", GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                                      FILE_ATTRIBUTE_NORMAL, nullptr);
+      if (file != INVALID_HANDLE_VALUE) {
+        MINIDUMP_EXCEPTION_INFORMATION exception{GetCurrentThreadId(), info, FALSE};
+        writeDump(GetCurrentProcess(), GetCurrentProcessId(), file,
+                  static_cast<MINIDUMP_TYPE>(MiniDumpWithFullMemory | MiniDumpWithFullMemoryInfo),
+                  &exception, nullptr, nullptr);
+        CloseHandle(file);
+      }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    }
+  }
+  return nextFilter ? nextFilter(info) : EXCEPTION_CONTINUE_SEARCH;
+}
+
 } // namespace
+
+void Watch() {
+  static bool watching = false;
+  if (watching)
+    return;
+  watching = true;
+  if (const HMODULE library = LoadLibraryA("dbghelp.dll"))
+    writeDump = reinterpret_cast<WriteDump>(GetProcAddress(library, "MiniDumpWriteDump"));
+  nextFilter = SetUnhandledExceptionFilter(Crashed);
+  LogInfo("A crash will leave its memory in " MOD_FOLDER "crash.dmp: %s", writeDump ? "yes" : "no");
+}
 
 void Now(const char *where) {
   if (found)

@@ -364,6 +364,7 @@ void Update(CThing *hero, unsigned int model) {
   static bool changedAll = false;
   static bool waiting = false;
 
+  HeapCheck::Watch();
   const auto *body = NpcModels::Find(model);
   const bool all = body && (enabled || body->beast);
   if (!hero) {
