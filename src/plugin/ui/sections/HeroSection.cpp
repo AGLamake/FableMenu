@@ -703,6 +703,11 @@ void RegisterHeroSection() {
                  SettingsMgr->bDrinkAnimation = on;
                  SettingsMgr->SaveDrinkAnimation();
                }),
+      FnToggle("beer_quick", cheats, [] { return SettingsMgr->bQuickBeer; },
+               [](bool on) {
+                 SettingsMgr->bQuickBeer = on;
+                 SettingsMgr->SaveQuickBeer();
+               }),
       Picker("title", flags, Title),
 
       Age(),

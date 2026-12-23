@@ -1062,6 +1062,8 @@ const EnglishString englishStrings[] = {
     {"Functions", "eat_hint", "The hero eats or drinks it at once, with no animation. The effect is the same as in the game."},
     {"Functions", "drink_anim", "Drinking animation for potions"},
     {"Functions", "drink_anim_hint", "The hero drinks potions with the animation, as beer, both from the game and from the menu. The effect comes when it ends. While the hero is busy the potion works at once."},
+    {"Functions", "beer_quick", "Beer with no animation"},
+    {"Functions", "beer_quick_hint", "Beer and other drinks with the drinking animation work at once. The effect is the same."},
     {"Functions", "fishlvl", "Fishing level"},
     {"Functions", "fishlvl_hint", "The higher the level is above that of the fish, the heavier the catch."},
     {"Functions", "fishset", "Own weight of the catch"},

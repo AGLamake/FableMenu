@@ -52,6 +52,7 @@ public:
 	bool bDetailedLog = false;
 	// potions are drunk with the animation, as beer is
 	bool bDrinkAnimation = false;
+	bool bQuickBeer = false;
 	// keeps the chosen menu toggles between launches, see RememberedToggles.h
 	bool bRememberToggles = false;
 	// shows the Player tab, mode lists and manual name inputs
@@ -130,6 +131,7 @@ public:
 	void SaveLanguage();
 	void SaveRememberToggles();
 	void SaveDrinkAnimation();
+	void SaveQuickBeer();
 	void SaveDeveloperMode();
 	void SaveShowCrashing();
 	void SaveMenuState();

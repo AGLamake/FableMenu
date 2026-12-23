@@ -142,6 +142,7 @@ eSettingsManager::eSettingsManager()
 
 	bRememberToggles = user.ReadBoolean("MenuSettings", "bRememberToggles", false);
 	bDrinkAnimation = user.ReadBoolean("MenuSettings", "bDrinkAnimation", false);
+	bQuickBeer = user.ReadBoolean("MenuSettings", "bQuickBeer", false);
 	bDeveloperMode = user.ReadBoolean("MenuSettings", "bDeveloperMode", false);
 	bShowCrashing = user.ReadBoolean("MenuSettings", "bShowCrashing", false);
 	layoutName = user.ReadString("Editor", "sLayout", "");
@@ -248,6 +249,12 @@ void eSettingsManager::SaveDrinkAnimation()
 {
 	CIniReader user((char*)MOD_USER_INI);
 	user.WriteBoolean("MenuSettings", "bDrinkAnimation", bDrinkAnimation);
+}
+
+void eSettingsManager::SaveQuickBeer()
+{
+	CIniReader user((char*)MOD_USER_INI);
+	user.WriteBoolean("MenuSettings", "bQuickBeer", bQuickBeer);
 }
 
 void eSettingsManager::SaveShowCrashing()

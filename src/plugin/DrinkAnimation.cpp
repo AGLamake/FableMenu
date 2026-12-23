@@ -17,6 +17,12 @@ namespace {
 constexpr unsigned int potionUse = 0x7EDD60;
 // CCreatureAction_Drink(creature, item), does the same once the animation ends
 constexpr unsigned int drinkAction = 0x843510;
+// where the use of a drink such as beer starts that action
+constexpr unsigned int drinkStart = 0x7ED3EC;
+constexpr unsigned int setCurrentAction = 0x6644F0;
+constexpr unsigned int getPointed = 0xA01B50;
+// the drink inside CCreatureAction_Drink
+constexpr unsigned int actionItem = 0xA8;
 
 using UseFn = void(__thiscall *)(void *, CThing *);
 UseFn originalUse = nullptr;
@@ -48,6 +54,35 @@ void __fastcall Use(void *component, void *, CThing *hero) {
   originalUse(component, hero);
 }
 
+// the same as the potion does: the effect and no drink left
+bool __fastcall Start(CThing *creature, void *, CTCBase *action) {
+  if (SettingsMgr->bQuickBeer && originalUse && creature == Game::Hero()) {
+    CThing *item = CallMethodAndReturn<CThing *, getPointed, void *>(reinterpret_cast<char *>(action) + actionItem);
+    if (item) {
+      struct {
+        void *vtable;
+        CThing *parent;
+      } use = {nullptr, item};
+      originalUse(&use, creature);
+      return true;
+    }
+  }
+  return creature->SetCurrentAction(action);
+}
+
+void PatchStart() {
+  const auto call = *reinterpret_cast<const int *>(drinkStart + 1);
+  if (*reinterpret_cast<const unsigned char *>(drinkStart) != 0xE8 ||
+      drinkStart + 5 + call != setCurrentAction) {
+    LogWarning("Quick drink: the code does not match this Fable.exe");
+    return;
+  }
+  DWORD old;
+  VirtualProtect(reinterpret_cast<void *>(drinkStart), 5, PAGE_EXECUTE_READWRITE, &old);
+  Memory::InjectHook(drinkStart, &Start);
+  VirtualProtect(reinterpret_cast<void *>(drinkStart), 5, old, &old);
+}
+
 }
 
 void Install() {
@@ -62,6 +97,8 @@ void Install() {
   }
   InstallHook("potion use", reinterpret_cast<void *>(potionUse), reinterpret_cast<void *>(&Use),
               reinterpret_cast<void **>(&originalUse));
+  if (originalUse)
+    PatchStart();
 }
 
 }
