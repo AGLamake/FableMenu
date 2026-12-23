@@ -17,6 +17,10 @@ void Release(unsigned char *def);
 bool Enabled();
 void SetEnabled(bool on);
 
+// how much bigger than the hero the game draws the creature of the model. A beast
+// always has its size, a person only with the figure turned on.
+float Size(CThing *hero, unsigned int model);
+
 // the eye mesh of the creature the body model belongs to, 0 for the hero's own
 unsigned int Eyes(unsigned int model);
 bool EyesEnabled();

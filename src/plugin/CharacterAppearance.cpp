@@ -3,6 +3,7 @@
 #include "BodyModels.h"
 #include "HeapCheck.h"
 #include "HeroShape.h"
+#include "HeroSize.h"
 #include "ItemModels.h"
 #include "ModelAnims.h"
 #include "NpcModels.h"
@@ -516,6 +517,7 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
   if (!loading) {
     HeroShape::Update(hero, npcModel);
     ModelAnims::Update(hero, npcModel);
+    HeroSize::SetBody(HeroShape::Size(hero, npcModel));
   }
   // only a change is asked for, the eyes picked by hand stay otherwise
   static unsigned int modelEyes = 0;

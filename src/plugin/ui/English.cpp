@@ -1029,7 +1029,7 @@ const EnglishString englishStrings[] = {
     {"Functions", "bodymodel", "Body model"},
     {"Functions", "bodymodel_hint", "Pick the original to get the body back. Reset on loading."},
     {"Functions", "bodyshape", "The model's figure"},
-    {"Functions", "bodyshape_hint", "The hero also gets the bone morphs of the model's creature: the size of the body parts. Without it only the model changes."},
+    {"Functions", "bodyshape_hint", "The hero also gets the bone morphs of the model's creature: the size of the body parts, and its size. Without it only the model changes. Beasts and monsters always have their own size."},
     {"Functions", "bodyeyes", "The model's eyes"},
     {"Functions", "bodyeyes_hint", "The hero also gets the eyes of the model's creature."},
     {"Functions", "bodyanims", "The model's animations"},

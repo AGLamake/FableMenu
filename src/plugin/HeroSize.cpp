@@ -18,6 +18,7 @@ constexpr int appearanceScale = 0x34;
 
 std::atomic<float> heroSize{1.0f};
 std::atomic<float> weaponSize{1.0f};
+std::atomic<float> bodySize{1.0f};
 
 struct Scaled {
   unsigned __int64 uid;
@@ -101,6 +102,7 @@ float Weapon() {
 
 void SetHero(float size) { SetSize(heroSize, size); }
 void SetWeapon(float size) { SetSize(weaponSize, size); }
+void SetBody(float size) { SetSize(bodySize, size); }
 
 void Save() {
   CIniReader user((char *)MOD_USER_INI);
@@ -112,7 +114,7 @@ void Update(CThing *hero, bool loading) {
   if (loading || !hero || !Available())
     return;
   Load();
-  Apply(hero, heroSize);
+  Apply(hero, heroSize * bodySize);
   Apply(HeroWeapons::Active(hero, false), weaponSize);
   Apply(HeroWeapons::Active(hero, true), weaponSize);
 }

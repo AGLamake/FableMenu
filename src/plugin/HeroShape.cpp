@@ -30,6 +30,9 @@ std::atomic<bool> enabled{false};
 std::atomic<bool> eyesEnabled{false};
 // CThingCreatureDef::EyeGraphic, its mesh comes first
 constexpr int eyeGraphic = 0x10E;
+// RenderSizeX of CThingCreatureDef::Graphic and the copy CTCGraphicAppearance takes
+constexpr int graphicSize = 0x108;
+constexpr int appearanceSize = 0x4C;
 
 struct Morphs {
   unsigned char unk[0x10];
@@ -57,6 +60,8 @@ const char *DefinitionOf(unsigned int model) {
       return npc.definition;
   return nullptr;
 }
+
+bool SaneSize(float size) { return size >= 0.05f && size <= 20.0f; }
 
 // the caller releases it
 unsigned char *CreatureDef(const char *definition) {
@@ -115,6 +120,29 @@ void SetEnabled(bool on) { enabled = on; }
 bool EyesEnabled() { return eyesEnabled; }
 
 void SetEyesEnabled(bool on) { eyesEnabled = on; }
+
+float Size(CThing *hero, unsigned int model) {
+  static unsigned int known = 0;
+  static float size = 1.0f;
+  const auto *body = NpcModels::Find(model);
+  if (!hero || !body || (!enabled && !body->beast))
+    return 1.0f;
+  if (model != known) {
+    known = model;
+    size = 1.0f;
+    unsigned char *creature = CreatureDef(body->definition);
+    const auto *appearance = reinterpret_cast<char *>(hero->GetTC(TCI_GRAPHIC_APPEARANCE_NEW));
+    if (creature && appearance) {
+      const float wanted = *reinterpret_cast<float *>(creature + graphicSize);
+      const float own = *reinterpret_cast<const float *>(appearance + appearanceSize);
+      if (SaneSize(wanted) && SaneSize(own))
+        size = wanted / own;
+      LogInfo("Size of %s: %.2f, the hero %.2f", body->definition, wanted, own);
+    }
+    Release(creature);
+  }
+  return size;
+}
 
 unsigned int Eyes(unsigned int model) {
   // asked on every update, the definition is read once per model

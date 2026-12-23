@@ -18,6 +18,8 @@ float Hero();
 float Weapon();
 void SetHero(float size);
 void SetWeapon(float size);
+// the size of the body the hero is shown with, on top of the chosen one; not kept
+void SetBody(float size);
 // to user.ini
 void Save();
 
