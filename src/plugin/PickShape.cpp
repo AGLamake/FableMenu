@@ -11,6 +11,7 @@ namespace {
 
 // CTCPhysicsBase::GetPhysicsMeshObject, returns the object by value
 constexpr unsigned int getPhysicsMesh = 0x6B0850;
+constexpr unsigned int getEngine = 0x686A80;
 // CTCCameraCollision, the mesh the camera does not go through
 constexpr unsigned int hasCameraMesh = 0x7E3010;
 constexpr unsigned int getCameraMesh = 0x7E30A0;
@@ -49,6 +50,26 @@ constexpr int nothing = 0;
 constexpr int miss = 1;
 constexpr int hit = 2;
 
+// What CTCPhysicsBase::GetPhysicsMeshObject looks up before making the object:
+// the number of the mesh and its entry of the bank. A thing without them makes
+// the game fail inside, which can leave its memory broken
+bool HasMesh(void *physics) {
+  void **table = *static_cast<void ***>(physics);
+  const unsigned short *info = static_cast<const unsigned short *>(
+      reinterpret_cast<void *(__thiscall *)(void *)>(table[0x174 / 4])(physics));
+  if (!info || !*info)
+    return false;
+  const unsigned char *engine =
+      static_cast<const unsigned char *>(CallMethodAndReturn<void *, getEngine>(physics));
+  if (!engine)
+    return false;
+  const unsigned char *bank = *reinterpret_cast<unsigned char *const *>(engine + 0x3C);
+  if (!bank)
+    return false;
+  void *const *meshes = *reinterpret_cast<void *const *const *>(bank + 0x380);
+  return meshes && meshes[*info];
+}
+
 // the mesh object was made in buffer; tests it and takes it down
 int TestMesh(Buffer &mesh, const float *from, const float *to, float *point) {
   int result = nothing;
@@ -68,7 +89,7 @@ int TestMesh(Buffer &mesh, const float *from, const float *to, float *point) {
 int PhysicsMesh(CThing *thing, const float *from, const float *to, float *point) {
   __try {
     void *physics = thing->GetTC(TCI_PHYSICS);
-    if (!physics)
+    if (!physics || !HasMesh(physics))
       return nothing;
     Buffer mesh = {};
     CallMethod<getPhysicsMesh>(physics, (void *)&mesh);
@@ -117,8 +138,10 @@ Result Test(CThing *thing, int type, const float (&from)[3], const float (&to)[3
     result = HitLocations(thing, from, to, point);
   } else if (!broken.count(def)) {
     result = PhysicsMesh(thing, from, to, point);
-    if (result == failed)
+    if (result == failed) {
+      LogWarning("Pick shape: the mesh test failed for thing kind %d, not tried again", def);
       broken.insert(def);
+    }
     if (result != hit) {
       const int camera = CameraMesh(thing, from, to, point);
       if (camera == hit || result <= nothing)
