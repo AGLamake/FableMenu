@@ -1,6 +1,7 @@
 #include "CharacterAppearance.h"
 
 #include "BodyModels.h"
+#include "HeroShape.h"
 #include "ItemModels.h"
 #include "NpcModels.h"
 #include "WornHide.h"
@@ -489,14 +490,19 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
   }
   // the clothes and hair are hidden for as long as the hero has another body
   bool npcShown = false;
+  unsigned int npcModel = 0;
   if (hero && !loading) {
     const auto own = Identify(hero);
     std::lock_guard<std::mutex> lock(stateMutex);
     const auto it = previews.find(own.uid);
     npcShown = it != previews.end() && it->second.target.thing == hero && it->second.npc &&
                it->second.desired;
+    if (npcShown)
+      npcModel = it->second.desired;
   }
   WornHide::HideAll(npcShown);
+  if (!loading)
+    HeroShape::Update(hero, npcModel);
   if (!hero || loading || !request.target.thing)
     return;
 

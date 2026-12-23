@@ -9,6 +9,7 @@
 #include "../../CodePatches.h"
 #include "../../CharacterAppearance.h"
 #include "../../HeroHands.h"
+#include "../../HeroShape.h"
 #include "../../ScarRule.h"
 #include "../../Scars.h"
 #include "../../HeroSize.h"
@@ -464,6 +465,7 @@ void RegisterHeroLooks() {
       Radius("lout", &outerRadius, false),
 
       Picker("bodymodel", flags, BodyModel),
+      FnToggle("bodyshape", flags, HeroShape::Enabled, HeroShape::SetEnabled),
       Picker("eyes", FnInGame | FnDev, Eyes),
 
       Picker("pmode", flags, Modes),

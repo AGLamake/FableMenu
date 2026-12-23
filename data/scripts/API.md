@@ -212,6 +212,7 @@ Everything of Creature.
 | `hero.drunkenness` | num |  | The hero sobers up on their own. Set zero to sober up at once; the top of the bar is the most the hero can take before being sick. |
 | `hero.drink_animation` | bool |  | potions are drunk with the animation, as beer is |
 | `hero.quick_beer` | bool |  | beer and other drinks are drunk at once |
+| `hero.body_shape` | bool |  | with another body the hero also takes its bone morphs |
 | `hero.morality` | int |  | Evil to the left, good to the right. The hero's looks change with the alignment. |
 | `hero.renown` | int |  | Edits the value directly. |
 | `hero.renown_level` | int |  | A level set directly starts with zero points. |
