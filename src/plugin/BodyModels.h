@@ -63,6 +63,17 @@ inline bool MatchingSkeletons(const SkeletonBone *first, unsigned int firstCount
   return true;
 }
 
+// A skeleton of any shape the game can walk through from the root
+inline bool SoundSkeleton(const SkeletonBone *body, unsigned int count) {
+  if (!body || !count || count > 1024)
+    return false;
+  for (unsigned int i = 0; i < count; ++i) {
+    if (body[i].parent < -1 || body[i].parent >= static_cast<int>(i))
+      return false;
+  }
+  return true;
+}
+
 // NameCRC of the biped bones a body needs to move with the hero's animations:
 // Bip01, the pelvis, and both upper arms, forearms, hands, thighs, calves and feet.
 constexpr unsigned int bodyBones[] = {0xbe74ed39, 0xa880f21c, 0x4ad91e4a, 0x73beaf11, 0xbfce1b98,

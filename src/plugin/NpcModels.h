@@ -2,7 +2,8 @@
 
 // Bodies of the game's creatures the hero can be shown with: the skinned meshes
 // of graphics.big whose skeleton passes FableBody::HumanoidSkeleton against
-// MESH_HERO, each named after one of the creatures that use it.
+// MESH_HERO, and the beasts that do not. Each is named after one of the
+// creatures that use it.
 namespace NpcModels {
 
 struct Model {
@@ -10,15 +11,48 @@ struct Model {
   const char *definition;
   // the game puts the clothes of these on as separate meshes
   bool undressed;
+  // another skeleton: the hero's animations do not move it, so it always takes its own
+  bool beast = false;
 };
 
 constexpr Model models[] = {
+    {8, "CREATURE_BIRD_SEAGULL", false, true},
+    {63, "CREATURE_CHICKEN", false, true},
+    {69, "CREATURE_NEW_CHICKEN_01", false, true},
+    {70, "CREATURE_NEW_CHICKEN_02", false, true},
+    {71, "CREATURE_NEW_CHICKEN_03", false, true},
+    {72, "CREATURE_NEW_CHICKEN_04", false, true},
+    {83, "CREATURE_CHICK_01", false, true},
+    {135, "CREATURE_BUTTERFLY_TORTOISESHELL", false, true},
+    {136, "CREATURE_BUTTERFLY_COMMONBLUE", false, true},
+    {150, "CREATURE_BIRD_RAVEN", false, true},
+    {3875, "CREATURE_MAGGOT", false, true},
+    {3876, "CREATURE_SPIDER_BLACK", false, true},
+    {3877, "CREATURE_SPIDER_BLUE", false, true},
+    {3878, "CREATURE_SPIDER_RED", false, true},
+    {3879, "CREATURE_SPIDER_WHITE", false, true},
+    {3885, "CREATURE_STAG_BEETLE", false, true},
+    {3886, "CREATURE_STAG_BEETLE_QUEEN", false, true},
+    {3887, "CREATURE_BIRD_GUILD_SPARROW", false, true},
+    {3888, "CREATURE_HORNET_01", false, true},
+    {3889, "CREATURE_HORNET_LEV_02", false, true},
+    {3890, "CREATURE_HORNET_LEV_03", false, true},
+    {3891, "CREATURE_HORNET_QUEEN_01", false, true},
+    {3892, "CREATURE_LOBSTER_01", false, true},
+    {3893, "CREATURE_RAT_01", false, true},
+    {3894, "CREATURE_SCORPION_BLACK", false, true},
+    {3895, "CREATURE_SCORPION_BROWN", false, true},
+    {3896, "CREATURE_SCORPION_KING", false, true},
+    {3898, "CREATURE_SCORPION_QUEEN", false, true},
+    {3899, "CREATURE_RAVEN_WHITE", false, true},
+    {3900, "CREATURE_DRAGON_01", false, true},
     {3902, "CREATURE_NW_BALVERINE_01", false},
     {3903, "CREATURE_MONSTER_GUARD", false},
     {3904, "CREATURE_BALVERINE_01", false},
     {3917, "CREATURE_HOBBE_BASIC", false},
     {3924, "CREATURE_HOBBE_LIEUTENANT", false},
     {3927, "CREATURE_HOBBE_SPELLCASTER", false},
+    {3932, "CREATURE_KRAKEN_01", false, true},
     {3934, "CREATURE_QUEEN_NYMPH_01", false},
     {3935, "CREATURE_WOOD_NYMPH_01", false},
     {3936, "CREATURE_LAKE_NYMPH_01", false},
@@ -26,7 +60,12 @@ constexpr Model models[] = {
     {3938, "CREATURE_ICE_NYMPH_01", false},
     {3943, "CREATURE_MINION_DREADWINGS", false},
     {3946, "CREATURE_MINION_WARDOG", false},
+    {3949, "CREATURE_SCREAMER_01", false, true},
+    {3950, "CREATURE_SUMMONER_01", false, true},
+    {3951, "CREATURE_SUMMONER_02", false, true},
     {3954, "CREATURE_EARTH_TROLL", false},
+    {3955, "CREATURE_ICE_TROLL", false, true},
+    {3956, "CREATURE_ROCK_TROLL", false, true},
     {4519, "CREATURE_BOSS_BANDIT_KING", false},
     {4520, "CREATURE_BANDIT_LEADER", false},
     {4527, "CREATURE_HERO_RIVAL_GOOD_01", false},

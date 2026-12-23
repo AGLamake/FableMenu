@@ -1033,7 +1033,7 @@ const EnglishString englishStrings[] = {
     {"Functions", "bodyeyes", "The model's eyes"},
     {"Functions", "bodyeyes_hint", "The hero also gets the eyes of the model's creature."},
     {"Functions", "bodyanims", "The model's animations"},
-    {"Functions", "bodyanims_hint", "The hero moves and sounds like the model's creature. What the model lacks stays his own."},
+    {"Functions", "bodyanims_hint", "The hero moves and sounds like the model's creature. What the model lacks stays his own. Beasts and monsters move their own way even without this."},
     {"Functions", "eyes", "Eyes"},
     {"Functions", "eyes_hint", "Not tested on every character."},
     {"Functions", "pmode", "Player mode"},

@@ -309,8 +309,10 @@ struct LoadedMesh {
   }
 };
 
+enum class Skeleton { Same, Humanoid, Any };
+
 ModelResult ValidateModel(unsigned int source, unsigned int replacement, bool animated,
-                          bool humanoid = false) {
+                          Skeleton skeleton = Skeleton::Same) {
   if (!Memory::MemEquals(0x70c0d0, {0xa1, 0xa0, 0x86, 0x3b, 0x01, 0x8b, 0x48, 0x24}) ||
       !Memory::MemEquals(0x9cc210, {0x8b, 0x41, 0x5c, 0x85, 0xc0, 0x8b, 0x44, 0x24, 0x04}) ||
       !Memory::MemEquals(0xa25e70, {0x53, 0x55, 0x8b, 0x6c, 0x24, 0x10, 0x83, 0xfd, 0x03}) ||
@@ -365,9 +367,13 @@ ModelResult ValidateModel(unsigned int source, unsigned int replacement, bool an
   const auto second = Field<const FableBody::SkeletonBone *>(candidate.data, 0x9c);
   const auto firstCount = Field<unsigned int>(original.data, 0x98);
   const auto secondCount = Field<unsigned int>(candidate.data, 0x98);
-  const bool fits = humanoid
+  const bool fits = skeleton == Skeleton::Any
+      ? FableBody::SoundSkeleton(second, secondCount)
+      : skeleton == Skeleton::Humanoid
       ? FableBody::HumanoidSkeleton(first, firstCount, second, secondCount)
       : FableBody::MatchingSkeletons(first, firstCount, second, secondCount);
+  if (skeleton != Skeleton::Same)
+    LogInfo("Model %u has %u bones, the hero %u", replacement, secondCount, firstCount);
   return fits ? ModelResult::Applied : ModelResult::Incompatible;
 }
 
@@ -599,7 +605,9 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
   if (request.model) {
     auto result = ModelResult::Applied;
     if (npc)
-      result = ValidateModel(source, request.model, true, true);
+      result = ValidateModel(source, request.model, true,
+                             NpcModels::Find(request.model)->beast ? Skeleton::Any
+                                                                   : Skeleton::Humanoid);
     else if (request.item && !request.custom &&
         !FableItems::CanReplace(source, request.model, animated))
       result = ModelResult::Incompatible;

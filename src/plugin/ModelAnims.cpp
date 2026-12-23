@@ -2,6 +2,7 @@
 
 #include "HeapCheck.h"
 #include "HeroShape.h"
+#include "NpcModels.h"
 #include "../core.h"
 #include "../fable/FCore.h"
 #include "../fable/Thing.h"
@@ -335,7 +336,8 @@ void Update(CThing *hero, unsigned int model) {
   static bool changedAll = false;
   static bool waiting = false;
 
-  const bool all = enabled && model;
+  const auto *body = NpcModels::Find(model);
+  const bool all = body && (enabled || body->beast);
   if (!hero) {
     if (installed.begin != own.begin)
       Install(own);
