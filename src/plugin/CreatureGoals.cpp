@@ -1,7 +1,9 @@
 /** Current action, goals and destination of a creature, with the lines drawn in the world. */
 #include "CreatureGoals.h"
+#include "Doings.h"
 #include "GoalText.h"
 #include "WorldPick.h"
+#include "menu/MenuCommon.h"
 #include "ui/Strings.h"
 #include "../fable/Pointer.h"
 #include "../fable/Thing.h"
@@ -26,6 +28,10 @@ constexpr int groupListAt = 0x28, groupEnabledAt = 0x12;
 constexpr size_t groupLimit = 96;
 // the flag a group is stopped by: the brain picks the next one
 constexpr int groupTerminatedAt = 0x10;
+// CAIBrain::InitStateGroups makes the groups of a definition and puts them into the brain by priority
+constexpr uintptr_t initStateGroups = 0x88BF30;
+// CBrainDef: the references, the vector of behaviours and the vector of those switched off
+constexpr int defReferencesAt = 0x04, behavioursAt = 0x3C, brainDefSize = 0x80;
 constexpr int navTargetAt = 0x1C;
 // the navigator of the component and a node of the list of its waypoints
 constexpr int navigatorAt = 0x0C, routeAt = 0x8C;
@@ -124,6 +130,46 @@ std::vector<std::pair<int, const void *>> BrainGroups(const void *brain) {
     groups.push_back({key, group});
   }
   return groups;
+}
+
+// CBrainBehaviour
+struct Behaviour {
+  int name;
+  int priority;
+  int scriptPriority;
+};
+
+// what a brain of the game says about one of its groups
+bool FindBehaviour(const char *brain, const char *group, Behaviour &found) {
+  const int index = DefIndex(brain);
+  int def = 0;
+  if (index > 0)
+    CGameDefinitionManager::GetDefinitionManager()->GetOpinionPersonalitDef(index, &def);
+  if (!def)
+    return false;
+  // the reference taken for us, the manager keeps its own
+  --*reinterpret_cast<int *>(def + defReferencesAt);
+  const Behaviour *const *list = reinterpret_cast<const Behaviour *const *>(def + behavioursAt);
+  for (const Behaviour *item = list[0]; item && item < list[1]; ++item) {
+    CCharString name;
+    CDefString::GetString(&name, item->name);
+    const char *text = name.GetStringData();
+    if (text && !strcmp(text, group)) {
+      found = *item;
+      return true;
+    }
+  }
+  return false;
+}
+
+// the group gets into the brain after everything that can fail
+bool InitGroups(const void *brain, void *def) {
+  __try {
+    CallMethod<initStateGroups, const void *, void *>(brain, def);
+    return true;
+  } __except (EXCEPTION_EXECUTE_HANDLER) {
+    return false;
+  }
 }
 
 bool ReadPoint(const void *at, float *out) { return ReadBytes(at, out, 3 * sizeof(float)); }
@@ -321,6 +367,51 @@ void ShowGroupEnabled(CThing *creature, int key, const std::string &core, bool e
     for (Group &group : entry->goals.groups)
       if (group.key == key && group.core == core)
         group.enabled = enabled;
+}
+
+bool CanTakeUp(CThing *creature, const std::string &core) {
+  const Doings::Doing *doing = Doings::Find(core);
+  if (!creature || !doing)
+    return false;
+  const ECreatureType type = creature->GetCreatureType();
+  return Doings::Fits(*doing, type != NOT_HUMAN, type == HUMAN_CHILD,
+                      [creature](ETCInterfaceType need) { return creature->HasTC(need); });
+}
+
+bool AddGroup(CThing *creature, const std::string &core) {
+  const void *brain = nullptr;
+  if (!creature || !creature->isThingAlive() ||
+      !ReadPointer(reinterpret_cast<const char *>(creature) + brainAt, brain) ||
+      ClassOf(brain).find("CAIBrain") != 0 || !CanTakeUp(creature, core))
+    return false;
+  const auto before = BrainGroups(brain);
+  for (const auto &entry : before)
+    if (CoreOf(entry.second) == core)
+      return false;
+  if (before.size() >= groupLimit)
+    return false;
+  if (!Memory::MemEquals(initStateGroups, {0x83, 0xec, 0x18, 0x53, 0x55, 0x8b, 0x6c, 0x24, 0x24})) {
+    LogWarning("A doing can't be added: the game code is different");
+    return false;
+  }
+  const Doings::Doing *doing = Doings::Find(core);
+  Behaviour behaviour;
+  if (!FindBehaviour(doing->brain, doing->group, behaviour)) {
+    LogWarning("%s has no doing %s", doing->brain, doing->group);
+    return false;
+  }
+
+  // a definition with this doing alone; the game drops one reference and must not free it
+  int def[brainDefSize / sizeof(int)] = {};
+  def[defReferencesAt / sizeof(int)] = 2;
+  def[behavioursAt / sizeof(int)] = reinterpret_cast<int>(&behaviour);
+  def[behavioursAt / sizeof(int) + 1] = reinterpret_cast<int>(&behaviour + 1);
+  const bool made = InitGroups(brain, def) && BrainGroups(brain).size() == before.size() + 1;
+  if (made)
+    LogInfo("Doing %s given to %p with priority %d", core.c_str(), (void *)creature, behaviour.priority);
+  else
+    LogWarning("Doing %s was not given to %p", core.c_str(), (void *)creature);
+  return made;
 }
 
 std::string Title(const char *kind, const std::string &core) {

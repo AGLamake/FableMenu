@@ -26,6 +26,8 @@ struct State {
   bool groupsOpen = false;
   int groupKey = 0;
   std::string groupCore;
+  // the doing waiting to be added
+  std::string doing;
   // the folded settings of the animation and of the place
   bool more = false, moreOfPlace = false;
   AnimationOptions animation = {"ST_SNEAK", false, false, 0, false, 0, false, false, false};

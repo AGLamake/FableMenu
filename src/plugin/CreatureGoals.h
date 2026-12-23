@@ -49,6 +49,12 @@ void SetGroupEnabled(CThing *creature, int key, const std::string &core, bool en
 // shows the switch turned before the world gets to it
 void ShowGroupEnabled(CThing *creature, int key, const std::string &core, bool enabled);
 
+// true when the creature has what the code of the doing (Doings::Doing::core) relies on
+bool CanTakeUp(CThing *creature, const std::string &core);
+// gives the brain one more doing, in the update of the world. It stays until the
+// creature gets another brain or is loaded again
+bool AddGroup(CThing *creature, const std::string &core);
+
 // in the update of the world: reads the watched creatures
 void Update(CWorld *wrld);
 // the lines to the destinations, over the world

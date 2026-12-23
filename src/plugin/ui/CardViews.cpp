@@ -8,6 +8,7 @@
 #include "../menu/DefNames.h"
 #include "../Bodyguards.h"
 #include "../CreatureGoals.h"
+#include "../Doings.h"
 #include "../DoorLocks.h"
 #include "../DeathExperience.h"
 #include "../HeroOpinion.h"
@@ -436,6 +437,29 @@ void Goals(State &state) {
     WorldActions::QueueOnThing(creature, [key, core](CWorld *, CThing *creature) {
       CreatureGoals::SetGroupEnabled(creature, key, core, false);
     });
+  });
+
+  // the doings of the game this character can take up and has not got
+  SearchPick pick;
+  if (Select("card_goals_add", T("card_goals_add_pick"),
+             [creature, &goals](SearchRows &rows) {
+               for (const Doings::Doing &doing : Doings::all) {
+                 const bool has = std::any_of(goals.groups.begin(), goals.groups.end(),
+                                              [&doing](const CreatureGoals::Group &group) {
+                                                return group.core == doing.core;
+                                              });
+                 if (!has && CreatureGoals::CanTakeUp(creature, doing.core))
+                   AddSearchRow(rows, 0, CreatureGoals::Title("activity", doing.core), doing.core);
+               }
+             },
+             -1, pick)) {
+    state.doing = pick.value;
+    CardRows::Ask("newdoing");
+  }
+  const std::string doing = state.doing;
+  CardRows::Confirm("newdoing", T("card_goals_add_sure"), T("card_goals_add_yes"), [creature, doing] {
+    WorldActions::QueueOnThing(
+        creature, [doing](CWorld *, CThing *creature) { CreatureGoals::AddGroup(creature, doing); });
   });
 }
 

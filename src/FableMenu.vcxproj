@@ -362,6 +362,7 @@
     <ClInclude Include="plugin\Favorites.h" />
     <ClInclude Include="plugin\FavoriteList.h" />
     <ClInclude Include="plugin\BodyguardBrain.h" />
+    <ClInclude Include="plugin\Doings.h" />
     <ClInclude Include="plugin\Bodyguards.h" />
     <ClInclude Include="plugin\Possession.h" />
     <ClInclude Include="plugin\PossessionRule.h" />
