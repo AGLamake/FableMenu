@@ -542,6 +542,7 @@ const EnglishString englishStrings[] = {
     {"NewMenu", "aug_slot", "Slot %d"},
     {"NewMenu", "card_opinion", "Opinion"},
     {"NewMenu", "card_hint", "Point at anything to see what it does."},
+    {"NewMenu", "card_close_all", "Close all cards"},
     {"NewMenu", "card_do", "Do it"},
     {"NewMenu", "card_yes", "yes"},
     {"NewMenu", "card_no", "no"},

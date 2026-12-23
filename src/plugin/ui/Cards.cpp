@@ -354,8 +354,20 @@ void Cards::Draw() {
   const float width = (std::max)((std::min)(font * SettingsMgr->fCardWidth, screen.x * 0.6f), font * 16.0f);
   // at the right edge, or beside the panel if that is there
   const float right = (std::max)(width, panel.x + panel.width / 2 > screen.x / 2 ? panel.x - margin : screen.x - margin);
-  const float top = margin, bottom = screen.y - margin;
   const float gap = ImGui::GetStyle().ItemSpacing.y;
+  // the button over the column, the cards start below it
+  const float buttonHeight = ImGui::GetFrameHeight();
+  const float top = margin + buttonHeight + gap, bottom = screen.y - margin;
+
+  ImGui::SetNextWindowPos({right - width, margin});
+  ImGui::SetNextWindowSize({width, buttonHeight});
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0f, 0.0f});
+  ImGui::Begin("###cardsall", nullptr,
+               ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground);
+  const bool closeAll =
+      StyledButton(NewMenuText("NewMenu", "card_close_all").c_str(), ButtonLook::Plain, {width, buttonHeight});
+  ImGui::End();
+  ImGui::PopStyleVar();
   // a card folded to its name
   const float header = TitleFont()->FontSize + font * 1.5f + gap;
   stack.Layout(right, top, bottom, width, header, [&](const Card &card) {
@@ -374,6 +386,12 @@ void Cards::Draw() {
   for (unsigned long long key : keys) {
     Card *card = stack.Find(key);
     if (card && !DrawCard(*card, width, card->moved ? bottom - top : room))
+      stack.Close(key);
+  }
+  // the same as each cross, and the question that may wait for one of them goes too
+  if (closeAll) {
+    CancelConfirm();
+    for (unsigned long long key : keys)
       stack.Close(key);
   }
 }
