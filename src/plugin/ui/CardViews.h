@@ -28,6 +28,11 @@ struct State {
   std::string groupCore;
   // the doing waiting to be added
   std::string doing;
+  // the order being made up: what to do, how to walk there, and whether to walk at all
+  int orderDeed = 0;
+  int orderGait = 1;
+  bool orderFocused = true;
+  bool orderGo = false;
   // the folded settings of the animation and of the place
   bool more = false, moreOfPlace = false;
   AnimationOptions animation = {"ST_SNEAK", false, false, 0, false, 0, false, false, false};

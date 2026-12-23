@@ -28,6 +28,7 @@
 #include "HeroHands.h"
 #include "MapMarks.h"
 #include "CreatureGoals.h"
+#include "CreatureOrders.h"
 #include "NpcWeapons.h"
 #include "script/ConsoleWindow.h"
 #include "script/LuaHost.h"
@@ -900,6 +901,7 @@ void HookWorldUpdate() {
     BuildGhost::Forget();
     Placement::Update(nullptr);
     Possession::Update(nullptr);
+    CreatureOrders::Update(nullptr);
     HeroPreview::Update(nullptr, false);
     UpdateSheathedItems(nullptr);
     StopGivingItems();
@@ -957,6 +959,7 @@ void HookWorldUpdate() {
     FishForecast::Update(wrld);
     MapMarks::Update(wrld);
     CreatureGoals::Update(wrld);
+    CreatureOrders::Update(wrld);
     if (wrld->isLoadSave())
       Cards::Forget();
     DeathExperience::Update(wrld);

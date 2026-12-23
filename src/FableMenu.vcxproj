@@ -365,6 +365,8 @@
     <ClInclude Include="plugin\FavoriteList.h" />
     <ClInclude Include="plugin\BodyguardBrain.h" />
     <ClInclude Include="plugin\Doings.h" />
+    <ClInclude Include="plugin\CreatureOrders.h" />
+    <ClInclude Include="plugin\OrderRule.h" />
     <ClInclude Include="plugin\Bodyguards.h" />
     <ClInclude Include="plugin\Possession.h" />
     <ClInclude Include="plugin\PossessionRule.h" />
@@ -583,6 +585,7 @@
     <ClCompile Include="plugin\HeroHands.cpp" />
     <ClCompile Include="plugin\MapMarks.cpp" />
     <ClCompile Include="plugin\CreatureGoals.cpp" />
+    <ClCompile Include="plugin\CreatureOrders.cpp" />
     <ClCompile Include="plugin\HeroOutfit.cpp" />
     <ClCompile Include="plugin\NpcNames.cpp" />
     <ClCompile Include="plugin\NpcWeapons.cpp" />

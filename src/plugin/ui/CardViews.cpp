@@ -8,9 +8,11 @@
 #include "../menu/DefNames.h"
 #include "../Bodyguards.h"
 #include "../CreatureGoals.h"
+#include "../CreatureOrders.h"
 #include "../Doings.h"
 #include "../DoorLocks.h"
 #include "../DeathExperience.h"
+#include "../FreeCamera.h"
 #include "../HeroOpinion.h"
 #include "../MapMarks.h"
 #include "../NpcGroups.h"
@@ -18,6 +20,7 @@
 #include "../NpcWeapons.h"
 #include "../Possession.h"
 #include "../ThingTransform.h"
+#include "../menu/MakeParts.h"
 
 using CardViews::State;
 
@@ -464,8 +467,129 @@ void Goals(State &state) {
   });
 }
 
+std::string DeedName(int deed) {
+  const OrderRule::Deed &item = OrderRule::deeds[deed];
+  return item.action ? CreatureGoals::Title(CreatureGoals::Kind::Action, item.action) : T(item.key);
+}
+
+std::string OrderState(const CreatureOrders::Status &status) {
+  using OrderRule::End;
+  using OrderRule::Stage;
+  switch (status.stage) {
+  case Stage::Settle:
+    return T("card_order_settling");
+  case Stage::Walk:
+    return T("card_order_walking");
+  case Stage::Act:
+  case Stage::Hold:
+    return DeedName(status.deed);
+  default:
+    break;
+  }
+  switch (status.end) {
+  case End::Done:
+    return T("card_order_done");
+  case End::Failed:
+    return T("card_order_failed");
+  case End::Interrupted:
+    return T("card_order_interrupted");
+  case End::Taken:
+    return T("card_order_taken");
+  default:
+    return T("card_order_none");
+  }
+}
+
+// at once, or after a click on the ground when it has to go there
+void GiveOrder(CThing *creature, const CreatureOrders::Order &order) {
+  if (!order.go) {
+    WorldActions::QueueOnThing(
+        creature, [order](CWorld *, CThing *creature) { CreatureOrders::Give(creature, order); });
+    return;
+  }
+  PickGround([creature, order](const CVector &at) {
+    // it may have left the region while the point was looked for
+    if (!RegionThing(creature, 1))
+      return;
+    CreatureOrders::Order there = order;
+    there.to = at;
+    WorldActions::QueueOnThing(
+        creature, [there](CWorld *, CThing *creature) { CreatureOrders::Give(creature, there); });
+  });
+}
+
+// sends the character to a point picked in the world and has it do something there
+void Orders(State &state) {
+  using OrderRule::Gait;
+  CThing *creature = state.thing;
+  if (!CreatureOrders::Can(creature))
+    return;
+  CardRows::Heading(T("card_order_block"));
+  const CreatureOrders::Offer offer = CreatureOrders::Offered(creature);
+  const CreatureOrders::Status status = CreatureOrders::Of(creature);
+  // one the character has no animation for is not offered
+  const auto offered = [&offer](int deed) { return (offer.deeds >> deed & 1) != 0; };
+  if (offer.ready && !offered(state.orderDeed))
+    state.orderDeed = 0;
+  SearchPick pick;
+  if (Select("card_order_deed", DeedName(state.orderDeed),
+             [&offered](SearchRows &rows) {
+               for (int i = 0; i < OrderRule::deedCount; ++i)
+                 if (offered(i))
+                   AddSearchRow(rows, i, DeedName(i));
+             },
+             state.orderDeed, pick))
+    state.orderDeed = pick.id;
+  const std::vector<std::string> gaits = {T("card_order_sneak"), T("card_order_walk"), T("card_order_run")};
+  const std::string &gait = T("card_order_gait");
+  CardRows::Row(gait, SegmentedWidth(gaits));
+  Segmented("##gait", gaits, &state.orderGait);
+  CardRows::EndRow(gait, H("card_order_gait"));
+  SwitchLine("card_order_focused", &state.orderFocused);
+
+  CreatureOrders::Order order;
+  const Gait speeds[] = {OrderRule::sneak, OrderRule::walk, OrderRule::run};
+  order.gait = speeds[state.orderGait];
+  order.deed = state.orderDeed;
+  order.focused = state.orderFocused;
+  order.go = state.orderGo;
+  const bool risky = offer.scripted || creature->HasTC(TCI_SHOP_KEEPER);
+  const auto start = [&](bool go) {
+    state.orderGo = order.go = go;
+    if (risky)
+      CardRows::Ask("order");
+    else
+      GiveOrder(creature, order);
+  };
+  const bool editor = FreeCamera::EditorMode();
+  ImGui::BeginDisabled(!offer.ready || !editor);
+  if (PickingGround()) {
+    if (CardRows::Button(T("make_mouse_stop"), ButtonLook::Plain, std::string()))
+      StopPickingGround();
+  } else if (Button("card_order_place", ButtonLook::Primary)) {
+    start(true);
+  }
+  ImGui::EndDisabled();
+  // going nowhere and doing nothing is no order
+  ImGui::BeginDisabled(!offer.ready || state.orderDeed == 0);
+  if (Button("card_order_here"))
+    start(false);
+  ImGui::EndDisabled();
+  if (status.stage != OrderRule::Stage::Over && Button("card_order_release"))
+    WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) { CreatureOrders::Release(creature); });
+  CardRows::NewLine();
+  if (!editor)
+    CardRows::Note(T("card_order_editor"));
+  else if (PickingGround())
+    CardRows::Note(T("card_order_click"));
+  CardRows::Confirm("order", T("card_order_sure"), T("card_do"),
+                    [creature, order] { GiveOrder(creature, order); });
+  CardRows::Value(T("card_order_state"), OrderState(status), H("card_order_state"));
+}
+
 void CreatureBehavior(State &state) {
   Goals(state);
+  Orders(state);
   CardRows::Heading(T("card_behavior_block"));
   CThing *creature = state.thing;
   CWorld *world = Game::World();
