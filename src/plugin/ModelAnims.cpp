@@ -67,7 +67,8 @@ struct Move {
   const char *name;
   const char *instead;
 };
-const Move moves[] = {{"ST_IDLE", nullptr},
+const Move moves[] = {{"ST_IDLE", "ST_HOVER_IDLE"},
+                      {"ST_HOVER_IDLE", "DEFAULT"},
                       {"ST_IDLE_SUBTLE", "ST_IDLE"},
                       {"ST_IDLE_BREATHE", "ST_IDLE"},
                       {"ST_IDLE_SHIFT_WEIGHT_INTO", "ST_IDLE"},
@@ -79,7 +80,9 @@ const Move moves[] = {{"ST_IDLE", nullptr},
                       {"ST_IDLE_SKILL", "ST_IDLE"},
                       {"ST_IDLE_STRENGTH", "ST_IDLE"},
                       {"ST_IDLE_OLD", "ST_IDLE"},
-                      {"ST_WALK", nullptr},
+                      {"ST_WALK", "ST_HOVER_FORWARD_SLOW"},
+                      {"ST_HOVER_FORWARD_SLOW", "STANDARD_FLY"},
+                      {"STANDARD_FLY", nullptr},
                       {"ST_SLOW_WALK", "ST_WALK"},
                       {"ST_RUN", "ST_WALK"},
                       {"ST_JOG", "ST_RUN"},
@@ -179,11 +182,38 @@ void Replace(std::vector<Record> &set, unsigned int name, const std::vector<Reco
   }
 }
 
+// What the model plays by the name when nothing special happens to it. Many names
+// only have records for a stunned, a scared or a drunk creature: no good for that.
+std::vector<int> Usual(const std::vector<Record> &records) {
+  static const unsigned int groups[] = {noGroup,      Crc("STAND"), Crc("NOT_CARRYING"),
+                                        Crc("SWORD"), Crc("STAFF"), Crc("HEAVY_WEAPON"),
+                                        Crc("BOW"),   Crc("CROSSBOW")};
+  std::vector<int> anims;
+  for (unsigned int group : groups) {
+    for (const auto &record : records)
+      if (record.group == group)
+        anims.push_back(record.anim);
+    if (!anims.empty())
+      break;
+  }
+  return anims;
+}
+
 std::vector<Record> MoveOf(const Range &model, const char *name) {
   auto found = Named(model, Crc(name));
-  for (const auto &move : moves)
-    if (found.empty() && move.instead && !std::strcmp(move.name, name))
-      return MoveOf(model, move.instead);
+  if (!Usual(found).empty())
+    return found;
+  for (const auto &move : moves) {
+    if (!move.instead || std::strcmp(move.name, name))
+      continue;
+    // the special ones stay, the usual ones come from the other name
+    const auto special = found;
+    for (const auto &record : MoveOf(model, move.instead))
+      if (std::none_of(special.begin(), special.end(),
+                       [&record](const Record &own) { return own.group == record.group; }))
+        found.push_back(record);
+    break;
+  }
   return found;
 }
 
@@ -200,11 +230,7 @@ void Take(std::vector<Record> &set, unsigned int name, const std::vector<Record>
         anims.push_back(record.anim);
     return anims;
   };
-  auto usual = ofGroup(noGroup);
-  if (usual.empty())
-    usual = ofGroup(Crc("STAND"));
-  if (usual.empty())
-    usual.push_back(with.front().anim);
+  const auto usual = Usual(with);
 
   std::map<unsigned int, size_t> taken;
   for (auto &record : set) {
@@ -213,6 +239,8 @@ void Take(std::vector<Record> &set, unsigned int name, const std::vector<Record>
     auto anims = ofGroup(record.group);
     if (anims.empty())
       anims = usual;
+    if (anims.empty())
+      continue;
     record.anim = anims[taken[record.group]++ % anims.size()];
   }
 }
