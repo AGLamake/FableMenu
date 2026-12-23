@@ -293,6 +293,11 @@ extern std::map<std::string, Translation> sounds_dir;
 extern std::map<std::string, Translation> creature_modes_dir;
 extern std::map<std::string, Translation> player_modes_dir;
 
+// what the creatures do, by the names of the classes of the game
+extern std::map<std::string, Translation> goal_activities_dir;
+extern std::map<std::string, Translation> goal_actions_dir;
+extern std::map<std::string, Translation> goal_modes_dir;
+
 extern std::map<std::string, std::string> object_original_to_id;
 extern std::map<std::string, std::string> crt_original_to_id;
 

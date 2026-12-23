@@ -1,0 +1,229 @@
+ApprenticeHero,Training to be a hero
+AvoidRegionExit,Staying in the region
+BalverineCornered,Cornered
+BalverineJumpAtFleeingEnemy,Leaping at a fleeing enemy
+BalverineWander,Wandering around
+BanditGossip,Gossiping
+BanditKingCharge,Charging
+BanditKingLunge,Lunging
+BanditKingThrowWeapons,Throwing weapons
+BanditPlayDice,Playing dice
+BanditPlot,Plotting
+BanditSitRoundCampfire,Sitting round the campfire
+Base,Basic doing
+BeetleToggleHover,Taking off and landing
+BehaviourBase,Basic behaviour
+BirdFlyToFood,Flying to food
+BirdGroundWander,Wandering around
+BirdStartled,Startled
+BoastingCrowdMember,Listening to boasting
+BriarRose,Fighting as Briar Rose
+BriarRoseWillUse,Using Will
+ButterflyWander,Wandering around
+BuyFromSeller,Buying
+CarryCrate,Carrying a crate
+CarryCrateAndFollow,Carrying a crate behind
+ChickenBeg,Begging for food
+ChickenPanic,Panicking
+ChickenWander,Wandering around
+Clean,Cleaning
+CleanHouse,Cleaning
+CleanWork,Cleaning
+CreatureAdvanceInCover,Advancing under cover
+CreatureFindCover,Taking cover
+CreatureGoUnderground,Going underground
+CreatureIdleUnderground,Waiting underground
+CreatureRangedCombat2,Fighting at range
+CreatureRangedCombatFireAtSpecificTargets,Shooting chosen targets
+CreatureRangedCombatUseWillShield,Shielding while shooting
+CreatureSeekEnemyUnderground,Seeking an enemy underground
+CreatureTakeCover,Taking cover
+CreatureUseCoverBase,Using cover
+Crowd,Standing in a crowd
+DeedReactionRoot,Reacting to a deed
+DeedReactionRootFromSleep,Reacting to a deed
+Drunk,Drunk
+EarthTroll,Fighting as an earth troll
+EatAtHome,Eating at home
+EatAtTable,Eating at the table
+EatAtTavern,Eating at the tavern
+EnemyCreatureBase,Acting as an enemy
+FireflyWander,Wandering around
+FlyingThingBase,Flying
+FollowPlayer,Following the hero
+Freeze,Frozen
+GameMaster,Running a game
+Gaze,Gazing
+GazeAtHome,Gazing at home
+GazeAtWork,Gazing at work
+GazeOutside,Gazing around
+GoToBed,Going to sleep
+GoToPub,Spending time at the pub
+Guard,Guarding
+Guildmaster,Fighting as the Guildmaster
+HandyMan,Doing odd jobs
+Horn,Blowing the horn
+HoverAllAroundTest,Flying around (test)
+HoverAttack,Attacking from the air
+HoverAttackArea,Guarding an area from the air
+HoverAttackUnlessTargetIsFleeing,Attacking unless the target flees
+HoverHornetQueen,Flying as the wasp queen
+HoverHornetQueenTakeDamage,Wasp queen taking a hit
+HoverKeepInArea,Keeping to its area
+HoverMovementBase,Hovering
+HoverWander,Wandering around
+HoverWanderAroundThing,Circling a thing
+IceTrollIcicleAssault,Raining icicles
+IceTrollIcicleAttack,Attacking with icicles
+IceTrollPoundGroundAttack,Pounding the ground
+IdleAtHome,Busy at home
+JackDragon,Fighting as a dragon
+JackOfBladesBase,Fighting as Jack of Blades
+JackOfBladesStage1,"Jack of Blades, first stage"
+JackOfBladesStage2,"Jack of Blades, second stage"
+JackOfBladesStage3,"Jack of Blades, third stage"
+KidHurtSelfRunToMother,Running to mother in tears
+KidPlayHopscotch,Playing hopscotch
+KidReactToBlockage,Stuck on an obstacle
+KidWanderNearKids,Playing with the kids
+KidWatchHopscotch,Watching hopscotch
+KrakenAttack,Attacking as the kraken
+KrakenTentacleAttack,Tentacle attacking
+KrakenTentacleIdle,Tentacle waiting
+KrakenTentacleRise,Tentacle rising
+LightHomeCandle,Lighting a candle
+LightWorkCandle,Lighting a candle
+LookAtInterestingThings,Looking around
+MazeBase,Fighting as Maze
+MazeDefensiveMeleeCombat,Defending in close combat
+MazeRangedCombat,Attacking from afar
+MazeShieldedChase,Chasing under a shield
+MazeTeleport,Teleporting
+MazeTutorialBattle,Training battle
+MazeTutorialBattleRespondToLightning,Training battle: answering lightning
+MazeTutorialBattleTeleport,Training battle: teleporting
+MazeTutorialBattleUseShield,Training battle: using a shield
+MeleeCombatNearby,Fighting in melee
+MeleeCombatNearby2,Fighting in melee
+MeleeCombatNearbyAttackWhenVeryClose,Fighting in melee
+MeleeCombatNearbyBase,Fighting in melee
+MinionBehaviourCrowdBase,Standing in a crowd
+MinionBehaviourGreetCreature,Greeting someone
+MinionBehaviourPodiumEmoteNeutral,Gesturing on the podium
+MinionBehaviourSad,Grieving
+MinionCuriosity,Curious
+MinionFaceHero,Watching the hero
+MinionFindPersonalSpace,Stepping aside for room
+MinionFollowThing,Following someone
+MinionGossip,Gossiping
+MinionGuardBribed,Taking a bribe
+MinionGuardFollowPlayer,Shadowing the hero
+MinionGuardGreetPlayer,Greeting the hero
+MinionGuardHeardYellForHelp,Running to a cry for help
+MinionGuardReactToBodyFoundMessage,Checking a found body
+MinionGuardReactToBribe,Answering a bribe
+MinionGuardReactToCriminal,Dealing with a criminal
+MinionGuardReactToPlayerWithWeapon,Warning the armed hero
+MinionHasInformation,Carrying news
+MinionHawkingFromStall,Hawking goods
+MinionKidAnnoy,Pestering
+MinionKidCalledToMother,Going to its mother
+MinionKidGroupTag,Playing tag
+MinionLeaveRegion,Leaving the region
+MinionListenToStory,Listening to a story
+MinionMotherConsoleChild,Comforting a child
+MinionMotherProtectFamily,Protecting the family
+MinionPlanToSitOnSeat,Looking for a seat
+MinionPutOutFires,Putting out fires
+MinionReactToAlert,Reacting to an alarm
+MinionReactToApology,Hearing an apology
+MinionReactToBurglary,Reacting to a burglary
+MinionReactToCorpse,Reacting to a body
+MinionReactToCrime,Reacting to a crime
+MinionReactToCrimeFromSleep,Reacting to a crime
+MinionReactToCriminal,Chasing a criminal
+MinionReactToEnemy,Reacting to an enemy
+MinionReactToNoise,Checking a noise
+MinionReactToPlayerInteraction,Talking to the hero
+MinionReactToTrespassing,Reacting to an intruder
+MinionReactToUnconsciousPerson,Checking an unconscious person
+MinionSitAtHome,Sitting
+MinionSitAtInn,Sitting
+MinionSitAtSchool,Sitting
+MinionSitAtWork,Sitting
+MinionSitOnSeat,Sitting
+MinionSitOnSeatBase,Sitting down
+MinionSitOutside,Sitting
+MinionSleep,Sleeping
+MinionWalkToMarker,Walking to a place
+MinionWander,Wandering around
+MinionWatchFires,Watching a fire
+MinionWorkInInn,Working in the inn
+MoveGoodsBase,Moving goods
+NonVillageGuardPatrol,Patrolling
+NymphAttack,Nymph attacking
+NymphFloatAround,Floating around
+OnHeroPush,Pushed by the hero
+OpenAndCloseShop,Opening or closing the shop
+OpinionReactionRoot,Reacting to the hero
+Patrol,Patrolling
+PerformAction,Doing a set action
+PickCrops,Picking crops
+PrepareMeal,Preparing a meal
+RangedCombatUsePreferredFirePoint,Shooting from a chosen spot
+ReactToDeadLeader,Reacting to the fallen leader
+RecoverStealableItem,Taking back a stolen item
+RockTroll,Fighting as a rock troll
+ScorpionKing,Fighting as Arachnox
+ScreamerPursueTarget,Pursuing the target
+SecuritySweep,Sweeping the area
+SeekEnemy,Hunting an enemy
+SeekPerceivedThing,Looking for what it noticed
+SeekScriptTarget,Seeking the set target
+SellToBuyer,Selling
+ServeFood,Serving food
+ServeFoodAtHome,Serving food
+ServeFoodAtTavern,Serving food
+SetupWares,Setting out wares
+ShopkeeperWatchPlayer,Watching the customer
+SitForMeal,Sitting down to eat
+SitInPub,Sitting in the pub
+SitRoundCampfire,Sitting round the campfire
+SkillPractice,Practising
+SleepOnFloor,Sleeping on the floor
+SmallBirdWander,Wandering around
+StandStill,Standing still
+StayNearFoodHall,Keeping near the dining hall
+StayNearSchool,Keeping near the school
+StealStealableItem,Stealing an item
+StealthSeekEnemy,Stalking an enemy
+SummonerCharge,Summoner charging
+SummonerLightningAttack,Striking with lightning
+SummonerSummon,Summoning help
+TavernKeeper,Keeping the tavern
+TavernServer,Serving in the tavern
+TellStory,Telling a story
+TestTestTest,Test doing
+ThrowLogsOnFire,Feeding the fire
+Thunder,Fighting as Thunder
+Torch,Lighting torches
+TrollBase,Fighting as a troll
+UsesSeat,Sitting
+VersusEnemyBase,Fighting an enemy
+VersusRockTroll,Fighting a rock troll
+VersusScorpionKing,Fighting Arachnox
+VillageTaskHorn,Blowing the horn
+VillageTaskPatrol,Patrolling
+VillageTaskPickCrops,Picking crops
+VillageTaskSecuritySweep,Sweeping for criminals
+VillageTaskTorch,Tending the torches
+Wander,Wandering around
+WanderAroundInitialPos,Wandering near its post
+WanderAroundShops,Walking between the shops
+WhisperPotionCombat,Drinking a potion in combat
+WhisperRetreat,Retreating
+WifeGiveYouGift,Giving the hero a gift
+WorkAtSchool,Working at the school
+WorkHammerAnvil,Working at the anvil
+WorkInWarehouse,Working in the warehouse
+WorkSawingWood,Sawing wood

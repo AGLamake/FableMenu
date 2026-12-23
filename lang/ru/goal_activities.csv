@@ -1,0 +1,229 @@
+ApprenticeHero,Учится на героя
+AvoidRegionExit,Не покидает область
+BalverineCornered,Загнан в угол
+BalverineJumpAtFleeingEnemy,Прыгает на убегающего врага
+BalverineWander,Бродит
+BanditGossip,Сплетничает
+BanditKingCharge,Идёт напролом
+BanditKingLunge,Делает выпад
+BanditKingThrowWeapons,Метает оружие
+BanditPlayDice,Играет в кости
+BanditPlot,Замышляет
+BanditSitRoundCampfire,Сидит у костра
+Base,Основное занятие
+BeetleToggleHover,Взлетает и садится
+BehaviourBase,Основное поведение
+BirdFlyToFood,Летит к еде
+BirdGroundWander,Бродит
+BirdStartled,Испуган
+BoastingCrowdMember,Слушает похвальбу в толпе
+BriarRose,Сражается как Браэр Роуз
+BriarRoseWillUse,Применяет магию
+ButterflyWander,Бродит
+BuyFromSeller,Покупает
+CarryCrate,Несёт ящик
+CarryCrateAndFollow,Несёт ящик следом
+ChickenBeg,Выпрашивает корм
+ChickenPanic,Паникует
+ChickenWander,Бродит
+Clean,Убирается
+CleanHouse,Убирается
+CleanWork,Убирается
+CreatureAdvanceInCover,Наступает из укрытия в укрытие
+CreatureFindCover,Ищет укрытие
+CreatureGoUnderground,Уходит под землю
+CreatureIdleUnderground,Ждёт под землёй
+CreatureRangedCombat2,Стреляет издалека
+CreatureRangedCombatFireAtSpecificTargets,Стреляет по выбранным целям
+CreatureRangedCombatUseWillShield,Стреляет под магическим щитом
+CreatureSeekEnemyUnderground,Ищет врага под землёй
+CreatureTakeCover,Ищет укрытие
+CreatureUseCoverBase,Прячется за укрытием
+Crowd,Стоит в толпе
+DeedReactionRoot,Реагирует на поступок
+DeedReactionRootFromSleep,Реагирует на поступок
+Drunk,Пьян
+EarthTroll,Сражается как земляной тролль
+EatAtHome,Ест дома
+EatAtTable,Ест за столом
+EatAtTavern,Ест в таверне
+EnemyCreatureBase,Ведёт себя как враг
+FireflyWander,Бродит
+FlyingThingBase,Летает
+FollowPlayer,Следует за героем
+Freeze,Замер
+GameMaster,Ведёт игру
+Gaze,Глазеет
+GazeAtHome,Глазеет дома
+GazeAtWork,Глазеет на работе
+GazeOutside,Глазеет по сторонам
+GoToBed,Ложится спать
+GoToPub,Проводит время в таверне
+Guard,Стоит на страже
+Guildmaster,Сражается как Наставник
+HandyMan,Занят мелкой работой
+Horn,Трубит в рог
+HoverAllAroundTest,Летает кругом (проверка)
+HoverAttack,Атакует с воздуха
+HoverAttackArea,Атакует с воздуха на участке
+HoverAttackUnlessTargetIsFleeing,"Атакует с воздуха, пока цель не бежит"
+HoverHornetQueen,Летает как королева ос
+HoverHornetQueenTakeDamage,Королева ос получает урон
+HoverKeepInArea,Держится своего участка
+HoverMovementBase,Парит
+HoverWander,Бродит
+HoverWanderAroundThing,Вьётся вокруг предмета
+IceTrollIcicleAssault,Обрушивает град сосулек
+IceTrollIcicleAttack,Атакует сосульками
+IceTrollPoundGroundAttack,Бьёт по земле
+IdleAtHome,Занят делами дома
+JackDragon,Сражается в облике дракона
+JackOfBladesBase,Сражается как Джек-из-Тени
+JackOfBladesStage1,Джек-из-Тени: первая стадия
+JackOfBladesStage2,Джек-из-Тени: вторая стадия
+JackOfBladesStage3,Джек-из-Тени: третья стадия
+KidHurtSelfRunToMother,Ушибся и бежит к маме
+KidPlayHopscotch,Играет в классики
+KidReactToBlockage,Наткнулся на препятствие
+KidWanderNearKids,Играет с детьми
+KidWatchHopscotch,"Смотрит, как играют в классики"
+KrakenAttack,Кракен атакует
+KrakenTentacleAttack,Щупальце атакует
+KrakenTentacleIdle,Щупальце ждёт
+KrakenTentacleRise,Щупальце поднимается
+LightHomeCandle,Зажигает свечу
+LightWorkCandle,Зажигает свечу
+LookAtInterestingThings,Осматривается
+MazeBase,Сражается как Мэйз
+MazeDefensiveMeleeCombat,Обороняется в ближнем бою
+MazeRangedCombat,Атакует издалека
+MazeShieldedChase,Преследует под щитом
+MazeTeleport,Телепортируется
+MazeTutorialBattle,Учебный бой
+MazeTutorialBattleRespondToLightning,Учебный бой: отвечает на молнию
+MazeTutorialBattleTeleport,Учебный бой: телепортируется
+MazeTutorialBattleUseShield,Учебный бой: ставит щит
+MeleeCombatNearby,Дерётся
+MeleeCombatNearby2,Дерётся
+MeleeCombatNearbyAttackWhenVeryClose,Дерётся
+MeleeCombatNearbyBase,Дерётся
+MinionBehaviourCrowdBase,Стоит в толпе
+MinionBehaviourGreetCreature,Приветствует встречного
+MinionBehaviourPodiumEmoteNeutral,Жестикулирует на трибуне
+MinionBehaviourSad,Горюет
+MinionCuriosity,Любопытствует
+MinionFaceHero,Смотрит на героя
+MinionFindPersonalSpace,"Отходит, чтобы не тесниться"
+MinionFollowThing,Идёт следом
+MinionGossip,Сплетничает
+MinionGuardBribed,Берёт взятку
+MinionGuardFollowPlayer,Ходит за героем по пятам
+MinionGuardGreetPlayer,Приветствует героя
+MinionGuardHeardYellForHelp,Спешит на крик о помощи
+MinionGuardReactToBodyFoundMessage,Реагирует на весть о трупе
+MinionGuardReactToBribe,Реагирует на взятку
+MinionGuardReactToCriminal,Разбирается с преступником
+MinionGuardReactToPlayerWithWeapon,Реагирует на оружие в руках героя
+MinionHasInformation,Несёт новость
+MinionHawkingFromStall,Зазывает покупателей
+MinionKidAnnoy,Дразнится
+MinionKidCalledToMother,Идёт к матери
+MinionKidGroupTag,Играет в салки
+MinionLeaveRegion,Покидает область
+MinionListenToStory,Слушает историю
+MinionMotherConsoleChild,Утешает ребёнка
+MinionMotherProtectFamily,Защищает семью
+MinionPlanToSitOnSeat,"Присматривает, где сесть"
+MinionPutOutFires,Тушит пожар
+MinionReactToAlert,Реагирует на тревогу
+MinionReactToApology,Принимает извинение
+MinionReactToBurglary,Реагирует на кражу со взломом
+MinionReactToCorpse,Реагирует на труп
+MinionReactToCrime,Реагирует на преступление
+MinionReactToCrimeFromSleep,Реагирует на преступление
+MinionReactToCriminal,Преследует преступника
+MinionReactToEnemy,Реагирует на врага
+MinionReactToNoise,Проверяет шум
+MinionReactToPlayerInteraction,Разговаривает с героем
+MinionReactToTrespassing,Реагирует на незваного гостя
+MinionReactToUnconsciousPerson,Замечает лежащего без сознания
+MinionSitAtHome,Сидит
+MinionSitAtInn,Сидит
+MinionSitAtSchool,Сидит
+MinionSitAtWork,Сидит
+MinionSitOnSeat,Сидит
+MinionSitOnSeatBase,Усаживается
+MinionSitOutside,Сидит
+MinionSleep,Спит
+MinionWalkToMarker,Идёт на место
+MinionWander,Бродит
+MinionWatchFires,Смотрит на пожар
+MinionWorkInInn,Работает в трактире
+MoveGoodsBase,Переносит товар
+NonVillageGuardPatrol,Патрулирует
+NymphAttack,Нимфа атакует
+NymphFloatAround,Парит поблизости
+OnHeroPush,"Отходит, когда толкает герой"
+OpenAndCloseShop,Открывает или закрывает лавку
+OpinionReactionRoot,Реагирует на героя
+Patrol,Патрулирует
+PerformAction,Выполняет заданное действие
+PickCrops,Собирает урожай
+PrepareMeal,Готовит еду
+RangedCombatUsePreferredFirePoint,Стреляет с удобной позиции
+ReactToDeadLeader,Реагирует на гибель вожака
+RecoverStealableItem,Возвращает украденное
+RockTroll,Сражается как каменный тролль
+ScorpionKing,Сражается как Арахнокс
+ScreamerPursueTarget,Гонится за целью
+SecuritySweep,Прочёсывает местность
+SeekEnemy,Ищет врага
+SeekPerceivedThing,"Ищет то, что заметил"
+SeekScriptTarget,Ищет заданную цель
+SellToBuyer,Торгует
+ServeFood,Подаёт еду
+ServeFoodAtHome,Подаёт еду
+ServeFoodAtTavern,Подаёт еду
+SetupWares,Раскладывает товар
+ShopkeeperWatchPlayer,Следит за покупателем
+SitForMeal,Садится за еду
+SitInPub,Сидит в таверне
+SitRoundCampfire,Сидит у костра
+SkillPractice,Тренируется
+SleepOnFloor,Спит на полу
+SmallBirdWander,Бродит
+StandStill,Стоит на месте
+StayNearFoodHall,Держится у столовой
+StayNearSchool,Держится у школы
+StealStealableItem,Крадёт вещь
+StealthSeekEnemy,Подкрадывается к врагу
+SummonerCharge,Призывающий бросается вперёд
+SummonerLightningAttack,Бьёт молнией
+SummonerSummon,Призывает подмогу
+TavernKeeper,Присматривает за таверной
+TavernServer,Обслуживает таверну
+TellStory,Рассказывает историю
+TestTestTest,Проверочное занятие
+ThrowLogsOnFire,Подбрасывает дрова в костёр
+Thunder,Сражается как Громобой
+Torch,Зажигает факелы
+TrollBase,Сражается как тролль
+UsesSeat,Сидит
+VersusEnemyBase,Бьётся с противником
+VersusRockTroll,Бьётся с каменным троллем
+VersusScorpionKing,Бьётся с Арахноксом
+VillageTaskHorn,Трубит в рог
+VillageTaskPatrol,Патрулирует
+VillageTaskPickCrops,Собирает урожай
+VillageTaskSecuritySweep,Прочёсывает местность
+VillageTaskTorch,Зажигает факелы
+Wander,Бродит
+WanderAroundInitialPos,Бродит у своего места
+WanderAroundShops,Ходит между лавками
+WhisperPotionCombat,Пьёт зелье в бою
+WhisperRetreat,Отступает
+WifeGiveYouGift,Дарит герою подарок
+WorkAtSchool,Работает в школе
+WorkHammerAnvil,Работает у наковальни
+WorkInWarehouse,Работает на складе
+WorkSawingWood,Пилит дрова

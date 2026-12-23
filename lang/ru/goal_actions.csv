@@ -1,0 +1,442 @@
+ActivateQuest,Берёт задание
+ActivateZTarget,Берёт цель на прицел
+AddFoodToTable,Ставит еду на стол
+AddRealObjectToInventory,Кладёт вещь в инвентарь
+AimMissileWeapon,Целится
+AlertAllNearbyToThing,Поднимает тревогу для всех рядом
+AlertToPlayer,Замечает героя
+Ambush,Нападает из засады
+BalverineBreakOffFromCombat,Выходит из боя
+BalverineBreakOffFromCombatLong,Далеко отскакивает из боя
+BalverineCorneredJumpIntoSky,Прыгает ввысь из западни
+BalverineDropInFromSky,Падает сверху
+BalverineLungeAttack,Набрасывается в прыжке
+BanditKingAdvance,Наступает
+BanditKingAttack,Атакует клинками
+BanditKingBackOff,Отходит назад
+BanditKingChangeWeapons,Меняет оружие
+BanditKingGetHit,Получает удар
+BanditKingLunge,Делает выпад
+BanditKingStuck,Клинки застряли
+BanditKingStuckGetHit,"Получает удар, застряв"
+BanditKingThrowWeapons,Метает оружие
+BanditKingUnstuck,Вытаскивает застрявшие клинки
+Base,Основное действие
+BattleChargeImpact,«Боевой натиск»: удар
+BattleChargeMiss,«Боевой натиск»: промах
+BattleChargeTurnLeft,Натиск с поворотом влево
+BattleChargeTurnRight,Натиск с поворотом вправо
+BeDazed,Оглушён
+BeStunned,Ошеломлён
+BeetleLand,Садится на землю
+BeetleTakeOff,Взлетает
+BeingForcePushed,Отлетает от магического удара
+BlockBase,Блокирует
+BlockBroken,Блок пробит
+BlockCounter,Контратакует из блока
+BlockRespond,Принимает удар на блок
+BlowHorn,Трубит в рог
+BodgeSideStrike,Бьёт вбок
+BreakIntoMelee,Переходит в ближний бой
+BriarRoseConcentrateInto,Начинает сосредоточение
+BriarRoseConcentrateOutof,Заканчивает сосредоточение
+BriarRoseForcePush,Бьёт «Магическим ударом»
+BriarRoseIntoInvulnerable,Становится неуязвимой
+BriarRoseInvulnerableTeleport,Телепортируется неуязвимой
+BriarRoseShotFarInto,Готовит дальний выстрел
+BriarRoseShotFarOutof,Завершает дальний выстрел
+BuildDrainLifeSpell,Накапливает «Высасывание Жизни»
+BuildFireballSpell,Накапливает «Огненный Шар»
+BuildGhostSwordSpell,Накапливает «Меч-Призрак»
+BuildHealLifeSpell,Накапливает «Излечение»
+BuildUpBattleCharge,Готовит «Боевой натиск»
+BuildUpDivineWrathSpell,Накапливает «Ярость Небес»
+BuildUpPhysicalShieldSpell,Накапливает «Материальный Щит»
+BuildUpTimeSpell,Накапливает «Застывшее Время»
+BuildUpUnholyPowerSpell,Накапливает «Нечистую Силу»
+BuildUpWillEnflameSpell,Накапливает «Воспламенение»
+BuildUpWillLightningSpell,Накапливает «Молнию»
+BuildUpWillSummonSpell,Накапливает «Зов»
+BuildWillForceSpell,Накапливает «Магический удар»
+BuildWillTurncoatSpell,Накапливает «Ренегата»
+BuyThingFromShop,Покупает в лавке
+CCombatActionBase,Боевой приём
+CCombatAction_ControlledStrafeJump,Отпрыгивает в сторону
+CCombatAction_FallStunned,Падает оглушённым
+CCombatAction_GenericBreakOffDrain,Вырывается из высасывания
+CCombatAction_GenericResponseToDecapitation,Лишается головы
+CCombatAction_GenericResponseToDrain,Теряет жизнь от высасывания
+CCombatAction_GenericResponseToExplosion,Попадает под взрыв
+CCombatAction_GenericStrikeResponse,Получает удар
+CCombatAction_GenericStrikeResponseBase,Реагирует на удар
+CCombatAction_GenericStrikeResponseKnockdown,Сбит с ног
+CCombatAction_GenericStrikeResponseKnockdownRecover,Встаёт после падения
+CCombatAction_GenericStrikeResponseKnockdownRecoverBase,Поднимается
+CCombatAction_GenericStrikeResponseKnockdownRecoverFromDeath,Восстаёт после гибели
+CCombatAction_Guildmaster_HealFollowersInto,Готовит лечение соратников
+CCombatAction_Guildmaster_HealFollowersRelease,Лечит соратников
+CCombatAction_Guildmaster_ShieldFollowersInto,Готовит щит соратникам
+CCombatAction_Guildmaster_ShieldFollowersRelease,Защищает соратников щитом
+CCombatAction_Guildmaster_SpeedUpFollowersInto,Готовит ускорение соратников
+CCombatAction_Guildmaster_SpeedUpFollowersRelease,Ускоряет соратников
+CCombatAction_KickThingOnGround,Пинает лежачего
+CCombatAction_RecoverFromDazed,Приходит в себя после оглушения
+CCombatAction_RecoverFromStunned,Приходит в себя после удара
+CCombatAction_StabThing,Вонзает клинок
+CCombatAction_StrikeResponseJackOfBladesIntoRush,Отвечает на удар рывком
+CCombatAction_StrikeResponseMazeDoForcePush,Отвечает на удар «Магическим ударом»
+CCombatAction_StrikeResponseScorpionKing,Арахнокс получает удар
+CCombatAction_WillEnflameInto,Готовит «Воспламенение»
+CCombatAction_WillForcePushInto,Готовит «Магический удар»
+CCombatAction_WillHealInto,Готовит «Излечение»
+CCombatAction_WillHealRelease,Лечится магией
+CCombatAction_WillShieldInto,Готовит щит
+CallChildrenHome,Зовёт детей домой
+CallSpouseHome,Зовёт домой вторую половину
+CastAssassinRush,Делает «Прыжок Убийцы»
+CastBattleCharge,Идёт в «Боевой натиск»
+CastDivineWrathSpell,Колдует «Ярость Небес»
+CastPhysicalShieldSpell,Колдует «Материальный Щит»
+CastSkillMultiArrow,Пускает «Град Стрел»
+CastStrengthBerserk,Впадает в «Берсерк»
+CastStrengthMultiStrike,Делает «Секретный удар»
+CastStrengthMultiStrikeProper,Наносит «Секретный удар»
+CastTimeSpell,Колдует «Застывшее Время»
+CastUnholyPowerSpell,Колдует «Нечистую Силу»
+CastWillDrainLifeSpell,Колдует «Высасывание Жизни»
+CastWillEnflameSpell,Колдует «Воспламенение»
+CastWillFireballSpell,Колдует «Огненный Шар»
+CastWillForceSpell,Колдует «Магический удар»
+CastWillGhostSwordSpell,Колдует «Меч-Призрак»
+CastWillHarvestSoulSpell,Забирает душу
+CastWillHealLifeSpell,Колдует «Излечение»
+CastWillLightningSpell,Колдует «Молнию»
+CastWillRaiseDeadSpell,Колдует «Некромантию»
+CastWillReclaimUndeadFollower,Забирает обратно слугу-нежить
+CastWillSummonSpell,Колдует «Зов»
+CastWillTurncoatSpell,Колдует «Ренегата»
+Charge,Бросается вперёд
+ChargeStrike,Бьёт с разбега
+CircleAroundThing,Кружит вокруг
+CombatBoast,Бахвалится в бою
+CombatIdle,Выжидает в бою
+CreateEffectSequence,Создаёт эффект
+Curiosity,Любопытствует
+DeclarePlayerACriminal,Объявляет героя преступником
+DiagonalStrafeBL,Отходит назад и влево
+DiagonalStrafeBR,Отходит назад и вправо
+Die,Умирает
+DowseFire,Заливает огонь
+DragonBurninateInto,Дракон готовит выжигание
+DragonBurninateOutOf,Заканчивает выжигание
+DragonFireBeamInto,Начинает огненный луч
+DragonFireBeamOutOf,Заканчивает огненный луч
+DragonFireBlastBase,Дышит огнём
+DragonFireBlastForward,Дышит огнём вперёд
+DragonFireBlastLeft,Дышит огнём влево
+DragonFireBlastRight,Дышит огнём вправо
+DragonFlight,Летит
+DragonFlyInto,Переходит в полёт
+DragonHoverIdle,Парит на месте
+DragonHoverInto,Зависает
+DragonHoverOutOf,Выходит из зависания
+DragonLand,Приземляется
+DragonLandFireball,Плюётся огнём при посадке
+DragonRearUpFull,Встаёт на дыбы
+DragonRearUpInto,Поднимается на дыбы
+DragonRearUpOutOf,Опускается с дыбов
+DragonRetreat,Отступает
+DragonRoar,Ревёт
+DragonStrafeInto,Начинает заход на атаку
+DragonStrafeLoop,Идёт на заход
+DragonStrafeOutOf,Завершает заход на атаку
+DragonSwoop,Пикирует
+DragonTakeOff,Отрывается от земли
+DragonTakeOffIntoFlying,Взлетает
+Drink,Пьёт
+DropGenericBox,Бросает ящик
+DropGift,Роняет подарок
+DropPlateOnBench,Ставит тарелку на лавку
+DropWeapon,Роняет оружие
+DuckAndCover,Пригибается в укрытии
+FillBucket,Наполняет ведро
+FinishDrainLifeSpell,Завершает «Высасывание Жизни»
+FinishFireballSpell,Выпускает «Огненный Шар»
+FinishGhostSwordSpell,Завершает «Меч-Призрак»
+FinishHealLifeSpell,Завершает «Излечение»
+FinishWillForceSpell,Выпускает «Магический удар»
+FinishWillTurncoatSpell,Завершает «Ренегата»
+FireMissileTest,Пробный выстрел
+FireMissileWeapon,Стреляет
+FodderIdle,Стоит без дела
+FodderPrimaryAttack,Атакует
+FodderSecondaryAttack,Атакует вторым ударом
+FodderUnblockablePrimaryAttack,Атакует без возможности блока
+ForcePushInto,Готовит магический удар
+ForcePushOutOf,Завершает магический удар
+GeneralInterruptedAttack,Атака прервана
+GenericAimProjectileWeapon,Прицеливается
+GenericFireProjectileWeapon,Стреляет
+GenericLeaderCommand,Отдаёт приказ
+GenericLoadProjectileWeapon,Заряжает оружие
+GenericStrafeLeft,Смещается влево
+GenericStrafeRight,Смещается вправо
+GetInBed,Ложится в кровать
+GetItemOutOfPocket,Достаёт вещь из кармана
+GetOutOfBed,Встаёт с кровати
+GetPlateFromCupboard,Достаёт тарелку из шкафа
+GetUpFromSitting,Встаёт с места
+GiveItemToThing,Отдаёт вещь
+GiveMoneyToThing,Отдаёт деньги
+GoUnderground,Уходит под землю
+Gossip,Сплетничает
+GreetHero,Приветствует героя
+HailPlayer,Окликает героя
+Hammer,Стучит молотком
+Hero180RunningTurn,Разворачивается на бегу
+HeroJump,Прыгает
+HeroLoadRangedWeapon,Заряжает дальнобойное оружие
+HeroRangedWeaponUseDummy,Пользуется дальнобойным оружием
+HeroRunningStop,Тормозит после бега
+HobbeLungeAttack,Атакует в прыжке
+HobbeSpellcasterAim,Нацеливает чары
+HobbeSpellcasterFire,Выпускает чары
+IceTrollIcicleAssaultInto,Готовит град сосулек
+IceTrollIcicleAssaultLoop,Обрушивает град сосулек
+IceTrollIcicleAssaultOutOf,Заканчивает град сосулек
+IceTrollIcicleAttack,Атакует сосульками
+InterruptableFarAttack,Дальняя атака
+InterruptableMidAttack,Атакует со средней дистанции
+InterruptableMidAttackAutoTurn,Атакует с разворотом
+InterruptableNearAttack,Атакует вблизи
+JackDeathInto,Начинает гибнуть
+JackFall,Падает
+JackFlash,Вспыхивает
+JackFloatUp,Взмывает в воздух
+JackGetUp,Поднимается
+JackOfBladesUnblockableMidAttackNoBlend,Наносит неотразимый удар
+JackScream,Испускает вопль
+JackShotFar,Бьёт по дальней цели
+JackShotFloat,Бьёт с воздуха
+JackShotNear,Бьёт по ближней цели
+JumpOutFromCover,Выскакивает из укрытия
+KickCreature,Пинает
+KillCreature,Атакует
+KillSelf,Расстаётся с жизнью
+KrakenHighAttackInto,Готовит верхний удар
+KrakenHighAttackLoop,Бьёт сверху
+KrakenHighAttackOutOf,Заканчивает верхний удар
+KrakenLowAttackInto,Готовит нижний удар
+KrakenLowAttackLoop,Бьёт снизу
+KrakenLowAttackOutOf,Заканчивает нижний удар
+KrakenLowChargeLoop,Копит силы внизу
+KrakenLowPoseInto,Опускается ниже
+KrakenReturnToWater,Уходит под воду
+KrakenRiseUp,Поднимается из воды
+KrakenRoarInto,Начинает реветь
+KrakenRoarLoop,Ревёт
+KrakenRoarOutOf,Перестаёт реветь
+LeapBack,Отскакивает
+LeapLong,Прыгает далеко
+LearnExpression,Разучивает жест
+LookThroughWindow,Смотрит в окно
+MagicBlast,Колдует
+MidAttack,Атакует с разбега
+MidAttack360,Бьёт вокруг себя
+MidAttackFacing,Атакует прямо перед собой
+MidAttackKnockdown,"Атакует, сбивая с ног"
+MidAttackSide,Атакует сбоку
+NavToPos,Идёт к точке
+NymphGetHit,Получает удар
+NymphGetHitDie,Гибнет от удара
+NymphIdleAfterShot,Отдыхает после выстрела
+NymphShot,Выпускает заряд
+NymphSummonInto,Начинает призыв
+NymphSummonOutOf,Заканчивает призыв
+NymphTeleportIntoLimbo,Исчезает
+NymphTeleportLimboBase,Скрыта между мирами
+NymphTeleportOutOfLimbo,Появляется
+OnGenerate,Появляется на свет
+OpenChest,Открывает сундук
+OrderSecuritySweep,Приказывает прочесать местность
+PerformExpression,Делает жест
+PerformExpressionExtended,Делает жест
+PickCrop,Собирает урожай
+PickUpGenericBox,Поднимает ящик
+PickUpGoods,Берёт товар
+PickUpJug,Берёт кувшин
+PickUpJugToFill,"Берёт кувшин, чтобы наполнить"
+PickUpPlateFromBench,Берёт тарелку с лавки
+PickUpTankard,Берёт кружку
+PickUpThingAtTable,Берёт что-то со стола
+Pickpocket,Шарит по карманам
+PickupGameObject,Что-то поднимает
+PlayAnimation,Проигрывает анимацию
+PlayAnimationFromIndex,Проигрывает анимацию
+PlayAnimationWithLookTurning,Проигрывает анимацию
+PlayCombatAnimation,Делает боевое движение
+PlayCombatAnimationWithLooking,"Делает боевое движение, следя взглядом"
+PlayConversationAnimation,Жестикулирует в разговоре
+PlayHopscotch,Играет в классики
+PlayIntoLoopOutOfAnimation,Проигрывает анимацию
+PlayerInteractionBribe,Обсуждает взятку с героем
+PlayerInteractionFlirt,Флиртует с героем
+PlayerInteractionGreet,Здоровается с героем
+PlayerInteractionInsult,Выслушивает оскорбление героя
+PlayerInteractionThreaten,Слушает угрозы героя
+PlayerInteractionViewQuests,Показывает герою задания
+ProjectileCrouch,Пригибается от выстрела
+PutDownJug,Ставит кувшин
+PutDownJugFromFilling,Ставит наполненный кувшин
+PutDownTankard,Ставит кружку
+PutDownThingAtTable,Кладёт что-то на стол
+PutGoodsDown,Ставит товар
+PutItemIntoPocket,Прячет вещь в карман
+PutPlateInCupboard,Убирает тарелку в шкаф
+QueenHornetShootBabies,Выпускает молодых ос
+Read,Читает
+ReleaseAndLoopDivineWrathSpell,Обрушивает «Ярость Небес»
+ReleaseAndLoopUnholyPowerSpell,Выпускает «Нечистую Силу»
+ReleaseDivineWrathSpell,Завершает «Ярость Небес»
+ReleasePhysicalShieldSpell,Ставит «Материальный Щит»
+ReleaseStrengthBerserk,Выходит из «Берсерка»
+ReleaseTimeSpell,Выпускает «Застывшее Время»
+ReleaseUnholyPowerSpell,Завершает «Нечистую Силу»
+ReleaseWillEnflameSpell,Выпускает «Воспламенение»
+ReleaseWillLightningSpell,Выпускает «Молнию»
+ReleaseWillSummonSpell,Выпускает «Зов»
+ReloadMissileWeapon,Перезаряжает оружие
+RemoveFoodFromTable,Убирает еду со стола
+RemovePhysicalShieldSpell,Снимает «Материальный Щит»
+RiseUp,Поднимается из-под земли
+RockTrollFallToDeath,Каменный тролль рушится замертво
+RockTrollShakeAndExplode,Каменный тролль трясётся и взрывается
+ScorpionCharge,Несётся в атаку
+ScorpionChargeInto,Готовится к рывку
+ScorpionChargeStrike,Бьёт на бегу
+ScorpionKingDeath,Арахнокс погибает
+ScorpionPrepareTailPlunge,Заносит хвост
+ScorpionRecover,Приходит в себя
+ScorpionSummon,Призывает скорпионов
+ScorpionTailPlunge,Вонзает хвост
+ScorpionTailWithdraw,Вытаскивает хвост
+ScorpionUnblockableLeftTurnAttack,Неотразимо бьёт с поворотом влево
+ScorpionUnblockableRightTurnAttack,Неотразимо бьёт с поворотом вправо
+ScreamerAdvance,Наступает
+ScreamerBackOff,Отходит назад
+ScreamerDie,Погибает
+ScreamerDrainAttack,Высасывает жизнь
+ScreamerDrainOutOf,Прекращает высасывать
+ScreamerIdle,Стоит без дела
+ScreamerIntoAggressive,Приходит в ярость
+ScreamerOutOfAggressive,Успокаивается
+SearchContainer,Обыскивает тайник
+SendMessage,Передаёт сообщение
+SheatheItemToInventory,Убирает вещь
+SheatheItemToInventory_ForDivineWrath,Убирает оружие перед «Яростью Небес»
+SheatheItemToInventory_ForEnflame,Убирает оружие перед «Воспламенением»
+SheatheItemToInventory_ForUnholyPower,Убирает оружие перед «Нечистой Силой»
+SheatheTrophy,Убирает трофей
+SheatheWeapons,Убирает оружие
+ShopkeeperGetOut,Выкладывает товар
+ShopkeeperPutAway,Убирает товар
+ShowExcitement,Радуется
+ShowFear,Боится
+ShowItemToThing,Показывает вещь
+ShowLove,Выражает любовь
+ShowToSheatheTrophy,Прячет показанный трофей
+ShowTrophy,Показывает трофей
+SitDown,Садится
+SnapDragon,Щёлкает пастью
+SnapDragonFast,Быстро щёлкает пастью
+SnapDragonInto,Готовится щёлкнуть пастью
+SnapDragonOutOf,Отводит голову после укуса
+SpiritAttack,Дух атакует
+SpiritHitResponse,Дух получает удар
+SpiritReturnToHero,Дух возвращается к герою
+StabbedToDeath,Заколот насмерть
+StartBlocking,Ставит блок
+StartEatingAtTable,Ест
+StartFillingTankard,Начинает наливать кружку
+StartSneaking,Начинает красться
+StealThingFromShop,Крадёт из лавки
+StopEatingAtTable,Заканчивает есть
+StopFillingTankard,Перестаёт наливать кружку
+StopSneaking,Перестаёт красться
+StrafeBackward,Пятится
+StrafeForward,Наступает шагом
+SummonCreatures,Призывает существ
+SummonerCharge,Копит заряд
+SummonerChargeFailure,Заряд сорван
+SummonerChargeSuccess,Заряд накоплен
+SummonerDead,Лежит мёртвым
+SummonerDie,Погибает
+SummonerFlameSlice,Рубит пламенем
+SummonerLightningIdle,Держит молнию
+SummonerLightningOrbInto,Создаёт шаровую молнию
+SummonerLightningOrbOutOf,Выпускает шаровую молнию
+SummonerLightningOrbOutOfGroundSmash,Бьёт шаровой молнией о землю
+SummonerSheatheWeapon,Убирает оружие
+SummonerStrike,Наносит удар
+SummonerSummonInto,Начинает призыв
+SummonerSummonOutOf,Заканчивает призыв
+SummonerUnsheatheStrike,"Бьёт, выхватывая оружие"
+Talk,Разговаривает
+TavernGameMasterInteraction,Обсуждает игру с ведущим
+TeleportIn,Появляется телепортом
+TeleportOut,Исчезает телепортом
+TentacleIdle,Щупальце покачивается
+TentacleRise,Щупальце поднимается
+TentacleStrikeGetHit,Щупальце получает удар
+TentacleStrikeInto,Щупальце замахивается
+TentacleStrikeLoop,Щупальце бьёт
+TentacleStrikeOutOf,Щупальце отводится
+ThrowGameObject,Бросает предмет
+ThrowShotObject,Метает снаряд
+ThunderLightningStorm,Вызывает грозу
+TownCrierAllsWell,"Кричит, что всё спокойно"
+TrollAngryGroundPound,Яростно колотит по земле
+TrollGetProjectile,Выламывает глыбу
+TrollGroundPound,Бьёт по земле
+TrollIdle,Стоит без дела
+TrollProjectileAttack,Атакует глыбой
+TrollPursue,Преследует
+TrollSwipe,Бьёт наотмашь
+TrollThrowProjectile,Швыряет глыбу
+TrollTunnel,Роется под землёй
+TrollVulnerableInto,Открывает уязвимое место
+TrollVulnerableOutOf,Закрывает уязвимое место
+TrollWhackGroundBase,Молотит по земле
+TurnCandleOnOrOff,Возится со свечой
+TurnStrikeLeft,Бьёт с разворотом влево
+TurnStrikeRight,Бьёт с разворотом вправо
+UnblockableMidAttack,Наносит неотразимый удар
+UndeadIdleUnderground,Лежит под землёй
+UndeadReturnToEarth,Возвращается в землю
+UndeadRiseUp,Восстаёт из земли
+Undress,Раздевается
+UnsheatheItemFromInventory,Достаёт вещь
+UnsheatheItemFromInventoryWithHasteAction,Быстро достаёт вещь
+UnsheatheToShowToSheatheTrophy,Достаёт трофей на показ
+UnsheatheWeapons,Достаёт оружие
+UseLamp,Возится с фонарём
+UseObject,Использует предмет
+UseSwitch,Дёргает рычаг
+UseWallMount,Вешает трофей на стену
+VillagerAdvance,Подступает
+VillagerAttack,Нападает
+VillagerAttackKnockdown,"Нападает, сбивая с ног"
+VillagerBackOff,Пятится от врага
+WalkInto,Начинает идти
+WalkOutOf,Останавливается
+WaspQueenDeath,Королева ос гибнет
+WaspQueenDie,Королева ос умирает
+WaspQueenDiveAttack,Атакует в пике
+WaspQueenLashOutAttack,Отбивается вокруг себя
+WaspQueenPrimaryAttack,Королева ос атакует
+WearClothingSuit,Переодевается в костюм
+WearGameObject,Надевает вещь
+WhisperJumpIntoSky,Взмывает в прыжке
+WhisperSommersaultBackward,Делает сальто назад
+WhisperSommersaultForward,Делает сальто вперёд
+YellOverHere,Зовёт на помощь

@@ -353,15 +353,16 @@ void Goals(State &state) {
     CardRows::Value(T("card_goals_activity"), T("card_goals_wait"), H("card_goals_activity"));
     return;
   }
-  auto shown = [](const char *kind, const std::string &core) {
+  using CreatureGoals::Kind;
+  auto shown = [](Kind kind, const std::string &core) {
     const std::string title = CreatureGoals::Title(kind, core);
     return title.empty() ? T("card_goals_nothing") : title;
   };
-  CardRows::Value(T("card_goals_activity"), shown("activity", goals.activity), H("card_goals_activity"));
-  CardRows::Value(T("card_goals_action"), shown("action", goals.action), H("card_goals_action"));
-  CardRows::Value(T("card_goals_mode"), shown("mode", goals.mode), H("card_goals_mode"));
+  CardRows::Value(T("card_goals_activity"), shown(Kind::Activity, goals.activity), H("card_goals_activity"));
+  CardRows::Value(T("card_goals_action"), shown(Kind::Action, goals.action), H("card_goals_action"));
+  CardRows::Value(T("card_goals_mode"), shown(Kind::Mode, goals.mode), H("card_goals_mode"));
   if (!goals.task.empty())
-    CardRows::Value(T("card_goals_task"), CreatureGoals::Title("activity", goals.task), H("card_goals_task"));
+    CardRows::Value(T("card_goals_task"), CreatureGoals::Title(Kind::Activity, goals.task), H("card_goals_task"));
   CardRows::Value(T("card_goals_move"), goals.moving ? T("card_goals_walking") : T("card_goals_standing"),
                   H("card_goals_move"));
   std::string heading = T("card_goals_none");
@@ -396,7 +397,7 @@ void Goals(State &state) {
   for (const CreatureGoals::Group &group : goals.groups) {
     // the priorities repeat, so the rows are told apart by their place
     ImGui::PushID(row++);
-    const std::string name = CreatureGoals::Title("activity", group.core);
+    const std::string name = CreatureGoals::Title(Kind::Activity, group.core);
     const ImVec2 at = ImGui::GetCursorScreenPos();
     const float line = ImGui::GetFrameHeight();
     // green: this is what it does now; grey: switched off
@@ -449,7 +450,7 @@ void Goals(State &state) {
                                                 return group.core == doing.core;
                                               });
                  if (!has && CreatureGoals::CanTakeUp(creature, doing.core))
-                   AddSearchRow(rows, 0, CreatureGoals::Title("activity", doing.core), doing.core);
+                   AddSearchRow(rows, 0, CreatureGoals::Title(Kind::Activity, doing.core), doing.core);
                }
              },
              -1, pick)) {

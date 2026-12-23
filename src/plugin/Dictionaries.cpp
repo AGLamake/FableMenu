@@ -16,6 +16,10 @@ std::map<std::string, Translation> sounds_dir;
 std::map<std::string, Translation> creature_modes_dir;
 std::map<std::string, Translation> player_modes_dir;
 
+std::map<std::string, Translation> goal_activities_dir;
+std::map<std::string, Translation> goal_actions_dir;
+std::map<std::string, Translation> goal_modes_dir;
+
 std::map<std::string, std::string> object_original_to_id;
 std::map<std::string, std::string> crt_original_to_id;
 int dictionaryGeneration = 0;
@@ -38,14 +42,13 @@ static void RegisterReverseLookup(const std::string &id, const Translation &tran
 static std::map<std::string, std::pair<std::string, std::string>>
 LoadNames(const std::string &filename) {
   std::map<std::string, std::pair<std::string, std::string>> names;
-  if (GetLang().Code() == "en")
-    return names;
-
   // a language may leave lists out, those keep the internal names
   CCsvReader reader(GetModDir() + "lang\\" + GetLang().Code() + "\\" + filename);
   if (!reader.OpenCsv()) {
-    LogDebug("No %s for %s, internal names are shown", filename.c_str(),
-             GetLang().Code().c_str());
+    // English has files only for the lists whose internal names don't read well
+    if (GetLang().Code() != "en")
+      LogDebug("No %s for %s, internal names are shown", filename.c_str(),
+               GetLang().Code().c_str());
     return names;
   }
 
@@ -115,6 +118,9 @@ void LoadAllDictionaries() {
       {"expressions.csv", expressions_dir},
       {"player_modes.csv", player_modes_dir},
       {"creature_modes.csv", creature_modes_dir},
+      {"goal_activities.csv", goal_activities_dir},
+      {"goal_actions.csv", goal_actions_dir},
+      {"goal_modes.csv", goal_modes_dir},
       {"brain.csv", brain_dir},
       {"attack.csv", attack_dir},
       {"building.csv", building_dir},

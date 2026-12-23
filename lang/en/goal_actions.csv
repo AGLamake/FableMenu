@@ -1,0 +1,442 @@
+ActivateQuest,Accepting a quest
+ActivateZTarget,Locking on a target
+AddFoodToTable,Putting food on the table
+AddRealObjectToInventory,Putting an item in the bag
+AimMissileWeapon,Aiming
+AlertAllNearbyToThing,Alerting those nearby
+AlertToPlayer,Noticing the hero
+Ambush,Springing an ambush
+BalverineBreakOffFromCombat,Breaking off the fight
+BalverineBreakOffFromCombatLong,Breaking off far
+BalverineCorneredJumpIntoSky,Leaping away when cornered
+BalverineDropInFromSky,Dropping from above
+BalverineLungeAttack,Pouncing
+BanditKingAdvance,Twinblade advancing
+BanditKingAttack,Twinblade attacking
+BanditKingBackOff,Backing off
+BanditKingChangeWeapons,Changing weapons
+BanditKingGetHit,Taking a hit
+BanditKingLunge,Lunging
+BanditKingStuck,Blade stuck
+BanditKingStuckGetHit,Hit while stuck
+BanditKingThrowWeapons,Throwing weapons
+BanditKingUnstuck,Pulling the blade free
+Base,Basic action
+BattleChargeImpact,Battle Charge hits
+BattleChargeMiss,Battle Charge misses
+BattleChargeTurnLeft,"Charging, turning left"
+BattleChargeTurnRight,"Charging, turning right"
+BeDazed,Dazed
+BeStunned,Stunned
+BeetleLand,Landing
+BeetleTakeOff,Taking off
+BeingForcePushed,Thrown back by magic
+BlockBase,Blocking
+BlockBroken,Block broken
+BlockCounter,Countering after a block
+BlockRespond,Holding a blow on the block
+BlowHorn,Blowing a horn
+BodgeSideStrike,Striking sideways
+BreakIntoMelee,Rushing into close combat
+BriarRoseConcentrateInto,Starting to concentrate
+BriarRoseConcentrateOutof,Ending concentration
+BriarRoseForcePush,Magic push
+BriarRoseIntoInvulnerable,Becoming invulnerable
+BriarRoseInvulnerableTeleport,Teleporting while invulnerable
+BriarRoseShotFarInto,Preparing a long shot
+BriarRoseShotFarOutof,Finishing a long shot
+BuildDrainLifeSpell,Charging Drain Life
+BuildFireballSpell,Charging Fireball
+BuildGhostSwordSpell,Charging Ghost Sword
+BuildHealLifeSpell,Charging Heal Life
+BuildUpBattleCharge,Preparing Battle Charge
+BuildUpDivineWrathSpell,Charging Divine Fury
+BuildUpPhysicalShieldSpell,Charging Physical Shield
+BuildUpTimeSpell,Charging Slow Time
+BuildUpUnholyPowerSpell,Charging Unholy Power
+BuildUpWillEnflameSpell,Charging Enflame
+BuildUpWillLightningSpell,Charging Lightning
+BuildUpWillSummonSpell,Charging Summon
+BuildWillForceSpell,Charging Force Push
+BuildWillTurncoatSpell,Charging Turncoat
+BuyThingFromShop,Buying in a shop
+CCombatActionBase,Combat move
+CCombatAction_ControlledStrafeJump,Jumping aside
+CCombatAction_FallStunned,Falling stunned
+CCombatAction_GenericBreakOffDrain,Breaking free of the drain
+CCombatAction_GenericResponseToDecapitation,Losing the head
+CCombatAction_GenericResponseToDrain,Losing life to a drain
+CCombatAction_GenericResponseToExplosion,Caught in a blast
+CCombatAction_GenericStrikeResponse,Taking a blow
+CCombatAction_GenericStrikeResponseBase,Answering a blow
+CCombatAction_GenericStrikeResponseKnockdown,Knocked down
+CCombatAction_GenericStrikeResponseKnockdownRecover,Getting up after a knockdown
+CCombatAction_GenericStrikeResponseKnockdownRecoverBase,Getting up
+CCombatAction_GenericStrikeResponseKnockdownRecoverFromDeath,Rising again
+CCombatAction_Guildmaster_HealFollowersInto,Preparing to heal followers
+CCombatAction_Guildmaster_HealFollowersRelease,Healing followers
+CCombatAction_Guildmaster_ShieldFollowersInto,Preparing a shield for followers
+CCombatAction_Guildmaster_ShieldFollowersRelease,Shielding followers
+CCombatAction_Guildmaster_SpeedUpFollowersInto,Preparing to hasten followers
+CCombatAction_Guildmaster_SpeedUpFollowersRelease,Hastening followers
+CCombatAction_KickThingOnGround,Kicking the fallen
+CCombatAction_RecoverFromDazed,Coming to after a daze
+CCombatAction_RecoverFromStunned,Shaking off a stun
+CCombatAction_StabThing,Stabbing
+CCombatAction_StrikeResponseJackOfBladesIntoRush,Answering a blow with a rush
+CCombatAction_StrikeResponseMazeDoForcePush,Answering a blow with a magic push
+CCombatAction_StrikeResponseScorpionKing,Arachnox taking a blow
+CCombatAction_WillEnflameInto,Preparing Enflame
+CCombatAction_WillForcePushInto,Preparing Force Push
+CCombatAction_WillHealInto,Preparing to heal
+CCombatAction_WillHealRelease,Healing
+CCombatAction_WillShieldInto,Preparing a shield
+CallChildrenHome,Calling the children home
+CallSpouseHome,Calling the spouse home
+CastAssassinRush,Using Assassin Rush
+CastBattleCharge,Using Battle Charge
+CastDivineWrathSpell,Casting Divine Fury
+CastPhysicalShieldSpell,Casting Physical Shield
+CastSkillMultiArrow,Using Multi Arrow
+CastStrengthBerserk,Going Berserk
+CastStrengthMultiStrike,Using Multi Strike
+CastStrengthMultiStrikeProper,Landing Multi Strike
+CastTimeSpell,Casting Slow Time
+CastUnholyPowerSpell,Casting Unholy Power
+CastWillDrainLifeSpell,Casting Drain Life
+CastWillEnflameSpell,Casting Enflame
+CastWillFireballSpell,Casting Fireball
+CastWillForceSpell,Casting Force Push
+CastWillGhostSwordSpell,Casting Ghost Sword
+CastWillHarvestSoulSpell,Harvesting a soul
+CastWillHealLifeSpell,Casting Heal Life
+CastWillLightningSpell,Casting Lightning
+CastWillRaiseDeadSpell,Casting Raise Dead
+CastWillReclaimUndeadFollower,Taking back an undead servant
+CastWillSummonSpell,Casting Summon
+CastWillTurncoatSpell,Casting Turncoat
+Charge,Rushing
+ChargeStrike,Striking on the run
+CircleAroundThing,Circling something
+CombatBoast,Boasting in combat
+CombatIdle,Waiting in combat
+CreateEffectSequence,Making an effect
+Curiosity,Looking with curiosity
+DeclarePlayerACriminal,Declaring the hero a criminal
+DiagonalStrafeBL,Stepping back and left
+DiagonalStrafeBR,Stepping back and right
+Die,Dying
+DowseFire,Dousing a fire
+DragonBurninateInto,Dragon preparing to burn
+DragonBurninateOutOf,Ending the burning
+DragonFireBeamInto,Starting the fire beam
+DragonFireBeamOutOf,Ending the fire beam
+DragonFireBlastBase,Breathing fire
+DragonFireBlastForward,Breathing fire ahead
+DragonFireBlastLeft,Breathing fire to the left
+DragonFireBlastRight,Breathing fire to the right
+DragonFlight,Flying
+DragonFlyInto,Starting to fly
+DragonHoverIdle,Hovering
+DragonHoverInto,Starting to hover
+DragonHoverOutOf,Ending a hover
+DragonLand,Landing
+DragonLandFireball,Spitting fire on landing
+DragonRearUpFull,Rearing up
+DragonRearUpInto,Starting to rear up
+DragonRearUpOutOf,Coming down
+DragonRetreat,Retreating
+DragonRoar,Roaring
+DragonStrafeInto,Beginning a pass
+DragonStrafeLoop,Making a pass
+DragonStrafeOutOf,Ending a pass
+DragonSwoop,Swooping
+DragonTakeOff,Taking off
+DragonTakeOffIntoFlying,Taking off
+Drink,Drinking
+DropGenericBox,Putting down a box
+DropGift,Dropping a gift
+DropPlateOnBench,Putting a plate on the bench
+DropWeapon,Dropping a weapon
+DuckAndCover,Ducking for cover
+FillBucket,Filling a bucket
+FinishDrainLifeSpell,Ending Drain Life
+FinishFireballSpell,Throwing the Fireball
+FinishGhostSwordSpell,Ending Ghost Sword
+FinishHealLifeSpell,Ending Heal Life
+FinishWillForceSpell,Releasing Force Push
+FinishWillTurncoatSpell,Ending Turncoat
+FireMissileTest,Test shot
+FireMissileWeapon,Shooting
+FodderIdle,Waiting
+FodderPrimaryAttack,Attacking
+FodderSecondaryAttack,Second attack
+FodderUnblockablePrimaryAttack,Unblockable attack
+ForcePushInto,Preparing a magic push
+ForcePushOutOf,Finishing a magic push
+GeneralInterruptedAttack,Attack interrupted
+GenericAimProjectileWeapon,Taking aim
+GenericFireProjectileWeapon,Shooting
+GenericLeaderCommand,Giving a command
+GenericLoadProjectileWeapon,Loading a weapon
+GenericStrafeLeft,Stepping left
+GenericStrafeRight,Stepping right
+GetInBed,Getting into bed
+GetItemOutOfPocket,Taking out an item
+GetOutOfBed,Getting out of bed
+GetPlateFromCupboard,Taking a plate from the cupboard
+GetUpFromSitting,Getting up from a seat
+GiveItemToThing,Handing over an item
+GiveMoneyToThing,Handing over money
+GoUnderground,Going underground
+Gossip,Gossiping
+GreetHero,Greeting the hero
+HailPlayer,Hailing the hero
+Hammer,Hammering
+Hero180RunningTurn,Turning back on the run
+HeroJump,Jumping
+HeroLoadRangedWeapon,Loading a ranged weapon
+HeroRangedWeaponUseDummy,Using a ranged weapon
+HeroRunningStop,Stopping from a run
+HobbeLungeAttack,Lunging
+HobbeSpellcasterAim,Aiming a spell
+HobbeSpellcasterFire,Casting a spell
+IceTrollIcicleAssaultInto,Preparing the icicle rain
+IceTrollIcicleAssaultLoop,Raining icicles
+IceTrollIcicleAssaultOutOf,Ending the icicle rain
+IceTrollIcicleAttack,Attacking with icicles
+InterruptableFarAttack,Long-range attack
+InterruptableMidAttack,Mid-range attack
+InterruptableMidAttackAutoTurn,Mid-range attack with a turn
+InterruptableNearAttack,Close attack
+JackDeathInto,Beginning to die
+JackFall,Falling
+JackFlash,Flashing
+JackFloatUp,Rising into the air
+JackGetUp,Getting up
+JackOfBladesUnblockableMidAttackNoBlend,Unblockable strike
+JackScream,Screaming
+JackShotFar,Shooting far
+JackShotFloat,Shooting from the air
+JackShotNear,Shooting near
+JumpOutFromCover,Jumping out of cover
+KickCreature,Kicking
+KillCreature,Attacking
+KillSelf,Killing themself
+KrakenHighAttackInto,Preparing a high strike
+KrakenHighAttackLoop,Striking high
+KrakenHighAttackOutOf,Ending a high strike
+KrakenLowAttackInto,Preparing a low strike
+KrakenLowAttackLoop,Striking low
+KrakenLowAttackOutOf,Ending a low strike
+KrakenLowChargeLoop,Charging low
+KrakenLowPoseInto,Sinking low
+KrakenReturnToWater,Returning to the water
+KrakenRiseUp,Rising from the water
+KrakenRoarInto,Starting to roar
+KrakenRoarLoop,Roaring
+KrakenRoarOutOf,Ending a roar
+LeapBack,Leaping back
+LeapLong,Leaping far
+LearnExpression,Learning an expression
+LookThroughWindow,Looking through a window
+MagicBlast,Casting a spell
+MidAttack,Mid-range attack
+MidAttack360,All-round attack
+MidAttackFacing,Head-on attack
+MidAttackKnockdown,Knockdown attack
+MidAttackSide,Side attack
+NavToPos,Walking to a point
+NymphGetHit,Nymph taking a hit
+NymphGetHitDie,Nymph struck down
+NymphIdleAfterShot,Resting after a shot
+NymphShot,Shooting
+NymphSummonInto,Starting to summon
+NymphSummonOutOf,Ending a summon
+NymphTeleportIntoLimbo,Vanishing
+NymphTeleportLimboBase,Hidden between places
+NymphTeleportOutOfLimbo,Appearing
+OnGenerate,Appearing in the world
+OpenChest,Opening a chest
+OrderSecuritySweep,Ordering a sweep
+PerformExpression,Making a gesture
+PerformExpressionExtended,Making a gesture
+PickCrop,Picking a crop
+PickUpGenericBox,Picking up a box
+PickUpGoods,Picking up goods
+PickUpJug,Taking a jug
+PickUpJugToFill,Taking a jug to fill
+PickUpPlateFromBench,Taking a plate from the bench
+PickUpTankard,Picking up a tankard
+PickUpThingAtTable,Taking something at the table
+Pickpocket,Picking a pocket
+PickupGameObject,Picking something up
+PlayAnimation,Playing an animation
+PlayAnimationFromIndex,Playing an animation
+PlayAnimationWithLookTurning,Playing an animation
+PlayCombatAnimation,Making a fighting move
+PlayCombatAnimationWithLooking,"Making a fighting move, watching"
+PlayConversationAnimation,Gesturing in talk
+PlayHopscotch,Playing hopscotch
+PlayIntoLoopOutOfAnimation,Playing an animation
+PlayerInteractionBribe,Being bribed by the hero
+PlayerInteractionFlirt,Flirting with the hero
+PlayerInteractionGreet,Exchanging greetings with the hero
+PlayerInteractionInsult,Insulted by the hero
+PlayerInteractionThreaten,Threatened by the hero
+PlayerInteractionViewQuests,Offering quests
+ProjectileCrouch,Ducking from a shot
+PutDownJug,Putting down a jug
+PutDownJugFromFilling,Putting down a full jug
+PutDownTankard,Putting down a tankard
+PutDownThingAtTable,Putting something on the table
+PutGoodsDown,Putting down goods
+PutItemIntoPocket,Pocketing an item
+PutPlateInCupboard,Putting a plate away
+QueenHornetShootBabies,Releasing young wasps
+Read,Reading
+ReleaseAndLoopDivineWrathSpell,Unleashing Divine Fury
+ReleaseAndLoopUnholyPowerSpell,Unleashing Unholy Power
+ReleaseDivineWrathSpell,Releasing Divine Fury
+ReleasePhysicalShieldSpell,Raising the Physical Shield
+ReleaseStrengthBerserk,Ending Berserk
+ReleaseTimeSpell,Releasing Slow Time
+ReleaseUnholyPowerSpell,Releasing Unholy Power
+ReleaseWillEnflameSpell,Releasing Enflame
+ReleaseWillLightningSpell,Releasing Lightning
+ReleaseWillSummonSpell,Releasing Summon
+ReloadMissileWeapon,Reloading
+RemoveFoodFromTable,Clearing food away
+RemovePhysicalShieldSpell,Dropping the Physical Shield
+RiseUp,Rising up
+RockTrollFallToDeath,Rock troll collapsing
+RockTrollShakeAndExplode,Rock troll bursting
+ScorpionCharge,Rushing
+ScorpionChargeInto,Preparing to rush
+ScorpionChargeStrike,Striking on the run
+ScorpionKingDeath,Arachnox dying
+ScorpionPrepareTailPlunge,Raising the tail
+ScorpionRecover,Recovering
+ScorpionSummon,Calling scorpions
+ScorpionTailPlunge,Plunging the tail
+ScorpionTailWithdraw,Pulling the tail back
+ScorpionUnblockableLeftTurnAttack,Sweeping left
+ScorpionUnblockableRightTurnAttack,Sweeping right
+ScreamerAdvance,Screamer advancing
+ScreamerBackOff,Backing off
+ScreamerDie,Screamer dying
+ScreamerDrainAttack,Draining life
+ScreamerDrainOutOf,Ending the drain
+ScreamerIdle,Waiting
+ScreamerIntoAggressive,Flying into a rage
+ScreamerOutOfAggressive,Calming down
+SearchContainer,Searching a container
+SendMessage,Passing a message
+SheatheItemToInventory,Putting an item away
+SheatheItemToInventory_ForDivineWrath,Putting away for Divine Fury
+SheatheItemToInventory_ForEnflame,Putting away for Enflame
+SheatheItemToInventory_ForUnholyPower,Putting away for Unholy Power
+SheatheTrophy,Putting a trophy away
+SheatheWeapons,Sheathing weapons
+ShopkeeperGetOut,Laying out the goods
+ShopkeeperPutAway,Putting the goods away
+ShowExcitement,Showing excitement
+ShowFear,Showing fear
+ShowItemToThing,Showing an item
+ShowLove,Showing love
+ShowToSheatheTrophy,Putting away a shown trophy
+ShowTrophy,Showing off a trophy
+SitDown,Sitting down
+SnapDragon,Snap
+SnapDragonFast,Quick snap
+SnapDragonInto,Preparing to snap
+SnapDragonOutOf,Ending a snap
+SpiritAttack,Spirit attacking
+SpiritHitResponse,Spirit taking a hit
+SpiritReturnToHero,Spirit returning to the hero
+StabbedToDeath,Stabbed to death
+StartBlocking,Raising a block
+StartEatingAtTable,Eating
+StartFillingTankard,Starting to fill a mug
+StartSneaking,Starting to sneak
+StealThingFromShop,Stealing from a shop
+StopEatingAtTable,Finishing a meal
+StopFillingTankard,Finishing filling a mug
+StopSneaking,Stopping sneaking
+StrafeBackward,Backing away
+StrafeForward,Stepping forward
+SummonCreatures,Summoning creatures
+SummonerCharge,Charging up
+SummonerChargeFailure,Charge failed
+SummonerChargeSuccess,Charge complete
+SummonerDead,Lying dead
+SummonerDie,Dying
+SummonerFlameSlice,Flame slash
+SummonerLightningIdle,Holding the lightning
+SummonerLightningOrbInto,Making a lightning orb
+SummonerLightningOrbOutOf,Releasing the lightning orb
+SummonerLightningOrbOutOfGroundSmash,Smashing the orb into the ground
+SummonerSheatheWeapon,Putting the weapon away
+SummonerStrike,Striking
+SummonerSummonInto,Starting to summon
+SummonerSummonOutOf,Ending a summon
+SummonerUnsheatheStrike,Striking while drawing
+Talk,Talking
+TavernGameMasterInteraction,Playing with the game master
+TeleportIn,Teleporting in
+TeleportOut,Teleporting out
+TentacleIdle,Tentacle waiting
+TentacleRise,Tentacle rising
+TentacleStrikeGetHit,Tentacle taking a hit
+TentacleStrikeInto,Tentacle swinging
+TentacleStrikeLoop,Tentacle striking
+TentacleStrikeOutOf,Tentacle drawing back
+ThrowGameObject,Throwing something
+ThrowShotObject,Throwing a missile
+ThunderLightningStorm,Calling a lightning storm
+TownCrierAllsWell,Crying that all is well
+TrollAngryGroundPound,Pounding the ground in rage
+TrollGetProjectile,Tearing up a boulder
+TrollGroundPound,Pounding the ground
+TrollIdle,Waiting
+TrollProjectileAttack,Attacking with a boulder
+TrollPursue,Pursuing
+TrollSwipe,Swiping
+TrollThrowProjectile,Throwing a boulder
+TrollTunnel,Tunnelling
+TrollVulnerableInto,Becoming vulnerable
+TrollVulnerableOutOf,Covering up again
+TrollWhackGroundBase,Striking the ground
+TurnCandleOnOrOff,Handling a candle
+TurnStrikeLeft,Turning strike left
+TurnStrikeRight,Turning strike right
+UnblockableMidAttack,Unblockable strike
+UndeadIdleUnderground,Lying underground
+UndeadReturnToEarth,Sinking back into the ground
+UndeadRiseUp,Rising from the grave
+Undress,Undressing
+UnsheatheItemFromInventory,Taking an item out
+UnsheatheItemFromInventoryWithHasteAction,Taking an item out quickly
+UnsheatheToShowToSheatheTrophy,Taking a trophy out to show
+UnsheatheWeapons,Drawing weapons
+UseLamp,Using a lamp
+UseObject,Using an object
+UseSwitch,Using a lever
+UseWallMount,Hanging a trophy on the wall
+VillagerAdvance,Stepping in
+VillagerAttack,Attacking
+VillagerAttackKnockdown,Knockdown attack
+VillagerBackOff,Backing off
+WalkInto,Starting to walk
+WalkOutOf,Stopping walking
+WaspQueenDeath,Wasp queen falling
+WaspQueenDie,Wasp queen dying
+WaspQueenDiveAttack,Diving attack
+WaspQueenLashOutAttack,Lashing out
+WaspQueenPrimaryAttack,Wasp queen attacking
+WearClothingSuit,Putting on a suit
+WearGameObject,Putting something on
+WhisperJumpIntoSky,Leaping high
+WhisperSommersaultBackward,Somersaulting back
+WhisperSommersaultForward,Somersaulting forward
+YellOverHere,Calling for help

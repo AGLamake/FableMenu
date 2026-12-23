@@ -4,7 +4,6 @@
 #include "GoalText.h"
 #include "WorldPick.h"
 #include "menu/MenuCommon.h"
-#include "ui/Strings.h"
 #include "../fable/Pointer.h"
 #include "../fable/Thing.h"
 #include "../fable/World.h"
@@ -14,6 +13,7 @@
 #include "../gui/log.h"
 #include <cmath>
 #include <cstring>
+#include <map>
 #include <mutex>
 #include <vector>
 
@@ -414,11 +414,26 @@ bool AddGroup(CThing *creature, const std::string &core) {
   return made;
 }
 
-std::string Title(const char *kind, const std::string &core) {
+std::string Title(Kind kind, const std::string &core) {
   if (core.empty())
     return core;
-  const std::string &own = NewMenuText("NewMenu", std::string("goal_") + kind + "_" + core);
-  return own.empty() ? GoalText::Words(core) : own;
+  // the lists go by id, so their names are looked up through a table of its own
+  static const std::map<std::string, Translation> *lists[] = {&goal_activities_dir, &goal_actions_dir,
+                                                               &goal_modes_dir};
+  static std::map<std::string, std::string> titles[3];
+  static int generation = -1;
+  if (generation != dictionaryGeneration) {
+    generation = dictionaryGeneration;
+    for (int i = 0; i < 3; ++i) {
+      titles[i].clear();
+      for (const auto &entry : *lists[i])
+        titles[i][entry.second.original] = entry.second.translate;
+    }
+  }
+  const auto &names = titles[static_cast<int>(kind)];
+  const auto it = names.find(core);
+  // a name of the class that is not listed still reads as words
+  return it != names.end() && it->second != core ? it->second : GoalText::Words(core);
 }
 
 void Update(CWorld *wrld) {
@@ -472,8 +487,8 @@ void Draw() {
       continue;
     // the label stands over the creature
     WorldPick::Point head;
-    std::string label = Title("activity", goals.activity);
-    const std::string action = Title("action", goals.action);
+    std::string label = Title(Kind::Activity, goals.activity);
+    const std::string action = Title(Kind::Action, goals.action);
     if (!action.empty() && action != label)
       label += label.empty() ? action : " / " + action;
     if (!goals.hasDestination && label.empty())

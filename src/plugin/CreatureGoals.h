@@ -10,6 +10,9 @@ class CWorld;
 // over the world while the card of the creature asks for it
 namespace CreatureGoals {
 
+// which of the lists a name of a class is in
+enum class Kind { Activity, Action, Mode };
+
 // a doing the mind of the creature can take up: a state group of its brain
 struct Group {
   // the priority, which the brain keeps the groups by
@@ -42,7 +45,7 @@ void Watch(CThing *thing, bool on);
 // the last reading of a watched creature
 Goals Latest(CThing *thing);
 // the words for what the game calls it, in the language of the menu
-std::string Title(const char *kind, const std::string &core);
+std::string Title(Kind kind, const std::string &core);
 
 // switches a doing of the brain, in the update of the world; the creature may have changed its brain since
 void SetGroupEnabled(CThing *creature, int key, const std::string &core, bool enabled);
