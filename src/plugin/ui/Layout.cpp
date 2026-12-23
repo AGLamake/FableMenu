@@ -218,6 +218,7 @@ const char *const menuLayoutText = R"(
 # -
 = cam_flight : freecam camspeed cammode tpcam
 = cam_view : fovon fov ?walls
+= cam_follow : cdist cheight cside ctilt creset
 =? cam_first_person : ?fphead ?fpahead ?fpabove
 = cam_building : ~buildlink
 => cam_exact_position : campos camxyz

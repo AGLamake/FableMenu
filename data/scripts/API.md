@@ -715,6 +715,11 @@ Everything of Ability.
 | `camera.controls` | choice(original, custom, editor) |  | Editor: the right mouse button turns the camera, the cursor stays for the menu. |
 | `camera.pos` | vector | reset() | Where the camera stands: X, Y and height. |
 | `camera.fov` | num | unit: degrees, reset() | The larger it is, the wider you see. Ctrl+click the slider to type any number; values that are too large or small spoil the picture. |
+| `camera.distance` | num |  | How many times farther or closer than usual the camera stands. 1 is as in the game. |
+| `camera.height` | num |  | How many metres higher or lower than usual the camera looks. Raise it for big body models. |
+| `camera.side` | num |  | How many metres to the right of the hero the camera looks, below zero to the left. |
+| `camera.free_tilt` | bool |  | The camera can go down to the ground or right above the hero. The game limits the tilt. |
+| `camera:reset_follow()` |  |  | Resets the distance, the height, the shift and the tilt. |
 | `camera.head` | Head |  | a camera at the head of the hero |
 | `camera:teleport_hero()` |  |  | Takes the hero to where the camera is now. |
 | `camera.scripted` | bool | read only | is the camera held by the game |

@@ -376,6 +376,7 @@
     <ClInclude Include="plugin\DoorLockRule.h" />
     <ClInclude Include="plugin\DoorLocks.h" />
     <ClInclude Include="plugin\FirstPerson.h" />
+    <ClInclude Include="plugin\FollowCamera.h" />
     <ClInclude Include="plugin\HeadCameraRule.h" />
     <ClInclude Include="plugin\HeroSize.h" />
     <ClInclude Include="plugin\WornHide.h" />
@@ -602,6 +603,7 @@
     <ClCompile Include="plugin\Possession.cpp" />
     <ClCompile Include="plugin\DoorLocks.cpp" />
     <ClCompile Include="plugin\FirstPerson.cpp" />
+    <ClCompile Include="plugin\FollowCamera.cpp" />
     <ClCompile Include="plugin\HeroSize.cpp" />
     <ClCompile Include="plugin\WornHide.cpp" />
     <ClCompile Include="plugin\ClothingLock.cpp" />

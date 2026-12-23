@@ -4,6 +4,7 @@
 #include "../../CameraFovRule.h"
 #include "../../EditorCamera.h"
 #include "../../FirstPerson.h"
+#include "../../FollowCamera.h"
 #include "../../FreeCamera.h"
 #include "../../menu/CameraParts.h"
 #include <cmath>
@@ -79,6 +80,18 @@ void RegisterCameraSection() {
 
       FnToggle("walls", flags | FnDev, [] { return GetMenu().m_bShowNavWalls; },
                [](bool on) { GetMenu().m_bShowNavWalls = on; }),
+
+      When(FollowCamera::Available, FnSlider("cdist", flags | FnTyped, FollowCamera::minDistance,
+                                             FollowCamera::maxDistance, 0.1f, FollowCamera::Distance,
+                                             FollowCamera::SetDistance)),
+      When(FollowCamera::Available, FnSlider("cheight", flags | FnTyped, -FollowCamera::maxHeight,
+                                             FollowCamera::maxHeight, 0.1f, FollowCamera::Height,
+                                             FollowCamera::SetHeight)),
+      When(FollowCamera::Available, FnSlider("cside", flags | FnTyped, -FollowCamera::maxSide,
+                                             FollowCamera::maxSide, 0.1f, FollowCamera::Side,
+                                             FollowCamera::SetSide)),
+      When(FollowCamera::Available, FnToggle("ctilt", flags, FollowCamera::FreeTilt, FollowCamera::SetFreeTilt)),
+      When(FollowCamera::Available, FnButton("creset", flags | FnHotkey, FollowCamera::Reset)),
 
       FnToggle("fphead", flags | FnDev, HeadCamera, [](bool on) { FirstPerson::headCamera = on; }),
       When(HeadCamera, FnSlider("fpahead", flags | FnDev, -0.5f, 1.0f, 0.05f,

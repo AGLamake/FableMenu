@@ -534,6 +534,11 @@ class Camera -- the camera
   controls choice(original,custom,editor) =cammode
   pos vector =camxyz reset:off=campos
   fov num =fov unit:degrees reset:off=fovon
+  distance num =cdist
+  height num =cheight
+  side num =cside
+  free_tilt bool =ctilt
+  reset_follow() =creset
   head Head -- a camera at the head of the hero
   teleport_hero() =tpcam
   scripted bool @camera_scripted ro -- is the camera held by the game

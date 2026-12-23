@@ -40,6 +40,7 @@
 #include "AbilityTuning.h"
 #include "ItemLimits.h"
 #include "DrinkAnimation.h"
+#include "FollowCamera.h"
 #include "WeaponDamage.h"
 #include "HeroSize.h"
 #include "HeroSnapshot.h"
@@ -966,6 +967,7 @@ void HookWorldUpdate() {
     RestoreEffectSwaps();
     ItemLimits::Install();
     DrinkAnimation::Install();
+    FollowCamera::Install();
     WeaponDamage::Install();
     DeathExperience::Start();
     AbilityTuning::Update(wrld->isLoadRegion() || wrld->isLoadSave());
