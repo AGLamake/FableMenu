@@ -549,7 +549,7 @@ void FableMenu::ProcessHotkeys(CWorld *wrld) {
         Game::MainPlayer();
     CThing *t = plr ? plr->GetCharacterThing() : nullptr;
     if (t && TheCamera && !ThingTransform::MoveTo(t, TheCamera->pos))
-      LogWarning("The hero was not moved to the camera: there is no map there");
+      LogWarning("The hero was not moved to the camera");
   }
   if (pending & (1u << HK_TOGGLE_HUD)) {
     if (CHUD *hud = GetHud()) {
