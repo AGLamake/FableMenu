@@ -135,6 +135,12 @@
     <ClInclude Include="plugin\WorldPick.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
+    <ClInclude Include="plugin\MeshRay.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="plugin\VisibleShape.h">
+      <Filter>Header Files\plugin</Filter>
+    </ClInclude>
     <ClInclude Include="plugin\ItemIcons.h">
       <Filter>Header Files\plugin</Filter>
     </ClInclude>
@@ -726,6 +732,9 @@
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\PickShape.cpp">
+      <Filter>Header Files\plugin</Filter>
+    </ClCompile>
+    <ClCompile Include="plugin\VisibleShape.cpp">
       <Filter>Header Files\plugin</Filter>
     </ClCompile>
     <ClCompile Include="plugin\WorldPick.cpp">

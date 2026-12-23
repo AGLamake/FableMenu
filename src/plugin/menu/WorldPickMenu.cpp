@@ -13,6 +13,8 @@
 #include "../ui/Cards.h"
 #include "../ThingTransform.h"
 #include "../WorldPick.h"
+#include "../../gui/log.h"
+#include <chrono>
 
 namespace {
 
@@ -187,9 +189,15 @@ bool NearCreature(const WorldPick::Line &line, const CVector &feet) {
   return false;
 }
 
-// the thing a click would take, nullptr for none. Things the game can test by
-// shape count only when the ray hits them, the rest by their rough shape
-CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
+// how the thing under the cursor was found, for the log
+struct Found {
+  const char *way = "";
+  int tested = 0;
+};
+
+// the thing a click would take, nullptr for none. Things with a shape to test
+// count only when the ray hits them, the rest by their rough shape
+CThing *UnderMouse(const WorldPick::Camera &camera, int &type, Found &found) {
   WorldPick::Line line;
   if (!ScreenRay(camera, ImGui::GetIO().MousePos, line))
     return nullptr;
@@ -200,6 +208,7 @@ CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
   std::vector<CThing *> things;
   std::vector<int> types;
   std::vector<WorldPick::Shape> shapes;
+  std::vector<const char *> ways;
   for (int type : pickTypes) {
     std::vector<CThing *> region = GetRegionThings(type);
     CThing *hero = Game::Hero();
@@ -218,8 +227,14 @@ CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
       } else if (bounds && !WorldPick::NearRay(line, center.X, center.Y, center.Z, size * rayMargin)) {
         continue;
       }
+      // by its triangles a thing this small on the screen could not be caught
+      const bool drawn = !bounds || WorldPick::ScreenRadius(camera, center.X, center.Y, center.Z, size) *
+                                            ImGui::GetIO().DisplaySize.x / (2 * camera.halfWidth) >=
+                                        smallestPick;
       float point[3];
-      const PickShape::Result result = PickShape::Test(thing, type, line.from, to, point);
+      PickShape::Way way;
+      const PickShape::Result result = PickShape::Test(thing, type, drawn, line.from, to, point, way);
+      ++found.tested;
       WorldPick::Shape shape;
       if (result == PickShape::Result::Hit)
         shape = {{mouse.x, mouse.y}, {mouse.x, mouse.y}, 1.0f,
@@ -234,19 +249,24 @@ CThing *UnderMouse(const WorldPick::Camera &camera, int &type) {
       things.push_back(thing);
       types.push_back(type);
       shapes.push_back(shape);
+      ways.push_back(result != PickShape::Result::Hit ? "rough shape"
+                     : way == PickShape::Way::Drawn   ? "drawn triangles"
+                                                      : "game's shape");
     }
   }
   const int index = WorldPick::Under(shapes, {mouse.x, mouse.y}, pickSlack);
   if (index < 0)
     return nullptr;
   type = types[index];
+  found.way = ways[index];
   return things[index];
 }
 
 void Pick(const WorldPick::Camera &camera) {
   int type = 0;
   // the hero has its own tab, a creature card is not for him
-  if (CThing *thing = UnderMouse(camera, type))
+  Found found;
+  if (CThing *thing = UnderMouse(camera, type, found))
     Select(thing, type, thing != Game::Hero());
 }
 
@@ -266,9 +286,21 @@ CThing *Hovered(const WorldPick::Camera &camera, int &type) {
   static double checked = -1;
   static CThing *thing = nullptr;
   static int thingType = 0;
+  static double slowest = 0;
   if (ImGui::GetTime() - checked > 0.1) {
     checked = ImGui::GetTime();
-    thing = UnderMouse(camera, thingType);
+    CThing *const before = thing;
+    Found found;
+    const auto started = std::chrono::steady_clock::now();
+    thing = UnderMouse(camera, thingType, found);
+    const double took =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
+    slowest = (std::max)(slowest, took);
+    if (thing && thing != before) {
+      LogDebug("Pick: %s by %s, %d tested in %.2f ms, slowest since the last line %.2f ms",
+               ThingName(thing, thingType).c_str(), found.way, found.tested, took, slowest);
+      slowest = 0;
+    }
   }
   type = thingType;
   return thing;

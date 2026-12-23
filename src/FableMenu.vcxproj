@@ -270,6 +270,8 @@
     <ClInclude Include="plugin\ThingGlow.h" />
     <ClInclude Include="plugin\ThingTransform.h" />
     <ClInclude Include="plugin\WorldPick.h" />
+    <ClInclude Include="plugin\MeshRay.h" />
+    <ClInclude Include="plugin\VisibleShape.h" />
     <ClInclude Include="plugin\ItemIcons.h" />
     <ClInclude Include="plugin\DictionaryIndex.h" />
     <ClInclude Include="plugin\InputLimits.h" />
@@ -506,6 +508,7 @@
     <ClCompile Include="plugin\menu\ReadableSection.cpp" />
     <ClCompile Include="plugin\WorldPick.cpp" />
     <ClCompile Include="plugin\PickShape.cpp" />
+    <ClCompile Include="plugin\VisibleShape.cpp" />
     <ClCompile Include="plugin\menu\NavWalls.cpp" />
     <ClCompile Include="plugin\menu\WorldPickMenu.cpp" />
     <ClCompile Include="plugin\ItemIcons.cpp" />

@@ -1,4 +1,5 @@
 #include "PickShape.h"
+#include "VisibleShape.h"
 #include "../core.h"
 #include "../fable/Thing.h"
 #include "../gui/log.h"
@@ -126,7 +127,16 @@ int HitLocations(CThing *thing, const float *from, const float *to, float *point
 
 } // namespace
 
-Result Test(CThing *thing, int type, const float (&from)[3], const float (&to)[3], float (&point)[3]) {
+Result Test(CThing *thing, int type, bool drawn, const float (&from)[3], const float (&to)[3], float (&point)[3],
+            Way &way) {
+  // creatures are moved by their bones, their triangles are not where they look
+  if (drawn && type != 1) {
+    way = Way::Drawn;
+    const VisibleShape::Result seen = VisibleShape::Test(thing, from, to, point);
+    if (seen != VisibleShape::Result::Unknown)
+      return seen == VisibleShape::Result::Hit ? Result::Hit : Result::Miss;
+  }
+  way = Way::Game;
   if (!CodeMatches())
     return Result::Unknown;
   // some small things make the game fail on their mesh, asked only once
