@@ -148,8 +148,16 @@ bool MoveTo(CThing *thing, const CVector &position) {
     return false;
   // other things can't go where the map is not loaded; around the hero the
   // game loads it by itself
-  if (thing != Game::Hero() && !MapLoadedAt(position))
-    return false;
+  if (!MapLoadedAt(position)) {
+    CVector *at = thing->GetPosition();
+    if (thing != Game::Hero() || !at || !Valid(position))
+      return false;
+    // the physics does not take a point of a map that is not loaded, the
+    // position itself is changed
+    LogInfo("Hero moved to a place that is not loaded: %.1f %.1f %.1f", position.X, position.Y, position.Z);
+    *at = position;
+    return true;
+  }
   state.position = position;
   return Write(thing, state);
 }
