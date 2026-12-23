@@ -1,5 +1,6 @@
 #include "ModelAnims.h"
 
+#include "HeapCheck.h"
 #include "HeroShape.h"
 #include "../core.h"
 #include "../fable/FCore.h"
@@ -60,7 +61,7 @@ const char *const faceNames[] = {"DEFAULT_FACE", "ST_BLINK", "ST_HEAD_TURN_H", "
 // 0x14 the face, 0xd the blink, 0xb and 0xc the head turns
 const int faceLayers[] = {0x14, 0xd, 0xb, 0xc};
 
-// the ways to stand and move, and what to play when the model has none
+// what to play when the model has none by the name the hero asks for
 struct Move {
   const char *name;
   const char *instead;
@@ -81,7 +82,23 @@ const Move moves[] = {{"ST_IDLE", nullptr},
                       {"ST_SLOW_WALK", "ST_WALK"},
                       {"ST_RUN", "ST_WALK"},
                       {"ST_JOG", "ST_RUN"},
-                      {"ST_SPRINT", "ST_RUN"}};
+                      {"ST_SPRINT", "ST_RUN"},
+                      {"STRAFE_IDLE", "ST_IDLE"},
+                      {"MOVEMENT_STRAFE_FORWARD", "ST_WALK"},
+                      {"STRAFE_MOVEMENT_FORWARD", "MOVEMENT_STRAFE_FORWARD"},
+                      {"STRAFE_MOVEMENT_BACK", "MOVEMENT_STRAFE_BACKWARD"},
+                      {"STRAFE_MOVEMENT_LEFT", "MOVEMENT_STRAFE_LEFT"},
+                      {"STRAFE_MOVEMENT_RIGHT", "MOVEMENT_STRAFE_RIGHT"},
+                      {"STRIKE_MEDIUM_FRONT", nullptr},
+                      {"STRIKE_MEDIUM_LEFT", "STRIKE_MEDIUM_FRONT"},
+                      {"STRIKE_MEDIUM_RIGHT", "STRIKE_MEDIUM_FRONT"},
+                      {"STRIKE_LONG_FRONT", "STRIKE_MEDIUM_FRONT"},
+                      {"STRIKE_SHORT_FRONT", "STRIKE_MEDIUM_FRONT"},
+                      {"STRIKE_SHORT_FRONT_LOW", "STRIKE_MEDIUM_FRONT"},
+                      {"STRIKE_SHORT_FRONT_UNARMED", "STRIKE_SHORT_FRONT"},
+                      {"STRIKE_SHORT_FRONT_UNARMED_AC90", "STRIKE_SHORT_FRONT"},
+                      {"STRIKE_SHORT_FRONT_UNARMED_C90", "STRIKE_SHORT_FRONT"},
+                      {"STRIKE_SHORT_FRONT_UNARMED_LOW", "STRIKE_SHORT_FRONT"}};
 
 constexpr unsigned int noGroup = 0xFFFFFFFF;
 
@@ -169,57 +186,47 @@ std::vector<Record> MoveOf(const Range &model, const char *name) {
   return found;
 }
 
-// The hero is left with as many records in each group as he had: the game asks for
-// some by number and does not check the end.
-void Take(std::vector<Record> &set, unsigned int name, std::vector<Record> with) {
-  const unsigned int stand = Crc("STAND");
+// The hero's records stay with their groups, combos and hands and only play
+// another animation: the game picks a strike by them and asks for some records
+// by number without checking the end.
+void Take(std::vector<Record> &set, unsigned int name, const std::vector<Record> &with) {
   if (with.empty())
     return;
-  std::map<unsigned int, size_t> count;
-  for (const auto &record : set)
-    if (record.name == name)
-      ++count[record.group];
-  // the game falls back to one without a group
-  count[noGroup] = (std::max)(count[noGroup], size_t(1));
+  const auto ofGroup = [&with](unsigned int group) {
+    std::vector<int> anims;
+    for (const auto &record : with)
+      if (record.group == group)
+        anims.push_back(record.anim);
+    return anims;
+  };
+  auto usual = ofGroup(noGroup);
+  if (usual.empty())
+    usual = ofGroup(Crc("STAND"));
+  if (usual.empty())
+    usual.push_back(with.front().anim);
 
-  std::vector<Record> pick;
-  for (unsigned int group : {noGroup, stand})
-    if (pick.empty())
-      std::copy_if(with.begin(), with.end(), std::back_inserter(pick),
-                   [group](const Record &record) { return record.group == group; });
-  if (pick.empty())
-    pick.push_back(with.front());
-
-  for (const auto &need : count) {
-    size_t have = std::count_if(with.begin(), with.end(), [&need](const Record &record) {
-      return record.group == need.first;
-    });
-    for (size_t i = 0; have < need.second; ++have, ++i) {
-      auto record = pick[i % pick.size()];
-      record.group = need.first;
-      with.push_back(record);
-    }
+  std::map<unsigned int, size_t> taken;
+  for (auto &record : set) {
+    if (record.name != name)
+      continue;
+    auto anims = ofGroup(record.group);
+    if (anims.empty())
+      anims = usual;
+    record.anim = anims[taken[record.group]++ % anims.size()];
   }
-  Replace(set, name, with);
 }
 
 Range Merge(const Range &hero, const Range &model, bool all) {
   std::vector<Record> set(hero.begin, hero.end);
   if (all) {
-    std::map<unsigned int, bool> plain;
-    for (const auto &record : set) {
-      const auto it = plain.emplace(record.name, true).first;
-      it->second = it->second && record.group == noGroup;
-    }
     for (const Record *it = model.begin; it != model.end; ++it) {
       if (it != model.begin && it[-1].name == it->name)
         continue;
-      // an action made for a weapon stays the hero's
-      const auto known = plain.find(it->name);
-      if (known == plain.end())
-        Replace(set, it->name, Named(model, it->name));
-      else if (known->second)
-        Take(set, it->name, Named(model, it->name));
+      const auto with = Named(model, it->name);
+      if (Named(hero, it->name).empty())
+        Replace(set, it->name, with);
+      else
+        Take(set, it->name, with);
     }
     for (const auto &move : moves)
       Take(set, Crc(move.name), MoveOf(model, move.name));
@@ -341,11 +348,14 @@ void Update(CThing *hero, unsigned int model) {
   static const bool matches = CodeMatches();
   if (!matches)
     return;
+  if (model)
+    HeapCheck::Sometimes("play");
   if (model == changedModel && all == changedAll && (hero == changedHero || !model)) {
     if (waiting && StandAgain(hero))
       waiting = false;
     return;
   }
+  HeapCheck::Now("before the change");
   changedHero = hero;
   changedModel = model;
   changedAll = all;
@@ -379,8 +389,11 @@ void Update(CThing *hero, unsigned int model) {
     HeroShape::Release(sound);
     HeroShape::Release(creature);
   }
+  HeapCheck::Now("the set");
   Forget(hero);
+  HeapCheck::Now("the head");
   waiting = !StandAgain(hero);
+  HeapCheck::Now("the stand");
   LogInfo("Animations with model %u: %s, %d of %d", model,
           !model ? "own" : all ? "the model's" : "own but the face", int(set.end - set.begin),
           int(own.end - own.begin));

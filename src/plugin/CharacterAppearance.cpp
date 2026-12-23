@@ -1,6 +1,7 @@
 #include "CharacterAppearance.h"
 
 #include "BodyModels.h"
+#include "HeapCheck.h"
 #include "HeroShape.h"
 #include "ItemModels.h"
 #include "ModelAnims.h"
@@ -173,7 +174,11 @@ bool DrawPreview(DrawMesh draw, void *mesh, CTCGraphicAppearance *appearance, vo
     hiddenMaterials = nullptr;
     morphed = 0;
   }
+  if (refresh)
+    HeapCheck::Now("before the new mesh");
   const bool drawn = draw(mesh, appearance, drawInfo);
+  if (refresh)
+    HeapCheck::Now("the new mesh");
   bankIndex = savedIndex;
   reason = savedReason;
   textureMorphs = savedMorphs;
