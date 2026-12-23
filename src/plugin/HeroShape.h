@@ -9,6 +9,11 @@ namespace HeroShape {
 // model is the mesh the hero is drawn with, 0 for his own
 void Update(CThing *hero, unsigned int model);
 
+// the definition of the creature the body model belongs to, or null; released by
+// the caller, as any definition
+unsigned char *Creature(unsigned int model);
+void Release(unsigned char *def);
+
 bool Enabled();
 void SetEnabled(bool on);
 

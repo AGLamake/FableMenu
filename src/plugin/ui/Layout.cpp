@@ -196,7 +196,7 @@ const char *const menuLayoutText = R"(
 = hero_scars : scarsoff scarsvis scarsclear
 => hero_size_colour_outline : scale wsize alpha hcolor hion hlcolor hloff
 => hero_light : lon lcolor lin lout
-=> hero_model_swap : bodymodel ?bodyshape ?bodyeyes ?eyes
+=> hero_model_swap : bodymodel ?bodyshape ?bodyeyes ?bodyanims ?eyes
 #? hero_debug
 = hero_player_mode : pmode pmodeadd aggr
 = hero_animation : anim aloop aphys amove alook alast await aprio anum aplay

@@ -51,14 +51,6 @@ bool HasOurs(CTCBase *component) {
   return false;
 }
 
-// definitions are counted references
-void Release(unsigned char *def) {
-  if (!def || --*reinterpret_cast<long *>(def + 4) != 0)
-    return;
-  typedef void(__thiscall * FreeType)(void *);
-  (*reinterpret_cast<FreeType **>(def))[1](def);
-}
-
 const char *DefinitionOf(unsigned int model) {
   for (const auto &npc : NpcModels::models)
     if (npc.id == model)
@@ -102,6 +94,19 @@ int Add(CTCBase *component, const char *definition) {
 }
 
 } // namespace
+
+unsigned char *Creature(unsigned int model) {
+  const char *definition = DefinitionOf(model);
+  return definition ? CreatureDef(definition) : nullptr;
+}
+
+// definitions are counted references
+void Release(unsigned char *def) {
+  if (!def || --*reinterpret_cast<long *>(def + 4) != 0)
+    return;
+  typedef void(__thiscall * FreeType)(void *);
+  (*reinterpret_cast<FreeType **>(def))[1](def);
+}
 
 bool Enabled() { return enabled; }
 

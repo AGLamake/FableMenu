@@ -142,6 +142,7 @@ class Hero : Creature -- the hero
   quick_beer bool =beer_quick -- beer and other drinks are drunk at once
   body_shape bool =bodyshape -- with another body the hero also takes its bone morphs
   body_eyes bool =bodyeyes -- and its eyes
+  body_anims bool =bodyanims -- and its animations
   morality int =moral
   renown int =rentotal
   renown_level int =renlvl
