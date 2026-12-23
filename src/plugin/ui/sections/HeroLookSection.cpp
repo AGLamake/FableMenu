@@ -466,6 +466,7 @@ void RegisterHeroLooks() {
 
       Picker("bodymodel", flags, BodyModel),
       FnToggle("bodyshape", flags, HeroShape::Enabled, HeroShape::SetEnabled),
+      FnToggle("bodyeyes", flags, HeroShape::EyesEnabled, HeroShape::SetEyesEnabled),
       Picker("eyes", FnInGame | FnDev, Eyes),
 
       Picker("pmode", flags, Modes),

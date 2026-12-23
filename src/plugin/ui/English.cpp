@@ -1151,6 +1151,8 @@ const EnglishString englishStrings[] = {
     {"Functions", "bodymodel_hint", "Pick the original to get the body back. Reset on loading."},
     {"Functions", "bodyshape", "The model's figure"},
     {"Functions", "bodyshape_hint", "The hero also gets the bone morphs of the model's creature: the size of the body parts. Without it only the model changes."},
+    {"Functions", "bodyeyes", "The model's eyes"},
+    {"Functions", "bodyeyes_hint", "The hero also gets the eyes of the model's creature."},
     {"Functions", "eyes", "Eyes"},
     {"Functions", "eyes_hint", "Not tested on every character."},
     {"Functions", "pmode", "Player mode"},

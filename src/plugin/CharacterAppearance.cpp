@@ -503,6 +503,15 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
   WornHide::HideAll(npcShown);
   if (!loading)
     HeroShape::Update(hero, npcModel);
+  // only a change is asked for, the eyes picked by hand stay otherwise
+  static unsigned int modelEyes = 0;
+  if (!hero || loading) {
+    modelEyes = 0;
+  } else {
+    const unsigned int eyes = HeroShape::Eyes(npcModel);
+    if (eyes != modelEyes && RequestEyes(hero, eyes, true))
+      modelEyes = eyes;
+  }
   if (!hero || loading || !request.target.thing)
     return;
 

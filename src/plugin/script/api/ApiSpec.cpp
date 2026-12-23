@@ -141,6 +141,7 @@ class Hero : Creature -- the hero
   drink_animation bool =drink_anim -- potions are drunk with the animation, as beer is
   quick_beer bool =beer_quick -- beer and other drinks are drunk at once
   body_shape bool =bodyshape -- with another body the hero also takes its bone morphs
+  body_eyes bool =bodyeyes -- and its eyes
   morality int =moral
   renown int =rentotal
   renown_level int =renlvl

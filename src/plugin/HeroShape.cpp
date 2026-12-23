@@ -27,6 +27,9 @@ struct Entry {
 };
 
 std::atomic<bool> enabled{false};
+std::atomic<bool> eyesEnabled{false};
+// CThingCreatureDef::EyeGraphic, its mesh comes first
+constexpr int eyeGraphic = 0x10E;
 
 struct Morphs {
   unsigned char unk[0x10];
@@ -63,17 +66,22 @@ const char *DefinitionOf(unsigned int model) {
   return nullptr;
 }
 
-int Add(CTCBase *component, const char *definition) {
+// the caller releases it
+unsigned char *CreatureDef(const char *definition) {
   auto *defs = CGameDefinitionManager::GetDefinitionManager();
   if (!defs)
-    return 0;
+    return nullptr;
   CCharString name(const_cast<char *>(definition));
   const int index = defs->GetDefGlobalIndexFromName(&name);
   if (index <= 0)
-    return 0;
-
-  unsigned char *creature = nullptr, *shape = nullptr;
+    return nullptr;
+  unsigned char *creature = nullptr;
   CallMethod<getDef, CGameDefinitionManager *, unsigned char **, int>(defs, &creature, index);
+  return creature;
+}
+
+int Add(CTCBase *component, const char *definition) {
+  unsigned char *creature = CreatureDef(definition), *shape = nullptr;
   if (creature)
     CallMethodAndReturn<bool, getMorphDef, unsigned char *, unsigned char **>(creature, &shape);
 
@@ -98,6 +106,29 @@ int Add(CTCBase *component, const char *definition) {
 bool Enabled() { return enabled; }
 
 void SetEnabled(bool on) { enabled = on; }
+
+bool EyesEnabled() { return eyesEnabled; }
+
+void SetEyesEnabled(bool on) { eyesEnabled = on; }
+
+unsigned int Eyes(unsigned int model) {
+  // asked on every update, the definition is read once per model
+  static unsigned int known = 0, eyes = 0;
+  if (!eyesEnabled || !model)
+    return 0;
+  if (model != known) {
+    known = model;
+    eyes = 0;
+    const char *definition = DefinitionOf(model);
+    unsigned char *creature = definition ? CreatureDef(definition) : nullptr;
+    if (creature) {
+      eyes = *reinterpret_cast<unsigned int *>(creature + eyeGraphic);
+      LogInfo("Eyes of %s: mesh %u", definition, eyes);
+    }
+    Release(creature);
+  }
+  return eyes;
+}
 
 void Update(CThing *hero, unsigned int model) {
   static const bool matches = CodeMatches();

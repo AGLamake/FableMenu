@@ -12,4 +12,9 @@ void Update(CThing *hero, unsigned int model);
 bool Enabled();
 void SetEnabled(bool on);
 
+// the eye mesh of the creature the body model belongs to, 0 for the hero's own
+unsigned int Eyes(unsigned int model);
+bool EyesEnabled();
+void SetEyesEnabled(bool on);
+
 } // namespace HeroShape
