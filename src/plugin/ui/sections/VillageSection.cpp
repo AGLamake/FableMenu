@@ -64,14 +64,17 @@ void Head(const std::string &) {
     return;
   }
   const float gap = ImGui::GetFontSize() * 1.1f;
-  const auto next = [gap](float width) {
+  const float top = ImGui::GetCursorPosY();
+  // the small text stands on the line of the name
+  float down = 0.0f;
+  const auto next = [gap, top, &down](float width) {
     const float right = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
     if (ImGui::GetItemRectMax().x + gap + width <= right)
       ImGui::SameLine(0.0f, gap);
+    if (ImGui::GetCursorPosY() == top)
+      ImGui::SetCursorPosY(top + down);
   };
   const std::string title = VillageName();
-  // the small text stands on the line of the name
-  float down = 0.0f;
   if (!title.empty()) {
     down = (std::max)(0.0f, TitleFont()->FontSize - ImGui::GetFontSize() - 3.0f);
     ImGui::PushFont(TitleFont());
@@ -86,12 +89,9 @@ void Head(const std::string &) {
     const ImVec4 colors[] = {ThemeColor::text, ThemeColor::dangerText, {0.486f, 0.769f, 0.498f, 1.0f}};
     const std::string now = GetLang().ReadString("Village", "village_attitude_now", "Attitude now") + ":";
     const std::string name = ToLowerUTF8(names[stance].c_str());
-    const float top = ImGui::GetCursorPosY();
     if (!title.empty())
       next(ImGui::CalcTextSize((now + " " + name).c_str()).x);
-    const bool beside = ImGui::GetCursorPosY() != top;
-    const float line = ImGui::GetCursorPosY() + (beside ? down : 0.0f);
-    ImGui::SetCursorPosY(line);
+    const float line = ImGui::GetCursorPosY();
     ImGui::TextDisabled("%s", now.c_str());
     ImGui::SameLine();
     ImGui::SetCursorPosY(line);
