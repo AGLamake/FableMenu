@@ -107,4 +107,63 @@ inline bool HumanoidSkeleton(const SkeletonBone *hero, unsigned int heroCount,
   return known * 5 >= bodyCount * 4;
 }
 
+constexpr unsigned int headBone = 0x46dea912;     // Bip01 Head
+constexpr unsigned int forearmBone = 0xbfce1b98;  // Bip01 L Forearm
+constexpr unsigned int handBone = 0xb62c7959;     // Bip01 L Hand
+
+// The forearm and the hand of MESH_HERO are 35.46 and 21.49 from their parents.
+// Every body in NpcModels differs in one of them, the hero's clothes in none.
+inline bool HeroArm(float forearm, float hand) {
+  return forearm > 34.46f && forearm < 36.46f && hand > 20.49f && hand < 22.49f;
+}
+
+inline int FindBone(const SkeletonBone *bones, unsigned int count, unsigned int name) {
+  for (unsigned int i = 0; i < count; ++i) {
+    if (bones[i].name == name)
+      return static_cast<int>(i);
+  }
+  return -1;
+}
+
+// Three rows of the rotation and the offset, as the game keeps them
+struct BonePose {
+  float m[12];
+};
+
+// Where a bone of the mesh stands against its parent before any animation. The
+// record keeps the inverse of its place in the model after the child count.
+inline BonePose RestPose(const SkeletonBone *bones, unsigned int index) {
+  const auto place = [bones](unsigned int i) {
+    return reinterpret_cast<const float *>(bones[i].pose + sizeof(int));
+  };
+  const float *a = place(index);
+  BonePose inverse;
+  float *b = inverse.m;
+  b[0] = a[4] * a[8] - a[7] * a[5];
+  b[1] = a[7] * a[2] - a[8] * a[1];
+  b[2] = a[5] * a[1] - a[4] * a[2];
+  b[3] = a[5] * a[6] - a[3] * a[8];
+  b[4] = a[0] * a[8] - a[2] * a[6];
+  b[5] = a[3] * a[2] - a[5] * a[0];
+  b[6] = a[7] * a[3] - a[4] * a[6];
+  b[7] = a[6] * a[1] - a[7] * a[0];
+  b[8] = a[4] * a[0] - a[3] * a[1];
+  const float scale = 1.0f / (b[0] * a[0] + b[1] * a[3] + b[2] * a[6]);
+  for (int i = 0; i < 9; ++i)
+    b[i] *= scale;
+  for (int i = 0; i < 3; ++i)
+    b[9 + i] = -(a[9] * b[i] + a[10] * b[3 + i] + a[11] * b[6 + i]);
+  if (bones[index].parent < 0)
+    return inverse;
+
+  const float *parent = place(bones[index].parent);
+  BonePose rest;
+  for (int row = 0; row < 4; ++row) {
+    for (int i = 0; i < 3; ++i)
+      rest.m[row * 3 + i] = b[row * 3] * parent[i] + b[row * 3 + 1] * parent[3 + i] +
+                            b[row * 3 + 2] * parent[6 + i] + (row == 3 ? parent[9 + i] : 0.0f);
+  }
+  return rest;
+}
+
 } // namespace FableBody

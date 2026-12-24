@@ -5,6 +5,7 @@
 #include "HeroSize.h"
 #include "ItemModels.h"
 #include "ModelAnims.h"
+#include "ModelFace.h"
 #include "NpcModels.h"
 #include "WornHide.h"
 #include "../core.h"
@@ -678,6 +679,9 @@ void Update(CThing *hero, bool loading, CThing *(*findThing)(CThing *)) {
                  request.model, source, static_cast<int>(result));
       return;
     }
+    // before the first draw, the game keeps the animations it has built
+    if (npc && !ModelFace::Install())
+      LogWarning("The face of the model follows the hero's animations: the game code differs");
   }
   {
     std::lock_guard<std::mutex> lock(stateMutex);
