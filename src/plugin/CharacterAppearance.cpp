@@ -1,7 +1,6 @@
 #include "CharacterAppearance.h"
 
 #include "BodyModels.h"
-#include "HeapCheck.h"
 #include "HeroShape.h"
 #include "HeroSize.h"
 #include "ItemModels.h"
@@ -26,6 +25,8 @@ constexpr uintptr_t animatedMeshVtable = 0x126acdc;
 constexpr uintptr_t staticMeshVtable = 0x126ad6c;
 constexpr uintptr_t drawAnimatedMesh = 0x77b350;
 constexpr uintptr_t drawStaticMesh = 0x77ba40;
+constexpr uintptr_t updateAnimatedPrimitive = 0xbd2920;
+constexpr uintptr_t updateStaticPrimitive = 0xb9d8e0;
 constexpr int hairModifier = 0;
 constexpr unsigned int refreshGraphics = 4;
 constexpr unsigned int clearPrimitives = 8;
@@ -78,6 +79,10 @@ using DrawMesh = bool(__thiscall *)(void *, CTCGraphicAppearance *, void *);
 DrawMesh originalDraw = nullptr;
 DrawMesh originalStaticDraw = nullptr;
 DrawMesh originalEyesDraw = nullptr;
+
+using UpdatePrimitive = void(__thiscall *)(void *, const void *, unsigned int);
+UpdatePrimitive originalAnimatedUpdate = nullptr;
+UpdatePrimitive originalStaticUpdate = nullptr;
 
 using GetEyeGraphicFn = const EngineGraphic *(__thiscall *)(CThing *);
 GetEyeGraphicFn originalGetEyeGraphic = nullptr;
@@ -175,11 +180,7 @@ bool DrawPreview(DrawMesh draw, void *mesh, CTCGraphicAppearance *appearance, vo
     hiddenMaterials = nullptr;
     morphed = 0;
   }
-  if (refresh)
-    HeapCheck::Now("before the new mesh");
   const bool drawn = draw(mesh, appearance, drawInfo);
-  if (refresh)
-    HeapCheck::Now("the new mesh");
   bankIndex = savedIndex;
   reason = savedReason;
   textureMorphs = savedMorphs;
@@ -202,7 +203,34 @@ bool __fastcall DrawStatic(void *mesh, void *, CTCGraphicAppearance *appearance,
   return DrawPreview(originalStaticDraw, mesh, appearance, drawInfo);
 }
 
-bool InstallHook(uintptr_t address, void *detour, DrawMesh &original) {
+// The cloth of a primitive keeps vertex buffers sized for the mesh it was made
+// with. The game can give the primitive another mesh and leave the cloth, and the
+// new one is then written past the end of them. Without it the game makes a new one.
+void UpdateMesh(UpdatePrimitive update, void *primitive, const void *desc, unsigned int flags) {
+  const void *mesh = Field<void *>(primitive, 0x50);
+  update(primitive, desc, flags);
+  auto *&simulation = Field<void *>(primitive, 0x64);
+  if (!simulation || Field<void *>(primitive, 0x50) == mesh)
+    return;
+  // the same steps as in the destructor of the primitive
+  CallMethod<0xb81e20, void *>(simulation);
+  if (!--Field<int>(simulation, 4)) {
+    using Destroy = void(__thiscall *)(void *);
+    Field<Destroy *>(simulation, 0)[1](simulation);
+  }
+  simulation = nullptr;
+}
+
+void __fastcall UpdateAnimated(void *primitive, void *, const void *desc, unsigned int flags) {
+  UpdateMesh(originalAnimatedUpdate, primitive, desc, flags);
+}
+
+void __fastcall UpdateStatic(void *primitive, void *, const void *desc, unsigned int flags) {
+  UpdateMesh(originalStaticUpdate, primitive, desc, flags);
+}
+
+template <class Function>
+bool InstallHook(uintptr_t address, void *detour, Function &original) {
   if (original)
     return true;
   auto *entry = reinterpret_cast<void *>(address);
@@ -220,7 +248,14 @@ bool InstallBodyHook() {
       (!Memory::MemEquals(drawAnimatedMesh, {0x81, 0xec, 0xdc, 0, 0, 0, 0x53, 0x55}) ||
        !Memory::MemEquals(0x77b458, {0x8b, 0x46, 0x44, 0x51, 0x8b, 0x4c, 0x24, 0x5c})))
     return false;
-  return InstallHook(drawAnimatedMesh, reinterpret_cast<void *>(&DrawBody), originalDraw);
+  if (!originalAnimatedUpdate &&
+      (!Memory::MemEquals(updateAnimatedPrimitive, {0x83, 0xec, 0x0c, 0xa1, 0x98, 0x6e, 0x43, 0x01,
+                                                    0x53, 0x56, 0x57, 0x8b, 0x7c, 0x24, 0x1c}) ||
+       !Memory::MemEquals(0xb81e20, {0x51, 0x56, 0x57, 0x8b, 0xf1, 0x8b, 0x4e, 0x0c})))
+    return false;
+  return InstallHook(updateAnimatedPrimitive, reinterpret_cast<void *>(&UpdateAnimated),
+                     originalAnimatedUpdate) &&
+         InstallHook(drawAnimatedMesh, reinterpret_cast<void *>(&DrawBody), originalDraw);
 }
 
 bool InstallStaticHook() {
@@ -228,7 +263,14 @@ bool InstallStaticHook() {
       !Memory::MemEquals(drawStaticMesh, {0x81, 0xec, 0x90, 0, 0, 0, 0x53, 0x55, 0x56, 0x8b,
                                           0xb4, 0x24, 0xa0, 0, 0, 0, 0x8b, 0x46, 0x44}))
     return false;
-  return InstallHook(drawStaticMesh, reinterpret_cast<void *>(&DrawStatic), originalStaticDraw);
+  if (!originalStaticUpdate &&
+      (!Memory::MemEquals(updateStaticPrimitive, {0x8b, 0x44, 0x24, 0x08, 0x56, 0x8b, 0xf1, 0x57,
+                                                  0x8b, 0x7c, 0x24, 0x0c, 0x89, 0x46, 0x0c}) ||
+       !Memory::MemEquals(0xb81e20, {0x51, 0x56, 0x57, 0x8b, 0xf1, 0x8b, 0x4e, 0x0c})))
+    return false;
+  return InstallHook(updateStaticPrimitive, reinterpret_cast<void *>(&UpdateStatic),
+                     originalStaticUpdate) &&
+         InstallHook(drawStaticMesh, reinterpret_cast<void *>(&DrawStatic), originalStaticDraw);
 }
 
 // CThingCreatureBase::GetEyeGraphic returns &PDef->EyeGraphic. The address is

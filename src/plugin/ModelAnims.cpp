@@ -1,6 +1,5 @@
 #include "ModelAnims.h"
 
-#include "HeapCheck.h"
 #include "HeroShape.h"
 #include "NpcModels.h"
 #include "../core.h"
@@ -364,7 +363,6 @@ void Update(CThing *hero, unsigned int model) {
   static bool changedAll = false;
   static bool waiting = false;
 
-  HeapCheck::Watch();
   const auto *body = NpcModels::Find(model);
   const bool all = body && (enabled || body->beast);
   if (!hero) {
@@ -379,14 +377,11 @@ void Update(CThing *hero, unsigned int model) {
   static const bool matches = CodeMatches();
   if (!matches)
     return;
-  if (model)
-    HeapCheck::Sometimes("play");
   if (model == changedModel && all == changedAll && (hero == changedHero || !model)) {
     if (waiting && StandAgain(hero))
       waiting = false;
     return;
   }
-  HeapCheck::Now("before the change");
   changedHero = hero;
   changedModel = model;
   changedAll = all;
@@ -420,11 +415,8 @@ void Update(CThing *hero, unsigned int model) {
     HeroShape::Release(sound);
     HeroShape::Release(creature);
   }
-  HeapCheck::Now("the set");
   Forget(hero);
-  HeapCheck::Now("the head");
   waiting = !StandAgain(hero);
-  HeapCheck::Now("the stand");
   LogInfo("Animations with model %u: %s, %d of %d", model,
           !model ? "own" : all ? "the model's" : "own but the face", int(set.end - set.begin),
           int(own.end - own.begin));
