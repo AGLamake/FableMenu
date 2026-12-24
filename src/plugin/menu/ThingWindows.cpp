@@ -755,9 +755,6 @@ static void DrawControl(CThing *creature) {
   const auto take = [creature] {
     WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
       Possession::Take(creature);
-      // the keys are for the creature from here on
-      if (Possession::Active())
-        GetMenu().m_bIsActive = false;
     });
   };
   if (Possession::Is(creature)) {
@@ -775,7 +772,7 @@ static void DrawControl(CThing *creature) {
   }
   ImGui::SameLine();
   ShowHelpMarker(GetLang().ReadString("CrtData", "cd_control_help",
-      "The camera follows this character. E takes control: you play them with the keys you use for the hero (movement, run, strike, block, weapon, sneak), the mouse turns the camera, Ctrl walks. E again lets go and the camera only follows. Backspace gives the hero back. The hero stays where you left them and others can still reach them. The menu closes by itself; nothing is saved.").c_str());
+      "The camera follows this character. E takes control: you play them with the keys you use for the hero (movement, run, strike, block, weapon, sneak), the mouse turns the camera, Ctrl walks. E again lets go and the camera only follows. Backspace gives the hero back. The hero stays where you left them and others can still reach them. While the menu is open, the character does not listen to the keys: close it to play. Nothing is saved.").c_str());
   DrawConfirm("control", GetLang().ReadString("CrtData", "cd_control_quest",
       "A quest is in charge of this character. Playing them can break the quest and your savegame, and while the quest leads them they may not obey.").c_str(),
       take);

@@ -107,9 +107,6 @@ void Control(CThing *creature) {
   const auto take = [creature] {
     WorldActions::QueueOnThing(creature, [](CWorld *, CThing *creature) {
       Possession::Take(creature);
-      // the keys are for the creature from here on
-      if (Possession::Active())
-        GetMenu().m_bIsActive = false;
     });
   };
   if (Possession::Is(creature)) {
