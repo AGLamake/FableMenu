@@ -567,7 +567,7 @@ Everything of Ability.
 | `world.assassin_mode` | bool |  | The game's kill mode for the hero. |
 | `world.bodyguards_limited` | bool |  | The game allows no more than two. |
 | `world.fishing_on_land` | bool |  | You can fish anywhere. |
-| `world.shop_theft` | bool |  | Goods can be picked up from the counters. |
+| `world.shop_theft` | bool |  | Switch on at the shop, close the menu, look at an item on the counter and press the action key. For goods laid out later, switch off and on again. |
 | `world.item_limit` | bool |  | Up to 999999 potions, food, gifts and other stackable items. |
 | `world.bodies_disappear` | bool |  | The bodies of the killed disappear over time. |
 | `world.shop_prices` | num |  | How many times more goods cost in shops. 1 is as in the game. |
