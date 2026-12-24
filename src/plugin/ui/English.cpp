@@ -1166,7 +1166,7 @@ const EnglishString englishStrings[] = {
     {"Functions", "landfish", "Fishing on land"},
     {"Functions", "landfish_hint", "You can fish anywhere."},
     {"Functions", "takeshop", "Take goods from shops"},
-    {"Functions", "takeshop_hint", "Goods can be picked up from the counters."},
+    {"Functions", "takeshop_hint", "Switch on at the shop, close the menu, look at an item on the counter and press the action key. For goods laid out later, switch off and on again."},
     {"Functions", "itemlimit", "No item limit"},
     {"Functions", "itemlimit_hint", "Up to 999999 potions, food, gifts and other stackable items."},
     {"Functions", "decay", "Bodies disappear"},

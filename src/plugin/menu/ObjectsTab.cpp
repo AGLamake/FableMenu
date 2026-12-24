@@ -4,31 +4,64 @@
 #include "SearchList.h"
 #include "DefNames.h"
 #include "ThingCards.h"
+#include "../script/LuaThing.h"
 #include "../../fable/GameAccess.h"
 
 static bool takeShopGoods = false;
 
 bool TakeShopGoods() { return takeShopGoods; }
 
+// vtable of CTCActionUsePutInInventory
+static const uintptr_t PUT_IN_INVENTORY = 0x123F3CC;
+
+// What the game looks at when the action key is pressed on a thing of the counter
+static void LogShopItem(CThing *item) {
+  CTCBase *action = item->GetTC(TCI_ON_ACTION_USE);
+  const char *use = !action ? "none"
+                    : *reinterpret_cast<uintptr_t *>(action) == PUT_IN_INVENTORY ? "take" : "other";
+  CTCBase *stock = item->GetTC(TCI_STOCK_ITEM);
+  CTCBase *carry = item->GetTC(TCI_CARRYABLE);
+  LogInfo("  %s: action %s (%p), carried %d, on sale %d, scripted %d",
+          LuaThing::DefName(item).c_str(), use,
+          action ? *reinterpret_cast<void **>(action) : nullptr,
+          carry && *reinterpret_cast<int *>(reinterpret_cast<char *>(carry) + 0x10),
+          stock && *(reinterpret_cast<char *>(stock) + 0xD),
+          item->HasTC(TCI_ACTION_USE_SCRIPTED_HOOK));
+}
+
 void SetTakeShopGoods(bool take) {
   takeShopGoods = take;
   CodePatches::Set(CodePatches::TakeStockItems, take);
   // queued first: the list of the region is read on the game thread
   WorldActions::Queue([take](CWorld *) {
-    int changed = 0;
+    int objects = 0, goods = 0, had = 0, added = 0, removed = 0;
     for (CThing *item : GetRegionThings(5)) {
+      objects++;
       if (!item->HasTC(TCI_STOCK_ITEM))
         continue;
+      goods++;
       if (take) {
-        CCharString addToInventory((char *)"CTCActionUsePutInInventory");
-        item->AddTC(&addToInventory, 0, 0);
-        changed++;
+        if (item->HasTC(TCI_ON_ACTION_USE)) {
+          had++;
+        } else {
+          CCharString addToInventory((char *)"CTCActionUsePutInInventory");
+          item->AddTC(&addToInventory, 0, 0);
+          if (item->HasTC(TCI_ON_ACTION_USE))
+            added++;
+        }
+        LogShopItem(item);
       } else if (item->HasTC(TCI_ON_ACTION_USE)) {
         item->RemoveTC(TCI_ON_ACTION_USE);
-        changed++;
+        removed++;
       }
     }
-    LogInfo("Shop goods %s: %d in this location", take ? "can be taken" : "locked again", changed);
+    if (take)
+      LogInfo("Shop goods can be taken: %d objects in this location, %d goods, "
+              "%d got the action, %d had one, %d failed",
+              objects, goods, added, had, goods - added - had);
+    else
+      LogInfo("Shop goods locked again: %d objects in this location, %d goods, %d locked",
+              objects, goods, removed);
   });
 }
 
