@@ -88,6 +88,14 @@ inline float Distance(const float *a, const float *b) {
   return std::sqrt(x * x + y * y + z * z);
 }
 
+// Whether a creature is on the move. While its navigation takes it somewhere
+// even a slow step counts, as animals make
+inline bool IsWalking(float speed, bool heading) { return speed > (heading ? 0.1f : 0.4f); }
+
+// Whether the target is still to be reached. The game leaves it in place after
+// the arrival, so without the navigation at work a close one is an old one
+inline bool IsAhead(float distance, bool heading) { return distance > (heading ? 0.3f : 1.5f); }
+
 struct Spot {
   float x, y;
 };

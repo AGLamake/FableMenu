@@ -33,6 +33,10 @@ constexpr uintptr_t initStateGroups = 0x88BF30;
 // CBrainDef: the references, the vector of behaviours and the vector of those switched off
 constexpr int defReferencesAt = 0x04, behavioursAt = 0x3C, brainDefSize = 0x80;
 constexpr int navTargetAt = 0x1C;
+// CThingAICreature::UpdateAI raises it when it gives the navigation a target
+constexpr int navHeadingAt = 0x56;
+// the kind of the navigator, what SetNavigatorToType looks for
+constexpr int navigatorKindAt = 0x10;
 // the navigator of the component and a node of the list of its waypoints
 constexpr int navigatorAt = 0x0C, routeAt = 0x8C;
 constexpr int routeLimit = 128;
@@ -40,8 +44,6 @@ constexpr int routeLimit = 128;
 constexpr size_t watchLimit = 16;
 // how far from the creature a destination can be to be believed
 constexpr float believeReach = 3000.0f;
-// a creature this much closer to its destination has arrived; one that moves slower than this stands
-constexpr float arrivedWithin = 1.5f, walkingSpeed = 0.4f;
 // the time a step of the speed is measured over
 constexpr DWORD speedSpan = 600;
 constexpr DWORD readEvery = 250;
@@ -53,7 +55,7 @@ struct Watched {
   Goals goals;
   float lastPosition[3] = {};
   DWORD lastTick = 0;
-  bool moving = false;
+  float speed = 0;
 };
 
 std::vector<Watched> watched;
@@ -185,6 +187,24 @@ bool Destination(CThing *creature, const float *from, float *out) {
   return nav && ReadPoint(nav + navTargetAt, out) && Believed(out, from);
 }
 
+bool Heading(CThing *creature) {
+  const char *nav = reinterpret_cast<const char *>(creature->GetTC(TCI_NAVIGATION));
+  unsigned char heading = 0;
+  return nav && ReadBytes(nav + navHeadingAt, &heading, 1) && heading == 1;
+}
+
+// for the detailed log: which navigator takes the creature where
+void LogNavigation(CThing *creature, const Goals &goals, float speed) {
+  const char *nav = reinterpret_cast<const char *>(creature->GetTC(TCI_NAVIGATION));
+  const void *navigator = nullptr;
+  unsigned char kind = 0;
+  if (nav && ReadPointer(nav + navigatorAt, navigator))
+    ReadBytes(static_cast<const char *>(navigator) + navigatorKindAt, &kind, 1);
+  LogDebug("Goals of %p: navigator %s %d, heading %d, speed %.2f, distance %.1f, path %d, points %d", (void *)creature,
+           nav ? ClassOf(navigator).c_str() : "none", kind, Heading(creature), speed, goals.distance,
+           goals.hasDestination, (int)goals.way.size());
+}
+
 // the waypoints of the route the navigator walks by, round its list
 std::vector<GoalText::Spot> RouteRing(CThing *creature) {
   std::vector<GoalText::Spot> ring;
@@ -208,7 +228,7 @@ std::vector<GoalText::Spot> RouteRing(CThing *creature) {
   return ring;
 }
 
-Goals Read(CThing *creature, bool moving) {
+Goals Read(CThing *creature, float speed) {
   Goals goals;
   CVector *position = creature->GetPosition();
   if (!position)
@@ -254,10 +274,11 @@ Goals Read(CThing *creature, bool moving) {
       goals.task = CoreOf(object);
   }
 
-  goals.moving = moving;
+  const bool heading = Heading(creature);
+  goals.moving = GoalText::IsWalking(speed, heading);
   if (Destination(creature, goals.position, goals.destination)) {
     goals.distance = GoalText::Distance(goals.position, goals.destination);
-    goals.hasDestination = moving && goals.distance > arrivedWithin;
+    goals.hasDestination = goals.moving && GoalText::IsAhead(goals.distance, heading);
     if (goals.hasDestination)
       goals.way = GoalText::WayAhead(RouteRing(creature), {goals.position[0], goals.position[1]},
                                      {goals.destination[0], goals.destination[1]});
@@ -314,7 +335,7 @@ void Watch(CThing *thing, bool on) {
       entry->thing->Set(nullptr);
       entry->goals = Goals();
       entry->lastTick = 0;
-      entry->moving = false;
+      entry->speed = 0;
     }
     return;
   }
@@ -325,7 +346,7 @@ void Watch(CThing *thing, bool on) {
       free.thing->Set(thing);
       free.goals = Goals();
       free.lastTick = 0;
-      free.moving = false;
+      free.speed = 0;
       return;
     }
   }
@@ -458,13 +479,15 @@ void Update(CWorld *wrld) {
         memcpy(entry.lastPosition, here, sizeof(here));
         entry.lastTick = now;
       } else if (now - entry.lastTick >= speedSpan) {
-        const float speed = GoalText::Distance(here, entry.lastPosition) * 1000.0f / (now - entry.lastTick);
-        entry.moving = speed > walkingSpeed;
+        entry.speed = GoalText::Distance(here, entry.lastPosition) * 1000.0f / (now - entry.lastTick);
         memcpy(entry.lastPosition, here, sizeof(here));
         entry.lastTick = now;
       }
     }
-    entry.goals = Read(creature, entry.moving);
+    const bool known = entry.goals.valid, moved = entry.goals.moving, shown = entry.goals.hasDestination;
+    entry.goals = Read(creature, entry.speed);
+    if (!known || entry.goals.moving != moved || entry.goals.hasDestination != shown)
+      LogNavigation(creature, entry.goals, entry.speed);
   }
 }
 

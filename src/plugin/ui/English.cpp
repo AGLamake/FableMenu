@@ -818,6 +818,7 @@ const EnglishString englishStrings[] = {
     {"NewMenu", "card_goals_goal_hint", "The point the character walks to and how far it is."},
     {"NewMenu", "card_goals_nothing", "unknown"},
     {"NewMenu", "card_goals_none", "none"},
+    {"NewMenu", "card_goals_nopath", "path not available"},
     {"NewMenu", "card_goals_wait", "Reading..."},
     {"NewMenu", "card_order_block", "Order"},
     {"NewMenu", "card_order_deed", "What to do"},

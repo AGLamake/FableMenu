@@ -365,7 +365,7 @@ void Goals(State &state) {
     CardRows::Value(T("card_goals_task"), CreatureGoals::Title(Kind::Activity, goals.task), H("card_goals_task"));
   CardRows::Value(T("card_goals_move"), goals.moving ? T("card_goals_walking") : T("card_goals_standing"),
                   H("card_goals_move"));
-  std::string heading = T("card_goals_none");
+  std::string heading = goals.moving ? T("card_goals_nopath") : T("card_goals_none");
   if (goals.hasDestination) {
     char text[96];
     snprintf(text, sizeof(text), "%.0f %.0f (%.0f m)", goals.destination[0], goals.destination[1], goals.distance);
