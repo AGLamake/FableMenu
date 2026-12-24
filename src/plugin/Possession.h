@@ -11,6 +11,8 @@ namespace Possession {
 
 bool Can(CThing *thing);
 bool Is(CThing *thing);
+// the keys drive it, not only the camera follows
+bool Driving(CThing *thing);
 bool Active();
 
 // these two only from the world update

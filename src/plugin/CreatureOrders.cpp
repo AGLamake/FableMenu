@@ -501,7 +501,7 @@ void Follow(CThing *creature, Given &given, int step) {
   const OrderRule::Left left = Look(control, given);
   End end = OrderRule::Disturbed(left);
   // the player has taken it over
-  if (end == End::None && Possession::Is(creature))
+  if (end == End::None && Possession::Driving(creature))
     end = End::Released;
   given.spent += step;
   if (end == End::None) {
@@ -597,8 +597,13 @@ Status Of(CThing *creature) {
 }
 
 void Give(CThing *creature, const Order &order) {
+  if (Possession::Driving(creature)) {
+    LogDebug("Order to %p refused: the player controls it", (void *)creature);
+    Tell("card_order_driven");
+    return;
+  }
   if (!Can(creature) || !creature->isThingAlive() || !OrderRule::Known(order.deed) ||
-      !Fits(creature, OrderRule::deeds[order.deed]) || Possession::Is(creature)) {
+      !Fits(creature, OrderRule::deeds[order.deed])) {
     LogDebug("Order to %p refused", (void *)creature);
     Tell("card_order_no_deed");
     return;

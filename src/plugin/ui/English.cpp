@@ -863,6 +863,7 @@ const EnglishString englishStrings[] = {
     {"NewMenu", "card_order_taken", "The quest took the character back"},
     {"NewMenu", "card_order_no_way", "The character can't get there."},
     {"NewMenu", "card_order_no_deed", "The character can't do that."},
+    {"NewMenu", "card_order_driven", "You are controlling this character. Press E to give up control, then give the order."},
     {"Functions", "inf_hp", "Infinite health"},
     {"Functions", "inf_hp_hint", "Health keeps refilling. A killing blow is still possible; god mode protects from it."},
     {"Functions", "inf_will", "Infinite will"},

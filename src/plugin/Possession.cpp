@@ -406,6 +406,8 @@ bool Can(CThing *thing) {
 
 bool Is(CThing *thing) { return body && thing == body; }
 
+bool Driving(CThing *thing) { return controlling && Is(thing); }
+
 bool Active() { return body != nullptr; }
 
 void Take(CThing *creature) {
