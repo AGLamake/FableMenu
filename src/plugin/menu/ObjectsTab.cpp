@@ -14,6 +14,16 @@ bool TakeShopGoods() { return takeShopGoods; }
 // vtable of CTCActionUsePutInInventory
 static const uintptr_t PUT_IN_INVENTORY = 0x123F3CC;
 
+// CTCActionUseBase: its definition, which the game reads without a check, and whether it can be used now
+static const int USE_DEF = 0xC, USE_ENABLED = 0x10;
+// CTCTargeted: what it can be aimed at for, 1 is the action key
+static const int TARGET_FLAGS = 0xC;
+static const unsigned TARGET_USE = 1;
+
+template <typename T> static T &Field(CTCBase *component, int offset) {
+  return *reinterpret_cast<T *>(reinterpret_cast<char *>(component) + offset);
+}
+
 // What the game looks at when the action key is pressed on a thing of the counter
 static void LogShopItem(CThing *item) {
   CTCBase *action = item->GetTC(TCI_ON_ACTION_USE);
@@ -21,9 +31,12 @@ static void LogShopItem(CThing *item) {
                     : *reinterpret_cast<uintptr_t *>(action) == PUT_IN_INVENTORY ? "take" : "other";
   CTCBase *stock = item->GetTC(TCI_STOCK_ITEM);
   CTCBase *carry = item->GetTC(TCI_CARRYABLE);
-  LogInfo("  %s: action %s (%p), carried %d, on sale %d, scripted %d",
+  CTCBase *targeted = item->GetTC(TCI_TARGETED);
+  LogInfo("  %s: action %s (%p), usable %d, target %X, carried %d, on sale %d, scripted %d",
           LuaThing::DefName(item).c_str(), use,
           action ? *reinterpret_cast<void **>(action) : nullptr,
+          action ? Field<unsigned char>(action, USE_ENABLED) : -1,
+          targeted ? Field<unsigned>(targeted, TARGET_FLAGS) : 0,
           carry && *reinterpret_cast<int *>(reinterpret_cast<char *>(carry) + 0x10),
           stock && *(reinterpret_cast<char *>(stock) + 0xD),
           item->HasTC(TCI_ACTION_USE_SCRIPTED_HOOK));
@@ -46,9 +59,15 @@ void SetTakeShopGoods(bool take) {
         } else {
           CCharString addToInventory((char *)"CTCActionUsePutInInventory");
           item->AddTC(&addToInventory, 0, 0);
-          if (item->HasTC(TCI_ON_ACTION_USE))
+          CTCBase *action = item->GetTC(TCI_ON_ACTION_USE);
+          if (action && !Field<void *>(action, USE_DEF))
+            item->RemoveTC(TCI_ON_ACTION_USE);
+          else if (action)
             added++;
         }
+        CTCBase *targeted = item->GetTC(TCI_TARGETED);
+        if (targeted && item->HasTC(TCI_ON_ACTION_USE))
+          Field<unsigned>(targeted, TARGET_FLAGS) |= TARGET_USE;
         LogShopItem(item);
       } else if (item->HasTC(TCI_ON_ACTION_USE)) {
         item->RemoveTC(TCI_ON_ACTION_USE);
