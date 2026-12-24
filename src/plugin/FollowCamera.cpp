@@ -74,9 +74,11 @@ __declspec(naked) void TiltDownStub() {
 }
 
 float Read(CIniReader &user, const char *key, float usual, float from, float to) {
+  const float stored = user.ReadFloat("FollowCamera", key, usual);
   float value = usual;
-  if (!InputLimits::Accept(user.ReadFloat("FollowCamera", key, usual), from, to, value))
-    value = usual;
+  // text that is not a number reads as zero
+  if (stored != 0.0f)
+    InputLimits::Accept(stored, from, to, value);
   return value;
 }
 
